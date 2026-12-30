@@ -189,12 +189,7 @@ for(let side of [-1,1]){
  }
 }
 // Double-sided gondolas. Each shelf has distinct facings, depths and price rails.
-const rows=[
- [-4.86,-6.42,'Fresh fruit',36],[4.91,-5,'Juice & milk',0],
- [-4.86,-10.31,'Breakfast',4],[4.91,-9.17,'Pasta & rice',8],
- [-4.86,-14.16,'Tea & coffee',12],[4.91,-13.45,'Biscuits',16],
- [-4.86,-18.1,'Chocolate',16],[4.91,-17.78,'Drinks',0]]
-for(let [index,[x,z,title,first]] of rows.entries()){
+for(let [index,[x,z,title,first]] of aisles.entries()){
  let fruit=first===36,drinks=first===0,h=fruit?1.298:2.097
  box(x,h/2,z,6.458,h,.158,0x484848);box(x,.1,z,6.61,.197,1.301,black);solid(x,z,6.65,1.369,h)
  for(let side of [-1,1]){
@@ -336,3 +331,9 @@ return (p,dt)=>{
  return moving
 }
 }
+
+export const aisles=[
+ [-4.86,-6.42,'Fresh fruit',36],[4.91,-5,'Juice & milk',0],
+ [-4.86,-10.31,'Breakfast',4],[4.91,-9.17,'Pasta & rice',8],
+ [-4.86,-14.16,'Tea & coffee',12],[4.91,-13.45,'Biscuits',16],
+ [-4.86,-18.1,'Chocolate',16],[4.91,-17.78,'Drinks',0]]

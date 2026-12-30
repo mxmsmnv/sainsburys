@@ -50,3 +50,5 @@ The sky and masonry are CC0 assets from Poly Haven.
 https://polyhaven.com/a/kloofendal_48d_partly_cloudy_puresky — Greg Zaal and Jarod Guest
 https://polyhaven.com/a/brick_wall_001 — Dimitrios Savva and Rob Tuytel
 Sainsbury's wordmark from https://commons.wikimedia.org/wiki/File:Sainsbury%27s_Logo.svg. Trademarks belong to their owners. Unofficial simulation.
+
+Inside the store, press M to expand the map. Click the floor or a department, or drag on the map and release to walk there. Press Esc or select Stop to cancel.

@@ -30,7 +30,8 @@ The hand-modelled vehicle is a stylised interpretation based on [BMW UK’s X5 g
 
 | Action | Control |
 | --- | --- |
-| Walk and look | WASD, hold the left mouse button and drag to turn, Shift to hurry |
+| Store map | Press M inside to expand the map. Click a department or drag the destination marker and release to walk there. Press Esc or select Stop to cancel. |
+| Walk and look | Click the floor to walk or use WASD, hold the left mouse button and drag to turn, Shift to hurry |
 | Pick up a product | Click a nearby item or aim at it and press E |
 | Inspect basket or receipt | B |
 | Return an unpaid item | Minus button in the basket |

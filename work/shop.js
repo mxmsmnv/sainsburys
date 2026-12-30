@@ -1,3 +1,4 @@
+import {findPath,shopMap} from './storemap.js'
 import {woodland} from './trees.js'
 import {daylight,frontage} from './outside.js'
 import {district,streetView,navigatorUI} from './district.js'
@@ -159,6 +160,35 @@ let p=cam.position,yaw=.14,pitch=.064,keys={},drag,joy=[0,0],target,focus,open=0
 p.set(2.2,1.61,15)
 const renderShop=ambientPass(r,cam)
 let revision=0,previous=""
+const floorMap=shopMap(walkTo)
+function walkTo(dest){
+ if(rig.busy||register.active||journey.active)return
+ stopAuto();keys={};joy=[0,0];target=null;revision++
+ if(!dest)return
+ if(p.z>1.25){target=dest;return}
+ const path=findPath(p,dest,ok)
+ if(!path.length){note('Choose a clear spot in the aisle');return}
+ target={...dest,path,name:dest.name||'Destination'}
+ // Centre the view on a stocked facing, avoiding gaps between shelf bays.
+ if(dest.face!==undefined&&!['Exit','Checkout','Services'].includes(dest.name)){
+ const here=path.at(-1),sin=Math.sin(dest.face),cos=Math.cos(dest.face)
+ let score=Infinity
+ for(const item of goods){
+ if(item.taken||item.normal.x*sin+item.normal.z*cos<.94)continue
+ const dx=here.x-item.pos.x,dz=here.z-item.pos.z,along=dx*sin+dz*cos,across=dx*cos-dz*sin
+ if(along<.35||along>1.9||Math.abs(across)>.58)continue
+ const rank=Math.abs(across)+.76*Math.abs(item.pos.y-1.34)+.35*along
+ if(rank>=score)continue
+ score=rank;target.face=Math.atan2(dx,dz)
+ target.pitch=Math.atan2(item.pos.y-p.y,Math.hypot(dx,dz))
+ }
+ }
+}
+function faceDirection(angle,dt){
+ const diff=Math.atan2(Math.sin(angle-yaw),Math.cos(angle-yaw))
+ yaw+=diff*(1-Math.exp(-dt*8))
+ return Math.abs(diff)<.02
+}
 function resize(){revision++;cam.aspect=innerWidth/innerHeight;cam.fov=cam.aspect<1?81:60;cam.updateProjectionMatrix();r.setPixelRatio(Math.min(devicePixelRatio,1.6,Math.sqrt(3600000/(innerWidth*innerHeight))));r.setSize(innerWidth,innerHeight)}
 resize();onresize=resize
 function note(msg){$('toast').textContent=msg;$('toast').hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').hidden=true,2200)}
@@ -171,7 +201,7 @@ row.lastChild.onclick=()=>{show(o,true);bag.splice(bag.indexOf(o),1);update()};$
 $('pay').hidden=!bag.length;$('pay').textContent='Find self checkout →'}
 function toggle(){if(carried.length)return toggleBill();if(register.active||rig.busy)return;revision++;target=null;drag=null;keys={};$('panel').hidden=!$('panel').hidden;update()}
 $('bag').onclick=$('closeBag').onclick=toggle
-$('pay').onclick=()=>{toggle();if(near())enter();else{note('Follow the centre aisle to Self checkout');guide=true;revision++}}
+$('pay').onclick=()=>{toggle();if(near())enter();else{if(p.z<=1.25)walkTo({x:0,z:-20.42,face:0,name:'Checkout'});else{note('Follow the centre aisle to Self checkout');guide=true;revision++}}}
 const rig=shopper(r,cam,show,o=>{
  fx('place');bag.push(o);update();note(o.name+' added · '+money(o.price));document.body.classList.remove('taking');revision++
 })
@@ -228,6 +258,7 @@ const register=checkout(rig,cam,()=>bag,(paid,bags)=>{
 $('audio').onclick=()=>{$('audio').textContent=mute()?'Sound on':'Sound off'}
 function near(){if(carried.length)return null;return tills.find(t=>Math.abs(p.x-t.root.position.x)<1.35&&p.z< -19.52&&p.z> -21.5)}
 function enter(){
+ floorMap.close()
  if(!bag.length){note('Pick up a product first');return}
  keys={};joy=[0,0];target=null;drag=null;focus=null;guide=false;revision++
  $('toast').hidden=true;register.begin(near())
@@ -249,6 +280,8 @@ function pick(x=0,y=0){
 }
 $('hint').onclick=()=>near()?enter():take(focus)
 window.onkeydown=e=>{if(rig.busy||e.repeat)return;let k=e.code;if(journey.active){if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Enter'].includes(k))e.preventDefault();if(k==='KeyB'&&carried.length)toggleBill();else journey.key(k,true);return}if(register.active){if(k==='KeyE'||k==='Enter'||k==='Space'){e.preventDefault();register.step()}if(k==='Escape')register.leave();return}
+if(k==='KeyM'){floorMap.toggle();return}
+if(k==='Escape'){floorMap.close();target=null;revision++}
 if(k==='KeyF')return freeDrive()
 if(k==='KeyV'){third=!third;revision++;return}
 if(carried.length){
@@ -279,12 +312,12 @@ yaw=drag.yaw-dx*.004;pitch=T.MathUtils.clamp(drag.pitch-dy*.004,-1.32,1.26)
 }
 el.onpointerup=e=>{if(drag?.id!==e.pointerId)return;let click=!drag.moved;endDrag();if(!click)return
 let o=pick(2*e.clientX/innerWidth-1,1-2*e.clientY/innerHeight)
-if(near())return enter()
+if(near()&&ray.ray.direction.y>-.55)return enter()
 if(carried.length)o=null
 if(streetCam){ray.setFromCamera({x:2*e.clientX/innerWidth-1,y:1-2*e.clientY/innerHeight},streetCam);o=null}
 if(o&&p.distanceTo(o.pos)<2.15)return take(o)
-if(o)target={x:o.pos.x+o.normal.x*1.26,z:o.pos.z+o.normal.z*1.26}
-else if(ray.ray.direction.y<-.035){let a=ray.ray.at(-ray.ray.origin.y/ray.ray.direction.y,new T.Vector3());target={x:a.x,z:a.z}}
+if(o)walkTo({x:o.pos.x+o.normal.x*1.26,z:o.pos.z+o.normal.z*1.26,face:o.angle,name:o.name})
+else if(ray.ray.direction.y<-.035){let a=ray.ray.at(-ray.ray.origin.y/ray.ray.direction.y,new T.Vector3());walkTo(p.z>1.25?{x:a.x,z:a.z}:{x:T.MathUtils.clamp(a.x,-10.2,10.2),z:T.MathUtils.clamp(a.z,-22.7,1.75)})}
 else if(p.z>0&&ray.ray.direction.z<0)target={x:0,z:-2}}
 el.onpointercancel=endDrag
 let stick=$('stick')
@@ -305,7 +338,20 @@ if(rig.busy){revision++}else if($('panel').hidden){
 let a=(keys.KeyD?1:0)-(keys.KeyA?1:0)+joy[0],b=(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0)-joy[1]
 yaw+=dt*1.8*((keys.ArrowLeft?1:0)-(keys.ArrowRight?1:0))
 let dx=a*Math.cos(yaw)-b*Math.sin(yaw),dz=-a*Math.sin(yaw)-b*Math.cos(yaw)
-if(target){dx=target.x-p.x;dz=target.z-p.z;if(Math.hypot(dx,dz)<.09)target=null}
+if(target?.path){
+ const path=target.path
+ while(path.length&&Math.hypot(path[0].x-p.x,path[0].z-p.z)<.012)path.shift()
+ if(path.length){
+ dx=path[0].x-p.x;dz=path[0].z-p.z
+ faceDirection(Math.atan2(-dx,-dz),dt)
+ pitch=T.MathUtils.damp(pitch,-.145,6,dt)
+ }else{
+ dx=dz=0
+ const desired=target.pitch??-.145
+ pitch=T.MathUtils.damp(pitch,desired,9,dt)
+ if(target.face===undefined||faceDirection(target.face,dt)&&Math.abs(pitch-desired)<.012)target=null
+ }
+}else if(target){dx=target.x-p.x;dz=target.z-p.z;if(Math.hypot(dx,dz)<.09)target=null}
 let ox=p.x,oz=p.z
 if(auto){
  let routeX=p.z< -19.08&&Math.abs(p.x)>.34
@@ -331,8 +377,14 @@ if(journey.walking){
  if(!journey.walking){yaw=Math.PI;pitch=-.21}
 }
 let step=dt*(keys.ShiftLeft?5:3.15)/Math.max(target ? .16 : 1,Math.hypot(dx,dz))
+if(target?.path)step=Math.min(1,step)
+ if(target?.path&&ok(p.x+dx*step,p.z+dz*step)){
+ p.x+=dx*step;p.z+=dz*step
+ }else{
 if(ok(p.x+dx*step,p.z))p.x+=dx*step
 if(ok(p.x,p.z+dz*step))p.z+=dz*step
+if(target?.path&&p.x===ox&&p.z===oz&&Math.hypot(dx,dz)>.012){target=null;note('Choose another spot')}
+ }
 onFoot(Math.hypot(p.x-ox,p.z-oz))
 turnFollow=Math.max(0,turnFollow-dt)
 streetCam=street(dt,p,yaw,pitch,p.x-ox,p.z-oz,carried.length,third&&p.z>2.32?{aspect:cam.aspect,phase:walkPhase,tracking:!!drag?.moved||turnFollow>0}:null)
@@ -344,6 +396,9 @@ if(animateCases(p,dt))revision++
 let state=[p.x,p.z,yaw,pitch,open,revision].join(',')
 $('roam').hidden=p.z<=2.32||!!bag.length||!!carried.length||!$('panel').hidden
 nav(p,yaw,p.z>1.25?(carried.length?'boot':'street'):'hidden')
+const indoors=p.z<=1.25&&$('panel').hidden&&$('receipt').hidden
+document.body.classList.toggle('shopping',indoors)
+floorMap.update(indoors,p,yaw,target)
 if(previous===state)return requestAnimationFrame(tick)
 previous=state
 for(let {g,s} of doors)g.position.set(s*(.85+1.64*open),0,.015)
