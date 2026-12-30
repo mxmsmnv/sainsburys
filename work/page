@@ -21,6 +21,13 @@ body.paid #keys,body.paid #dot,body.paid #hint{display:none}
 #journey button{background:#312b28ee;color:#fff;padding:13px 20px;border-radius:28px;font-weight:bold}
 #journey #route{background:#df5700}
 @media(max-width:720px){#journey{bottom:148px}#journey button{padding:10px 14px}}
+body.atcar #stick{display:none}
+#pedals{position:absolute;bottom:24px;left:18px;display:flex;gap:6px}
+#pedals button{font-weight:700;padding:13px 17px;border-radius:40px;background:#1e2527ef;color:white}
+#pedals #brake{background:#a5392c}
+#pedals button:active{background:#d66315}
+#route:disabled{background:#30343a;cursor:default}
+@media(max-width:760px){#pedals{bottom:22px;left:50%;transform:translateX(-50%)}body.atcar #journey{bottom:78px}}
 </style>
 <div id="hud"><div class="pill"><span class="icon">S</span><span id="place">Entrance</span></div><button class="pill" id="bag"><svg width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M2 9h20l-3 11H5zM6 9l4-6m8 6-4-6M10 13v3m4-3v3"/></svg><span id="sum">£0.00</span><span id="count">0</span></button></div>
 <div id="dot"></div><div id="keys"><kbd>W A S D</kbd> Walk<i></i> Drag to look<i></i><kbd>E</kbd> Pick up<i></i><kbd>B</kbd> Basket</div>
@@ -29,4 +36,4 @@ body.paid #keys,body.paid #dot,body.paid #hint{display:none}
 <button id="audio" aria-label="Toggle sound">Sound on</button>
 <div id="controls" hidden><button id="back">Leave</button><button id="more" hidden>New bag</button><button id="step">Scan item</button></div>
 <aside id="receipt" hidden></aside>
-<div id="journey" hidden><button id="bill">Receipt · B</button><button id="route">Walk to exit</button></div><script>/*BUNDLE*/</script></html>
+<div id="journey" hidden><button id="bill">Receipt · B</button><button id="route">Walk to exit</button></div><div id="pedals" hidden><button id="left">◀</button><button id="brake">Brake</button><button id="right">▶</button></div><script>/*BUNDLE*/</script></html>

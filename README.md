@@ -1,6 +1,6 @@
 # Sainsbury’s in Three.js
 
-An unofficial, first-person supermarket simulation. Shop for groceries, scan each item at a self checkout, pay with a simulated contactless card, pack your bags and walk outside. The layout, product artwork, prices and sounds were created for this demo.
+An unofficial, first-person supermarket simulation. Shop for groceries, scan each item at a self checkout, pay with a simulated contactless card, pack your bags, load your car and drive out of the car park. The layout, product artwork, prices and sounds were created for this demo.
 
 [Download the offline shop](https://github.com/mxmsmnv/sainsburys-threejs/raw/refs/heads/main/outputs/Sainsburys.html) and open the downloaded file in a WebGL 2 browser. No web server, account or payment details are needed to run it.
 
@@ -21,9 +21,17 @@ An unofficial, first-person supermarket simulation. Shop for groceries, scan eac
 | Change bags | New bag, or open the next one after six items |
 | Collect purchases | Take receipt, then Pick up bags |
 | Leave | Walk along the centre aisle or use Walk to exit |
-| Reset outside | Shop again |
+| Find your car | Walk to the blue SUV in bay 04, or select Walk to car |
+| Load up | Press E to open the boot, E once per bag and E to close it |
+| Get in and start | Press E for each prompt |
+| Drive | E to cruise or pause, A/D to steer within the exit lane, S or Space to brake, W to accelerate |
+| Start over | Shop again after reaching the end of the exit lane |
 
 On a touch screen use the virtual stick and drag to look. Sound starts after user input and can be muted at any time. Leave or Escape cancels checkout before payment. A paid receipt stays available on the walk outside.
+
+![Loading a bag into the car](outputs/Boot.jpg)
+
+The route through the car park follows the marked exit lane. Steering adjusts the car’s position within the lane. You can use the on-screen controls instead of a keyboard. The camera switches to an exterior view for the final section of the drive.
 
 ## Build
 

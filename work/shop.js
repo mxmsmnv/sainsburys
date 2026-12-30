@@ -1,3 +1,4 @@
+import {parking,trip} from './parking.js'
 import {removeBags} from './carriers.js'
 import {foley} from './sound.js'
 import {makeTill,checkout} from './till.js'
@@ -43,14 +44,14 @@ box(0,-.07,16,75,.135,13.8,0x55565a)
 for(let i=-4;i<=4;i++)box(0,0,9.55+i*.99+4,4.4,.012,.54,0xf7f4df)
 for(let s of [-1,1])for(let i=0;i<7;i++)box(s*(4+i*2.8),0,16,.11,.012,5,white)
 for(let i=-7;i<=7;i++){let h=5+rand()*9
-for(let z of [-27,27]){box(i*6,h/2,z,5.95,h,6,[0xb08570,0xc59071,0xe1c49d][Math.floor(rand()*3)])
+for(let z of [-27,34]){box(i*6,h/2,z,5.95,h,6,[0xb08570,0xc59071,0xe1c49d][Math.floor(rand()*3)])
 for(let a=-1;a<=1;a++)for(let y=2;y<h-1;y+=3)box(i*6+a*1.6,y,z-Math.sign(z)*3,1,1.6,.12,0x516875)}}
 function tree(x,z){
 cyl(x,2,z,.42,4,0x66503b)
 for(let a=0;a<15;a++)orb(x+rand()*3-1.5,4+rand()*3,z+rand()*3-1.5,3,3.2,3,[0x50733b,0x708e36,0x85a947,0x416635][a%4])
 box(x,.3,z,3,.6,2.2,0x888581);box(x,.63,z,2.85,.13,2,0x484334);solid(x,z,3,2.2)}
 for(let s of [-1,1]){for(let i=0;i<7;i++)tree(s*(14+rand()*3),-13+i*5)
-tree(s*10,7);tree(s*7,21)
+tree(s*10,7);tree(s*7,30)
 for(let i=0;i<4;i++){let x=s*(2.9+i*1.82);cyl(x,.49,8.65,.19,.98,dark);cyl(x,.88,8.65,.195,.084,orange);cyl(x,.99,8.65,.19,.025,metal);solid(x,8.65,.22,.22,1)}}
 for(let i=0;i<20;i++)for(let a=0;a<5;a++)orb((i%10-5)*10+rand()*6,9+(i%3)*4+rand(),i<10?-38:40,8,2.6,5,lit)
 // Shell and entrance
@@ -233,6 +234,7 @@ const tills=[-3,0,3].map((x,i)=>{
 sign('Exit  ↑',0,2.76,-.24,2.25,.48,'#187053','white',Math.PI)
 sign('Self checkout',0,2.94,-17.15,5.2,.76,'#e96100')
 for(let x of [-2,2])cyl(x,4,-17.18,.022,1.45,dark)
+parking({box,orb,cyl,solid,sign,contact,light})
 for(let {g,m,a} of groups.values()){
 let mesh=new T.InstancedMesh(g,m,a.length);a.forEach((o,i)=>{mesh.setMatrixAt(i,o.matrix);if(o.color)mesh.setColorAt(i,o.color);o.mesh=mesh;o.i=i})
 mesh.receiveShadow=true;mesh.castShadow=!m.transparent&&!m.isMeshBasicMaterial;scene.add(mesh)}
@@ -267,13 +269,16 @@ $('route').onclick=()=>{
  auto=!auto;keys={};target=null;$('receipt').hidden=true;revision++
  $('route').textContent=auto?'Stop walking':'Walk to exit'
  }else{
+ journey.action();revision++
+ }
+}
+const journey=trip(scene,cam,rig,()=>carried,ok,()=>{
  removeBags(carried);bag.forEach(o=>show(o,true));bag=[];update()
  document.body.classList.remove('paid');$('journey').hidden=true;$('receipt').hidden=true
  $('route').textContent='Walk to exit';outside=false;auto=false;keys={};target=null
- $('toast').hidden=true;yaw=0;pitch=.02;revision++
- }
-}
-function stopAuto(){if(auto){auto=false;$('route').textContent='Walk to exit';revision++}}
+ $('toast').hidden=true;yaw=.14;pitch=.064;revision++
+})
+function stopAuto(){journey.cancel();if(auto){auto=false;$('route').textContent='Walk to exit';revision++}}
 function onFoot(distance){
  if(distance>.00001){
   walkPhase+=distance*3.45;steps+=distance
@@ -284,7 +289,7 @@ function onFoot(distance){
  if(!carried.length)return
  if(!outside&&p.z>1.25){
  outside=true;auto=false;target=null;keys={};$('route').textContent='Shop again'
- note('Shopping complete · '+bag.length+(bag.length===1?' item':' items')+' · '+$('sum').textContent);foley('liftBag')
+ note('Your blue SUV is in bay 04');foley('liftBag')
  }
 }
 const register=checkout(rig,cam,()=>bag,(paid,bags)=>{
@@ -311,9 +316,10 @@ function take(o){
 }
 function pick(x=0,y=0){ray.setFromCamera({x,y},cam);return ray.intersectObjects(targets,false).map(h=>h.object.userData.item).find(o=>!o.taken&&(o.side?(p.x-o.pos.x)*o.side<0:(p.z-o.pos.z)*o.s>0))}
 $('hint').onclick=()=>near()?enter():take(focus)
-window.onkeydown=e=>{if(rig.busy||e.repeat)return;let k=e.code;if(register.active){if(k==='KeyE'||k==='Enter'||k==='Space'){e.preventDefault();register.step()}if(k==='Escape')register.leave();return}
+window.onkeydown=e=>{if(rig.busy||e.repeat)return;let k=e.code;if(journey.active){if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Enter'].includes(k))e.preventDefault();if(k==='KeyB')toggleBill();else journey.key(k,true);return}if(register.active){if(k==='KeyE'||k==='Enter'||k==='Space'){e.preventDefault();register.step()}if(k==='Escape')register.leave();return}
 if(carried.length){
  if(k==='KeyB'||k==='Escape'&&!$('receipt').hidden)return toggleBill()
+ if(k==='KeyE'&&outside){keys={};drag=null;target=null;journey.action();revision++;return}
  if(k==='KeyR'||k==='KeyE')return
  stopAuto()
 }
@@ -322,10 +328,10 @@ if(!$('panel').hidden)return
 keys[k]=true;target=null
 if(k==='KeyE')near()?enter():focus?take(focus):note('Aim at a nearby item')
 if(k==='KeyR'){p.set(2.2,1.61,15);yaw=.14;pitch=.064}}
-window.onkeyup=e=>keys[e.code]=false
-window.onblur=()=>{keys={};drag=null;joy=[0,0]}
+window.onkeyup=e=>{keys[e.code]=false;journey.key(e.code,false)}
+window.onblur=()=>{journey.blur();keys={};drag=null;joy=[0,0]}
 const el=r.domElement
-el.onpointerdown=e=>{if(register.active){register.click(e);return}stopAuto();if(carried.length&&!$('receipt').hidden){toggleBill();return}if(rig.busy)return;if(!$('panel').hidden)return toggle();el.setPointerCapture(e.pointerId);drag={id:e.pointerId,x:e.clientX,y:e.clientY,yaw,pitch};target=null}
+el.onpointerdown=e=>{if(journey.active){if(!$('receipt').hidden)toggleBill();return}if(register.active){register.click(e);return}stopAuto();if(carried.length&&!$('receipt').hidden){toggleBill();return}if(rig.busy)return;if(!$('panel').hidden)return toggle();el.setPointerCapture(e.pointerId);drag={id:e.pointerId,x:e.clientX,y:e.clientY,yaw,pitch};target=null}
 el.onpointermove=e=>{if(drag?.id!==e.pointerId)return;let dx=e.clientX-drag.x,dy=e.clientY-drag.y
 yaw=drag.yaw-dx*.004;pitch=T.MathUtils.clamp(drag.pitch-dy*.004,-1.32,1.26);if(Math.hypot(dx,dy)>5)drag.moved=true}
 el.onpointerup=e=>{if(drag?.id!==e.pointerId)return;let click=!drag.moved;drag=null;if(!click)return
@@ -346,6 +352,7 @@ stick.onlostpointercapture=()=>{joy=[0,0];$('knob').style.transform=''}
 function ok(x,z){return Math.abs(x)<(z<.42?11.45:13.6)&&z<19.6&&z> -18.5&&!walls.some(b=>Math.abs(x-b.x)<b.w/2+.29&&Math.abs(z-b.z)<b.d/2+.29)}
 function tick(now){
 let dt=Math.min(.05,(now-last)/1000);last=now
+if(journey.active){if(journey.frame(dt))r.render(scene,cam);requestAnimationFrame(tick);return}
 if(register.active){if(register.frame(dt)){r.render(scene,cam);register.overlay()}requestAnimationFrame(tick);return}
 if(rig.busy){revision++}else if($('panel').hidden){
 let a=(keys.KeyD?1:0)-(keys.KeyA?1:0)+joy[0],b=(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0)-joy[1]
@@ -369,6 +376,13 @@ if(auto){
  yaw+=Math.atan2(Math.sin(angle-yaw),Math.cos(angle-yaw))*Math.min(1,dt*4.8)
  pitch=T.MathUtils.damp(pitch,-.06,5,dt)
 }
+if(journey.walking){
+ target=null;[dx,dz]=journey.walk(p)
+ let angle=journey.walking?Math.atan2(-dx,-dz):Math.PI
+ yaw+=Math.atan2(Math.sin(angle-yaw),Math.cos(angle-yaw))*Math.min(1,dt*6)
+ pitch=T.MathUtils.damp(pitch,-.18,5,dt)
+ if(!journey.walking){yaw=Math.PI;pitch=-.21}
+}
 let step=dt*(keys.ShiftLeft?5:3.15)/Math.max(target ? .16 : 1,Math.hypot(dx,dz))
 if(ok(p.x+dx*step,p.z))p.x+=dx*step
 if(ok(p.x,p.z+dz*step))p.z+=dz*step
@@ -385,6 +399,7 @@ if(guide&&bag.length){let ang=Math.atan2(-p.x,p.z+15.54)+yaw;$('place').textCont
 if(carried.length){
  $('place').textContent=outside?'Outside · '+carried.length+(carried.length===1?' bag':' bags'):'Exit · '+Math.ceil(Math.hypot(p.x,p.z-1.25))+' m'
 }
+if(outside)journey.hud()
 focus=!carried.length&&p.z< -1?pick():null;if(focus&&p.distanceTo(focus.pos)>2.15)focus=null
 $('hint').hidden=!focus
 if(near()){$('hint').hidden=false;$('hint').innerHTML='Self checkout <b>Start [E]</b>'}

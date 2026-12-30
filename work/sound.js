@@ -4,6 +4,7 @@ export function unlock(){
  if(!window.AudioContext)return
  if(!ctx){
   ctx=new AudioContext();out=ctx.createGain();out.gain.value=enabled?.69:0;out.connect(ctx.destination)
+  vehicles=ctx.decodeAudioData(carSounds.slice().buffer).catch(()=>null)
   bagBuffer=ctx.decodeAudioData(bagClips.slice().buffer).catch(()=>null)
   speech=ctx.decodeAudioData(prompts.slice().buffer).catch(()=>null)
  }
@@ -58,4 +59,30 @@ export async function foley(id){
  src.buffer=b;let at=ctx.currentTime
  g.gain.setValueAtTime(0,at);g.gain.linearRampToValueAtTime(vol,at+.012);g.gain.setValueAtTime(vol,at+len-.052);g.gain.linearRampToValueAtTime(0,at+len)
  src.connect(g).connect(out);src.start(at,from,len)
+}
+import carSounds from './motor.mp3'
+let vehicles
+const effects={unlock:[0,.62,.83],open:[2.44,1.93,1.65],close:[4.63,1.3,.88],handle:[6.45,.95,.93],shut:[8.27,.99,1.25],start:[9.75,2.84,1.32],road:[12.6,7,1.53]}
+export async function motor(id){
+ if(!ctx||!enabled)return
+ if(id==='unlock'){tone(1710,.085,.047);tone(1710,.081,.05,.139)}
+ if(id==='open')friction(1.18,.023,1610,.08)
+ if(id==='start'){tone(64,.64,.048,.13,143,'triangle');friction(.59,.086,353,.17)}
+ if(id==='road'){friction(6.8,.08,324);friction(6.7,.022,1400)}
+ let b=await vehicles;if(!enabled||!b)return
+ let [from,len,vol]=effects[id],src=ctx.createBufferSource(),g=ctx.createGain(),now=ctx.currentTime
+ src.buffer=b;g.gain.setValueAtTime(0,now);g.gain.linearRampToValueAtTime(vol,now+.012);g.gain.setValueAtTime(vol,now+len-.24);g.gain.linearRampToValueAtTime(0,now+len)
+ src.connect(g).connect(out);src.start(now,from,len)
+}
+let engine
+export function rpm(v){
+ if(!ctx)return
+ if(v<0){if(engine){engine.g.gain.setTargetAtTime(0,ctx.currentTime,.09);for(let o of engine.parts)o.stop(ctx.currentTime+.44);engine=null}return}
+ if(!engine){
+ let g=ctx.createGain();g.gain.value=0;g.connect(out)
+ let parts=[1,2,3,4.02].map((m,i)=>{let o=ctx.createOscillator(),a=ctx.createGain();a.gain.value=[.53,.32,.15,.055][i];o.type=i?'sine':'triangle';o.connect(a).connect(g);o.start(ctx.currentTime);return o})
+ engine={parts,g}
+ }
+ engine.g.gain.setTargetAtTime(.072+.011*v,ctx.currentTime,.12)
+ engine.parts.forEach((o,i)=>o.frequency.setTargetAtTime((44+8*v-(v>5?15:0))*[1,2,3,4.02][i],ctx.currentTime,.13))
 }

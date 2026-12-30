@@ -3,7 +3,7 @@ Open Sainsburys.html in a browser with WebGL 2. No server or network connection 
 WASD to walk, Shift to move faster, drag to look, E or click to pick up, B to inspect the basket, R to return to the entrance. Touch devices can use the virtual stick and tap a product.
 During the 2.46 second pickup the view stays fixed until your hand releases the item.
 The 3D basket displays the latest six products. Its list tracks every purchase.
-Use the minus button to return an item to the shelf. Checkout is simulated. Shop again resets the shelves.
+Use the minus button to return an item to the shelf. Checkout is simulated. Shop again resets the shelves after driving away.
 
 To rebuild, run npm ci and node build.cjs inside work. The HTML is written to ../outputs.
 Three.js (MIT). Hand mesh adapted from the WebXR Input Profiles generic-hand right.glb, MIT, copyright 2019 Amazon. See HandLicense.
@@ -22,6 +22,12 @@ Use Sound on/off to mute the prompts and effects. Original English voice prompts
 The 3D bagging tray displays up to 12 recent items. The running total and digital receipt include every scanned product.
 
 Packing and departure
-Use New bag to split purchases or fill each bag with six items. B opens the receipt while carrying bags. Walk to exit follows the centre aisle automatically. Manual walking cancels it. Shop again restocks products after leaving.
+Use New bag to split purchases or fill each bag with six items. B opens the receipt while carrying bags. Walk to exit follows the centre aisle automatically. Manual walking cancels it. Find your vehicle in bay 04 after leaving.
 The hand view shows a maximum of four shopping bags. All purchases remain recorded on the receipt.
 Original bag, receipt, footstep and door effects generated with Sound and layered with Web Audio.
+
+Car park
+Walk to the rear of the blue SUV or select Walk to car. Use E or the orange action button at each stage. Open the boot, load one bag at a time, close the boot, get in, start the engine and drive away.
+The guided drive supports steering with A and D and braking with S or Space. Press E to pause and resume. Touch controls are also available.
+Nine bags fit in the visible cargo area. Additional bags are tracked and reuse the display slots.
+Vehicle sounds generated with Sound and mixed with procedural engine audio in Web Audio.

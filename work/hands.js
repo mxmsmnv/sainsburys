@@ -13,6 +13,7 @@ const skin=new T.MeshStandardMaterial({color:0xd69672,roughness:.68}),cloth=new 
 function add(parent,g,m,x=0,y=0,z=0){let o=new T.Mesh(g,m);o.position.set(x,y,z);parent.add(o);return o}
 export function rounded(parent,x,y,z,w,h,d,m,r=.004){return add(parent,new RoundedBoxGeometry(w,h,d,2,r),m,x,y,z)}
 function rod(parent,a,b,r,m,r2=r){let o=add(parent,new T.CylinderGeometry(r2,r,a.distanceTo(b),24),m);o.position.lerpVectors(a,b,.5);o.quaternion.setFromUnitVectors(V(0,1,0),b.clone().sub(a).normalize());return o}
+let armsReach=false
 function hand(parent,left){
 let wrist=new T.Group(),model=new T.Group();parent.add(wrist);wrist.add(model)
 let mesh=new T.SkinnedMesh(geo,skin),bones=bind.map(()=>new T.Bone())
@@ -30,7 +31,7 @@ for(let j=0;j<4;j++)rod(arm,V(0,.041+j*.009,0),V(0,.044+j*.009,0),.0426+.00045*j
 for(let j=0;j<4;j++)rod(arm,V(0,.08+j*.028,0),V(0,.095+j*.028,0),.059+.002*j,cloth,.055+.002*j)
 return (pos,elbow,grip,scale,roll=0)=>{
 wrist.position.copy(pos);wrist.scale.setScalar(scale);wrist.rotation.set(0,left?-.15:.20,roll)
-arm.position.copy(pos);arm.quaternion.setFromUnitVectors(V(0,1,0),elbow.clone().sub(pos).normalize());arm.scale.setScalar(scale)
+arm.position.copy(pos);arm.quaternion.setFromUnitVectors(V(0,1,0),elbow.clone().sub(pos).normalize());arm.scale.setScalar(scale);if(armsReach)arm.scale.y=Math.max(scale,pos.distanceTo(elbow)*1.29)
 for(let j of [6,11,16,21])for(let n=0;n<3;n++){let b=bones[j+n];b.quaternion.copy(b.rest);b.rotateX(-(.08+grip*(left?[1.05,1.28,.68]:[.38,.81,.46])[n]+(j-6)*.005))}
 for(let j=1;j<=3;j++){let b=bones[j];b.quaternion.copy(b.rest);b.rotateX(-grip*(j===1?.23:.35));if(j===1)b.rotateY(-.34+grip*.26)}
 }}
@@ -110,4 +111,4 @@ if(t>=2.46){bin.add(obj);stored.set(o,obj);active=null;complete(o);sync(items)}
 }else right(V(.34,-.48,-.33),V(.53,-.6,0),.4,1)
 r.autoClear=false;r.clearDepth();r.render(scene,view);r.autoClear=true
 }
-return {draw,start,sync,gripRight,carry(bags,phase,lift){view.aspect=cam.aspect;view.fov=cam.fov;view.updateProjectionMatrix();carryPose({bin,right,left,gripRight},bags,cam,phase,lift);r.autoClear=false;r.clearDepth();r.render(scene,view);r.autoClear=true},arms,bin,left,right,stored,detach(){scene.add(arms)},get busy(){return !!active}}}
+return {draw,start,sync,stretch(v){armsReach=v},gripRight,carry(bags,phase,lift){view.aspect=cam.aspect;view.fov=cam.fov;view.updateProjectionMatrix();carryPose({bin,right,left,gripRight},bags,cam,phase,lift);r.autoClear=false;r.clearDepth();r.render(scene,view);r.autoClear=true},arms,bin,left,right,stored,detach(){scene.add(arms)},get busy(){return !!active}}}
