@@ -1,0 +1,27 @@
+Sainsbury’s | Interactive Three.js shop
+Open Sainsburys.html in a browser with WebGL 2. No server or network connection is required.
+WASD to walk, Shift to move faster, drag to look, E or click to pick up, B to inspect the basket, R to return to the entrance. Touch devices can use the virtual stick and tap a product.
+During the 2.46 second pickup the view stays fixed until your hand releases the item.
+The 3D basket displays the latest six products. Its list tracks every purchase.
+Use the minus button to return an item to the shelf. Checkout is simulated. Shop again resets the shelves.
+
+To rebuild, run npm ci and node build.cjs inside work. The HTML is written to ../outputs.
+Three.js (MIT). Hand mesh adapted from the WebXR Input Profiles generic-hand right.glb, MIT, copyright 2019 Amazon. See HandLicense.
+https://github.com/immersive-web/webxr-input-profiles/tree/main/packages/assets/profiles/generic-hand
+The fictional layout, illustrations and sample prices are for this interactive demonstration only.
+Visual references
+https://www.youtube.com/watch?v=7-gR8LvsU3w
+https://www.thegrocer.co.uk/the-grocer-33/sainsburys-staff-impress-this-week-in-peaceful-and-calm-store/656341.article
+https://corporate.sainsburys.co.uk/news/press-releases/new-fresh-taste-for-sainsbury-s-hempstead-valley-store/
+
+Self checkout
+Use Find self checkout in the basket to display a direction and distance. Follow the central aisle to one of the three card-only kiosks at the back.
+Press E to set down the basket. Click products in the basket in any order, or press E once per product. The hand takes the item across the scanner and places it on the right. After scanning everything, choose Pay by card, then click the reader or press E to tap a virtual card. Open a bag, pack each item, take the printed receipt, then lift the bags. Walk down the aisle and through the exit.
+Leave or Esc before payment restores the unscanned basket. Payments are simulated. No personal information is required.
+Use Sound on/off to mute the prompts and effects. Original English voice prompts generated with Sound. Effects synthesised with Web Audio.
+The 3D bagging tray displays up to 12 recent items. The running total and digital receipt include every scanned product.
+
+Packing and departure
+Use New bag to split purchases or fill each bag with six items. B opens the receipt while carrying bags. Walk to exit follows the centre aisle automatically. Manual walking cancels it. Shop again restocks products after leaving.
+The hand view shows a maximum of four shopping bags. All purchases remain recorded on the receipt.
+Original bag, receipt, footstep and door effects generated with Sound and layered with Web Audio.

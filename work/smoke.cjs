@@ -1,0 +1,56 @@
+const {chromium}=require('playwright-core')
+const assert=require('node:assert/strict')
+const {pathToFileURL}=require('node:url')
+const {resolve}=require('node:path')
+async function test(){
+ const browser=await chromium.launch({
+  ...(process.env.CHROME_PATH?{executablePath:process.env.CHROME_PATH}:{channel:'chrome'}),
+  headless:true,args:['--enable-unsafe-swiftshader']
+ })
+ try{
+ const page=await browser.newPage({viewport:{width:1024,height:640}})
+ const errors=[]
+ page.on('pageerror',e=>errors.push(e.message))
+ await page.addInitScript(()=>{
+  let cb,time=0
+  window.requestAnimationFrame=f=>cb=f
+  window.advance=n=>{while(n--)cb(time+=50)}
+ })
+ await page.goto(pathToFileURL(resolve(__dirname,'../outputs/Sainsburys.html')).href)
+ const go=async(n,k)=>{
+  if(k)await page.keyboard.down(k)
+  await page.evaluate(n=>window.advance(n),n)
+  if(k)await page.keyboard.up(k)
+ }
+ async function pan(dx,dy){
+  await page.mouse.move(512,320);await page.mouse.down()
+  await page.mouse.move(512+dx,320+dy);await page.mouse.up();await go(1)
+ }
+ const action=async n=>{await page.keyboard.press('e');await go(n)}
+ const click=id=>page.locator(id).click({force:true,timeout:3000})
+ const check=async(id,pattern)=>assert.match(await page.locator(id).innerText(),pattern)
+ // Enter and collect two distinct cartons.
+ await go(1);await go(107,'w');await go(18,'d');await go(6,'w')
+ await pan(-35,75);await action(53);await pan(154,0)
+ await page.mouse.click(570,327);await go(52);await pan(-84,-60)
+ await check('#sum',/£3\.40/)
+ await go(16,'a');await go(78,'w')
+ await action(23);await action(64);await action(64)
+ await check('#step',/Pay £3\.40/)
+ await action(38);await action(85)
+ await check('#step',/Open bag/)
+ await action(38);await action(52)
+ await click('#more');await go(38);await action(52)
+ await check('#step',/Take receipt/)
+ await action(62);await check('#receipt',/Paid by card · £3\.40/)
+ await action(44);await click('#route');await go(124)
+ await check('#place',/Outside · 2 bags/)
+ await page.keyboard.press('b');await go(1)
+ assert(await page.locator('#receipt').isVisible())
+ await page.keyboard.press('b');await click('#route');await go(3)
+ await check('#sum',/£0\.00/)
+ assert.deepEqual(errors,[])
+ console.log('Passed shopping, payment, packing, receipt, exit and restart')
+ }finally{await browser.close()}
+}
+test().catch(error=>{console.error(error);process.exitCode=1})
