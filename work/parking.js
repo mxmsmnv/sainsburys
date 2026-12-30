@@ -1,3 +1,4 @@
+import {beams} from './seasons.js'
 import {streetName} from './blocks.js'
 import {neighbourhood} from "./neighbourhood.js"
 import {neighbours} from './motors.js'
@@ -104,7 +105,7 @@ export function trip(scene,cam,rig,getBags,ok,nav,goal,reset){
   pad.firstChild.style.transform='translate('+x*k+'px,'+(-y*k)+'px)'
  }
  function resetWheels(){
-  release();backView=pullback=0;wheel.rotation.z=0
+  beams.value.set(0,0,0,0);release();backView=pullback=0;wheel.rotation.z=0
   for(const hub of wheels)hub.rotation.set(0,0,0,'YXZ')
  }
  let inside=false,lookX=0,lookY=0
@@ -316,6 +317,7 @@ export function trip(scene,cam,rig,getBags,ok,nav,goal,reset){
   hub.rotation.x-=speed*dt/.36
  }
  }
+ beams.value.set(root.position.x,root.position.z,-Math.sin(root.rotation.y),-Math.cos(root.rotation.y))
  const mph=Math.round(Math.abs(speed)*2.237)
  if(mph!==prev){prev=mph;model.speed((speed<0?'R':'D')+'    '+mph+' mph')}
  const distance=Math.hypot(root.position.x-home[0],root.position.z-home[1])

@@ -37,7 +37,7 @@ export function controlGuide(){
  const groups=[
  ['move','On foot',[
  ['Move','WASD','Left stick'],['Walk to a spot','Click floor','Tap floor'],['Look around','Drag','Swipe'],
- ['Run','Shift + move','Push stick fully'],['Switch view','V / Wheel','Camera'],
+ ['Run','Shift + move','Push stick fully'],['Switch view','V / Wheel','Camera'],['Time & season','T','Sun / moon'],
  ['Orbit in third person','Right drag',null],['Zoom','Shift + wheel',null],['Return to entrance before paying','R',null]]],
  ['shop','Shopping',[
  ['Basket or trolley','1 / 2','Tap choice'],['Open store map','M','Tap map'],['Take an item','E','Tap item'],['Read shelf price','L','Tap label'],

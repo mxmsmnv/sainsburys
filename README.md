@@ -74,6 +74,12 @@ Choose at the entrance or when picking your first item. Use the entrance control
 
 The interface follows the [Luna guidelines](https://dev.luna.js-devops.co.uk/guidelines) for Sainsbury’s orange, grey surfaces, rectangular buttons, type hierarchy and focus states. The local theme prefers installed Mary Ann fonts ([Luna CSS](https://dev.luna.js-devops.co.uk/4.main.fd1fb97911edf2ed40fa.css), Regular 400, Medium 500, ExtraBold 700) and falls back to [Nunito](https://github.com/google/fonts/tree/main/ofl/nunito) under the SIL Open Font License. The wordmark reuses the storefront vector. Controls use [Remix Icon](https://remixicon.com/) 4.9.1 by Remix Design under the Remix Icon License v1.0, with custom boot and pedal symbols. The game embeds the font, icon artwork and license notices so it works offline. Hover over an action to see its label.
 
+## Time and seasons
+
+Press **T** or use the sun or moon button to open [Time & season](outputs/ClockPanel.jpg). Select a season, choose dawn, noon, dusk or night, or drag the clock slider. The game starts at summer noon and remembers the last selection in this browser when storage is available.
+
+**Auto cycle** advances one in-game minute per second of play and changes the season at midnight. Choose a preset or drag the slider to pause the cycle. Day length varies by season. Watch the trees at [autumn dusk](outputs/AutumnDusk.jpg) or try the [winter night drive](outputs/WinterDrive.jpg). These are simulated conditions. Run `node seasontest.cjs` in `work` to test the controls and midnight rollover.
+
 ## BMW X5 · Bay 04
 
 ![Black X5 and neighbouring cars](outputs/X5.jpg)

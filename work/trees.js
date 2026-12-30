@@ -1,4 +1,5 @@
 import * as T from 'three'
+import {climate} from './seasons.js'
 import packed from './trees.gz'
 
 // Read the six compact mesh buffers baked by TreeGen. Keep alpha-cutout foliage
@@ -30,6 +31,14 @@ export async function woodland(){
  if(leaf){
  mat.color.setRGB(1.38,1.26,1.09)
  mat.onBeforeCompile=shader=>{
+ shader.uniforms.climate=climate
+ shader.fragmentShader='uniform vec4 climate;\n'+shader.fragmentShader.replace('#include <color_fragment>',`
+  #include <color_fragment>
+  float leaf=dot(diffuseColor.rgb,vec3(.26,.65,.09));
+  if(climate.w<.5)diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.97,1.71,.38)*leaf,.64);
+  if(climate.w>1.5)diffuseColor.rgb=mix(vec3(2.56,.39,.044),vec3(2.9,1.45,.095),smoothstep(.027,.26,leaf))*leaf;
+  if(climate.w>2.5)diffuseColor.rgb=mix(vec3(.025,.042,.061),vec3(.83,.91,.97),smoothstep(.005,.19,leaf));
+ `)
  shader.uniforms.windTime=clock
  shader.vertexShader='uniform float windTime;\n'+shader.vertexShader.replace('#include <begin_vertex>',`
  #include <begin_vertex>

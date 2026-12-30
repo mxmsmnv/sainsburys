@@ -103,7 +103,7 @@ body #hud #aboutLink:not([hidden]){border-radius:11px;min-width:40px!important;m
 #hud #bag:not([hidden]){height:52px;gap:9px}
 #hud #bag #count{border-radius:10px;background:#ff8121;color:#1a1512;min-width:30px;line-height:30px}
 #tools{display:flex;position:absolute;top:24px;right:190px;padding:3px;gap:2px;z-index:2}
-#tools :is(#switchView,#audio,#helpButton):not([hidden]){position:static;display:grid;place-items:center;min-width:44px!important;min-height:44px!important;height:44px;width:44px;padding:0;border-radius:12px;color:white;background:none;box-shadow:none;--gap:0;--size:22px}
+#tools :is(#switchView,#audio,#helpButton,#timeButton):not([hidden]){position:static;display:grid;place-items:center;min-width:44px!important;min-height:44px!important;height:44px;width:44px;padding:0;border-radius:12px;color:white;background:none;box-shadow:none;--gap:0;--size:22px}
 #tools #switchView[aria-pressed=true]:not([hidden]){color:var(--accent)}
 #tools button:hover:not([hidden]),#shortcuts button:hover,#hud #bag:not([hidden]):hover{background:#344353}
 body:is(.checkout,.atcar) #tools{right:22px}
@@ -257,3 +257,28 @@ body:has(#service[open])>:not(canvas,#service){display:none!important}
 #priceCheck button{background:#ffffff15;border-radius:11px;width:44px;height:44px;--gap:0}
 #priceCheck canvas{width:100%;height:auto;border-radius:4px}
 #priceCheck small{display:block;margin-top:12px;color:#f3f0eb}
+#tools #timeButton:not([hidden]){display:flex;width:auto;padding:0 9px;font:800 14px Nunito,Arial;color:#ffbb60;font-variant-numeric:tabular-nums;--gap:6px;--size:20px}
+body:is(.checkout,.taking) #tools #timeButton:not([hidden]){display:none}
+#timePanel{position:fixed;inset:84px 22px auto auto;margin:0;box-sizing:border-box;width:min(358px,96vw);max-height:calc(100dvh - 96px);padding:0;border:var(--rim);background:#141d27f7;color:white;border-radius:20px;box-shadow:0 18px 58px #07101b55}
+#timePanel::backdrop{background:#12172212}
+#timePanel section{padding:18px}
+#timePanel header,#timePanel label{display:flex;align-items:center;gap:8px}
+#timePanel h2{font-size:21px;margin:0 auto 0 0}
+#timePanel button{border-radius:11px;color:white;background:#2a3542;box-shadow:none;padding:0;font-weight:800}
+#timePanel button:hover{background:#405064}
+#timePanel #timeClose{width:38px;height:38px;--gap:0;--size:22px}
+.seasonGrid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:16px 0}
+#timePanel .seasonGrid button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;--size:23px;--gap:0;font-size:13px;height:70px}
+#timePanel button[aria-pressed=true],#timePanel #timeDone{color:#151c24;background:#ff9137}
+#currentHour{display:block;font:800 34px Nunito,Arial;font-variant-numeric:tabular-nums;text-align:center}
+#timePanel input{accent-color:#ff892d;cursor:pointer;margin:0}
+#hourSlider{width:100%;height:26px}
+#timePanel label{font-weight:800;cursor:pointer}
+#cycleTime{width:20px;height:20px}
+#timePanel p{color:#c3ced9;font-size:13px;margin:6px 0 16px}
+#timePanel #timeDone{width:100%;height:44px;font-size:16px}
+@media(max-width:940px),(pointer:coarse){
+ #tools #timeButton:not([hidden]){width:44px;font-size:0;--gap:0}
+ #timePanel{inset:auto 2vw 2vw auto;max-height:94dvh}
+}
+@media(max-width:370px){body #task{max-width:39vw}}

@@ -1,6 +1,8 @@
 uniform sampler2D frame,depthMap;
 uniform vec2 screen;
-uniform mat4 invP;
+uniform mat4 invP,invView;
+uniform vec4 climate,beams;
+uniform vec3 skyLight;
 vec3 viewAt(vec2 st){
  vec4 p=invP*vec4(st*2.-1.,texture2D(depthMap,st).r*2.-1.,1.);
  return p.xyz/p.w;
@@ -22,6 +24,36 @@ void main(){
   }
  }
  vec3 c=texture2D(frame,st).rgb*exp(-.178*occlusion);
+ // Preserve the lit interior while adapting outdoor surfaces to the sky.
+ if(p.z> -109.8){
+  vec3 w=(invView*vec4(p,1.)).xyz;
+  bool store=abs(w.x)<12.15&&w.z<.18&&w.z> -24.4&&w.y<5.6;
+  float night=1.-climate.x;
+  if(store){
+   c*=1.+night*.27;
+  }else{
+   float ground=1.-smoothstep(.18,.34,w.y);
+   float pavement=max(1.-smoothstep(8.8,9.55,w.z),smoothstep(.02,.08,w.y));
+   float level=smoothstep(.88,.99,(mat3(invView)*n).y);
+   float frost=climate.z*ground*level*mix(.145,.78,pavement)*(1.-smoothstep(.12,.155,w.y));
+   c=mix(c,vec3(.71,.8,.92)*(.48+.74*c.g),frost);
+   c*=mix(vec3(1.),mix(vec3(1.09,.94,1.19),vec3(1.26,.75,.53),step(0.,skyLight.x)),climate.y*.69);
+   if(night>.001){
+    float entry=(1.-smoothstep(3.3,9.,w.z))*(1.-smoothstep(7.8,11.,abs(w.x)));
+    float lit=step(.5,w.y)*smoothstep(.56,.99,max(c.r,max(c.g,c.b)));
+    vec2 road=vec2(min(abs(w.x+40.6),abs(w.x-25.7)),mod(w.z+2.,14.)-7.);
+    float pool=exp(-.066*dot(road,road))*smoothstep(18.,26.,w.z);
+    float shops=smoothstep(28.,30.,w.z)*(1.-smoothstep(30.,34.,w.z));
+    float lamp=entry*.78+pool*.69+shops*.37;
+    vec2 rel=w.xz-beams.xy;
+    float f=dot(rel,beams.zw),s=abs(dot(rel,vec2(beams.w,-beams.z)));
+    float headlight=smoothstep(2.3,3.6,f)*(1.-smoothstep(6.,17.,f))*(1.-smoothstep(.45+.094*f,2.5+.29*f,s))*(1.-smoothstep(.35,1.67,w.y));
+    vec3 dark=c*(vec3(.15,.207,.34)+lamp*vec3(1.06,.79,.55)+headlight*vec3(1.4,1.41,1.36));
+    dark+=ground*(lamp*vec3(.11,.067,.027)+headlight*vec3(.13,.14,.152));
+    c=mix(c,mix(dark,c*vec3(1.,.91,.78),lit),night);
+   }
+  }
+ }
  gl_FragColor=vec4(c,1.);
  #include <colorspace_fragment>
 }

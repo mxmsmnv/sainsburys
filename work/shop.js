@@ -1,5 +1,6 @@
 import {walkingSpace} from './collision.js'
 import {neighbours as crowdSystem} from './people.js'
+import {seasons} from './seasons.js'
 import {displays} from './displays.js'
 import {panoramas} from './windows.js'
 import {shelfLabels} from './signage.js'
@@ -374,6 +375,11 @@ $('hint').onclick=()=>atDesk()?speak():near()?enter():take(focus)
 $('aboutLink').onclick=()=>{
  keys={};drag=null;target=null;joy=[0,0];roll();journey.blur();$('about').showModal()
 }
+const timePanel=$('timePanel')
+let previewTime=false
+const advanceTime=seasons(scene,sun,r,()=>{
+ keys={};endDrag();joy=[0,0];roll();journey.blur()
+},()=>{previewTime=true;revision++})
 const guidePanel=controlGuide()
 $('helpButton').onclick=()=>{
  keys={};endDrag();joy=[0,0];roll();journey.blur();guidePanel()
@@ -385,6 +391,10 @@ function readPrice(id){
  labels.inspect(id)
 }
 window.onkeydown=e=>{
+ if(timePanel.open){if(e.code==='KeyT'&&!e.repeat)timePanel.close();return}
+ if(e.code==='KeyT'&&!e.repeat&&!intro.open&&!desk.open&&!register.active&&!rig.busy&&!document.querySelector('dialog[open]')&&$('panel').hidden){
+  $('timeButton').click();return
+ }
  if(labels.dialog.open){
   if(e.code==='KeyL'&&!e.repeat)labels.dialog.close()
   return
@@ -512,12 +522,19 @@ stick.onpointermove=e=>{if(stick.hasPointerCapture(e.pointerId))joystick(e)}
 stick.onlostpointercapture=()=>{joy=[0,0];$('knob').style.transform=''}
 
 function tick(now){
+ if(timePanel.open){
+  last=now
+  if(previewTime){renderShop(scene,journey.active?cam:streetCam||cam);previewTime=false}
+  return requestAnimationFrame(tick)
+ }
  if(labels.dialog.open||$('about').open||$('help').open){last=now;return requestAnimationFrame(tick)}
 // Limit idle pedestrian animation without slowing movement or interaction.
 if(!rig.busy&&!register.active&&!journey.active&&!target&&!journey.walking&&!auto&&!drag&&!Object.values(keys).some(Boolean)&&!joy[0]&&!joy[1]&&now-last<32){
  requestAnimationFrame(tick);return
 }
-let dt=Math.min(.05,(now-last)/1000);last=now;clock.value=now*.001
+const elapsed=Math.min(.5,Math.max(0,(now-last)/1000))
+let dt=Math.min(.05,elapsed);last=now;clock.value=now*.001
+if(!intro.open)advanceTime(elapsed)
 staff(dt,p,desk.open)
 if(desk.open){renderShop(scene,desk.view());return requestAnimationFrame(tick)}
 crowd(dt,p)
