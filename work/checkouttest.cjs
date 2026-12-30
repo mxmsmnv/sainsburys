@@ -51,14 +51,14 @@ async function test(){
  await page.keyboard.press('f');await go(1)
  assert(await page.locator('#roam').isVisible())
  // Enter and collect two distinct cartons.
- await go(1);await go(76,'w')
+ await go(1);await go(133,'w')
  await check('#bigBin',/Take trolley/)
  await page.keyboard.press('1');await go(15)
  await check('#smallBin',/Return basket/)
  await click('#smallBin');await go(1)
  await check('#smallBin',/Take basket/)
  await click(process.env.BASKET?'#smallBin':'#bigBin');await go(15)
- await go(38,'w');await go(18,'d')
+ await go(67,'w');await go(32,'d')
  const shot=async name=>{if(process.env.SHOTS)await page.screenshot({path:name+'.jpg',quality:94})}
  await shot(process.env.BASKET?'HandBasket':'Push')
  await pan(-35,process.env.BASKET?75:-36);await action(32);await shot(process.env.BASKET?'BasketDrop':'CartDrop');await go(21);await pan(218,0)
@@ -69,7 +69,7 @@ async function test(){
  await check('#sum',/£3\.40/)
  await check('#list',/Eager Orange 1L/)
  await check('#list',/Cawston Apple & Elderflower 1L/)
- await go(16,'a');await go(110,'w')
+ await go(28,'a');await go(193,'w')
  const view=async(width,height)=>{await page.setViewportSize({width,height});await page.evaluate(()=>window.dispatchEvent(new Event('resize')));await go(3)}
  await shot('Approach')
  await action(23);await shot('TillGear')

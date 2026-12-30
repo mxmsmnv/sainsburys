@@ -37,10 +37,10 @@ async function test(){
 
 
  async function shot(name){if(process.env.SHOTS)await page.screenshot({path:name+'.jpg',quality:94})}
- await go(1);await go(115,'w')
+ await go(1);await go(201,'w')
  assert(await page.locator('#storeMap').isVisible())
- const desk=async()=>{await click('[data-zone="9"]');await go(105);await check('#hint',/Customer services/)}
- await desk();await go(7,'ArrowLeft');await go(10,'s');await pan(0,-17)
+ const desk=async()=>{await click('[data-zone="9"]');await go(184);await check('#hint',/Customer services/)}
+ await desk();await go(7,'ArrowLeft');await go(18,'s');await pan(0,-17)
  await page.setViewportSize({width:1440,height:680});await page.evaluate(()=>window.dispatchEvent(new Event('resize')));await go(3)
  await shot('WideDesk')
  await page.setViewportSize({width:1024,height:640});await page.evaluate(()=>window.dispatchEvent(new Event('resize')));await go(3)
@@ -49,7 +49,7 @@ async function test(){
  await click('.findItem')
  await page.locator('#service input').fill('Eager')
  await shot('ServiceSearch')
- await click('.showWay');await go(170)
+ await click('.showWay');await go(298)
  await shot('ServiceProduct')
  await check('#hint',/Eager/)
  await action(1);await click('#smallBin');await go(56);await check('#count',/1/)
@@ -60,7 +60,7 @@ async function test(){
  assert(!await page.locator('#service').isVisible())
  await action(10)
  await page.setViewportSize({width:390,height:844});await page.evaluate(()=>window.dispatchEvent(new Event('resize')));await go(4);await shot('MobileService')
- await click('.findTill');await go(225)
+ await click('.findTill');await go(394)
  await check('#hint',/Self checkout/)
  assert.deepEqual(errors,[])
  console.log('Customer service passed')

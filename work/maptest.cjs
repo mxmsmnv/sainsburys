@@ -37,7 +37,7 @@ async function test(){
 
  const marker=()=>page.locator('#shopperDot').getAttribute('transform')
  async function shot(name){if(process.env.SHOTS)await page.screenshot({path:name+'.jpg',quality:94})}
- await go(1);await go(115,'w')
+ await go(1);await go(201,'w')
  assert(await page.locator('#storeMap').isVisible())
  await shot('AisleView')
  await page.mouse.click(512,465);await go(2)
@@ -53,7 +53,7 @@ async function test(){
  await page.mouse.up();await go(8)
  await check('#mapAction',/Breakfast/)
  await shot('Route')
- await go(105)
+ await go(184)
  assert(await page.locator('#hint').isVisible())
  await shot('BreakfastMap')
  await check('#mapAction',/Click to walk/)
@@ -75,7 +75,7 @@ async function test(){
  await action(1);await click('#smallBin');await go(56);await check('#count',/1/);await check('#sum',/£2.95/)
  for(const [n,x,y] of [[7,169,79],[0,73,190],[12,28,63],[3,169,165],[10,178,204],[8,120,36]]){
  await click('[data-zone="'+n+'"]')
- await go(185)
+ await go(324)
  const [,a,b]=(await marker()).match(/translate\(([\d.]+) ([\d.]+)/)
  assert(Math.hypot(a-x,b-y)<3,'Wrong destination '+n)
  await check('#mapAction',/Click to walk/)

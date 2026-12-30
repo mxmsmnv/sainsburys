@@ -50,7 +50,7 @@ const clips={
  open:[.175,1.97,.56], drop:[2.49,.57,.7], tear:[4.29,.56,.6], paper:[6.19,.85,.68],
  liftBag:[.72,.95,.52], brush:[.92,.52,.14], shoe0:[7.98,.31,.32],shoe1:[8.65,.34,.32],shoe2:[9.32,.31,.33],shoe3:[10,.31,.34], latch:[11.51,.54,.24]
 }
-export async function foley(id){
+export async function foley(id,effort=0,outside=false){
  if(!ctx||!enabled)return
  if(id==='door'){friction(1.02,.085,925);friction(.84,.064,2850,.06);tone(215,.82,.013,0,355,'triangle');tone(365,.26,.011,.77,143);id='latch'}
  if(id==='drop')friction(.23,.046,2700,.02)
@@ -58,8 +58,18 @@ export async function foley(id){
  if(!b||!enabled)return
  let [from,len,vol]=clips[id],src=ctx.createBufferSource(),g=ctx.createGain()
  src.buffer=b;let at=ctx.currentTime
+ if(id.startsWith('shoe')){
+  const rate=.96+effort*.18+(Number(id.at(-1))%2)*.036
+  src.playbackRate.value=rate
+  vol*=.82+.42*effort
+  if(outside)vol*=.88
+  const eq=ctx.createBiquadFilter()
+  eq.type='lowpass';eq.frequency.value=outside?2850:7200
+  src.connect(eq).connect(g)
+  len/=rate
+ }else src.connect(g)
  g.gain.setValueAtTime(0,at);g.gain.linearRampToValueAtTime(vol,at+.012);g.gain.setValueAtTime(vol,at+len-.052);g.gain.linearRampToValueAtTime(0,at+len)
- src.connect(g).connect(out);src.start(at,from,len)
+ g.connect(out);src.start(at,from,len*src.playbackRate.value)
 }
 import carSounds from './motor.mp3'
 let vehicles

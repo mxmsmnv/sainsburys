@@ -32,8 +32,8 @@ rod(arm,V(0,.035,0),V(0,.082,0),.042,knit,.044)
 rod(arm,V(0,.079,0),V(0,.81,0),.055,cloth,.087)
 if(!ERIC_PLAYER)for(let j=0;j<4;j++)rod(arm,V(0,.041+j*.009,0),V(0,.044+j*.009,0),.0426+.00045*j,knit)
 for(let j=0;j<4;j++)rod(arm,V(0,.08+j*.028,0),V(0,.095+j*.028,0),.059+.002*j,cloth,.055+.002*j)
-return (pos,elbow,grip,scale,roll=0)=>{
-wrist.position.copy(pos);wrist.scale.setScalar(scale);wrist.rotation.set(0,left?-.15:.20,roll)
+return (pos,elbow,grip,scale,roll=0,turn=0)=>{
+wrist.position.copy(pos);wrist.scale.setScalar(scale);wrist.rotation.set(0,(left?-.15:.20)+turn,roll,"YXZ")
 arm.position.copy(pos);arm.quaternion.setFromUnitVectors(V(0,1,0),elbow.clone().sub(pos).normalize());arm.scale.setScalar(scale);if(armsReach||pos.z<-.76)arm.scale.y=Math.max(scale,pos.distanceTo(elbow)*1.29)
 for(let j of [6,11,16,21])for(let n=0;n<3;n++){let b=bones[j+n];b.quaternion.copy(b.rest);b.rotateX(-(.08+grip*(left?[1.05,1.28,.68]:[.38,.81,.46])[n]+(j-6)*.005))}
 for(let j=1;j<=3;j++){let b=bones[j];b.quaternion.copy(b.rest);b.rotateX(-grip*(j===1?.23:.35));if(j===1)b.rotateY(-.34+grip*.26)}
@@ -108,14 +108,16 @@ items.forEach((o,i)=>{let g=stored.get(o);if(!g)return;if(g.parent!==bin)bin.add
 function start(o){
 let local=cam.worldToLocal(o.pos.clone()),q=cam.quaternion.clone().invert()
 active={o,t:0,obj:replica(o),local,q,hidden:false};scene.add(active.obj);active.obj.visible=false}
-function draw(dt,items,inside,bob,inspect=false){
+function draw(dt,items,inside,motion,inspect=false,phase=0,run=0){
+const bob=motion*.009*Math.sin(phase*2-.82)
+const sway=motion*Math.cos(phase+.36)
 view.aspect=cam.aspect;view.fov=cam.fov;view.updateProjectionMatrix()
 let slim=Math.min(1,cam.aspect*.88),span=Math.tan(view.fov*Math.PI/360)*view.aspect,base=Math.min(.319,span*.39),state=active,t=state?state.t+=dt:0
 let lift=inspect?1:ease((t-.46)/.72)*(1-ease((t-1.88)/.58))
 const pushing=kind==='trolley'
-if(!pushing){
+if(kind&&!pushing){
 bin.visible=inspect||inside||!!state||items.length>0
-bin.position.set(-base+(.08+base*.42)*lift,-.414+.208*lift+bob,-.734-.027*lift)
+bin.position.set(-base+(.08+base*.42)*lift,-.414+.208*lift+bob,-.734-.027*lift-.036*sway)
 bin.rotation.set(.35+.15*lift,-.22+.16*lift,.046-.048*lift)
 if(inspect){bin.position.set(-.145,-.08,-.75);bin.rotation.set(.84,-.04,0)}
 if(slim<1){bin.position.x*=.73;bin.position.y-=.13;bin.position.z-=.14}
@@ -131,7 +133,21 @@ const handle=s=>localPoint(V(.099*s,.046,.495)).add(V(.082*s,.031-.17*approach,.
 const grip=handle(1)
 const held=pushing?handle(-1):localPoint(V(-.17,.119,0)).add(V(-.082,.031,.022))
 const elbow=s=>pushing?cam.worldToLocal(cam.position.clone().add(V(.42*s,-.64,.01).applyQuaternion(bin.quaternion))):V(.67*s,-.63,.05)
-left(held,elbow(-1),1,1,-.09)
+// Mirror the same relaxed hand across the body. Tuck the elbow back on recovery.
+function freeArm(side){
+ const forward=side*sway
+ const reach=.445+.105*forward+.065*run*motion
+ const width=Math.min(.345,span*reach*.78+.065)
+ const height=-reach*span/view.aspect
+ const rise=motion*(.007+.06*run)+forward*(.058+.045*run)
+ const wrist=V(-width+.053*forward,height-.117+.073*motion+rise,-reach)
+ const back=V(-width-.135,-.58,.065+.083*forward)
+ if(side===1){regular.visible=false;mirror.visible=true}
+ const pose=side===1?mirrorHand:left
+ pose(wrist,back,.25+.37*run*motion,.91,-.15+.32*forward,1.45)
+}
+if(kind)left(held,elbow(-1),1,1,-.09)
+else freeArm(-1)
 
 if(state){
 let {o,obj,local,q}=state
@@ -151,7 +167,7 @@ wrist.lerp(home,1-reach);wrist.lerp(home,withdraw);wrist.y+=.145*Math.sin(Math.P
 right(wrist,V(.48,-.56,.04),grip,1.04+.29*(1-pull)*reach,-.13*grip)
 if(t>=2.46){bin.add(obj);stored.set(o,obj);active=null;complete(o);sync(items)}
 }else if(pushing)gripRight(grip,elbow(1))
-else right(V(.34,-.48,-.33),V(.53,-.6,0),.4,1)
+else freeArm(1)
 r.autoClear=false;r.clearDepth();r.render(scene,view);r.autoClear=true
 }
 return {draw,start,sync,equip,get kind(){return kind},get glance(){return active?ease((active.t-.72)/.55)*(1-ease((active.t-1.83)/.61)):0},get arriving(){return arrival>0},stretch(v){armsReach=v},gripRight,carry(bags,phase,lift){view.aspect=cam.aspect;view.fov=cam.fov;view.updateProjectionMatrix();carryPose({bin,right,left,gripRight},bags,cam,phase,lift);r.autoClear=false;r.clearDepth();r.render(scene,view);r.autoClear=true},arms,bin,left,right,stored,detach(){scene.add(arms)},get busy(){return !!active}}}

@@ -108,22 +108,22 @@ export function streetView(scene,walls,asset){
  const hero=adult(scene,asset)
  const crowd=neighbours(scene,asset)
  const camera=new T.PerspectiveCamera(55,1,.045,112)
- let heading=.14,gait=0
+ let heading=.14
  return (dt,p,yaw,pitch,dx,dz,loads,enabled)=>{
  if(dt>0)crowd(dt,p)
  hero.root.visible=!!enabled
  if(!enabled)return null
  const moved=Math.hypot(dx,dz)
- gait=T.MathUtils.damp(gait,clamp(moved/Math.max(dt,.001)/4,0,1),13,dt)
+
  // Turn the shoulders with the pointer, letting the hips follow the stride.
  const delta=a=>Math.atan2(Math.sin(a),Math.cos(a))
  const bearing=moved>.0001?Math.atan2(-dx,-dz):yaw
- const angle=enabled.tracking?yaw+clamp(delta(bearing-yaw),-.4,.4):bearing
+ const angle=enabled.tracking?bearing+clamp(delta(yaw-bearing),-.24,.24):bearing
  heading+=Math.atan2(Math.sin(angle-heading),Math.cos(angle-heading))*(1-Math.exp(-dt*14))
  const pavement=p.z>=28.6&&p.z<42&&p.x> -30&&p.x<15||p.z>52
  hero.root.position.set(p.x,pavement?.104:0,p.z)
  hero.root.rotation.y=enabled.cart??heading
- hero.pose(dt,enabled.phase,gait,loads,enabled.cart!=null?0:clamp(delta(yaw-heading),-.91,.91),pitch,enabled.handle,enabled.small,enabled.contents)
+ hero.pose(dt,enabled.phase,enabled.stride,loads,enabled.cart!=null?0:clamp(delta(yaw-heading),-.91,.91),pitch,enabled.handle,enabled.small,enabled.contents,enabled.effort)
  const indoors=p.z<=2.32
  const a=clamp(.17-pitch,-.15,indoors?.46:.96)
  const viewAngle=yaw+enabled.orbit+(enabled.cart!=null?.63:0)

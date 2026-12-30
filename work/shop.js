@@ -278,7 +278,7 @@ function offer(){
  $('cancelBin').hidden=!waiting
 }
 let guide=false
-let carried=[],outside=false,walkPhase=0,steps=0,lastStep=0,auto=false,doorWasOpen=false
+let carried=[],outside=false,walkPhase=Math.PI*.5,run=0,effort=0,stride=0,lastStep=0,auto=false,doorWasOpen=false
 function toggleBill(){
  $('receipt').hidden=!$('receipt').hidden
  revision++
@@ -305,10 +305,19 @@ function freeDrive(){
 }
 $('roam').onclick=freeDrive
 function stopAuto(){journey.cancel();if(auto){auto=false;$('route').textContent='Walk to exit';revision++}}
-function onFoot(distance){
+function onFoot(distance,dt){
+ const speed=distance/Math.max(.001,dt)
+ stride=T.MathUtils.damp(stride,Math.min(1,speed/1.55),16,dt)
+ if(stride<.001)stride=0
+ if(distance>.00001)effort=T.MathUtils.clamp((speed-1.8)/2.6,0,1)
  if(distance>.00001){
-  walkPhase+=distance*3.45;steps+=distance
-  if(steps>.89){steps-=.89;foley('shoe'+(lastStep++%4));if(carried.length&&lastStep%3===0)foley('brush')}
+  // One half-cycle per footfall, driven by actual ground travel after collisions.
+  const previous=Math.floor(walkPhase/Math.PI)
+  walkPhase+=Math.PI*distance/(.755+.615*effort)
+  if(Math.floor(walkPhase/Math.PI)!==previous){
+   foley('shoe'+(lastStep++%4),effort,p.z>.3)
+   if(carried.length&&lastStep%3===0)foley('brush')
+  }
  }
  const crossing=Math.abs(p.x)<3&&Math.abs(p.z)<3.6
  if(crossing!==doorWasOpen){doorWasOpen=crossing;foley('door')}
@@ -320,7 +329,7 @@ function onFoot(distance){
 }
 const register=checkout(rig,cam,()=>bag,(paid,bags)=>{
  if(paid){
- setEquipment(null);carried=bags;guide=false;outside=false;auto=false;walkPhase=0;yaw=Math.PI;pitch=-.06
+ setEquipment(null);carried=bags;guide=false;outside=false;auto=false;walkPhase=Math.PI*.5;run=effort=stride=0;yaw=Math.PI;pitch=-.06
  document.body.classList.add('paid');$('journey').hidden=false
  note('Receipt collected · Follow the aisle to the exit')
  }else update()
@@ -391,6 +400,7 @@ if(k==='KeyM'){floorMap.toggle();return}
 if(k==='Escape'){floorMap.close();target=null;revision++}
 if(k==='KeyF')return freeDrive()
 if(k==='KeyV')return changeCamera()
+if(k==='ShiftLeft'||k==='ShiftRight'){keys[k]=true;return}
 if(carried.length){
  if(k==='KeyB'||k==='Escape'&&!$('receipt').hidden)return toggleBill()
  if(k==='KeyE'&&outside){keys={};drag=null;target=null;journey.action();revision++;return}
@@ -404,7 +414,7 @@ if(k==='KeyL'&&focus)return readPrice(focus.id)
 if(k==='KeyE')atDesk()?speak():near()?enter():focus?take(focus):note('Aim at a nearby item')
 if(k==='KeyR'){
  p.set(2.2,1.61,15);yaw=.14;pitch=rig.kind==='trolley'?-.38:.064
- orbit=0;zoom=3.46;keys={};endDrag();joy=[0,0];rolling.clear();roll()
+ orbit=0;zoom=3.46;run=effort=stride=0;keys={};endDrag();joy=[0,0];rolling.clear();roll()
  $('toast').hidden=true;floorMap.close();revision++
 }}
 window.onkeyup=e=>{keys[e.code]=false;journey.key(e.code,false)}
@@ -533,7 +543,10 @@ if(journey.walking){
  pitch=T.MathUtils.damp(pitch,-.18,5,dt)
  if(!journey.walking){yaw=Math.PI;pitch=-.21}
 }
-let step=dt*(keys.ShiftLeft||keys.ShiftRight||Math.hypot(...joy)>.97?5:3.15)/Math.max(target ? .16 : 1,Math.hypot(dx,dz))
+const sprint=(keys.ShiftLeft||keys.ShiftRight||Math.hypot(...joy)>.97)&&Math.hypot(dx,dz)>.1&&!auto&&!journey.walking
+run=T.MathUtils.damp(run,sprint?1:0,sprint?7:12,dt)
+const pace=1.8+run*(pushing?1.1:carried.length?1.55:rig.kind?1.95:2.6)
+let step=dt*pace/Math.max(target ? .16 : 1,Math.hypot(dx,dz))
 if(target?.path)step=Math.min(1,step)
  if(target?.path&&ok(p.x+dx*step,p.z+dz*step)){
  p.x+=dx*step;p.z+=dz*step
@@ -543,13 +556,15 @@ if(ok(p.x,p.z+dz*step))p.z+=dz*step
 if(target&&p.x===ox&&p.z===oz&&Math.hypot(dx,dz)>.012){target=null;note('Choose another spot')}
  }
 travel=Math.hypot(p.x-ox,p.z-oz)
-onFoot(travel)
+onFoot(travel,dt)
+if(travel<.0001)run=0
 if(travel>.001&&drag?.orbit===undefined)orbit=T.MathUtils.damp(Math.atan2(Math.sin(orbit),Math.cos(orbit)),0,8,dt)
 $('switchView').setAttribute('aria-pressed',String(!!chase()))
 if(pushing)rolling.move(p,yaw,dt,travel)
 turnFollow=Math.max(0,turnFollow-dt)
-streetCam=street(dt,p,yaw,pitch,p.x-ox,p.z-oz,carried.length,chase()?{zoom,orbit,contents:rig.stored,small:rig.kind==='basket',handle:pushing?rig.bin.localToWorld(new T.Vector3(0,.046,.495)):null,cart:pushing?rolling.heading:null,aspect:cam.aspect,phase:walkPhase,tracking:!!drag?.moved||turnFollow>0}:null)
+streetCam=street(dt,p,yaw,pitch,p.x-ox,p.z-oz,carried.length,chase()?{zoom,orbit,contents:rig.stored,small:rig.kind==='basket',handle:pushing?rig.bin.localToWorld(new T.Vector3(0,.046,.495)):null,cart:pushing?rolling.heading:null,aspect:cam.aspect,phase:walkPhase,stride,effort,tracking:!!drag?.moved||turnFollow>0}:null)
 revision++ // Animated shoppers remain visible in first person.
+p.y=1.61+stride*(.012+.012*run)*Math.sin(2*walkPhase-.82)
 cam.rotation.set(pitch,yaw,0,'YXZ');cam.updateMatrixWorld()
 open=T.MathUtils.damp(open,Math.abs(p.x)<3&&Math.abs(p.z)<3.6?1:0,8,dt)
 if(open<.001)open=0;if(open>.999)open=1
@@ -634,7 +649,7 @@ if(intro.open){
 }
 if(streetCam&&$('panel').hidden)return requestAnimationFrame(tick)
 if(carried.length)rig.carry(carried,walkPhase,!$('receipt').hidden?.6:0)
-else if(rig.kind)rig.draw(dt,bag,true,rig.busy?0:.006*Math.sin(3.2*p.z+3*p.x),!$("panel").hidden)
+else if(rig.kind||stride>.01)rig.draw(dt,bag,true,rig.busy?0:stride,!$("panel").hidden,walkPhase,effort)
 requestAnimationFrame(tick)}
 requestAnimationFrame(tick)
 

@@ -33,15 +33,15 @@ async function test(){
  }
  async function shot(name){if(process.env.SHOTS)await page.screenshot({path:name+'.jpg',quality:94})}
  await go(1);await shot('PlayStreet')
- await page.keyboard.press('v');await go(30,'w');await pan(0,90)
+ await page.keyboard.press('v');await go(53,'w');await pan(0,90)
  await go(70);await shot('Cycling')
- await go(14,'w');await shot('PlayFamily')
- await pan(0,-90);await go(101,'w')
+ await go(25,'w');await shot('PlayFamily')
+ await pan(0,-90);await go(177,'w')
  await go(19,'ArrowRight');await pan(0,94);assert(await page.locator('#storeMap').isVisible())
- await go(6,'w');await shot('MotherAndSon')
+ await go(11,'w');await shot('MotherAndSon')
  await go(72)
- await go(6,'s');await go(36,'ArrowLeft');await shot('FamilyD')
- await go(3,'w');await shot('FatherAndDaughter')
+ await go(11,'s');await go(36,'ArrowLeft');await shot('FamilyD')
+ await go(5,'w');await shot('FatherAndDaughter')
  assert.deepEqual(errors,[])
  console.log('Street and family routes passed')
  }finally{await browser.close()}

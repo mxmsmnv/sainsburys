@@ -91,7 +91,7 @@ Press **H** or **?** to pause and open the [controls guide](outputs/Guide.jpg). 
 | Action | Control |
 | --- | --- |
 | Store map | Press M inside to expand the map. Click a department or drag the destination marker and release to walk there. Press Esc or select Stop to cancel. |
-| Walk and look | Click the floor to walk or use WASD, hold the left mouse button and drag to turn, Shift to hurry |
+| Walk and look | Click the floor to walk or use WASD, hold the left mouse button and drag to turn, hold Shift to run or push the mobile stick fully forward. Baskets, bags and trolleys reduce top speed |
 | Pick up a product | Click a nearby item or aim at it and press E. In third person the ring marks the selected product. Tap the product label to pick it up. |
 | Return to the starting point on foot | R before payment. Keeps your items and realigns the trolley. |
 | Take or return empty equipment at the entrance | Click the basket stack or a trolley, or press 1 for a basket or 2 for a trolley |
