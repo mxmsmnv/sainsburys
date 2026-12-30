@@ -10,6 +10,7 @@ async function test(){
  try{
  const page=await browser.newPage({viewport:{width:1024,height:640}})
  const errors=[]
+ page.on('console',m=>{if(m.type()==='error') errors.push(m.text().slice(0,350))})
  page.on('pageerror',e=>errors.push(e.message))
  await page.addInitScript(()=>{
   let cb,time=0

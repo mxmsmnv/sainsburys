@@ -31,3 +31,13 @@ Walk to the rear of the blue SUV or select Walk to car. Use E or the orange acti
 The guided drive supports steering with A and D and braking with S or Space. Press E to pause and resume. Touch controls are also available.
 Nine bags fit in the visible cargo area. Additional bags are tracked and reuse the display slots.
 Vehicle sounds generated with Sound and mixed with procedural engine audio in Web Audio.
+
+Photographic materials
+The following 1K files are embedded in the offline build under CC0 (https://polyhaven.com/license).
+Terrazzo tiles, colour and roughness — Amal Kumar, https://polyhaven.com/a/terrazzo_tiles
+White plaster 02 — Rob Tuytel, https://polyhaven.com/a/white_plaster_02
+Wood table 001 — Dimitrios Savva and Rico Cilliers, https://polyhaven.com/a/wood_table_001
+Smooth concrete floor — Dimitrios Savva, https://polyhaven.com/a/smooth_concrete_floor
+Clean asphalt — Dimitrios Savva, https://polyhaven.com/a/clean_asphalt
+Urban street 01, London HDR panorama for window reflections — Andreas Mischok, https://polyhaven.com/a/urban_street_01
+The scene uses adjusted colours and scale. These materials are not scans of the specific branch.

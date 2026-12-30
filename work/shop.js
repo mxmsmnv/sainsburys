@@ -8,19 +8,20 @@ import {loadPrints} from './stock.js'
 import {buildHall} from './hall.js'
 import floorShader from './floor.glsl'
 import * as T from 'three'
-loadPrints().then(buildStore)
-function buildStore(images){
+import {surfaces,ambientPass,streetGlass} from './materials.js'
+Promise.all([loadPrints(),surfaces()]).then(buildStore)
+function buildStore([images,finish]){
 const $=s=>document.getElementById(s), scene=new T.Scene(),cam=new T.PerspectiveCamera(60,1,.035,110),r=new T.WebGLRenderer({antialias:true})
 document.body.append(r.domElement)
 r.shadowMap.enabled=true;r.shadowMap.type=T.PCFSoftShadowMap
-scene.background=new T.Color(0x90c9ed);scene.fog=new T.FogExp2(0xfff3df,.012)
-const sky=new T.Mesh(new T.SphereGeometry(83,32,16),new T.ShaderMaterial({side:T.BackSide,vertexShader:'varying vec3 v;void main(){v=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'varying vec3 v;void main(){gl_FragColor=vec4(mix(vec3(.97,.955,.86),vec3(.29,.67,.94),smoothstep(-.08,.55,normalize(v).y)),1.);}'}))
+scene.background=new T.Color(0xa2c6df);scene.fog=new T.FogExp2(0xe1e7e9,.009)
+const sky=new T.Mesh(new T.SphereGeometry(83,32,16),new T.ShaderMaterial({side:T.BackSide,vertexShader:'varying vec3 v;void main(){v=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'varying vec3 v;void main(){gl_FragColor=vec4(mix(vec3(.85,.87,.89),vec3(.155,.402,.756),smoothstep(-.08,.55,normalize(v).y)),1.);}'}))
 scene.add(sky)
-scene.add(new T.HemisphereLight(0xfffaff,0xfff0da,1.53))
-let sun=new T.DirectionalLight(0xffefd2,2.05);sun.position.set(-12,21,14);scene.add(sun);sun.castShadow=true
+scene.add(new T.HemisphereLight(0xfffaff,0xddd8d4,1.38))
+let sun=new T.DirectionalLight(0xfff1dc,2.32);sun.position.set(-12,21,14);scene.add(sun);sun.castShadow=true
 Object.assign(sun.shadow.camera,{left:-23,right:23,top:22,bottom:-23,near:.5,far:60});sun.shadow.mapSize.set(2048,2048);sun.shadow.normalBias=.018;sun.shadow.bias=-.00015
 let fill=new T.DirectionalLight(0xfffaff,.92);fill.position.set(3,8,-4);scene.add(fill)
-const aisleLight=new T.DirectionalLight(0xfffbef,.87)
+const aisleLight=new T.DirectionalLight(0xfffcf7,1.03)
 aisleLight.position.set(-3,6,5);scene.add(aisleLight)
 const cube=new T.BoxGeometry(),ball=new T.IcosahedronGeometry(.5,1),tube=new T.CylinderGeometry(.5,.5,1,12),plane=new T.PlaneGeometry(),groups=new Map(),dummy=new T.Object3D(),mats=new Map(),walls=[],goods=[],doors=[]
 const dark=0x343535,orange=0xf36b06,white=0xfffcf1,metal=0x909698,wood=0xb97a49
@@ -29,8 +30,9 @@ function rand(){seed=(seed*16807)%2147483647;return seed/2147483647}
 function mat(c){if(c.isMaterial)return c;if(!mats.has(c))mats.set(c,new T.MeshLambertMaterial({color:c}));return mats.get(c)}
 const light=c=>new T.MeshBasicMaterial({color:c}),lit=light(0xfffdf0),glass=new T.MeshBasicMaterial({color:0x8dd6f2,transparent:true,opacity:.17,depthWrite:false})
 function form(g,x,y,z,w,h,d,c,ry=0,rz=0,rx=0){
-let m=mat(c),key=g.id+'-'+(c.isMaterial?m.id:'color')+'-'+!!owner
-if(!groups.has(key))groups.set(key,{g,m:c.isMaterial?m:mat(0xffffff),a:[]})
+const surface=!owner&&finish.lookup.get(c)
+let m=mat(c),key=g.id+'-'+(c.isMaterial?m.id:surface?.id||'color')+'-'+!!owner
+if(!groups.has(key))groups.set(key,{g,m:c.isMaterial?m:surface||mat(0xffffff),a:[]})
 dummy.position.set(x,y,z);dummy.scale.set(w,h,d);dummy.rotation.set(rx,ry,rz)
 dummy.updateMatrix()
 let o={matrix:dummy.matrix.clone(),color:c.isMaterial?null:m.color}
@@ -77,11 +79,7 @@ for(let j=-4;j<=4;j++)box(j*2.08,5,.345,.012,2.27,.008,0xcfcac7)
 box(0,6.18,0,24.3,.16,.92,0x292c2c)
 for(let i=0;i<5;i++)sign('Sainsbury’s',.057-.012*i,5.112+.009*i,.38+i*.023,10.7,1.88,null,i===0?'#191818':'#a4430a',0,'bold',.86)
 sign('Sainsbury’s',0,5.16,.51,10.7,1.88,null,'#f35813',0,'bold',.86)
-const reflection=texture(512,512,(p,w,h)=>{
- let grad=p.createLinearGradient(0,0,0,h);grad.addColorStop(0,'#bee0fa90');grad.addColorStop(.67,'#d0e8fdd0');grad.addColorStop(.68,'#55667580');grad.addColorStop(1,'#bdd2d780');p.fillStyle=grad;p.fillRect(0,0,w,h)
- for(let i=0;i<8;i++){p.fillStyle='#53667984';let y=260+rand()*64;p.fillRect(i*67,y,66,350-y)}
- p.fillStyle='#ffffff65';p.beginPath();p.moveTo(240,0);p.lineTo(375,0);p.lineTo(122,h);p.lineTo(-8,h);p.fill()
-});reflection.alphaTest=.005;reflection.opacity=.36;reflection.depthWrite=false
+const reflection=streetGlass()
 for(let s of [-1,1])for(let i=0;i<4;i++)form(plane,s*(2.64+1.84*i),1.99,.064,1.75,3.6,1,reflection)
 box(0,3.8,1.45,18.5,.23,3.3,white);box(0,3.85,3.11,18.55,.17,.06,0x464c55)
 for(let j=-8;j<=8;j++)box(j,3.67,1.5,.08,.04,2.64,lit)
@@ -122,7 +120,7 @@ box(x+.48,1.06,z,.08,.08,.73,orange);box(x,.52,z,1,.05,.59,metal)}
 solid(6.2,1.55,4.2,.85)
 const shade=texture(128,128,(p,w,h)=>{let g=p.createRadialGradient(64,64,0,64,64,64);g.addColorStop(0,'#180f05af');g.addColorStop(.64,'#24180665');g.addColorStop(1,'#21160800');p.fillStyle=g;p.fillRect(0,0,w,h)})
 shade.alphaTest=.001;shade.depthWrite=false
-function contact(x,y,z,w,d){form(plane,x,y,z,w,d,1,shade,0,0,-Math.PI/2)}
+function contact(x,y,z,w,d){return form(plane,x,y,z,w,d,1,shade,0,0,-Math.PI/2)}
 for(let s of [-1,1]){
  for(let i=0;i<4;i++)contact(s*(2.9+i*1.82),.005,8.65,.62,.43)
  contact(s*10,.006,7,5.7,3.8);contact(s*6.1,.008,1.36,7,2.67)
@@ -131,7 +129,7 @@ let targets=[],hitGeo=new T.BoxGeometry(),hitMat=new T.MeshBasicMaterial()
 const money=n=>'£'+(n/100).toFixed(2)
 const floorMaterial=new T.ShaderMaterial({
  vertexShader:'varying vec3 v;void main(){v=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*viewMatrix*vec4(v,1.);}',
- fragmentShader:floorShader})
+ uniforms:finish.uniforms,fragmentShader:floorShader})
 const floor=new T.Mesh(new T.PlaneGeometry(24,24),floorMaterial)
 floor.rotation.x=-Math.PI/2;floor.position.set(0,0,-12);scene.add(floor)
 const animateCases=buildHall({box,orb,cyl,form,plane,texture,sign,solid,light,contact,scene,
@@ -164,11 +162,12 @@ let mesh=new T.InstancedMesh(g,m,a.length);a.forEach((o,i)=>{mesh.setMatrixAt(i,
 mesh.receiveShadow=true;mesh.castShadow=!m.transparent&&!m.isMeshBasicMaterial&&a.length<13000;scene.add(mesh)}
 let p=cam.position,yaw=.14,pitch=.064,keys={},drag,joy=[0,0],target,focus,open=0,last=0,toastTimer,bag=[],ray=new T.Raycaster(),zero=new T.Matrix4().makeScale(0,0,0)
 p.set(2.2,1.61,15)
+const renderShop=ambientPass(r,cam)
 let revision=0,previous=""
-function resize(){revision++;cam.aspect=innerWidth/innerHeight;cam.fov=cam.aspect<1?81:60;cam.updateProjectionMatrix();r.setPixelRatio(Math.min(devicePixelRatio,1.6));r.setSize(innerWidth,innerHeight)}
+function resize(){revision++;cam.aspect=innerWidth/innerHeight;cam.fov=cam.aspect<1?81:60;cam.updateProjectionMatrix();r.setPixelRatio(Math.min(devicePixelRatio,1.6,Math.sqrt(3600000/(innerWidth*innerHeight))));r.setSize(innerWidth,innerHeight)}
 resize();onresize=resize
 function note(msg){$('toast').textContent=msg;$('toast').hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').hidden=true,2200)}
-function show(o,vis){revision++;r.shadowMap.needsUpdate=true;o.taken=!vis;for(let a of o.parts){a.mesh.setMatrixAt(a.i,vis?a.matrix:zero);a.mesh.instanceMatrix.needsUpdate=true}}
+function show(o,vis){revision++;r.shadowMap.needsUpdate=true;o.taken=!vis;for(let a of o.shadow?[...o.parts,o.shadow]:o.parts){a.mesh.setMatrixAt(a.i,vis?a.matrix:zero);a.mesh.instanceMatrix.needsUpdate=true}}
 function update(){rig.sync(bag);revision++;
 let total=bag.reduce((a,b)=>a+b.price,0);$('sum').textContent=money(total);$('count').textContent=bag.length
 $('list').innerHTML=bag.length?'':'Walk up to a shelf and click a product.'
@@ -282,8 +281,8 @@ stick.onlostpointercapture=()=>{joy=[0,0];$('knob').style.transform=''}
 function ok(x,z){return Math.abs(x)<(z<.42?11.45:13.6)&&z<19.6&&z> -23.5&&!walls.some(b=>Math.abs(x-b.x)<b.w/2+.29&&Math.abs(z-b.z)<b.d/2+.29)}
 function tick(now){
 let dt=Math.min(.05,(now-last)/1000);last=now
-if(journey.active){if(journey.frame(dt))r.render(scene,cam);requestAnimationFrame(tick);return}
-if(register.active){if(register.frame(dt)){r.render(scene,cam);register.overlay()}requestAnimationFrame(tick);return}
+if(journey.active){if(journey.frame(dt))renderShop(scene);requestAnimationFrame(tick);return}
+if(register.active){if(register.frame(dt)){renderShop(scene);register.overlay()}requestAnimationFrame(tick);return}
 if(rig.busy){revision++}else if($('panel').hidden){
 let a=(keys.KeyD?1:0)-(keys.KeyA?1:0)+joy[0],b=(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0)-joy[1]
 yaw+=dt*1.8*((keys.ArrowLeft?1:0)-(keys.ArrowRight?1:0))
@@ -340,7 +339,7 @@ $('hint').hidden=true
 if(previous==='basket'+revision)return requestAnimationFrame(tick)
 previous='basket'+revision
 }
-r.render(scene,cam);r.shadowMap.autoUpdate=false
+renderShop(scene);r.shadowMap.autoUpdate=false
 if(carried.length)rig.carry(carried,walkPhase,!$('receipt').hidden?.6:0)
 else if(p.z<.2||bag.length||rig.busy||!$("panel").hidden)rig.draw(dt,bag,p.z<.2,rig.busy?0:.006*Math.sin(3.2*p.z+3*p.x),!$("panel").hidden)
 requestAnimationFrame(tick)}

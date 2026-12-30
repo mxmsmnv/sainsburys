@@ -79,8 +79,8 @@ export function stock(api,images){
  function place(id,x,base,z,rot,w,h,d,options={}){
  const [name,price,c]=products[id],sin=Math.sin(rot),cos=Math.cos(rot),y=base+h*.5
  const front=(g,dx,dy,dz,width,height,depth,m,ry=0)=>form(g,x+cos*dx+sin*dz,y+dy,z+cos*dz-sin*dx,width,height,depth,m,rot+ry)
- if(!options.back)contact(x,base+.002,z,w*1.55,d*1.6)
- const obj={parts:[],name,price,pos:new T.Vector3(x,y,z),angle:rot,fruit:id>=36,taken:false,normal:new T.Vector3(sin,0,cos),cabinet:options.cabinet}
+ const shadow=options.back?null:contact(x,base+.002,z,w*1.55,d*1.6)
+ const obj={parts:[],shadow,name,price,pos:new T.Vector3(x,y,z),angle:rot,fruit:id>=36,taken:false,normal:new T.Vector3(sin,0,cos),cabinet:options.cabinet}
  begin(obj)
  const type=options.type
  if(id>=36){
