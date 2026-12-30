@@ -1,0 +1,24 @@
+.wordmark svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+#receipt .wordmark {
+  width: 160px;
+}
+.initial {
+  width: 22px;
+  height: 30px;
+  overflow: hidden;
+  display: block;
+}
+.initial svg {
+  display: block;
+  height: 37px;
+  width: auto;
+}
+@media (max-width: 720px) {
+  .initial {
+    transform: scale(0.83);
+  }
+}

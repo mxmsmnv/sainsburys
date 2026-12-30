@@ -1,0 +1,57 @@
+# Changelog
+
+[Project overview](README.md) · [Code map](ARCHITECTURE.md)
+
+## Unreleased · Local modular edition
+
+### Added
+
+- Eighteen detailed characters for pedestrians, families, cyclists, customers and shop staff.
+- Compact, hatchback and minivan models in the car park, with UK number plates and glossier paint.
+- Contextual action prompts for nearby products, customer services and self checkout. Shelf markers show which item you can take or inspect.
+
+- Mouse look while walking, with Esc to release the cursor and Q to resume. Opening a menu, map or checkout restores the cursor.
+- Simultaneous left-stick movement and right-thumb camera control with sensitivity scaled to the touchscreen.
+
+- Evening title screen with sound and control settings, startup progress and a retry action for loading failures.
+- Textured asphalt and road paint, drains, street signs and tactile paving at crossings.
+- Slatted benches, planted beds, clipped hedges and street lamps with pools of light after dark.
+- Separate modules for the scene, game loop, shelf selection, basket and basket display. The offline entry point is now `index.html`.
+- Independent model, image and audio packs. Stable ordering keeps identical rebuilds from rewriting unchanged packs.
+- Shared instructions for AI assistants, isolated scratch runs and a cleanup command.
+- Tests for interrupted tasks, active workspaces and failed build staging.
+- A player guide, architecture overview and contributor instructions.
+
+### Changed
+
+- Rebuilt the BMW X5 cabin with sculpted leather seats, a curved display, walnut trim, a centre console, door cards and a headliner.
+- Relaxed the arms and hands of standing and walking characters. Service staff rest their palms on the counter and wave with an open hand.
+- Aligned the location, clock, tools, basket, keyboard hints and driving controls. The walking map now keeps the destination and player visible together.
+- Grouped season, time and weather settings with a day-to-night slider and a compact landscape layout.
+
+- Improved the two-sided automatic door stickers with a single high-contrast disc, large arrows and curved lettering.
+- Rebuilt the automatic entrance with sliding glass panels, illuminated signs, safety markings on both sides and an earlier opening trigger for trolleys. The doors reverse if you turn back during closing.
+- Removed the Mini from the parked cars.
+- Removed the permanent centre dot in first person. The third-person ring still marks a selected product.
+- Stage generated files before replacing the current build. Keep fixed filenames across runs.
+- Run the browser suite in an isolated folder so temporary screenshots disappear after the tests.
+
+## 2026-12-30 · West Ealing
+
+The entries below group the recorded work by feature. The links point to individual commits in the [project history](https://github.com/mxmsmnv/sainsburys/commits/main/).
+
+### Shopping
+
+- [First playable trip](https://github.com/mxmsmnv/sainsburys/commit/dd3eb74c9a260e2f7fb6dee9bf73c12abdbe67b0) with hand interactions, individual scans, simulated payment and bagging.
+- [Photographed packaging](https://github.com/mxmsmnv/sainsburys/commit/742f13f43301f3696e6b580958525521b1f7550f), [clickable store map](https://github.com/mxmsmnv/sainsburys/commit/11df481b957f8b21dc94d7134ea45457ac811581) and [basket or trolley selection](https://github.com/mxmsmnv/sainsburys/commit/fc65cf819fc532d23991a91e917bdbad2ed9ab31).
+- [Staffed service desk](https://github.com/mxmsmnv/sainsburys/commit/7538a45a33b13b1fb33c6e221bd7a4e697b69abf), [numbered aisles and shelf prices](https://github.com/mxmsmnv/sainsburys/commit/323378c21cb603d25bee022bf2c3e267b7583269) and [neighbour conversations](https://github.com/mxmsmnv/sainsburys/commit/d9ba95f91d575d1493781c9b4af2bbab0b9d60ac).
+
+### Streets and driving
+
+- [Boot loading and delivery](https://github.com/mxmsmnv/sainsburys/commit/8a2ff07178b03f961b02397d7c4d4c44738a6fe9), [three connected blocks](https://github.com/mxmsmnv/sainsburys/commit/deec8c4cf2db6c2434080d721a2c38e5593dd2e4) and [four vehicle models](https://github.com/mxmsmnv/sainsburys/commit/f9e7c9aa322d91ed611f16bd4764d298939e506c).
+- [Walking and driving cameras](https://github.com/mxmsmnv/sainsburys/commit/71fcd7d248b4be38906f8c94fc208667ac9cb649), [seasonal lighting](https://github.com/mxmsmnv/sainsburys/commit/fc82b231bee8f6b81ac8892d121b98364ec2b5fa), [panoramic skies](https://github.com/mxmsmnv/sainsburys/commit/ac42979e4aeb8d585d30a6fa93b3ef931414ede5) and [rain and snow](https://github.com/mxmsmnv/sainsburys/commit/e1634c7f43ac26dcd1f1aab1738fb45d861cd566).
+
+### Fixes
+
+- [Blocked walking through pedestrians, trees and vehicles](https://github.com/mxmsmnv/sainsburys/commit/f55f4065bf9ef7e8f3c7ab4ca4ce8768ee97d8ae) and [moved columns clear of shelf fronts](https://github.com/mxmsmnv/sainsburys/commit/a986ebd92c346874b75017b263c58d7e31674b74).
+- [Restored the shopping session after practice driving](https://github.com/mxmsmnv/sainsburys/commit/d7a73e5dc0ed99bf23803a073274205b41fc2814) and [fixed receipt totals and packing for larger shops](https://github.com/mxmsmnv/sainsburys/commit/58eb23ac9cae747712f52cca738e6179690b6e4c).
