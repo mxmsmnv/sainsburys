@@ -26,6 +26,7 @@ export function district({plant,box,solid,sign,cyl,orb,light,scene}){
  for(let x of [-35,20])for(let i=-4;i<=4;i++)box(x+i,.012,39,.52,.01,1.9,white)
  const shops=['BLOOM','NORTH END','BAKERY','MORROW','RECORDS','POST','CAFÉ']
  for(let j=0;j<7;j++){
+ if(j===4)continue
  const x=-25.5+6*j,c=[0x25564c,0x2d3540,0xb36636,0x40394e,0x195367,0xa6242f,0x3e5946][j]
  box(x,3.6,35.34,5.99,7.2,8.38,[0xb48063,0xcab398,0xa96b55][j%3]);solid(x,35.34,6,8.38)
  box(x,7.25,35.34,6.04,.23,8.6,iron)
@@ -61,7 +62,7 @@ export function district({plant,box,solid,sign,cyl,orb,light,scene}){
  box(x+a,y,54.43,.075,1.65,.066,white);box(x+a,y+.33,54.43,1.7,.07,.078,white)
  }
  for(let side of [-1,1]){
- const u=side<0?-45:30
+ if(side>0&&i< -3)continue;const u=side<0?-45:30
  box(u,4.14,x+38,6,8.28,5.98,i%2?0xbb8466:0xb7afa1)
  for(let y of [1.8,4.4,6.9])for(let a of [-1.5,0,1.5])box(u-side*3,y,x+38+a,.14,1.58,1.04,glass)
  }
@@ -237,7 +238,9 @@ export function navigatorUI(){
  ctx.setTransform(scale,0,0,scale,220+scale*(wide?7:0),144-scale*(wide?28:14))
  for(const [l,r,t,b] of roads)rect(l,t,r-l,b-t,'#57636c')
  rect(-13,9,26,10,'#57636c')
- rect(-12,-24,24,24,'#a76235');rect(-28.5,31,42,8.4,'#86939b')
+ rect(-12,-24,24,24,'#a76235');rect(-28.5,31,24,8.4,"#86939b");rect(1.5,31,12,8.4,"#86939b");rect(-4.5,29,6,13,"#697970")
+ rect(-27.5,.4,14,12.8,"#4c8688");rect(16,-12,16,24,"#526e88")
+ ctx.fillStyle="white";ctx.font="bold 2.1px Arial";ctx.fillText("Library",-24,8);ctx.fillText("P",20,9)
  rect(-5.1,0,10.2,9,'#85918d')
  for(let i=-5;i<6;i++)rect(i*6-9.7,54.5,5.4,5,'#a5a69a')
  ctx.strokeStyle='#a7b3b5';ctx.lineWidth=.17;ctx.setLineDash([1,1])

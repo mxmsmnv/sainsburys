@@ -1,0 +1,23 @@
+const {chromium}=require('playwright-core')
+const {pathToFileURL}=require('node:url')
+const assert=require('node:assert/strict')
+async function test(){
+ const browser=await chromium.launch({channel:'chrome',args:['--enable-unsafe-swiftshader']})
+ try{
+ const page=await browser.newPage({viewport:{width:1366,height:768},hasTouch:true})
+ const errors=[]
+ page.on('pageerror',e=>errors.push(e.message))
+ await page.goto(process.env.SITE||pathToFileURL(__dirname+'/../outputs/Sainsburys.html').href)
+ await page.waitForSelector('#startShop:enabled',{timeout:20000})
+ for(const [width,height,name] of [[1366,768,'Splash'],[390,844,'Mobile'],[667,375,'Compact']]){
+ await page.setViewportSize({width,height})
+ if(process.env.SHOTS)await page.screenshot({path:name+'.jpg',quality:92})
+ }
+ await page.locator('#startDrive').tap()
+ await page.waitForSelector('#route')
+ assert.match(await page.locator('#route').innerText(),/End drive/)
+ assert.deepEqual(errors,[])
+ console.log('Title and free drive passed')
+ }finally{await browser.close()}
+}
+test().catch(e=>{console.error(e);process.exitCode=1})

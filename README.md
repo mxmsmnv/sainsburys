@@ -1,12 +1,16 @@
 # Grocery Run · West Ealing
 
-[Play Grocery Run](https://mxmsmnv.github.io/sainsburys-threejs/)
+[Play Grocery Run](https://mxmsmnv.github.io/sainsburys/)
 
 An unofficial supermarket game set in a compact fictional neighbourhood. Explore on foot in third person, then enter the shop for a first-person view. Shop for groceries, scan each item at a self checkout, pay with a simulated contactless card, pack your bags, load your car and drive home to No. 18. The layout and prices are illustrative.
 
-[Download the offline shop](https://github.com/mxmsmnv/sainsburys-threejs/raw/refs/heads/main/outputs/Sainsburys.html) and open the downloaded file in a WebGL 2 browser. No web server, account or payment details are needed to run it.
+[Download the offline shop](https://github.com/mxmsmnv/sainsburys/raw/refs/heads/main/outputs/Sainsburys.html) and open the downloaded file in a WebGL 2 browser. No web server, account or payment details are needed to run it.
 
-![Starting outside the store](outputs/Run.jpg)
+![Grocery Run title screen](outputs/Splash.jpg)
+
+Choose **Start shopping** or press Enter for the grocery run. **Free drive** starts you in the X5. [Mobile title screen](outputs/Mobile.jpg)
+
+Walk through [Melbourne Avenue](outputs/Passage.jpg) to reach the [Broadway shops](outputs/Block.jpg) and bus stop. The [library](outputs/Library.jpg) and multi-storey car park flank the shop. Their exteriors and the distances are fictionalised to fit the driving loop. The locations draw on the [store listing](https://stores.sainsburys.co.uk/0040/west-ealing), [Ealing Council site plan](https://ealing.moderngov.co.uk/documents/s12021/LocalPlanReg19Chapter4EalingTownPlansandDevelopmentSites.pdf#page=48) and [Broadway planning report](https://ealing.moderngov.co.uk/Data/Planning%20Committee/201408131900/Agenda/06%20-%2067-75%20Broadway%20West%20Ealing%20W13%209BP.pdf#page=13).
 
 The [West Ealing store walk-through](https://www.youtube.com/watch?v=7-gR8LvsU3w) informed the entrance gates, customer service counter, fresh produce displays, ceiling lights, price rails and refrigerated cases. The floor plan is approximate. There are 57 product types. The front panels of 17 real products use catalogue photographs from British Essentials. The remaining range includes 36 generated designs and four types of loose fruit. See the [photograph credits and original URLs](work/packs/sources.json). The photographs and trademarks belong to their respective owners. The artwork on the sides and backs is simulated. Small print, promotions and prices are illustrative. The shelf price is the amount charged in the simulation.
 

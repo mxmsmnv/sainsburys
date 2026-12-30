@@ -1,0 +1,32 @@
+#opening{position:fixed;inset:0;margin:0;padding:0;width:100%;height:100%;max-width:none;max-height:none;border:0;overflow:hidden;background:#102225;color:#fffaf0;text-align:left}
+#opening::backdrop{background:#102225}
+#opening::before,#opening::after{content:"";position:absolute;inset:0}
+#opening::before{background:url(data:image/jpeg;base64,ARRIVAL_IMAGE) 65% 50% / cover;animation:drift 19s ease-in-out alternate infinite}
+@keyframes drift{to{transform:scale(1.065)}}
+#opening::after{background:linear-gradient(90deg,#071819ed,#061b1fc4 20%,#07191b52 46%,transparent 69%),linear-gradient(0deg,#06181990,transparent 44%)}
+#opening section{position:absolute;z-index:1;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;padding:6.7vw}
+#opening header{display:flex;align-items:center;gap:11px;font:800 clamp(10px,1vw,16px) Arial;letter-spacing:.17em;text-transform:uppercase}
+#opening svg{width:2.1em;color:#ff922d}
+#opening h1{font:1000 italic min(10vw,18vh)/.8 "Arial Black",Arial,sans-serif;letter-spacing:-.085em;margin:.23em 0 .36em -.055em;transform:skew(-4deg);text-shadow:0 .045em #0a181b; -webkit-text-stroke:.018em}
+#opening em{display:block;color:#ff9029;font-style:inherit}
+#opening nav{display:flex;gap:12px}
+#opening button{display:flex;align-items:center;justify-content:center;gap:1.6em;background:#12272ace;border:1px solid #fff8;border-radius:11px;font:bold clamp(15px,1.23vw,21px) Arial;padding:1.04em 1.55em;transition:transform .18s,background .18s}
+#opening #startShop{color:#18201d;border-color:transparent;background:#ff962f}
+#opening button:is(:hover,:focus-visible){transform:translateY(-3px);background:#36504f;outline:2px solid white;outline-offset:3px}
+#opening #startShop:hover{background:#ffaf51}
+#opening button:disabled{cursor:wait}
+#opening #startDrive:disabled{display:none}
+#opening kbd{font:inherit;font-size:1.24em;line-height:.8}
+#opening #startShop:disabled kbd{width:1em;height:1em;border:2px solid;border-right-color:transparent;border-radius:50%;color:#192423;font-size:1em;animation:spin .75s linear infinite;overflow:hidden;text-indent:-300px}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media(max-aspect-ratio:1/1){
+ #opening::before{background-size:max(100vw,96vh) auto;background-position:84% 0;background-repeat:no-repeat}
+ #opening::after{background:linear-gradient(0deg,#0b1b1c 46%,#0b1b1c85 54%,transparent 71%)}
+ #opening section{justify-content:flex-end;padding:7vw 7vw 9vh}
+ #opening h1{font-size:min(20vw,15vh)}
+ #opening nav{width:100%;gap:8px}
+ #opening button{font-size:clamp(13px,3.6vw,18px);padding:1.1em .85em;gap:1em;flex:auto}
+}
+@media(hover:none){#opening #startShop:enabled kbd{display:none}}
+@media(max-height:460px){#opening button{padding:.82em 1em}}
+@media(prefers-reduced-motion:reduce){#opening::before{animation:none}}

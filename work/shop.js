@@ -13,7 +13,12 @@ import {buildHall} from './hall.js'
 import floorShader from './floor.glsl'
 import * as T from 'three'
 import {surfaces,ambientPass,streetGlass} from './materials.js'
-Promise.all([loadPrints(),surfaces(),woodland()]).then(buildStore)
+const intro=document.getElementById('opening')
+intro.oncancel=e=>e.preventDefault()
+Promise.all([loadPrints(),surfaces(),woodland()]).then(buildStore).catch(error=>{
+ console.error(error)
+ document.querySelector('#startShop span').textContent='Could not load · Check WebGL'
+})
 function buildStore([images,finish,{plant,clock}]){
 const $=s=>document.getElementById(s), scene=new T.Scene(),cam=new T.PerspectiveCamera(60,1,.035,110),r=new T.WebGLRenderer({antialias:true})
 document.body.append(r.domElement)
@@ -279,7 +284,11 @@ function pick(x=0,y=0){
  return item?.above&&!item.above.taken?item.above:item
 }
 $('hint').onclick=()=>near()?enter():take(focus)
-window.onkeydown=e=>{if(rig.busy||e.repeat)return;let k=e.code;if(journey.active){if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Enter'].includes(k))e.preventDefault();if(k==='KeyB'&&carried.length)toggleBill();else journey.key(k,true);return}if(register.active){if(k==='KeyE'||k==='Enter'||k==='Space'){e.preventDefault();register.step()}if(k==='Escape')register.leave();return}
+window.onkeydown=e=>{if(intro.open){
+ if(e.key==='Enter'&&e.target!==$('startDrive')){e.preventDefault();$('startShop').click()}
+ return
+}
+if(rig.busy||e.repeat)return;let k=e.code;if(journey.active){if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Enter'].includes(k))e.preventDefault();if(k==='KeyB'&&carried.length)toggleBill();else journey.key(k,true);return}if(register.active){if(k==='KeyE'||k==='Enter'||k==='Space'){e.preventDefault();register.step()}if(k==='Escape')register.leave();return}
 if(k==='KeyM'){floorMap.toggle();return}
 if(k==='Escape'){floorMap.close();target=null;revision++}
 if(k==='KeyF')return freeDrive()
@@ -325,7 +334,7 @@ function joystick(e){let b=stick.getBoundingClientRect(),x=e.clientX-b.left-b.wi
 stick.onpointerdown=e=>{stopAuto();target=null;stick.setPointerCapture(e.pointerId);joystick(e)}
 stick.onpointermove=e=>{if(stick.hasPointerCapture(e.pointerId))joystick(e)}
 stick.onlostpointercapture=()=>{joy=[0,0];$('knob').style.transform=''}
-function ok(x,z){return (z<.42?Math.abs(x)<11.45:z<13.8?Math.abs(x)<13.6:x> -41.6&&x<26.5)&&z<54.1&&z> -23.5&&!walls.some(b=>Math.abs(x-b.x)<b.w/2+.29&&Math.abs(z-b.z)<b.d/2+.29)}
+function ok(x,z){return (z<.42?Math.abs(x)<11.45:z<13.8?x> -13.45&&x<15.7:x> -41.6&&x<26.5)&&z<54.1&&z> -23.5&&!walls.some(b=>Math.abs(x-b.x)<b.w/2+.29&&Math.abs(z-b.z)<b.d/2+.29)}
 function tick(now){
 // Limit idle pedestrian animation without slowing movement or interaction.
 if(p.z>1.25&&!journey.active&&!target&&!journey.walking&&!auto&&!drag&&!Object.values(keys).some(Boolean)&&!joy[0]&&!joy[1]&&now-last<32){
@@ -418,7 +427,19 @@ if(previous==='basket'+revision)return requestAnimationFrame(tick)
 previous='basket'+revision
 }
 renderShop(scene,streetCam||cam);r.shadowMap.autoUpdate=false
- $('opening')?.remove()
+if(intro.open){
+ const start=$('startShop'),drive=$('startDrive')
+ start.firstChild.textContent='Start shopping'
+ start.disabled=drive.disabled=false
+ function launch(driving){
+  intro.close();intro.remove();fx('ok')
+  if(driving)freeDrive()
+  last=now;revision++;requestAnimationFrame(tick)
+ }
+ start.onclick=()=>launch(false)
+ drive.onclick=()=>launch(true)
+ return
+}
 if(streetCam&&$('panel').hidden)return requestAnimationFrame(tick)
 if(carried.length)rig.carry(carried,walkPhase,!$('receipt').hidden?.6:0)
 else if(p.z<.2||bag.length||rig.busy||!$("panel").hidden)rig.draw(dt,bag,p.z<.2,rig.busy?0:.006*Math.sin(3.2*p.z+3*p.x),!$("panel").hidden)

@@ -1,3 +1,4 @@
+import {neighbourhood} from "./neighbourhood.js"
 import {neighbours} from './motors.js'
 import {drivable,home} from './district.js'
 const clamp=T.MathUtils.clamp
@@ -11,7 +12,7 @@ export function parking({scene,plant,box,orb,cyl,solid,sign,contact,light}){
  for(let j=0;j<17;j++){
  let x=9-j*3.4
  box(x,.002,24.25,1.65,.01,.093,chalk)
- for(let z of [19.23,28.22]){if(z<20&&x< -1&&x> -10||z>20&&x> -42&&x< -28)continue;box(x,.041,z,3.39,.115,.26,0xb3ad9f);box(x,.175,z+(z>20?.56:-.56),3.39,.29,.83,0x4c763d);solid(x,z+(z>20?.56:-.56),3.39,.83,.36)}
+ for(let z of [19.23,28.22]){if(Math.abs(x)<2.3||z<20&&x< -1&&x> -10||z>20&&x> -42&&x< -28)continue;box(x,.041,z,3.39,.115,.26,0xb3ad9f);box(x,.175,z+(z>20?.56:-.56),3.39,.29,.83,0x4c763d);solid(x,z+(z>20?.56:-.56),3.39,.83,.36)}
  }
  for(let i of [-4,-3,-2])box(i*3.4,.007,19.23,3.45,.04,.33,0x55565a)
  for(let x of [-12,-28,-39]){
@@ -49,10 +50,11 @@ export function parking({scene,plant,box,orb,cyl,solid,sign,contact,light}){
  box(-76,3.04,z,5,6.12,5.17,0xbb9375);box(-76,6.28,z,5.16,.31,5.2,grey)
  for(let a of [-1,1])for(let y of [1.55,4.55])box(-73.46,y,z+a*1.13,.1,1.52,1.15,0x44566a)
  }
- for(let x of [-17,-24,-31,-38,-45]){
+ for(let x of [-31,-38,-45]){
  box(x,2.4,9,6.92,4.86,8.7,0xb7977a);solid(x,9,6.92,8.88)
  for(let i=-2;i<3;i++)box(x+1.2*i,2.54,13.37,.836,2.56,.09,0x566777)
  }
+ neighbourhood({box,sign,cyl,solid,orb,plant,scene})
  neighbours(scene,solid,contact,sign)
  for(let s of [-1,1]){
  cyl((s<0?-9.84:4.02),1.427,13.52,.068,2.85,grey)

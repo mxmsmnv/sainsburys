@@ -19,6 +19,9 @@ async function test(){
  })
  await page.goto(process.env.SITE||pathToFileURL(resolve(__dirname,'../outputs/Sainsburys.html')).href)
  await page.waitForSelector('canvas',{timeout:15000})
+ await page.evaluate(()=>window.advance(1))
+ await page.waitForSelector('#startShop:enabled')
+ await page.locator('#startShop').click()
  const go=async(n,k)=>{
   if(k)await page.keyboard.down(k)
   await page.evaluate(n=>window.advance(n),n)
