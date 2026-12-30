@@ -63,7 +63,7 @@ export function parking({scene,plant,box,orb,cyl,solid,sign,contact,light}){
  sign('P',(s<0?-9.84:4.02),2.52,13.484,.668,.872,'#206498','white',pi,'bold',.79)
  solid((s<0?-9.84:4.02),13.52,.086,.086)
  }
- solid(-5.4,16,2.09,4.86)
+ solid(-5.4,16,2.22,5.06)
  cyl(-4.03,1.26,17.31,.062,2.52,grey)
  box(-4.03,2.43,17.31,.722,.561,.057,grey)
  sign('04',-4.03,2.43,17.277,.683,.528,'#ec6500','white',pi,'bold',.73)
@@ -73,6 +73,7 @@ export function parking({scene,plant,box,orb,cyl,solid,sign,contact,light}){
 }
 export function trip(scene,cam,rig,getBags,ok,nav,goal,reset){
  const model=car(scene),{root,hatch,door,wheel,wheels}=model
+ let delayed=0
  let inside=false,lookX=0,lookY=0
  const view=$('carView')
  function flipView(){
@@ -102,8 +103,8 @@ export function trip(scene,cam,rig,getBags,ok,nav,goal,reset){
  label.textContent=near()?'Bay 04 · Your car':'Bay 04 · '+Math.ceil(d)+' m'
  button.textContent=guide?'Stop walking':near()?'Open boot · E':'Walk to car'
  }
- function cancel(){guide=false;path=[]}
- function route(){
+ function cancel(){guide=false;path=[];delayed=0}
+ function route(clear=ok){
  // A short collision-aware walk to the back of bay 04.
  const unit=.25,start=[Math.round(cam.position.x/unit),Math.round(cam.position.z/unit)],queue=[start],visited=new Map([[start.join(),null]])
  for(let i=0;i<queue.length&&i<19000;i++){
@@ -112,10 +113,15 @@ export function trip(scene,cam,rig,getBags,ok,nav,goal,reset){
  path.shift();guide=true;return}
  for(let [u,v] of [[0,1],[-1,1],[-1,0],[1,1],[1,0],[0,-1],[-1,-1],[1,-1]]){
  let p=[x+u,z+v],id=p.join()
- if(visited.has(id)||!ok(p[0]*unit,p[1]*unit)||!ok((x+u*.5)*unit,(z+v*.5)*unit))continue
+ if(visited.has(id)||!clear(p[0]*unit,p[1]*unit)||!clear((x+u*.5)*unit,(z+v*.5)*unit))continue
  visited.set(id,cur);queue.push(p)
  }
  }
+ }
+ function checkProgress(travel,dt,clear){
+  if(!guide)return
+  delayed=travel<dt*.12?delayed+dt:0
+  if(delayed>.55){delayed=0;route(clear)}
  }
  function walk(p){
  while(path.length&&Math.hypot(path[0].x-p.x,path[0].z-p.z)<.155)path.shift()
@@ -310,7 +316,7 @@ export function trip(scene,cam,rig,getBags,ok,nav,goal,reset){
  b.onpointerdown=e=>{b.setPointerCapture(e.pointerId);held[key]=true;b.classList.add('held')}
  b.onlostpointercapture=()=>{held[key]=false;b.classList.remove('held')}
  }
- return {mirror(renderer){if(inside||phase==='start'||phase==='starting'||phase==='ready')model.reflect(renderer)},roam,action,cancel,frame,hud,walk,get driving(){return phase==='drive'||phase==='finish'},get walking(){return guide},get active(){return phase!=='walk'},lookAround(dx,dy){if(inside){lookX=clamp(lookX-dx*.006,-1.53,1.53);lookY=clamp(lookY-dy*.005,-.77,.54);stale=true}},key(k,down){if(k==='KeyV'&&down)return flipView();if((free?k==='KeyF':k==='KeyE')&&down)action();else{
+ return {mirror(renderer){if(inside||phase==='start'||phase==='starting'||phase==='ready')model.reflect(renderer)},roam,action,cancel,frame,hud,walk,checkProgress,get driving(){return phase==='drive'||phase==='finish'},get walking(){return guide},get active(){return phase!=='walk'},lookAround(dx,dy){if(inside){lookX=clamp(lookX-dx*.006,-1.53,1.53);lookY=clamp(lookY-dy*.005,-.77,.54);stale=true}},key(k,down){if(k==='KeyV'&&down)return flipView();if((free?k==='KeyF':k==='KeyE')&&down)action();else{
  held[k]=down
  const id={KeyW:'gas',KeyS:'reverse',KeyA:'left',KeyD:'right',Space:'brake'}[k]
  if(id)$(id).classList.toggle('held',down)

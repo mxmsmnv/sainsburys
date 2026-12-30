@@ -136,6 +136,8 @@ node build.cjs
 
 The build writes the offline HTML and the matching GitHub Pages entry in docs/index.html. It embeds the scripts, graphics, hand mesh and sound into a single HTML file. For the end-to-end test, install Google Chrome and run `node smoke.cjs` in `work`. Set `CHROME_PATH` for a custom executable. See [project notes and credits](work/README.txt).
 
+Run `node collisiontest.cjs` to check pedestrian movement against trees, cars, pedestrians and bicycles. Run `node gaittest.cjs` to check footstep timing.
+
 Run `node checkouttest.cjs` to exercise the checkout controls and mobile display. Run `node wheeltest.cjs` to test the trolley controls and wheel audio. The default smoke test follows the west road. Run `RUN_ROUTE=east node smoke.cjs` to test the other route.
 
 ## Shop windows and street materials

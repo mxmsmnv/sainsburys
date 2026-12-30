@@ -97,6 +97,6 @@ export function neighbours(scene,solid,contact,sign){
  const plate=style===1?'KP21 BLU':style===2?'YK24 HJD':'LC19 VXP'
   sign(plate,x,.519,18.137,.51,.112,style===1?'#ffca27':'#fff','#12181c',0,'bold',.76)
  sign(plate,x,.519,13.867,.51,.112,style===1?'#fff':'#ffca27','#12181c',pi,'bold',.76)
- solid(x,16,1.96,4.24);contact(x,.012,16,3.86,6.72)
+ solid(x,16,2.04,4.3);contact(x,.012,16,3.86,6.72)
  }
 }

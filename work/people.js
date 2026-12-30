@@ -1,3 +1,4 @@
+import {touches} from './collision.js'
 import * as T from 'three'
 import {clone} from 'three/addons/utils/SkeletonUtils.js'
 import {basket} from './hands.js'
@@ -110,7 +111,7 @@ function ride(actor,color){
  }
  }
 }
-export function neighbours(scene,asset){
+export function neighbours(scene,asset,moving){
  const paths=[]
  function lane(profile,from,to,offset,options={}){
  const {child,bag,tint,scale=1,height=0,speed=1.08,wait=2.5}=options
@@ -120,8 +121,9 @@ export function neighbours(scene,asset){
  const length=Math.hypot(to[0]-from[0],to[1]-from[1])
  const yaw=Math.atan2(from[0]-to[0],from[1]-to[1])
  const walk=length/speed,span=walk+wait
- let time=offset
+ let time=offset,yieldSide=0,slide=0
  paths.push((dt,p)=>{
+ const previous=time
  time=(time+dt)%(2*span)
  const back=time>=span,t=time%span,f=Math.min(1,t/walk)
  const angle=yaw+(back?pi:0)+pi*smooth((t-walk)/wait)
@@ -129,24 +131,45 @@ export function neighbours(scene,asset){
  const range=Math.hypot(x-p.x,z-p.z)
  const visible=range<25&&!(z>3&&p.z< -5)
  actor.root.visible=visible;if(kid)kid.root.visible=visible
- if(!visible)return
+ if(!visible){yieldSide=slide=0;return}
  const distance=(f+Number(back))*length
  const weight=smooth(Math.min(t,walk-t)/.23)
  const turn=Math.sin(time*1.71)*.14+(1-weight)*.24
  const side=kid ? .306 : 0
  // Both members of a family yield together so their hands stay joined.
  const cross=(x-p.x)*Math.cos(yaw)-(z-p.z)*Math.sin(yaw)
- const slide=(Math.sign(cross)||1)*smooth((1.92-range)/1.4)*(kid ? .62 : .44)
- const place=(who,s)=>{
- const pos=who.root.position
- pos.set(x+s*side*Math.cos(angle),height,z-s*side*Math.sin(angle))
- pos.x+=Math.cos(yaw)*slide
- pos.z-=Math.sin(yaw)*slide
- who.root.rotation.y=angle;who.pose(dt,distance,weight,s*turn)
+ // Keep to the same side until the player has passed, even if they turn.
+ if(range>2.24)yieldSide=0
+ else if(!yieldSide||yieldSide*(cross+slide)<-.1)yieldSide=Math.sign(cross+slide)||1
+ const clearance=yieldSide*smooth((2.22-range)/1.32)*Math.max(0,(kid?1.02:.73)-cross*yieldSide)
+ const shift=slide+T.MathUtils.clamp(clearance-slide,-dt*1.68,dt*1.68)
+ const px=x+Math.cos(yaw)*shift,pz=z-Math.sin(yaw)*shift
+ const sx=side*Math.cos(angle),sz=-side*Math.sin(angle)
+ const blocked=touches(p,px-sx,pz-sz,.295)||(kid&&touches(p,px+sx,pz+sz,.206))
+ if(blocked){
+  time=previous
+  // Pause forward progress but keep yielding sideways when approached head-on.
+  const step=shift-slide,dx=step*Math.cos(yaw),dz=-step*Math.sin(yaw)
+  const safe=(who,r)=>!touches(p,who.root.position.x+dx,who.root.position.z+dz,r)
+  if(safe(actor,.295)&&(!kid||safe(kid,.206))){
+   for(const who of kid?[actor,kid]:[actor]){
+    who.root.position.x+=dx;who.root.position.z+=dz
+   }
+   slide=shift
+  }
+ }else slide=shift
+ const place=(who,s,r)=>{
+  const pos=who.root.position
+  if(!blocked){
+   pos.set(px+s*sx,height,pz+s*sz)
+   who.root.rotation.y=angle
+  }
+  moving.push({x:pos.x,z:pos.z,r})
+  who.pose(dt,distance,blocked?0:weight,s*turn)
  }
- place(actor,-1)
+ place(actor,-1,.295)
  if(kid){
- place(kid,1)
+ place(kid,1,.206)
  const join=actor.root.position.clone().lerp(kid.root.position,.55)
  join.y=height+.86
  actor.hold(1,join);kid.hold(-1,join)
@@ -180,21 +203,31 @@ export function neighbours(scene,asset){
  const straight=x1-x0,half=straight+pi*radius
  let distance=start,rate=1
  paths.push((dt,p)=>{
+ const previous=distance
  distance+=dt*v*rate
  const d=distance%(2*half),s=d<half?1:-1,u=d%half,theta=Math.max(0,u-straight)/radius
  const x=(s>0?x0:x1)+s*(Math.min(u,straight)+radius*Math.sin(theta))
  const y=z-s*radius*Math.cos(theta)
  const ahead=(p.x-x)*s*Math.cos(theta)+(p.z-y)*s*Math.sin(theta)
  const across=Math.abs((p.z-y)*Math.cos(theta)-(p.x-x)*Math.sin(theta))
- rate=T.MathUtils.damp(rate,ahead>0&&across<.86?smooth((ahead-1.15)/1.44):1,10,dt)
+ rate=T.MathUtils.damp(rate,ahead>0&&across<1.28?smooth((ahead-1.54)/1.48):1,10,dt)
  rider.root.visible=p.z> -4&&Math.hypot(p.x-x,p.z-y)<32
  if(!rider.root.visible)return
- rider.root.position.set(x,0,y)
- rider.root.rotation.y=(s>0?-pi/2:pi/2)-theta
+ // Three overlapping discs follow the frame and wheels around both bends.
+ const angle=(s>0?-pi/2:pi/2)-theta
+ const offsets=[-.56,0,.56]
+ if(offsets.some(t=>touches(p,x+t*Math.sin(angle),y+t*Math.cos(angle),.266))){
+  distance=previous;rate=0
+ }else{
+  rider.root.position.set(x,0,y)
+  rider.root.rotation.y=angle
+ }
+ const pos=rider.root.position,a=rider.root.rotation.y
+ for(const t of offsets)moving.push({x:pos.x+t*Math.sin(a),z:pos.z+t*Math.cos(a),r:.266})
  rider.pose(dt,0,0,0);pedal(distance)
  })
  }
  cycle(-6.6,6.6,7.12,.78,2.32,8.55,0x15847b)
  cycle(-29,12,24.3,2.85,4.45,22,0xdb5140)
- return (dt,p)=>{for(const update of paths)update(dt,p)}
+ return (dt,p)=>{moving.length=0;for(const update of paths)update(dt,p)}
 }

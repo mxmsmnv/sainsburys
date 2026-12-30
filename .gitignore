@@ -164,3 +164,6 @@
 !/outputs/ColdGlass.jpg
 
 !/work/gaittest.cjs
+
+!/work/collision.js
+!/work/collisiontest.cjs

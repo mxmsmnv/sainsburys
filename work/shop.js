@@ -1,3 +1,5 @@
+import {walkingSpace} from './collision.js'
+import {neighbours as crowdSystem} from './people.js'
 import {displays} from './displays.js'
 import {panoramas} from './windows.js'
 import {shelfLabels} from './signage.js'
@@ -31,7 +33,7 @@ Promise.all([loadPrints(),surfaces(),woodland(),loadWalker(),panoramas(),shopFon
  console.error(error)
  document.querySelector('#startShop span').textContent='Could not load · Check WebGL'
 })
-function buildStore([images,finish,{plant,clock},avatar,windows]){
+function buildStore([images,finish,{plant:addTree,clock},avatar,windows]){
 const $=s=>document.getElementById(s), scene=new T.Scene(),cam=new T.PerspectiveCamera(60,1,.035,110),r=new T.WebGLRenderer({antialias:true})
 document.body.append(r.domElement)
 r.shadowMap.enabled=true;r.shadowMap.type=T.PCFSoftShadowMap
@@ -58,6 +60,12 @@ dummy.updateMatrix()
 let o={matrix:dummy.matrix.clone(),color:c.isMaterial?null:m.color}
 groups.get(key).a.push(o);if(owner)owner.parts.push(o);return o}
 const box=(...v)=>form(cube,...v),orb=(...v)=>form(ball,...v),cyl=(x,y,z,w,h,c,a=0)=>form(tube,x,y,z,w,h,w,c,0,a)
+const space=walkingSpace(walls),ok=space.open
+function plant(scene,x,z,variant,scale,y){
+ const tree=addTree(scene,x,z,variant,scale,y)
+ // Include the lower trunk and root flare, ignoring the canopy.
+ space.post(x,z,[.61,.36,.64][variant]*Math.max(tree.scale.x,tree.scale.z))
+}
 function solid(x,z,w,d,h=2){walls.push({x,z,w,d,h})}
 function texture(w,h,draw){let a=document.createElement('canvas');a.width=w;a.height=h;draw(a.getContext('2d'),w,h);let map=new T.CanvasTexture(a);map.colorSpace=T.SRGBColorSpace;map.anisotropy=4;return new T.MeshBasicMaterial({map,transparent:true,alphaTest:.25})}
 let signs=new Map()
@@ -158,6 +166,7 @@ const bay=equipmentBay({scene,box,sign,solid,contact,basket})
 frontage({scene,box,sign,cyl,solid,light,orb,contact,plant})
 parking({scene,plant,box,orb,cyl,solid,sign,contact,light})
 const goal=district({windows,plane,form,plant,box,orb,cyl,solid,sign,light,scene})
+const crowd=crowdSystem(scene,avatar,space.moving)
 const street=streetView(scene,walls,avatar),nav=navigatorUI()
 let third=true,insideView=false,streetCam=null,orbit=0,zoom=3.46
 
@@ -170,7 +179,7 @@ p.set(2.2,1.61,15)
 const renderShop=ambientPass(r,cam)
 let revision=0,previous=""
 const floorMap=shopMap(walkTo)
-const staff=team(scene,avatar,texture)
+const staff=team(scene,avatar,texture,space.post)
 function putBack(o){
  const index=bag.indexOf(o)
  if(index<0)return
@@ -239,7 +248,7 @@ $('pay').onclick=()=>{toggle();if(near())enter();else{if(p.z<=1.25)walkTo({x:0,z
 const rig=shopper(r,cam,show,o=>{
  fx('place');bag.push(o);update();note(o.name+' added · '+money(o.price));document.body.classList.remove('taking');revision++
 })
-const rolling=pushCart(scene,rig.bin,ok)
+const rolling=pushCart(scene,rig.bin,space.available)
 let cartView=false
 let waiting=null
 const picker=$('equipment')
@@ -483,7 +492,7 @@ function joystick(e){let b=stick.getBoundingClientRect(),x=e.clientX-b.left-b.wi
 stick.onpointerdown=e=>{stopAuto();target=null;stick.setPointerCapture(e.pointerId);joystick(e)}
 stick.onpointermove=e=>{if(stick.hasPointerCapture(e.pointerId))joystick(e)}
 stick.onlostpointercapture=()=>{joy=[0,0];$('knob').style.transform=''}
-function ok(x,z){return (z<.42?Math.abs(x)<11.45:z<13.8?x> -13.45&&x<15.7:x> -41.6&&x<26.5)&&z<54.1&&z> -23.5&&!walls.some(b=>Math.abs(x-b.x)<b.w/2+.29&&Math.abs(z-b.z)<b.d/2+.29)}
+
 function tick(now){
  if(labels.dialog.open||$('about').open||$('help').open){last=now;return requestAnimationFrame(tick)}
 // Limit idle pedestrian animation without slowing movement or interaction.
@@ -493,6 +502,7 @@ if(!rig.busy&&!register.active&&!journey.active&&!target&&!journey.walking&&!aut
 let dt=Math.min(.05,(now-last)/1000);last=now;clock.value=now*.001
 staff(dt,p,desk.open)
 if(desk.open){renderShop(scene,desk.view());return requestAnimationFrame(tick)}
+crowd(dt,p)
 if(journey.active){street(dt,p,yaw,pitch,0,0,0,null);if(!journey.driving)nav(p,yaw,'hidden');if(journey.frame(dt)){journey.mirror(r);renderShop(scene)};requestAnimationFrame(tick);return}
 if(register.active){nav(p,yaw,'hidden');if(register.frame(dt)){renderShop(scene);register.overlay()}requestAnimationFrame(tick);return}
 const pushing=rig.kind==='trolley'
@@ -547,15 +557,23 @@ const sprint=(keys.ShiftLeft||keys.ShiftRight||Math.hypot(...joy)>.97)&&Math.hyp
 run=T.MathUtils.damp(run,sprint?1:0,sprint?7:12,dt)
 const pace=1.8+run*(pushing?1.1:carried.length?1.55:rig.kind?1.95:2.6)
 let step=dt*pace/Math.max(target ? .16 : 1,Math.hypot(dx,dz))
-if(target?.path)step=Math.min(1,step)
- if(target?.path&&ok(p.x+dx*step,p.z+dz*step)){
- p.x+=dx*step;p.z+=dz*step
- }else{
-if(ok(p.x+dx*step,p.z))p.x+=dx*step
-if(ok(p.x,p.z+dz*step))p.z+=dz*step
-if(target&&p.x===ox&&p.z===oz&&Math.hypot(dx,dz)>.012){target=null;note('Choose another spot')}
+if(target)step=Math.min(1,step)
+space.move(p,dx*step,dz*step)
+if(target){
+ const blocked=Math.hypot(p.x-ox,p.z-oz)<.2*step*Math.hypot(dx,dz)&&Math.hypot(dx,dz)>.012
+ target.wait=blocked?(target.wait||0)+dt:0
+ if(target.path?.length&&target.wait>.3&&!target.detour){
+  const goal=target.path.at(-1),path=findPath(p,goal,space.available)
+  if(path.length&&Math.hypot(path.at(-1).x-goal.x,path.at(-1).z-goal.z)<.12){
+   target.path=path;target.wait=0
+  }
+  target.detour=true
  }
+ if(!blocked)target.detour=false
+ if(target.wait>2){target=null;note('Choose another spot')}
+}
 travel=Math.hypot(p.x-ox,p.z-oz)
+journey.checkProgress(travel,dt,space.available)
 onFoot(travel,dt)
 if(travel<.0001)run=0
 if(travel>.001&&drag?.orbit===undefined)orbit=T.MathUtils.damp(Math.atan2(Math.sin(orbit),Math.cos(orbit)),0,8,dt)

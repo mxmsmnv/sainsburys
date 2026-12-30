@@ -69,10 +69,11 @@ export function counter({box,sign,solid,contact,light,plane,form,texture}){
  }
 }
 
-export function team(scene,asset,texture){
+export function team(scene,asset,texture,post){
  const staff=[]
  function create(model,x,z,angle,tint,name){
  const a=person(scene,model,1,tint)
+ post(x,z,.3)
  a.root.position.set(x,0,z);a.root.rotation.y=angle;staff.push(a)
  if(name){
  const tag=texture(384,162,(c,w,h)=>{

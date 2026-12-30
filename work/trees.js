@@ -50,6 +50,7 @@ export async function woodland(){
  const mesh=new T.Mesh(geo,mat);mesh.castShadow=mesh.receiveShadow=true;tree.add(mesh)
  }
  scene.add(tree)
+ return tree
  }
  return {plant,clock}
 }
