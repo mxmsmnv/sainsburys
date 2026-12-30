@@ -170,6 +170,7 @@ export function fit(model, parts, color) {
     }
     const mesh = new T.Mesh(geometry, material)
     mesh.userData.fleet = true
+    mesh.userData.finish = style
     if (part !== 'body') mesh.position.copy(parent.position).multiplyScalar(-1)
     mesh.castShadow = model !== 'bmw' && !material.transparent
     mesh.receiveShadow = true

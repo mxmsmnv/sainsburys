@@ -231,5 +231,19 @@ export async function panoramas() {
     }
     reflection.uniforms.hall.value = target.texture
   }
-  return { reflection, windowFor, capture, update }
+  const displayGlass = new T.ShaderMaterial({
+    vertexShader,
+    transparent:true, depthWrite:false,
+    uniforms:{ ...skyUniforms, london:{value:london} },
+    fragmentShader:common+`
+      void main(){
+        vec3 view=normalize(world-cameraPosition);
+        vec3 ray=reflect(view,axis);
+        float edge=pow(1.-clamp(abs(dot(view,axis)),0.,1.),3.);
+        vec3 light=texture2D(london,sphere(ray,-.08)).rgb*(.2+.8*climate.x);
+        gl_FragColor=vec4(light*vec3(.82,.92,1.),.15+.43*edge);
+        #include <colorspace_fragment>
+      }`,
+  })
+  return { reflection, windowFor, capture, update, displayGlass }
 }

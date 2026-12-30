@@ -1,7 +1,7 @@
 import * as T from 'three'
 import { routemaster } from './motors.js'
 import { roadSky } from './materials.js'
-import { person } from './people.js'
+import { rider } from './riders.js'
 
 export function busModel(scene, avatar, texture) {
   const root = new T.Group(),
@@ -27,6 +27,38 @@ export function busModel(scene, avatar, texture) {
       m.emissive.copy(m.color)
       m.emissiveIntensity = 0.68
     }
+    // The exterior asset has opaque paint and a dark backing immediately
+    // behind the glass. Cut through both, retaining the pillars and belt line.
+    if (['band', 'body', 'black'].includes(m.name)) {
+      m.onBeforeCompile = (shader) => {
+        shader.vertexShader =
+          'varying vec3 panelPoint;\n' +
+          shader.vertexShader.replace(
+            '#include <begin_vertex>',
+            '#include <begin_vertex>\n panelPoint=position;',
+          )
+        shader.fragmentShader =
+          'varying vec3 panelPoint;\n' +
+          shader.fragmentShader.replace(
+            '#include <clipping_planes_fragment>',
+            `
+        #include <clipping_planes_fragment>
+        vec3 v=panelPoint;
+        bool windowRow=(v.y>1.22 && v.y<2.18)||(v.y>3.12 && v.y<4.045);
+        bool sideWindow=abs(v.z)>1.1 && v.x>.51 && v.x<10.83 && abs(fract((v.x-.45)/1.13)-.5)<.47;
+        bool frontWindow=v.x>10.29 && abs(v.z)<1.106;
+        if(windowRow && (sideWindow||frontWindow))discard;`,
+          )
+      }
+    }
+    if (m.name === 'glass')
+      Object.assign(m, {
+        transparent: true,
+        opacity: 0.18,
+        depthWrite: false,
+        envMapIntensity: 0.28,
+        metalness: 0.12,
+      })
     part.castShadow = false
     part.receiveShadow = true
   })
@@ -40,7 +72,9 @@ export function busModel(scene, avatar, texture) {
     outside.add(m)
   }
   lower(0, 0.36, 0, 10.95, 0.11, 1.72, 0x464245)
-  lower(0, 1.41, 0.98, 10.96, 2, 0.08, 0x20242b)
+  lower(0, 0.743, 1.167, 10.96, 0.67, 0.08, 0x20242b)
+  lower(-0.13, 4.164, 0, 10.69, 0.175, 2.43, 0xb01629)
+  lower(-0.13, 4.057, 0, 10.68, 0.049, 2.41, 0x29242a)
   lower(0, 2.38, 0, 10.77, 0.12, 2.36, 0x625b57)
   for (const door of [4.47, 0.64, -4.57]) {
     for (const side of [-1, 1]) lower(door + side * 0.49, 1.4, -0.89, 0.035, 1.94, 0.035, 0xf5ba38)
@@ -139,25 +173,31 @@ export function busModel(scene, avatar, texture) {
     piece(side * 5.52, 3.07, 0, 0.23, 0.07, 2.43, 0x55505a)
   }
   // Seated riders face the windscreen. Their feet rest on the deck.
-  const seated=[]
+  const seated = []
   for (const [id, x, z] of [
-    ['Male_Adult_16', 3, -.94],
-    ['Female_Adult_14', 2, .49],
-    ['Business_Male_02', -2, -.94],
+    ['Male_Adult_16', 3, -0.94],
+    ['Female_Adult_14', 2, 0.49],
+    ['Business_Male_02', -2, -0.94],
     ['Female_Adult_09', 2, 0.94],
     ['Male_Adult_12', 1, -0.94],
     ['Female_Adult_08', -1, 0.49],
   ]) {
-    const a = person(cabin, avatar, id)
-    a.root.position.set(x, 2.12, z)
-    a.root.rotation.y = -right
-    a.shadow.visible = false
-    a.pose(0.1, 0, 0, 0)
-    seated.push([a,a.bones.head.quaternion.clone()])
-    for (const [thigh, calf] of a.legs) {
-      thigh.rotateX(Math.PI / 2)
-      calf.rotateX(-Math.PI / 2)
-    }
+    const a = rider(root, avatar, id, x, 3.045, z, -right)
+    lower(x - 0.175, 3.313, z, 0.104, 0.69, 0.429, 0x793142)
+    lower(x, 2.99, z, 0.426, 0.12, 0.431, 0x713143)
+    seated.push([a, a.bones.head.quaternion.clone()])
+  }
+  for (const [id, x, z] of [
+    ['Male_Adult_10', 4.45, 0.63],
+    ['Female_Adult_01', 2.65, -0.82],
+    ['Business_Female_01', 1.8, 0.82],
+    ['Male_Adult_12', -0.58, -0.81],
+    ['Female_Adult_08', -1.43, -0.81],
+    ['Male_Adult_16', -2.28, 0.82],
+    ['Female_Adult_14', -3.14, -0.82],
+  ]) {
+    const a = rider(outside, avatar, id, x, 0.93, z, -right, x > 4)
+    seated.push([a, a.bones.head.quaternion.clone()])
   }
   panel(cabin, 'Please remain seated', 5.411, 2.94, 0.49, 0.75, 0.12, -right, '#fff6ee', '#282828')
   return (route, riding) => {
@@ -167,10 +207,10 @@ export function busModel(scene, avatar, texture) {
     root.rotation.y = -pose.a
     outside.visible = !riding
     cabin.visible = riding
-    if (riding) seated.forEach(([a,q],i)=>{
+    seated.forEach(([a, q], i) => {
       a.bones.head.quaternion.copy(q)
-      a.bones.head.rotateY(.17*Math.sin(i*4.2+route.travel*.1+route.remaining*.4))
-      a.root.rotation.z=.012*Math.cos(route.travel*1.6+i)*route.speed/5
+      a.bones.head.rotateY(0.17 * Math.sin(i * 4.2 + route.travel * 0.1 + route.remaining * 0.4))
+      a.root.rotation.z = (0.012 * Math.cos(route.travel * 1.6 + i) * route.speed) / 5
     })
     for (const o of wheels) o.rotation.z = -route.travel / 0.49
     for (const { o, x, z, dir } of leaves) {

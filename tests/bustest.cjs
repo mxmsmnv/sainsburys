@@ -64,13 +64,13 @@ async function test() {
     assert.equal(await stop(), 'Sloane Street')
     assert.equal(await label(), 'Board bus')
     await page.keyboard.press('e')
-    await go(310)
-    assert.equal(await stop(), 'Hans Crescent')
-    assert.equal(await label(), 'Get off')
-    await go(405)
-    assert.equal(await stop(), 'Hans Road')
-    await go(375)
-    assert.equal(await stop(), 'Sainsbury’s')
+    // Traffic can delay a turn. A displayed next stop does not mean doors are open.
+    for (const name of ['Hans Crescent', 'Hans Road', 'Sainsbury’s']) {
+      await go(230)
+      for (let i = 0; i < 28 && (await label()) !== 'Get off'; i++) await go(15)
+      assert.equal(await stop(), name)
+      assert.equal(await label(), 'Get off', 'Doors did not open at ' + name)
+    }
     assert.equal(await seated(), 1)
     await tap()
     await go(3)

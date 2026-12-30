@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <title>Grocery Run • Knightsbridge</title>
-    <link rel="preload" as="script" href="game.js?v=786b66417e" />
+    <link rel="preload" as="script" href="game.js?v=ffb54dd325" />
     <link
       rel="icon"
       href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzMiAzMiI+PHJlY3Qgd2lkdGg9IjMyIiBoZWlnaHQ9IjMyIiByeD0iOCIgZmlsbD0iI2VmNjgxMCIvPjxwYXRoIGZpbGw9IndoaXRlIiBkPSJNNSAxM0gyN0wyNCAyNUg4WiIvPjxwYXRoIGQ9Ik0xMCAxNEwxNSA2TTIyIDE0TDE3IDYiIGZpbGw9Im5vbmUiIHN0cm9rZT0id2hpdGUiIHN0cm9rZS13aWR0aD0iMi41Ii8+PC9zdmc+"
@@ -5872,6 +5872,180 @@ body.byHome :is(#roam, #shortcuts, #toast) {
   }
 }
 </style>
+    <style>
+#toolToggle {
+  display: none;
+}
+@media (max-width: 600px) {
+  body #hud {
+    padding: 8px 60px 8px 8px;
+    gap: 6px;
+  }
+  body #hud .pill,
+  body #hud #bag:not([hidden]),
+  body #hud #aboutLink:not([hidden]),
+  body #toolToggle {
+    height: 42px;
+    min-height: 0;
+    border-radius: 12px;
+    font-size: 13px;
+    gap: 6px;
+    padding: 0 9px 0 0;
+  }
+  body #hud #aboutLink:not([hidden]) {
+    width: 42px;
+    padding: 0;
+    border-radius: 12px 0 0 12px;
+  }
+  body #hud #place {
+    font-size: 12px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  body #hud #bag:not([hidden]) {
+    padding: 0 7px;
+    flex: none;
+    --size: 17px;
+  }
+  body #hud #bag #count {
+    height: 24px;
+    min-width: 24px;
+    font-size: 14px;
+    border-radius: 7px;
+  }
+  body #toolToggle {
+    display: grid;
+    place-items: center;
+    position: fixed;
+    z-index: 10;
+    top: 8px;
+    right: 8px;
+    width: 44px;
+    padding: 0;
+    color: var(--ink);
+    background: white;
+    box-shadow: var(--lift);
+  }
+  body:has(#panel:not([hidden]), #receipt:not([hidden])) #toolToggle,
+  body #toolToggle[aria-expanded='false'] + #tools {
+    display: none;
+  }
+  body #toolToggle[aria-expanded='true'] {
+    color: white;
+    background: var(--orange);
+  }
+  body #toolToggle + #tools {
+    top: 56px;
+    right: 8px;
+    border-radius: 12px;
+    overflow: hidden;
+    z-index: 11;
+  }
+  body #toolToggle + #tools button:not([hidden]) {
+    width: 46px;
+    height: 44px;
+  }
+  body #stick {
+    left: 12px;
+    bottom: 20px;
+    width: 76px;
+    height: 76px;
+  }
+  body #knob {
+    width: 32px;
+    height: 32px;
+  }
+  body:not(.atcar) #radar {
+    width: 82px;
+    height: 54px;
+    right: 8px;
+    bottom: 16px;
+    border-radius: 9px;
+  }
+  body.street #task[data-mode='boot'] {
+    display: none;
+  }
+  body.street:not(.atcar) #task:not([hidden]) {
+    top: auto;
+    left: auto;
+    bottom: 72px;
+    right: 8px;
+    height: 28px;
+    min-height: 0;
+    border-radius: 8px;
+    padding: 0 6px;
+    font-size: 12px;
+    --size: 16px;
+    gap: 4px;
+  }
+  body.street #roam:not([hidden]) {
+    right: 8px;
+    bottom: 106px;
+    width: 44px;
+    padding: 0;
+    height: 44px;
+    border-radius: 12px;
+    font-size: 0;
+    gap: 0;
+  }
+  body:not(.atcar) #journey:not([hidden]) {
+    left: 50%;
+    top: auto;
+    bottom: 18px;
+    transform: translateX(-50%);
+    width: auto;
+    padding: 3px;
+    gap: 3px;
+    border-radius: 12px;
+  }
+  body:not(.atcar) #journey :is(#route, #bill):not([hidden]) {
+    height: 44px;
+    min-width: 44px;
+    padding: 0 7px;
+    border-radius: 9px;
+    --size: 18px;
+    gap: 4px;
+  }
+  body:not(.atcar) #journey #bill::after {
+    display: none;
+  }
+  body:not(.atcar) #journey #route[data-label]::after {
+    font: 700 12px/1.1 var(--text);
+    white-space: normal;
+    max-width: calc(100vw - 280px);
+  }
+  body #hud #bag:not([hidden]) {
+    width: auto;
+    justify-content: center;
+  }
+  body #hud #sum {
+    min-width: 0;
+  }
+  /* The original minimum button sizes use important rules in this layer. */
+  @layer game {
+    body #hud #bag:not([hidden]) {
+      min-height: 42px !important;
+    }
+    body.street #roam:not([hidden]) {
+      font-size: 0 !important;
+    }
+    body:not(.atcar) #journey :is(#route, #bill):not([hidden]) {
+      min-height: 44px !important;
+      min-width: 44px !important;
+    }
+  }
+}
+@media (max-width: 350px) {
+  body:not(.atcar) #journey #route::before {
+    display: none;
+  }
+  body:not(.atcar) #journey #route[data-label]::after {
+    max-width: 60px;
+    font-size: 11px;
+  }
+}
+</style>
   </head>
   <body>
     <dialog id="opening" aria-labelledby="gameTitle" aria-busy="true" data-state="loading">
@@ -6064,6 +6238,9 @@ body.byHome :is(#roam, #shortcuts, #toast) {
         <button type="button" id="askLocal">Any local tips?</button>
       </form>
     </dialog>
+    <button type="button" id="toolToggle" aria-label="Game settings" aria-controls="tools" aria-expanded="false">
+      <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg"><path d="M5 10C3.9 10 3 10.9 3 12C3 13.1 3.9 14 5 14C6.1 14 7 13.1 7 12C7 10.9 6.1 10 5 10ZM19 10C17.9 10 17 10.9 17 12C17 13.1 17.9 14 19 14C20.1 14 21 13.1 21 12C21 10.9 20.1 10 19 10ZM12 10C10.9 10 10 10.9 10 12C10 13.1 10.9 14 12 14C13.1 14 14 13.1 14 12C14 10.9 13.1 10 12 10Z"/></svg>
+    </button>
     <div id="tools">
       <button id="timeButton" aria-haspopup="dialog">12:00</button
       ><button id="helpButton" title="Controls · H" aria-label="Controls" aria-haspopup="dialog"></button
@@ -6099,7 +6276,7 @@ body.byHome :is(#roam, #shortcuts, #toast) {
       <button id="bigBin"><kbd>2</kbd>Take trolley</button>
       <button id="cancelBin" hidden aria-label="Cancel" title="Cancel"></button>
     </div>
-    <script>globalThis.gamePacks={"packs":[{"src":"models.bin?v=d6864d1f13","size":14631978,"files":[["assets/fleet/cars.glb.gz",0,4117231],["assets/fleet/routemaster.glb.gz",4117231,115537],["assets/fleet/street.glb.gz",4232768,1100974],["assets/people/crowd.gz",5333742,5231513],["assets/right.glb",10565255,94004],["assets/shopper.glb",10659259,94500],["assets/surfaces/gazania.glb.gz",10753759,356849],["assets/surfaces/urban_street_01_1k.hdr",11110608,1840705],["assets/trees.gz",12951313,1680665]]},{"src":"images.bin?v=da5fc78093","size":5739020,"files":[["assets/fresh.webp",0,503518],["assets/grocery.webp",503518,503714],["assets/packs/Ru1.webp",1007232,25176],["assets/packs/Ru2.webp",1032408,58474],["assets/packs/Ru3.webp",1090882,51512],["assets/packs/Tw3.webp",1142394,98228],["assets/packs/Tw4.webp",1240622,86054],["assets/packs/Tw7.webp",1326676,131540],["assets/packs/Tw8.webp",1458216,89630],["assets/packs/after0.webp",1547846,5700],["assets/packs/ap2.webp",1553546,58842],["assets/packs/ap3.webp",1612388,67622],["assets/packs/ap6.webp",1680010,66300],["assets/packs/barilla4.webp",1746310,16038],["assets/packs/barilla6.webp",1762348,10768],["assets/packs/barilla7.webp",1773116,12858],["assets/packs/barilla8.webp",1785974,12572],["assets/packs/border1.webp",1798546,9184],["assets/packs/border2.webp",1807730,8878],["assets/packs/border3.webp",1816608,25672],["assets/packs/border5.webp",1842280,13670],["assets/packs/border9.webp",1855950,13144],["assets/packs/cadbury0.webp",1869094,11548],["assets/packs/cadbury4.webp",1880642,12514],["assets/packs/cadbury6.webp",1893156,13822],["assets/packs/dolmio6.webp",1906978,19620],["assets/packs/dolmio8.webp",1926598,24072],["assets/packs/doritos1.webp",1950670,21156],["assets/packs/doritos2.webp",1971826,26734],["assets/packs/heinz2.webp",1998560,19732],["assets/packs/heinz3.webp",2018292,18490],["assets/packs/heinz8.webp",2036782,17656],["assets/packs/heinz9.webp",2054438,17388],["assets/packs/k0.webp",2071826,86962],["assets/packs/k18.webp",2158788,28982],["assets/packs/k2.webp",2187770,38878],["assets/packs/k32.webp",2226648,73676],["assets/packs/k33.webp",2300324,69744],["assets/packs/k4.webp",2370068,43302],["assets/packs/kettle0.webp",2413370,14146],["assets/packs/kettle1.webp",2427516,17310],["assets/packs/kettle2.webp",2444826,13022],["assets/packs/kettle6.webp",2457848,17686],["assets/packs/lindt0.webp",2475534,10704],["assets/packs/lindt1.webp",2486238,10434],["assets/packs/lindt3.webp",2496672,10216],["assets/packs/lindt5.webp",2506888,10442],["assets/packs/nescafe0.webp",2517330,13808],["assets/packs/nescafe7.webp",2531138,15662],["assets/packs/nescafe8.webp",2546800,18692],["assets/packs/or8.webp",2565492,42178],["assets/packs/quaker1.webp",2607670,19998],["assets/packs/quaker3.webp",2627668,22566],["assets/packs/quaker8.webp",2650234,19074],["assets/packs/ready2.webp",2669308,18466],["assets/packs/san2.webp",2687774,19328],["assets/packs/tilda2.webp",2707102,30712],["assets/packs/tilda4.webp",2737814,22984],["assets/packs/toffee2.webp",2760798,21064],["assets/packs/tomato2.webp",2781862,23176],["assets/packs/tomato9.webp",2805038,17992],["assets/surfaces/belfast_sunset_puresky.webp",2823030,29116],["assets/surfaces/brick_wall_001_diffuse_1k.webp",2852146,203536],["assets/surfaces/clean_asphalt_diff_1k.webp",3055682,166266],["assets/surfaces/comfy_cafe.webp",3221948,155030],["assets/surfaces/decor_shop.webp",3376978,224036],["assets/surfaces/gazania-alpha.webp",3601014,50952],["assets/surfaces/gazania.webp",3651966,110196],["assets/surfaces/gear_store.webp",3762162,164128],["assets/surfaces/kloofendal_overcast_puresky.webp",3926290,21904],["assets/surfaces/kloppenheim_03_puresky.webp",3948194,112246],["assets/surfaces/qwantani_dawn_puresky.webp",4060440,13284],["assets/surfaces/qwantani_night_puresky.webp",4073724,72108],["assets/surfaces/rectangular_paving.webp",4145832,76870],["assets/surfaces/red_brick_03.webp",4222702,334414],["assets/surfaces/smooth_concrete_floor_diff_1k.webp",4557116,201142],["assets/surfaces/terrazzo_tiles_diff_1k.webp",4758258,396766],["assets/surfaces/terrazzo_tiles_rough_1k.webp",5155024,28520],["assets/surfaces/urban_street_03.webp",5183544,168098],["assets/surfaces/white_plaster_02_diff_1k.webp",5351642,243900],["assets/surfaces/wood_table_001_diff_1k.webp",5595542,143478]]},{"src":"audio.bin?v=ec32363b1e","size":560820,"files":[["assets/bags.mp3",0,168956],["assets/motor.mp3",168956,241100],["assets/prompts.mp3",410056,150764]]}],"game":"game.js?v=786b66417e"}</script>
+    <script>globalThis.gamePacks={"packs":[{"src":"models.bin?v=d6864d1f13","size":14631978,"files":[["assets/fleet/cars.glb.gz",0,4117231],["assets/fleet/routemaster.glb.gz",4117231,115537],["assets/fleet/street.glb.gz",4232768,1100974],["assets/people/crowd.gz",5333742,5231513],["assets/right.glb",10565255,94004],["assets/shopper.glb",10659259,94500],["assets/surfaces/gazania.glb.gz",10753759,356849],["assets/surfaces/urban_street_01_1k.hdr",11110608,1840705],["assets/trees.gz",12951313,1680665]]},{"src":"images.bin?v=da5fc78093","size":5739020,"files":[["assets/fresh.webp",0,503518],["assets/grocery.webp",503518,503714],["assets/packs/Ru1.webp",1007232,25176],["assets/packs/Ru2.webp",1032408,58474],["assets/packs/Ru3.webp",1090882,51512],["assets/packs/Tw3.webp",1142394,98228],["assets/packs/Tw4.webp",1240622,86054],["assets/packs/Tw7.webp",1326676,131540],["assets/packs/Tw8.webp",1458216,89630],["assets/packs/after0.webp",1547846,5700],["assets/packs/ap2.webp",1553546,58842],["assets/packs/ap3.webp",1612388,67622],["assets/packs/ap6.webp",1680010,66300],["assets/packs/barilla4.webp",1746310,16038],["assets/packs/barilla6.webp",1762348,10768],["assets/packs/barilla7.webp",1773116,12858],["assets/packs/barilla8.webp",1785974,12572],["assets/packs/border1.webp",1798546,9184],["assets/packs/border2.webp",1807730,8878],["assets/packs/border3.webp",1816608,25672],["assets/packs/border5.webp",1842280,13670],["assets/packs/border9.webp",1855950,13144],["assets/packs/cadbury0.webp",1869094,11548],["assets/packs/cadbury4.webp",1880642,12514],["assets/packs/cadbury6.webp",1893156,13822],["assets/packs/dolmio6.webp",1906978,19620],["assets/packs/dolmio8.webp",1926598,24072],["assets/packs/doritos1.webp",1950670,21156],["assets/packs/doritos2.webp",1971826,26734],["assets/packs/heinz2.webp",1998560,19732],["assets/packs/heinz3.webp",2018292,18490],["assets/packs/heinz8.webp",2036782,17656],["assets/packs/heinz9.webp",2054438,17388],["assets/packs/k0.webp",2071826,86962],["assets/packs/k18.webp",2158788,28982],["assets/packs/k2.webp",2187770,38878],["assets/packs/k32.webp",2226648,73676],["assets/packs/k33.webp",2300324,69744],["assets/packs/k4.webp",2370068,43302],["assets/packs/kettle0.webp",2413370,14146],["assets/packs/kettle1.webp",2427516,17310],["assets/packs/kettle2.webp",2444826,13022],["assets/packs/kettle6.webp",2457848,17686],["assets/packs/lindt0.webp",2475534,10704],["assets/packs/lindt1.webp",2486238,10434],["assets/packs/lindt3.webp",2496672,10216],["assets/packs/lindt5.webp",2506888,10442],["assets/packs/nescafe0.webp",2517330,13808],["assets/packs/nescafe7.webp",2531138,15662],["assets/packs/nescafe8.webp",2546800,18692],["assets/packs/or8.webp",2565492,42178],["assets/packs/quaker1.webp",2607670,19998],["assets/packs/quaker3.webp",2627668,22566],["assets/packs/quaker8.webp",2650234,19074],["assets/packs/ready2.webp",2669308,18466],["assets/packs/san2.webp",2687774,19328],["assets/packs/tilda2.webp",2707102,30712],["assets/packs/tilda4.webp",2737814,22984],["assets/packs/toffee2.webp",2760798,21064],["assets/packs/tomato2.webp",2781862,23176],["assets/packs/tomato9.webp",2805038,17992],["assets/surfaces/belfast_sunset_puresky.webp",2823030,29116],["assets/surfaces/brick_wall_001_diffuse_1k.webp",2852146,203536],["assets/surfaces/clean_asphalt_diff_1k.webp",3055682,166266],["assets/surfaces/comfy_cafe.webp",3221948,155030],["assets/surfaces/decor_shop.webp",3376978,224036],["assets/surfaces/gazania-alpha.webp",3601014,50952],["assets/surfaces/gazania.webp",3651966,110196],["assets/surfaces/gear_store.webp",3762162,164128],["assets/surfaces/kloofendal_overcast_puresky.webp",3926290,21904],["assets/surfaces/kloppenheim_03_puresky.webp",3948194,112246],["assets/surfaces/qwantani_dawn_puresky.webp",4060440,13284],["assets/surfaces/qwantani_night_puresky.webp",4073724,72108],["assets/surfaces/rectangular_paving.webp",4145832,76870],["assets/surfaces/red_brick_03.webp",4222702,334414],["assets/surfaces/smooth_concrete_floor_diff_1k.webp",4557116,201142],["assets/surfaces/terrazzo_tiles_diff_1k.webp",4758258,396766],["assets/surfaces/terrazzo_tiles_rough_1k.webp",5155024,28520],["assets/surfaces/urban_street_03.webp",5183544,168098],["assets/surfaces/white_plaster_02_diff_1k.webp",5351642,243900],["assets/surfaces/wood_table_001_diff_1k.webp",5595542,143478]]},{"src":"audio.bin?v=ec32363b1e","size":560820,"files":[["assets/bags.mp3",0,168956],["assets/motor.mp3",168956,241100],["assets/prompts.mp3",410056,150764]]}],"game":"game.js?v=ffb54dd325"}</script>
     <script>// Runs before the game bundle so the menu is visible while offline packs load.
 ;(() => {
   const get = (id) => document.getElementById(id)

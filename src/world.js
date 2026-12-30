@@ -333,7 +333,7 @@ export async function buildWorld(
   const bus = transit(scene, avatar, texture, space)
   streetFixtures({ box, sign, solid, cyl, texture, form, plane })
   for(const side of [-1,1]) gazanias(scene,side*10.51,6.69)
-  const traffic = roadTraffic(scene,space,bus,texture)
+  const traffic = roadTraffic(scene,space,bus,texture,avatar)
   const crowd = crowdSystem(scene, avatar, space.moving, space.open)
   const street = streetView(scene, walls, avatar),
     nav = navigatorUI(bus.route)

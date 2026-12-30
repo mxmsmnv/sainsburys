@@ -1,0 +1,172 @@
+#toolToggle {
+  display: none;
+}
+@media (max-width: 600px) {
+  body #hud {
+    padding: 8px 60px 8px 8px;
+    gap: 6px;
+  }
+  body #hud .pill,
+  body #hud #bag:not([hidden]),
+  body #hud #aboutLink:not([hidden]),
+  body #toolToggle {
+    height: 42px;
+    min-height: 0;
+    border-radius: 12px;
+    font-size: 13px;
+    gap: 6px;
+    padding: 0 9px 0 0;
+  }
+  body #hud #aboutLink:not([hidden]) {
+    width: 42px;
+    padding: 0;
+    border-radius: 12px 0 0 12px;
+  }
+  body #hud #place {
+    font-size: 12px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  body #hud #bag:not([hidden]) {
+    padding: 0 7px;
+    flex: none;
+    --size: 17px;
+  }
+  body #hud #bag #count {
+    height: 24px;
+    min-width: 24px;
+    font-size: 14px;
+    border-radius: 7px;
+  }
+  body #toolToggle {
+    display: grid;
+    place-items: center;
+    position: fixed;
+    z-index: 10;
+    top: 8px;
+    right: 8px;
+    width: 44px;
+    padding: 0;
+    color: var(--ink);
+    background: white;
+    box-shadow: var(--lift);
+  }
+  body:has(#panel:not([hidden]), #receipt:not([hidden])) #toolToggle,
+  body #toolToggle[aria-expanded='false'] + #tools {
+    display: none;
+  }
+  body #toolToggle[aria-expanded='true'] {
+    color: white;
+    background: var(--orange);
+  }
+  body #toolToggle + #tools {
+    top: 56px;
+    right: 8px;
+    border-radius: 12px;
+    overflow: hidden;
+    z-index: 11;
+  }
+  body #toolToggle + #tools button:not([hidden]) {
+    width: 46px;
+    height: 44px;
+  }
+  body #stick {
+    left: 12px;
+    bottom: 20px;
+    width: 76px;
+    height: 76px;
+  }
+  body #knob {
+    width: 32px;
+    height: 32px;
+  }
+  body:not(.atcar) #radar {
+    width: 82px;
+    height: 54px;
+    right: 8px;
+    bottom: 16px;
+    border-radius: 9px;
+  }
+  body.street #task[data-mode='boot'] {
+    display: none;
+  }
+  body.street:not(.atcar) #task:not([hidden]) {
+    top: auto;
+    left: auto;
+    bottom: 72px;
+    right: 8px;
+    height: 28px;
+    min-height: 0;
+    border-radius: 8px;
+    padding: 0 6px;
+    font-size: 12px;
+    --size: 16px;
+    gap: 4px;
+  }
+  body.street #roam:not([hidden]) {
+    right: 8px;
+    bottom: 106px;
+    width: 44px;
+    padding: 0;
+    height: 44px;
+    border-radius: 12px;
+    font-size: 0;
+    gap: 0;
+  }
+  body:not(.atcar) #journey:not([hidden]) {
+    left: 50%;
+    top: auto;
+    bottom: 18px;
+    transform: translateX(-50%);
+    width: auto;
+    padding: 3px;
+    gap: 3px;
+    border-radius: 12px;
+  }
+  body:not(.atcar) #journey :is(#route, #bill):not([hidden]) {
+    height: 44px;
+    min-width: 44px;
+    padding: 0 7px;
+    border-radius: 9px;
+    --size: 18px;
+    gap: 4px;
+  }
+  body:not(.atcar) #journey #bill::after {
+    display: none;
+  }
+  body:not(.atcar) #journey #route[data-label]::after {
+    font: 700 12px/1.1 var(--text);
+    white-space: normal;
+    max-width: calc(100vw - 280px);
+  }
+  body #hud #bag:not([hidden]) {
+    width: auto;
+    justify-content: center;
+  }
+  body #hud #sum {
+    min-width: 0;
+  }
+  /* The original minimum button sizes use important rules in this layer. */
+  @layer game {
+    body #hud #bag:not([hidden]) {
+      min-height: 42px !important;
+    }
+    body.street #roam:not([hidden]) {
+      font-size: 0 !important;
+    }
+    body:not(.atcar) #journey :is(#route, #bill):not([hidden]) {
+      min-height: 44px !important;
+      min-width: 44px !important;
+    }
+  }
+}
+@media (max-width: 350px) {
+  body:not(.atcar) #journey #route::before {
+    display: none;
+  }
+  body:not(.atcar) #journey #route[data-label]::after {
+    max-width: 60px;
+    font-size: 11px;
+  }
+}

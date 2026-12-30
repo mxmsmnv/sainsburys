@@ -1,6 +1,20 @@
 // Keep the full action names for tooltips and assistive technology.
 export function controls() {
   const get = (id) => document.getElementById(id)
+  const toggle = get('toolToggle')
+  const tools = get('tools')
+  const closeTools = () => toggle.setAttribute('aria-expanded', 'false')
+  toggle.onclick = () => toggle.setAttribute('aria-expanded', toggle.getAttribute('aria-expanded') !== 'true')
+  document.addEventListener('pointerdown', (event) => {
+    if (!toggle.contains(event.target) && !tools.contains(event.target)) closeTools()
+  })
+  tools.addEventListener('click', closeTools)
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && toggle.getAttribute('aria-expanded') === 'true') {
+      closeTools()
+      toggle.focus()
+    }
+  })
   const mode = (id, t) => {
     if (id === 'step')
       return /card|pay|process|approved/i.test(t)

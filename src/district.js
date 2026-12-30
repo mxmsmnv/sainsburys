@@ -1,5 +1,6 @@
 import { knightsbridge } from './knightsbridge.js'
 import { lineup, lengths } from './motors.js'
+import { shopWindows } from './shopWindows.js'
 import { blocks, roads, routeHome, streets, west, east } from './blocks.js'
 import * as T from 'three'
 import { adult } from './avatar.js'
@@ -71,18 +72,20 @@ export function district({
   for (let x of [-41.1, 26.1]) box(x, 0.046, 37, 2.12, 0.112, 30, stone)
 
   for (let x of [-35, 20]) for (let i = -4; i <= 4; i++) box(x + i, 0.012, 39, 0.52, 0.01, 1.9, white)
+  const dress = shopWindows({ box,orb,cyl,form,plane,windows,light,sign })
   const shops = ['FLEUR', 'BROMPTON & CO.', 'BOULANGERIE', 'MAISON', '', 'THE WATCH ROOM', 'CAFFÈ']
   for (let j = 0; j < 7; j++) {
     if (j === 4) continue
     const x = -25.5 + 6 * j,
       c = [0x25564c, 0x2d3540, 0xb36636, 0x40394e, 0x195367, 0xa6242f, 0x3e5946][j]
     box(x, 3.6, 35.34, 5.99, 7.2, 8.38, [0xb48063, 0xcab398, 0xa96b55][j % 3])
-    solid(x, 35.34, 6, 8.92)
+    solid(x, 35.34, 6, 9.38)
     box(x, 7.25, 35.34, 6.04, 0.23, 8.6, iron)
     for (let s of [-1, 1]) {
       const z = 35.34 + s * 4.21
       box(x, 1.59, z, 5.94, 3.18, 0.13, c)
       form(plane, x, 1.42, z + s * 0.108, 5.38, 2.42, 1, windows.windowFor(j), s > 0 ? 0 : pi)
+      dress(x,z,s>0?0:pi,-.5*s,j,c)
       box(x, 0.223, z + s * 0.17, 5.6, 0.095, 0.24, 0xccc4b4)
       box(x, 2.36, z + s * 0.142, 5.43, 0.048, 0.068, c)
       box(x - 0.5, 0.26, z + s * 0.16, 0.96, 0.41, 0.08, c)
@@ -125,7 +128,7 @@ export function district({
       box(x - s * 0.13, 1.54, 35.34 + 2.54 * k, 0.088, 2.8, 0.083, iron)
     for (const y of [0.18, 2.72, 2.94]) box(x - s * 0.13, y, 35.34, 0.094, 0.072, 7.68, iron)
   }
-  blocks({ furniture, contact, box, orb, cyl, plant, scene, sign, light, form, plane, windows })
+  blocks({ dress, furniture, contact, box, orb, cyl, plant, scene, sign, light, form, plane, windows })
   for (let i = -5; i <= 5; i++) {
     const x = -7 + i * 6
     if (i >= -3 && i <= 3) {

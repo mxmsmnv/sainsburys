@@ -1039,7 +1039,8 @@ export async function buildStore(resources, intro) {
       y = e.clientY - b.top - b.height / 2,
       d = Math.max(34, Math.hypot(x, y))
     joy = [x / d, y / d]
-    $('knob').style.transform = 'translate(' + joy[0] * 32 + 'px,' + joy[1] * 32 + 'px)'
+    const travel = Math.min(32, (b.width - $('knob').offsetWidth) / 2)
+    $('knob').style.transform = 'translate(' + joy[0] * travel + 'px,' + joy[1] * travel + 'px)'
   }
   stick.onpointerdown = (e) => {
     if (stickPointer !== null) return

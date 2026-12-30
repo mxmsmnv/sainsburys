@@ -1,6 +1,7 @@
 import * as T from 'three'
-import { fit } from './motors.js'
-import { overlaps } from './busRoute.js'
+import { fillCar } from './riders.js'
+import { fit, lengths } from './motors.js'
+import { commuter, advance, intersects, x5, nearBody, busBlocked } from './traffic.js'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { unzip } from './unzip.js'
 import flowers from '../assets/surfaces/gazania.glb.gz'
@@ -31,11 +32,7 @@ export async function loadFlowers() {
     geometry.applyQuaternion(o.quaternion)
     geometry.computeBoundingBox()
     const bounds = geometry.boundingBox
-    geometry.translate(
-      -(bounds.min.x + bounds.max.x) / 2,
-      -bounds.min.y,
-      -(bounds.min.z + bounds.max.z) / 2,
-    )
+    geometry.translate(-(bounds.min.x + bounds.max.x) / 2, -bounds.min.y, -(bounds.min.z + bounds.max.z) / 2)
     return { geometry, mat, h: bounds.max.y - bounds.min.y }
   })
 }
@@ -111,25 +108,7 @@ export function streetFixtures({ box, sign, solid, cyl, texture, form, plane }) 
   }
 }
 
-function circuit(l, r, t, b, reverse) {
-  const nodes = []
-  for (const [x, z, start] of [
-    [r - 7, t + 7, -1],
-    [r - 7, b - 7, 0],
-    [l + 7, b - 7, 1],
-    [l + 7, t + 7, 2],
-  ]) {
-    for (let i = 0; i <= 8; i++) {
-      const angle = (Math.PI / 2) * (start + i / 8)
-      nodes.push(new T.Vector3(x + 7 * Math.cos(angle), 0, z + 7 * Math.sin(angle)))
-    }
-  }
-  const path = new T.CatmullRomCurve3(reverse ? nodes.reverse() : nodes, true)
-  path.arcLengthDivisions = 900
-  return path
-}
-export function roadTraffic(scene, space, bus, texture) {
-  const routes = [circuit(-32.6, 17.6, 44.45, 104.55, true), circuit(-37.4, 22.4, 74.6, 109.45, false)]
+export function roadTraffic(scene, space, bus, texture, avatar) {
   const shadow = texture(128, 128, (c) => {
     const g = c.createRadialGradient(64, 64, 0, 64, 64, 64)
     g.addColorStop(0, '#130c08bd')
@@ -140,8 +119,7 @@ export function roadTraffic(scene, space, bus, texture) {
   })
   shadow.depthWrite = false
   const cars = ['compact', 'audi', 'ford', 'hatch', 'minivan', 'ford', 'compact'].map((model, i) => {
-    const body = new T.Group(),
-      route = routes[i % 2]
+    const body = new T.Group()
     fit(model, { body }, [0x2f526e, 0xbcbcbc, 0x8b2728, 0xfff9e7, 0x3c414f, 0x356d75, 0xaa823a][i])
     body.traverse((o) => {
       o.castShadow = false
@@ -151,54 +129,32 @@ export function roadTraffic(scene, space, bus, texture) {
     pad.position.y = 0.024
     body.add(pad)
     scene.add(body)
-    const total = route.getLength()
-    function pose(d) {
-      const u = (d / total) % 1
-      const { x, z } = route.getPointAt(u),
-        dir = route.getTangentAt(u)
-      return { x, z, dx: dir.x, dz: dir.z }
-    }
-    const d = (i % 2 ? 0.11 + Math.floor(i / 2) / 3 : 0.06 + i / 8) * total
-    return { body, d, speed: 0, cruise: 5.3 + i * 0.13, pose, ...pose(d) }
+    body.traverse((o) => {
+      if (!o.isMesh || !/privacy|streetglass|audi3/.test(o.userData.finish || '')) return
+      o.material = o.material.clone()
+      Object.assign(o.material, {
+        transparent: true,
+        opacity: 0.24,
+        depthWrite: false,
+        metalness: 0.14,
+        envMapIntensity: 0.26,
+        side: T.FrontSide,
+      })
+    })
+    const cab = fillCar(body, avatar, model, i)
+    return { body, cab, ...commuter(i, lengths[model]) }
   })
-  function touches(b, x, z, length, width) {
-    const u = x - b.x,
-      v = z - b.z
-    return Math.abs(u * b.dx + v * b.dz) < length && Math.abs(u * b.dz - v * b.dx) < width
-  }
   const blocked = space.blocked
-  space.blocked = (x, z) => blocked(x, z) || cars.some((c) => touches(c, x, z, 2.56, 1.34))
+  space.blocked = (x, z) => blocked(x, z) || cars.some((c) => nearBody(c, { x, z }, 0.3))
   const busHit = bus.hitsCar
-  bus.hitsCar = (x, z, a) =>
-    busHit(x, z, a) ||
-    cars.some((c) =>
-      touches(
-        c,
-        x,
-        z,
-        2.35 + 2.53 * Math.abs(Math.sin(a) * c.dx + Math.cos(a) * c.dz) + 1,
-        2.03 + 2.48 * Math.abs(Math.cos(a) * c.dx - Math.sin(a) * c.dz),
-      ),
-    )
+  bus.hitsCar = (x, z, a) => busHit(x, z, a) || cars.some((c) => intersects(c, x5(x, z, a), 0.06))
+  bus.trafficBlocks = (pose) => busBlocked(cars, pose)
   function step(dt, p, vehicle) {
+    const driver = vehicle && x5(vehicle.position.x, vehicle.position.z, vehicle.rotation.y)
+    advance(cars, dt, bus.route.pose, p, driver, space.moving)
+    const viewer = driver || p || bus.route.pose
     for (const c of cars) {
-      const ahead = c.pose(c.d + 1.2 + c.speed * 0.36)
-      const yieldTo = (t) => touches(ahead, t.x, t.z, 2.92, 1.59)
-      const brake =
-        (p && yieldTo(p)) ||
-        space.moving.some(yieldTo) ||
-        (vehicle && touches(ahead, vehicle.position.x, vehicle.position.z, 5.1, 3.2)) ||
-        overlaps(bus.route.pose, ahead.x, ahead.z, Math.atan2(ahead.dx, ahead.dz), 2.36, 1.08) ||
-        cars.some((o) => o !== c && touches(ahead, o.x, o.z, 4.9, 2.16))
-      c.speed = brake ? Math.max(0, c.speed - 11 * dt) : Math.min(c.cruise, c.speed + 2.5 * dt)
-      // Also test the next footprint when someone steps in from the side.
-      const next = c.pose(c.d + c.speed * dt)
-      const hit = (person) => touches(next, person.x, person.z, 2.56, 1.34)
-      if ((p && hit(p)) || space.moving.some(hit)) c.speed = 0
-      else {
-        c.d += c.speed * dt
-        Object.assign(c, next)
-      }
+      c.cab.visible = Math.hypot(viewer.x - c.x, viewer.z - c.z) < 34
       c.body.position.set(c.x, 0, c.z)
       c.body.rotation.y = Math.atan2(-c.dx, -c.dz)
     }

@@ -37,6 +37,7 @@ export function routeHome(p) {
       ]
 }
 export function blocks({
+  dress,
   furniture,
   contact,
   box,
@@ -176,6 +177,7 @@ export function blocks({
       )
       for (const k of [-2, -1, 0, 1, 2]) box(cx - s * 3.39, 1.46, z + k, 0.13, 2.44, 0.073, iron)
       const fascia = [0x274d40, 0x662836, 0x313d54, 0x423941, 0x354e51, 0x594233][i % 6]
+      dress(cx-s*3.21,z,angle,i%2?1.5:-1.5,[0,1,2,3,7,6][i%6],fascia)
       const front = cx - s * 3.46
       box(cx - s * 3.39, 3.05, z, 0.32, 0.78, 5.91, fascia)
       // A single glazed entrance and separately framed shop windows.

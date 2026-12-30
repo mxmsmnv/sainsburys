@@ -204,6 +204,7 @@ export function transit(scene, avatar, texture, space) {
   function step(dt, p, car, walking, enabled) {
     const obstacle = (b) =>
       !!(
+        api.trafficBlocks?.(b) ||
         (walking && overlaps(b, p.x, p.z, 0, 0.32, 0.32)) ||
         space.moving.some(t=>overlaps(b,t.x,t.z,0,t.r,t.r)) ||
         (car && overlaps(b, car.position.x, car.position.z, car.rotation.y, 2.48, 1.02))
