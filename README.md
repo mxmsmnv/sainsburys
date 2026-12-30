@@ -42,6 +42,8 @@ Turn left just inside the entrance or select **Services** on the store map. Pres
 
 Select an item or the orange action marker to scan it. The screen tracks the last three items and running total. Select the card reader to [pay by card](outputs/TapCard.jpg), pack your bags and [collect your receipt](outputs/PrintTill.jpg). On narrow screens the [enlarged display](outputs/PhonePay.jpg) also advances the current action. Press E as a keyboard alternative.
 
+The basket and [receipt](outputs/BulkReceipt.jpg) group identical products at the same price. The paper slip combines extra lines into a subtotal if more than five product lines are needed. The on-screen receipt keeps the full breakdown. Each bag holds six items. The counter shows the last three bags, and you load [each bag](outputs/BulkBoot.jpg) individually.
+
 ## Shopper
 
 Press **V** or tap the camera to see your [shopper](outputs/Portrait.jpg). Scroll up for first person or the cockpit. Scroll down for third person or the chase camera. In third person, drag with the right mouse button to orbit and use Shift + wheel to zoom. The shopper pushes the trolley or carries the basket. Close interactions switch to first person.
@@ -150,7 +152,7 @@ The build writes the offline HTML and the matching GitHub Pages entry in docs/in
 
 Run `node steeringtest.cjs` to check turns, reverse and pointer controls. Run `node blocktest.cjs` to drive the X5 around one, two and three blocks and return to Broadway. Run `node collisiontest.cjs` to check pedestrian movement against trees, cars, pedestrians and bicycles. Run `node gaittest.cjs` to check footstep timing.
 
-Run `node checkouttest.cjs` to exercise the checkout controls and mobile display. Run `node wheeltest.cjs` to test the trolley controls and wheel audio. Run `INTERRUPT=1 node smoke.cjs` to check practice driving with a trolley, cancelling a partial scan and reopening the receipt in the car. The default smoke test follows the west road. Run `RUN_ROUTE=east node smoke.cjs` to test the other route.
+Run `BULK=1 node smoke.cjs` to pick 15 items, return one, pay £23, load three bags and drive home. Run `node checkouttest.cjs` to exercise the checkout controls and mobile display. Run `node wheeltest.cjs` to test the trolley controls and wheel audio. Run `INTERRUPT=1 node smoke.cjs` to check practice driving with a trolley, cancelling a partial scan and reopening the receipt in the car. The default smoke test follows the west road. Run `RUN_ROUTE=east node smoke.cjs` to test the other route.
 
 ## Shop windows and street materials
 

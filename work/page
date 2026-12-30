@@ -92,7 +92,7 @@ body.atcar #stick{display:none}
 <div id="hud"><div class="pill"><button class="icon" id="aboutLink" aria-label="About Grocery Run" aria-haspopup="dialog" title="About Grocery Run"><span class="initial" aria-hidden="true"></span></button><span id="place">Entrance</span></div><button class="pill" id="bag" title="View items · B"><span id="sum">£0.00</span><span id="count">0</span></button></div>
 <div id="dot"></div><span hidden id="bagKey">Shopping</span>
 <div id="stick"><div id="knob"></div></div><button hidden id="hint"></button><div hidden id="toast" role="status"></div>
-<aside hidden id="panel"><button style="float:right" id="closeBag" title="Close" aria-label="Close"></button><h2 id="bagTitle">Shopping</h2><div id="list"></div><button id="pay">Pay</button></aside>
+<aside hidden id="panel"><button style="float:right" id="closeBag" title="Close" aria-label="Close"></button><h2 id="bagTitle">Shopping</h2><div id="list"></div><output id="bagSummary" hidden></output><button id="pay">Pay</button></aside>
 <dialog id="timePanel" aria-labelledby="timeTitle">
 <section>
 <header><h2 id="timeTitle">Time &amp; weather</h2><button id="timeClose" aria-label="Close"></button></header>

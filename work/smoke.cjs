@@ -3,6 +3,7 @@ const assert=require('node:assert/strict')
 const {pathToFileURL}=require('node:url')
 const {resolve}=require('node:path')
 async function test(){
+ const bulk=!!process.env.BULK
  const browser=await chromium.launch({
   ...(process.env.CHROME_PATH?{executablePath:process.env.CHROME_PATH}:{channel:'chrome'}),
   headless:true,args:['--enable-unsafe-swiftshader']
@@ -52,7 +53,7 @@ async function test(){
  await check('#smallBin',/Return basket/)
  await click('#smallBin');await go(1)
  await check('#smallBin',/Take basket/)
- await click(process.env.BASKET?'#smallBin':'#bigBin');await go(15)
+ await click(bulk||process.env.BASKET?'#smallBin':'#bigBin');await go(15)
  if(process.env.INTERRUPT){
   const gear=process.env.BASKET?'Basket':'Trolley'
   await page.keyboard.press('f');await go(2)
@@ -64,40 +65,72 @@ async function test(){
  }
  await go(67,'w');await go(32,'d')
  const shot=async name=>{if(process.env.SHOTS)await page.screenshot({path:name+'.jpg',quality:94})}
- await shot(process.env.BASKET?'HandBasket':'Push')
- await pan(-35,process.env.BASKET?75:-36);await action(32);await shot(process.env.BASKET?'BasketDrop':'CartDrop');await go(21);await pan(218,0)
- await page.mouse.click(570,327);await go(52);await pan(-148,-60)
- await page.keyboard.press('b');await go(1)
- await shot(process.env.BASKET?'FruitBasket':'CartFull')
- await page.keyboard.press('b');await go(1)
- await check('#sum',/£3\.40/)
- await check('#list',/Eager Orange 1L/)
- await check('#list',/Cawston Apple & Elderflower 1L/)
- await go(28,'a');await go(193,'w')
- await action(23);await shot("TillGear");await action(64)
- if(process.env.INTERRUPT){
-  await page.keyboard.press('Escape');await go(2)
-  assert(await page.locator('#controls').isHidden())
-  await check('#count',/^2$/);await check('#sum',/£3\.40/)
-  await action(23);await action(64)
+ if(bulk){
+  // Exceed the six basket slots, twelve scanner slots and two visible bags.
+  for(const [x,y] of [[270,293],[360,290],[445,280],[529,285],[620,274],[692,278],[768,280],[848,277],[922,279],[349,461],[400,460],[450,464],[502,466],[550,465],[607,465]]){
+   await page.mouse.click(x,y);await go(53)
+  }
+  await page.keyboard.press('b');await go(2)
+  await check('#bagSummary',/15 items · £24\.55/)
+  await page.locator('#list .row button').first().click({timeout:3000})
+  await check('#bagSummary',/14 items · £23\.00/)
+  await click('#pay');await go(345);await action(23)
+  for(let i=0;i<14;i++)await action(64)
+  await check('#step',/Pay £23\.00/)
+  await action(38);await action(85)
+  for(let i=0;i<14;i++){
+   if(i%6===0){await check('#step',/Open bag/);await action(38)}
+   await action(52)
+  }
+  await check('#step',/Take receipt/)
+  await action(62)
+  await check('#step',/Pick up 3 bags/)
+  await check('#receipt',/Paid by card · £23\.00/)
+  assert.deepEqual(await page.locator('.receiptLines small').allTextContents(),['6 × £1.85','5 × £1.45','3 × £1.55'])
+  await shot('BulkReceipt')
+  await action(14);await shot('BulkLift');await go(30)
+ }else{
+  await shot(process.env.BASKET?'HandBasket':'Push')
+  await pan(-35,process.env.BASKET?75:-36);await action(32);await shot(process.env.BASKET?'BasketDrop':'CartDrop');await go(21);await pan(218,0)
+  await page.mouse.click(570,327);await go(52);await pan(-148,-60)
+  await page.keyboard.press('b');await go(1)
+  await shot(process.env.BASKET?'FruitBasket':'CartFull')
+  await page.keyboard.press('b');await go(1)
+  await check('#sum',/£3\.40/)
+  await check('#list',/Eager Orange 1L/)
+  await check('#list',/Cawston Apple & Elderflower 1L/)
+  await go(28,'a');await go(193,'w')
+  await action(23);await shot("TillGear");await action(64)
+  if(process.env.INTERRUPT){
+   await page.keyboard.press('Escape');await go(2)
+   assert(await page.locator('#controls').isHidden())
+   await check('#count',/^2$/);await check('#sum',/£3\.40/)
+   await action(23);await action(64)
+  }
+  await action(64)
+  await check('#step',/Pay £3\.40/)
+  await action(38);await action(85)
+  await check('#step',/Open bag/)
+  await action(38);await action(52)
+  await click('#more');await go(38);await action(52)
+  await check('#step',/Take receipt/)
+  await action(62);await check('#receipt',/Paid by card · £3\.40/)
+  await action(44)
  }
- await action(64)
- await check('#step',/Pay £3\.40/)
- await action(38);await action(85)
- await check('#step',/Open bag/)
- await action(38);await action(52)
- await click('#more');await go(38);await action(52)
- await check('#step',/Take receipt/)
- await action(62);await check('#receipt',/Paid by card · £3\.40/)
- await action(44);await click('#route');await go(273)
+ await click('#route');await go(273)
  await check('#place',/Bay 04/)
  await page.keyboard.press('b');await go(1)
  assert(await page.locator('#receipt').isVisible())
  await page.keyboard.press('b');await click('#route');await go(192)
  await check('#route',/Open boot/)
- await action(51);await check('#route',/Load bag 1 of 2/)
- await action(46);await check('#route',/Load bag 2 of 2/)
- await action(46);await check('#route',/Close boot/)
+ const bags=bulk?3:2
+ await action(51)
+ for(let i=1;i<=bags;i++){
+  await check('#route',new RegExp('Load bag '+i+' of '+bags))
+  await action(46)
+ }
+ await check('#route',/Close boot/)
+ if(bulk)await shot('BulkBoot')
  await action(46);await check('#route',/Get in/)
  await action(110);await check('#route',/Start engine/)
  await action(48);await check('#route',/Drive away/)

@@ -20,7 +20,7 @@ import {district,streetView,navigatorUI} from './district.js'
 import {parking,trip} from './parking.js'
 import {removeBags} from './carriers.js'
 import {foley} from './sound.js'
-import {makeTill,checkout} from './till.js'
+import {makeTill,checkout,purchaseLines} from './till.js'
 import {mute,fx} from './sound.js'
 import {shopper} from './hands.js'
 import {loadPrints} from './stock.js'
@@ -186,6 +186,7 @@ function putBack(o){
  const index=bag.indexOf(o)
  if(index<0)return
  show(o,true);bag.splice(index,1);update()
+ if(!desk.open)note(o.name+' returned · −'+money(o.price))
 }
 const desk=helpDesk({goods,bag:()=>bag,remove:putBack,walkTo,money})
 function atDesk(){
@@ -238,8 +239,18 @@ function show(o,vis){revision++;r.shadowMap.needsUpdate=true;o.taken=!vis;for(le
 function update(){rig.sync(bag);revision++;
 let total=bag.reduce((a,b)=>a+b.price,0);$('sum').textContent=money(total);$('count').textContent=bag.length
 $('list').innerHTML=bag.length?'':'Walk up to a shelf and click a product.'
-for(let name of new Set(bag.map(o=>o.name))){let items=bag.filter(o=>o.name===name),o=items[items.length-1],row=document.createElement('div');row.className='row';row.innerHTML='<span>'+name+' × '+items.length+'</span>'+money(o.price*items.length)+'<button aria-label="Return to shelf" title="Return to shelf"></button>'
-row.lastChild.onclick=()=>putBack(o);$('list').append(row)}
+for(const {name,units,amount} of purchaseLines(bag)){
+ const row=document.createElement('div')
+ row.className='row'
+ row.innerHTML='<span>'+name+' × '+units.length+'</span>'+money(amount)+'<button></button>'
+ const remove=row.lastChild
+ remove.title='Return one '+name+' to shelf'
+ remove.setAttribute('aria-label',remove.title)
+ remove.onclick=()=>putBack(units.at(-1))
+ $('list').append(row)
+}
+$('bagSummary').hidden=!bag.length
+$('bagSummary').textContent=bag.length+(bag.length===1?' item':' items')+' · '+money(total)
 $('pay').hidden=!bag.length;$('pay').textContent='Find self checkout →'}
 function toggle(){if(waiting)return;if(carried.length)return toggleBill();if(register.active||rig.busy)return;revision++;target=null;endDrag();keys={};joy=[0,0]
  $('panel').hidden=!$('panel').hidden
@@ -296,7 +307,7 @@ function toggleBill(){
  if(receipt.hidden){
   keys={};joy=[0,0];target=null;endDrag();stopAuto()
   journey.pauseForReceipt()
-  receipt.hidden=false;receipt.scrollTop=0
+  receipt.hidden=false;receipt.scrollTop=0;receipt.querySelector('.receiptLines').scrollTop=0
   $('closeReceipt').focus({preventScroll:true})
  }else receipt.hidden=true
  revision++

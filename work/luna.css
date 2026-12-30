@@ -310,3 +310,14 @@ body:not(.checkout) #receipt{z-index:14}
  padding:0;margin:-10px -10px 0 0;color:var(--ink);background:var(--surface);--size:22px;--gap:0
 }
 #receipt #closeReceipt:hover{background:#ffe7ce}
+
+#bagSummary:not([hidden]){display:block;text-align:right;border-top:1px solid var(--line);padding-top:12px;font:800 18px Nunito,Arial;font-variant-numeric:tabular-nums}
+#receipt .receiptLines{border-top:1px dashed #938d88;margin-top:12px;padding-top:6px;max-height:max(80px,calc(69dvh - 280px));overflow:auto;touch-action:pan-y}
+#receipt .receiptLines small{display:block;color:#555;font-size:13px}
+#receipt .receiptLines div{align-items:baseline}
+#receipt .total{margin:7px 0}
+#receipt .barcode{margin-top:12px}
+@media(max-height:540px){
+ #receipt .receiptLines{max-height:none;overflow:visible}
+ #receipt .barcode{display:none}
+}

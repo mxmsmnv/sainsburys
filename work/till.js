@@ -8,6 +8,17 @@ import {say,fx,quiet} from './sound.js'
 const $=id=>document.getElementById(id),V=(...a)=>new T.Vector3(...a),pi=Math.PI
 const mat=c=>new T.MeshStandardMaterial({color:c}),lit=c=>new T.MeshBasicMaterial({color:c}),coal=mat(0x26272a),steel=mat(0xbcc3c5),dark=mat(0x464748),orange=mat(0xeb6402),paper=lit(0xfffef5)
 const price=v=>'£'+(v/100).toFixed(2),total=a=>a.reduce((n,o)=>n+o.price,0)
+// Keep each physical unit for returns and scanning. Only group the displayed lines.
+export function purchaseLines(items){
+ const lines=new Map()
+ for(const item of items){
+  const key=item.price+'|'+item.name
+  if(!lines.has(key))lines.set(key,{name:item.name,units:[],amount:0})
+  const line=lines.get(key)
+  line.units.push(item);line.amount+=item.price
+ }
+ return [...lines.values()]
+}
 const ease=t=>(t=T.MathUtils.clamp(t,0,1),t*t*(3-2*t))
 function group(parent,x=0,y=0,z=0,rx=0){let g=new T.Group();parent.add(g);g.position.set(x,y,z);g.rotation.x=rx;return g}
 function display(parent,w,h,x,y,z,width,rx=0){
@@ -152,7 +163,13 @@ export function makeTill(x,n){
  rect(p,0,0,w,h,'#fffef8')
  wordmark(p,35,13,250,'#151515')
  word(p,'SELF CHECKOUT  0'+n,160,97,23,'#252525','center')
- items.slice(-5).forEach((o,i)=>{word(p,o.name,12,145+34*i,20,'#2c2623','left','bold',216);word(p,price(o.price),303,145+34*i,22,'black','right')})
+ const lines=purchaseLines(items).map(({name,units,amount})=>({label:units.length+' × '+name,amount,count:units.length}))
+ // The printed model has five rows. Include every penny even on a longer shop.
+ if(lines.length>5){
+  const extra=lines.splice(4)
+  lines.push({label:extra.reduce((n,l)=>n+l.count,0)+' other items',amount:extra.reduce((n,l)=>n+l.amount,0)})
+ }
+ lines.forEach(({label,amount},i)=>{word(p,label,12,145+34*i,20,'#2c2623','left','bold',207);word(p,price(amount),307,145+34*i,21,'black','right','bold',83)})
  word(p,'Total   '+sum,15,342,32);word(p,'CARD APPROVED',15,380,22)
  for(let i=0;i<91;i++)rect(p,18+i*3,400,i%3===0?2:1,42,'black')
  })
@@ -267,7 +284,13 @@ export function checkout(rig,cam,getBag,done){
  till=null;done(paid,bags);scanned=[]
  }
  function receipt(){
- $('receipt').innerHTML='<button id="closeReceipt" aria-label="Close receipt" title="Close receipt"></button><h2 class="wordmark">'+receiptMark+'</h2><b>Self checkout · Demo receipt</b><p></p>'+scanned.map(o=>'<div><span>'+o.name+'</span><span>'+price(o.price)+'</span></div>').join('')+'<div class="total"><span>Total</span><span>'+scannedTotal()+'</span></div><div class="approved">Paid by card · '+scannedTotal()+'</div>Contactless •••• 0348<div class="barcode"></div>'
+ const rows=purchaseLines(scanned).map(({name,units,amount})=>{
+  const quantity=units.length>1?'<small>'+units.length+' × '+price(units[0].price)+'</small>':''
+  return '<div><span>'+name+quantity+'</span><span>'+price(amount)+'</span></div>'
+ })
+ $('receipt').innerHTML='<button id="closeReceipt" aria-label="Close receipt" title="Close receipt"></button><h2 class="wordmark">'+receiptMark+'</h2><b>Self checkout · Demo receipt</b>'+
+  '<section class="receiptLines" aria-label="Purchased items" tabindex="0">'+rows.join('')+'</section>'+
+  '<div class="total"><span>Total</span><span>'+scannedTotal()+'</span></div><div class="approved">Paid by card · '+scannedTotal()+'</div>Contactless •••• 0348<div class="barcode"></div>'
  nextStage()
  }
  function scan(){
@@ -344,6 +367,11 @@ export function checkout(rig,cam,getBag,done){
  slipStart=till.slip.position.clone();slipRot=till.slip.quaternion.clone()
  change('pulling','Taking receipt…',true)
  }else if(stage==='collect'){
+ // Match the carry order to the counter: front left, right, rear left.
+ if(bags.length>2){
+  const [front,rear,current]=bags.splice(-3)
+  bags.unshift(front,current,rear)
+ }
  $('receipt').hidden=true;change('lifting','Picking up bags…',true);foley('liftBag')
  }
  }
@@ -358,7 +386,12 @@ export function checkout(rig,cam,getBag,done){
  if(oldBag){
  oldBag.position.lerpVectors(bagPos,V(-.644,.029,.026),open)
  oldBag.rotation.y=-.18*open;oldBag.scale.setScalar(1-.17*open)}
- if(bags.length>2)bags[bags.length-3].visible=false
+ if(bags.length>2){
+  const front=bags[bags.length-3]
+  front.position.z=.026+.252*ease(t/.48)
+  front.rotation.y=-.18*(1-ease(t/.48))
+ }
+ if(bags.length>3)bags[bags.length-4].visible=false
  if(bags.length===1){
  if(rig.kind==='trolley'){bin.visible=true;bin.position.copy(endBin)}
  else{bin.visible=t<.66;bin.position.lerpVectors(endBin,V(-1.32,-.05,-.06),ease(t/.65))}
@@ -399,17 +432,24 @@ export function checkout(rig,cam,getBag,done){
  if(t>2.08&&slip.userData.stowing!==true){slip.userData.stowing=true;foley('paper')}
  if(t>2.84){
  slip.visible=false;slip.position.copy(slipStart);slip.quaternion.copy(slipRot);slip.userData.stowing=false
- till.refresh(scanned,scanned.length,'collect');mini.hidden=true;$('receipt').hidden=false;change('collect','Pick up '+(bags.length===1?'bag':'bags')+'  ·  E')
+ $('receipt').querySelector('.total span').textContent='Total · '+scanned.length+(scanned.length===1?' item':' items')
+ till.refresh(scanned,scanned.length,'collect');mini.hidden=true;$('receipt').hidden=false;change('collect','Pick up '+(bags.length===1?'bag':bags.length+' bags')+'  ·  E')
  }
  }else if(stage==='lifting'){
  let a=ease(t/.5),up=ease((t-.46)/.63),turn=ease((t-1.02)/.87)
  let first=bags.length===1?bagPos:V(-.644,.029,.026)
- let positions=[first,bagPos]
- for(let i=0;i<Math.min(2,bags.length);i++){
- const g=bags[i],s=i?1:-1
- g.position.lerpVectors(positions[i],V(s*.31,.164,.309),up);g.position.y+=.064*Math.sin(pi*up)
- g.scale.setScalar(i===0&&bags.length>1?.83+.17*up:1);g.rotation.y=-s*.12*up
- let handle=g.position.clone().add(V(0,.322*g.scale.y,0))
+ const paired=bags.length>2
+ const positions=[paired?V(-.644,.029,.278):first,bagPos,first]
+ for(let i=0;i<Math.min(3,bags.length);i++){
+ const g=bags[i],s=i===1?1:-1
+ g.position.lerpVectors(positions[i],V(s*.31,.164,i===2?.018:.309),up);g.position.y+=.064*Math.sin(pi*up)
+ g.scale.setScalar(i!==1&&bags.length>1?.83+.17*up:1)
+ g.rotation.y=paired&&i!==1?0:-s*.12*up
+ // Bring both left handles together before lifting the bags.
+ if(paired&&i!==1)g.rotation.x=(i===2?1:-1)*.465*a
+ if(i===2)continue
+ let handle=g.localToWorld(V(0,.322,0))
+ arms.worldToLocal(handle)
  if(i===0)left(hold.clone().lerp(handle.add(V(-.088,.032,.018)),a),leftElbow,.9,1,-.12)
  else rig.gripRight(handHome.clone().lerp(handle.add(V(.088,.032,.018)),a),elbow)
  }
