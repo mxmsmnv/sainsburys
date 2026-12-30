@@ -1,10 +1,11 @@
+import {neighbours} from './motors.js'
 import {drivable,home} from './district.js'
 const clamp=T.MathUtils.clamp
 import {car,V,pi} from './vehicle.js'
 import {foley,motor,rpm} from './sound.js'
 import * as T from 'three'
 const $=id=>document.getElementById(id),ease=t=>(t=Math.min(1,Math.max(0,t)),t*t*(3-2*t))
-export function parking({box,orb,cyl,solid,sign,contact,light}){
+export function parking({scene,box,orb,cyl,solid,sign,contact,light}){
  const chalk=0xf9f2df,grey=0x313639
  box(-7,-.056,23.6,84,.101,10.4,0x55565a)
  for(let j=0;j<17;j++){
@@ -51,37 +52,33 @@ export function parking({box,orb,cyl,solid,sign,contact,light}){
  box(x,2.4,9,6.92,4.86,8.7,0xb7977a);solid(x,9,6.92,8.88)
  for(let i=-2;i<3;i++)box(x+1.2*i,2.54,13.37,.836,2.56,.09,0x566777)
  }
- // Bay markers and simple parked vehicles
- for(let x of [-11,5.4,8.2,11]){
- let c=x===5.4?0x9b3231:x===11?0x496981:0x373b44
- box(x,.57,16,1.829,.67,4.11,c)
- box(x,1.15,15.69,1.62,.57,2.75,0x263844)
- box(x,1.46,15.69,1.67,.088,2.84,c)
- box(x,.35,13.926,1.83,.16,.112,grey)
+ neighbours(scene,solid,contact,sign)
  for(let s of [-1,1]){
- box(x+s*.712,.783,13.922,.318,.103,.069,light(0xd5282b))
- for(let z of [14.7,17.3])cyl(x+s*.9,.329,z,.663,.202,0x181b1a,pi/2)
- for(let z of [14.35,15.68,17.03])box(x+s*.82,1.18,z,.053,.55,.101,c)
+ cyl((s<0?-9.84:4.02),1.427,13.52,.068,2.85,grey)
+ box((s<0?-9.84:4.02),2.52,13.52,.714,.92,.059,grey)
+ sign('P',(s<0?-9.84:4.02),2.52,13.556,.668,.872,'#206498','white',0,'bold',.79)
+ sign('P',(s<0?-9.84:4.02),2.52,13.484,.668,.872,'#206498','white',pi,'bold',.79)
+ solid((s<0?-9.84:4.02),13.52,.086,.086)
  }
- sign('GB  26',x,.589,13.933,.52,.117,'#ffca26','#282621',pi)
- solid(x,16,1.94,4.22);contact(x,.012,16,3.75,6.64)
- }
- for(let s of [-1,1]){
- cyl((s<0?-3.16:4.02),1.427,13.75,.068,2.85,grey)
- box((s<0?-3.16:4.02),2.52,13.75,.714,.92,.059,grey)
- sign('P',(s<0?-3.16:4.02),2.52,13.786,.668,.872,'#206498','white',0,'bold',.79)
- sign('P',(s<0?-3.16:4.02),2.52,13.714,.668,.872,'#206498','white',pi,'bold',.79)
- solid((s<0?-3.16:4.02),13.75,.086,.086)
- }
- solid(-5.4,16,2.09,4.4)
- cyl(-3.94,1.26,15.55,.062,2.52,grey)
- box(-3.94,2.43,15.55,.722,.561,.057,grey)
- sign('04',-3.94,2.43,15.517,.683,.528,'#ec6500','white',pi,'bold',.73)
- solid(-3.94,15.55,.123,.123)
+ solid(-5.4,16,2.09,4.86)
+ cyl(-4.03,1.26,17.31,.062,2.52,grey)
+ box(-4.03,2.43,17.31,.722,.561,.057,grey)
+ sign('04',-4.03,2.43,17.277,.683,.528,'#ec6500','white',pi,'bold',.73)
+  sign('04',-4.03,2.43,17.342,.683,.528,'#ec6500','white',0,'bold',.73)
+ solid(-4.03,17.31,.123,.123)
 
 }
 export function trip(scene,cam,rig,getBags,ok,nav,goal,reset){
  const model=car(scene),{root,hatch,door,wheel,wheels}=model
+ let inside=false,lookX=0,lookY=0
+ const view=$('carView')
+ function flipView(){
+ if(phase!=='drive')return
+ inside=!inside;lookX=lookY=0;stale=true
+ view.textContent=inside?'Chase · V':'Cockpit · V'
+ }
+ view.onclick=flipView
+ function hideView(){inside=false;view.hidden=true;view.textContent='Cockpit · V';lookX=lookY=0}
  let phase='walk',clock=0,once=false,twice=false,loaded=0,from,look,path=[],guide=false,stale=true,size='',speed=0,free=false,steer=0,throttle=false,held={}
  const button=$('route'),label=$('place'),leftShoulder=V(-.53,.84,3.66),rightShoulder=V(.53,.84,3.66)
  function near(){return cam.position.distanceTo(V(-5.4,1.61,12.74))<1.58&&cam.position.z<13.54}
@@ -125,13 +122,13 @@ export function trip(scene,cam,rig,getBags,ok,nav,goal,reset){
  }
  function roam(){
  if(phase!=='walk')return
- free=true;cam.updateMatrixWorld()
+ free=true;cam.updateMatrixWorld();root.add(rig.arms);rig.bin.visible=false;rig.stretch(true);view.hidden=false
  document.body.classList.add('atcar','paid');$('journey').hidden=false
  $('pedals').hidden=false;throttle=true;motor('start');held={};prev=-1
  set('drive','End drive · F')
  }
  function leaveFree(){
- rpm(-1);free=false;speed=steer=0;held={};throttle=false
+ hideView();rig.stretch(false);rig.detach();rpm(-1);free=false;speed=steer=0;held={};throttle=false
  root.position.set(-5.4,0,16);root.rotation.y=pi;wheel.rotation.z=0
  rig.arms.visible=true;model.speed('P    0 mph')
  $('pedals').hidden=true;document.body.classList.remove('atcar')
@@ -153,7 +150,7 @@ export function trip(scene,cam,rig,getBags,ok,nav,goal,reset){
  }else if(phase==='close')set('closing','Closing boot…',true)
  else if(phase==='enter'){set('boarding','Getting in…',true);label.textContent='Driver’s door'}
  else if(phase==='start'){set('starting','Starting engine…',true);motor('start')}
- else if(phase==='ready'){set('drive','Pause · E');goal.visible=true;throttle=true;motor('road');$('pedals').hidden=false}
+ else if(phase==='ready'){set('drive','Pause · E');view.hidden=false;goal.visible=true;throttle=true;motor('road');$('pedals').hidden=false}
  else if(phase==='drive'){throttle=!throttle;if(!throttle){speed=0;rpm(-1)}stale=true;button.textContent=throttle?'Pause · E':'Resume · E'}
  else if(phase==='finish'){
  goal.visible=false;rpm(-1);rig.stretch(false);rig.detach();root.position.set(-5.4,0,16);rig.arms.visible=true;root.rotation.y=pi;wheel.rotation.z=0;model.speed('P    0 mph')
@@ -182,7 +179,7 @@ export function trip(scene,cam,rig,getBags,ok,nav,goal,reset){
  }
  let grab=ease((t-(up?.34:0))/.48),move=ease((t-(up?.81:.5))/1.05),away=ease((t-(up?1.73:1.52))/.48)
  hatch.rotation.x=-1.875*(up?move:1-move)
- let reach=V(.09,-.797,up?.245:.017).applyQuaternion(hatch.quaternion).add(hatch.position)
+ let reach=V(.09,-.797,up?.447:.223).applyQuaternion(hatch.quaternion).add(hatch.position)
  reach.add(V(.047,-.013,.129))
  let hand=V(.43,.541,3.22).lerp(reach,grab*(1-away))
  rig.right(hand,rightShoulder,.8*grab*(1-away),1.2)
@@ -211,7 +208,7 @@ export function trip(scene,cam,rig,getBags,ok,nav,goal,reset){
  }
  function cabin(){
  let t=clock,car=phase==='boarding'
- let eye=V(.427,1.319,.169),aim=V(.427,1.137,-1.322)
+ let eye=V(.411,1.326,.226),aim=V(.411+Math.sin(lookX)*1.7,1.326+1.7*Math.tan(lookY-.245),.226-1.7*Math.cos(lookX))
  let seated=V(.425,1.31,.15)
  if(car){
  let a=ease(t/1.07),side=ease((t-1.01)/1.04),reach=ease((t-2)/.51),open=ease((t-2.46)/.7),enter=ease((t-3.17)/1.12),close=ease((t-4.39)/.66)
@@ -269,7 +266,7 @@ export function trip(scene,cam,rig,getBags,ok,nav,goal,reset){
  if(throttle)rpm(Math.abs(speed));else rpm(-1)
  if(!free&&distance<3&&Math.abs(speed)<.35){
  speed=0;model.speed('P    0 mph');rpm(-1);$('pedals').hidden=true
- set('finish','Shop again');label.textContent='Journey complete'
+ hideView();set('finish','Shop again');label.textContent='Journey complete'
  $('toast').textContent='Grocery Run complete  ·  No. 18';$('toast').hidden=false
  }
  }
@@ -292,9 +289,14 @@ export function trip(scene,cam,rig,getBags,ok,nav,goal,reset){
  if(['open','load','loading','close','closing','enter'].includes(phase))bagAction()
  else if(phase==='drive'||phase==='finish'){
  if(phase==='drive')drive(dt)
- rig.arms.visible=false
+ rig.arms.visible=inside
  nav(root.position,root.rotation.y,free?'free':phase)
- face(V(0,3.84,7.36),V(0,.78,-2.29))
+ if(inside){
+ cabin()
+ cam.fov=cam.aspect<1?91:75;cam.updateProjectionMatrix()
+ return true
+ }
+ face(V(0,3.29,6.85),V(0,.79,-2.15))
  cam.fov=cam.aspect<1?79:58;cam.updateProjectionMatrix()
  }else{cabin()
  }
@@ -305,5 +307,5 @@ export function trip(scene,cam,rig,getBags,ok,nav,goal,reset){
  b.onpointerdown=e=>{b.setPointerCapture(e.pointerId);held[key]=true}
  b.onlostpointercapture=()=>held[key]=false
  }
- return {roam,action,cancel,frame,hud,walk,get driving(){return phase==='drive'||phase==='finish'},get walking(){return guide},get active(){return phase!=='walk'},key(k,down){if((free?k==='KeyF':k==='KeyE')&&down)action();else held[k]=down},blur(){held={}}}
+ return {mirror(renderer){if(inside||phase==='start'||phase==='starting'||phase==='ready')model.reflect(renderer)},roam,action,cancel,frame,hud,walk,get driving(){return phase==='drive'||phase==='finish'},get walking(){return guide},get active(){return phase!=='walk'},lookAround(dx,dy){if(inside){lookX=clamp(lookX-dx*.006,-1.53,1.53);lookY=clamp(lookY-dy*.005,-.77,.54);stale=true}},key(k,down){if(k==='KeyV'&&down)return flipView();if((free?k==='KeyF':k==='KeyE')&&down)action();else held[k]=down},blur(){held={}}}
 }

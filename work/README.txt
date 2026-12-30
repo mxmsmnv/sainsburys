@@ -27,7 +27,7 @@ The hand view shows a maximum of four shopping bags. All purchases remain record
 Original bag, receipt, footstep and door effects generated with Sound and layered with Web Audio.
 
 Car park
-Walk to the rear of the blue SUV or select Walk to car. Use E or the orange action button at each stage. Open the boot, load one bag at a time, close the boot, get in, start the engine and drive away.
+Walk to the rear of the black BMW X5 or select Walk to car. Use E or the orange action button at each stage. Open the boot, load one bag at a time, close the boot, get in, start the engine and drive away.
 Use W to accelerate, A and D to steer, S to reverse and Space to brake. Stop at the gold marker outside No. 18. E pauses the delivery drive. F starts or ends a practice drive outside before shopping. V toggles the outdoor walking camera. Touch controls are also available.
 Nine bags fit in the visible cargo area. Additional bags are tracked and reuse the display slots.
 Vehicle sounds generated with Sound and mixed with procedural engine audio in Web Audio.

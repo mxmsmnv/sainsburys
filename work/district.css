@@ -15,3 +15,5 @@ body.street:not(.paid) #streetKeys{display:block}
 body.atcar #bag{display:none}body.atcar #audio{right:22px}
 @media(max-width:890px){#roam{bottom:135px;right:12px;font-size:12px}#pedals button{white-space:nowrap;padding:10px}}
 @media(max-width:760px){body.atcar #audio{top:12px;right:10px}body.atcar #place{font-size:11px}body.atcar #task{top:68px}}
+#carView{position:absolute;right:24px;top:86px;border-radius:26px;padding:12px 18px;background:#111921eb;color:#fff;font-weight:bold}
+@media(max-width:760px){#carView{top:67px;right:12px;font-size:12px}}

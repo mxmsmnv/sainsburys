@@ -2,7 +2,7 @@ import * as T from 'three'
 import {rounded} from './hands.js'
 const pi=Math.PI,clamp=T.MathUtils.clamp,V=(...p)=>new T.Vector3(...p)
 const $=id=>document.getElementById(id)
-const roads=[[-41.2,29.1,18.9,28.6],[-40,-30,20,52],[15,25,20,52],[-40,25,42,52],[-9.55,-1,10,23]]
+const roads=[[-41.2,29.1,18.9,28.6],[-40,-30,20,52],[15,25,20,52],[-40,25,42,52],[-7.32,-3.56,10,23]]
 export const home=[-7,48.5]
 export function drivable(x,z,angle){
  for(const f of [-2,-1,0,1,2])for(const s of [-.98,.98]){
@@ -226,7 +226,7 @@ export function navigatorUI(){
  const [x,z]=shop?[0,0]:driving||done?home:[-5.4,13]
  const dist=Math.round(Math.hypot(p.x-x,p.z-z))
  const step=free?'FREE':shop?'01':driving||done?'03':'02'
- task.innerHTML='<b>GROCERY RUN &nbsp; / &nbsp; '+step+'</b><strong>'+(free?'Free drive':done?'Run complete':shop?'Shop at Sainsbury’s':driving?'Park at No. 18':'Load your SUV')+'</strong><span>'+(free?'Explore the neighbourhood':done?'Groceries delivered':dist+' m &nbsp; · &nbsp; '+(shop?'Buy any item':driving?'Stop in the gold circle':'Bay 04'))+'</span>'
+ task.innerHTML='<b>GROCERY RUN &nbsp; / &nbsp; '+step+'</b><strong>'+(free?'Free drive':done?'Run complete':shop?'Shop at Sainsbury’s':driving?'Park at No. 18':'Load your X5')+'</strong><span>'+(free?'Explore the neighbourhood':done?'Groceries delivered':dist+' m &nbsp; · &nbsp; '+(shop?'Buy any item':driving?'Stop in the gold circle':'Bay 04'))+'</span>'
  ctx.setTransform(1,0,0,1,0,0);rect(0,0,440,288,'#20292f')
  const wide=driving||done||free||p.z>31||Math.abs(p.x)>14
  const scale=wide?4.55:6.55

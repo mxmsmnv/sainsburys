@@ -36,4 +36,4 @@ body.atcar #stick{display:none}
 <button id="audio" aria-label="Toggle sound">Sound on</button>
 <div id="controls" hidden><button id="back">Leave</button><button id="more" hidden>New bag</button><button id="step">Scan item</button></div>
 <aside id="receipt" hidden></aside>
-<div id="journey" hidden><button id="bill">Receipt · B</button><button id="route">Walk to exit</button></div><div id="pedals" hidden><button id="left">A ◀</button><button id="right">▶ D</button><button id="reverse">S · Rev</button><button id="brake">Brake</button><button id="gas">W · Gas</button></div><script>/*BUNDLE*/</script></html>
+<button id="carView" hidden>Cockpit · V</button><div id="journey" hidden><button id="bill">Receipt · B</button><button id="route">Walk to exit</button></div><div id="pedals" hidden><button id="left">A ◀</button><button id="right">▶ D</button><button id="reverse">S · Rev</button><button id="brake">Brake</button><button id="gas">W · Gas</button></div><script>/*BUNDLE*/</script></html>

@@ -157,7 +157,7 @@ const tills=[-3,0,3].map((x,i)=>{
 sign('Exit  ↑',0,2.76,-.24,2.25,.48,'#187053','white',Math.PI)
 sign('Self checkout',0,2.94,-22.15,5.2,.76,'#e96100')
 for(let x of [-2,2])cyl(x,4,-22.18,.022,1.45,dark)
-parking({box,orb,cyl,solid,sign,contact,light})
+parking({scene,box,orb,cyl,solid,sign,contact,light})
 const goal=district({box,orb,cyl,solid,sign,light,scene})
 const street=streetView(scene,walls),nav=navigatorUI()
 let third=true,streetCam=null
@@ -223,7 +223,7 @@ function onFoot(distance){
  if(!carried.length)return
  if(!outside&&p.z>1.25){
  outside=true;auto=false;target=null;keys={};$('route').textContent='Shop again'
- note('Your blue SUV is in bay 04');foley('liftBag')
+ note('Your black BMW X5 is in bay 04');foley('liftBag')
  }
 }
 const register=checkout(rig,cam,()=>bag,(paid,bags)=>{
@@ -275,8 +275,8 @@ if(k==='KeyR'){p.set(2.2,1.61,15);yaw=.14;pitch=.064}}
 window.onkeyup=e=>{keys[e.code]=false;journey.key(e.code,false)}
 window.onblur=()=>{journey.blur();keys={};drag=null;joy=[0,0]}
 const el=r.domElement
-el.onpointerdown=e=>{if(journey.active){if(!$('receipt').hidden)toggleBill();return}if(register.active){register.click(e);return}stopAuto();if(carried.length&&!$('receipt').hidden){toggleBill();return}if(rig.busy)return;if(!$('panel').hidden)return toggle();el.setPointerCapture(e.pointerId);drag={id:e.pointerId,x:e.clientX,y:e.clientY,yaw,pitch};target=null}
-el.onpointermove=e=>{if(drag?.id!==e.pointerId)return;let dx=e.clientX-drag.x,dy=e.clientY-drag.y
+el.onpointerdown=e=>{if(journey.active){el.setPointerCapture(e.pointerId);if(!$('receipt').hidden)toggleBill();return}if(register.active){register.click(e);return}stopAuto();if(carried.length&&!$('receipt').hidden){toggleBill();return}if(rig.busy)return;if(!$('panel').hidden)return toggle();el.setPointerCapture(e.pointerId);drag={id:e.pointerId,x:e.clientX,y:e.clientY,yaw,pitch};target=null}
+el.onpointermove=e=>{if(journey.active&&e.buttons){journey.lookAround(e.movementX,e.movementY);return}if(drag?.id!==e.pointerId)return;let dx=e.clientX-drag.x,dy=e.clientY-drag.y
 yaw=drag.yaw-dx*.004;pitch=T.MathUtils.clamp(drag.pitch-dy*.004,-1.32,1.26);if(Math.hypot(dx,dy)>5)drag.moved=true}
 el.onpointerup=e=>{if(drag?.id!==e.pointerId)return;let click=!drag.moved;drag=null;if(!click)return
 let o=pick(2*e.clientX/innerWidth-1,1-2*e.clientY/innerHeight)
@@ -300,7 +300,7 @@ if(p.z>1.25&&!journey.active&&!target&&!journey.walking&&!auto&&!drag&&!Object.v
  requestAnimationFrame(tick);return
 }
 let dt=Math.min(.05,(now-last)/1000);last=now
-if(journey.active){street(dt,p,yaw,pitch,0,0,0,null);if(!journey.driving)nav(p,yaw,'hidden');if(journey.frame(dt))renderShop(scene);requestAnimationFrame(tick);return}
+if(journey.active){street(dt,p,yaw,pitch,0,0,0,null);if(!journey.driving)nav(p,yaw,'hidden');if(journey.frame(dt)){journey.mirror(r);renderShop(scene)};requestAnimationFrame(tick);return}
 if(register.active){nav(p,yaw,'hidden');if(register.frame(dt)){renderShop(scene);register.overlay()}requestAnimationFrame(tick);return}
 if(rig.busy){revision++}else if($('panel').hidden){
 let a=(keys.KeyD?1:0)-(keys.KeyA?1:0)+joy[0],b=(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0)-joy[1]

@@ -14,6 +14,16 @@ The [West Ealing store walk-through](https://www.youtube.com/watch?v=7-gR8LvsU3w
 
 [Storefront](outputs/Storefront.jpg) · [Fruit and veg](outputs/Produce.jpg) · [Drinks aisle](outputs/Shelves.jpg) · [Chilled cabinets](outputs/Chilled.jpg)
 
+## BMW X5 · Bay 04
+
+![Black X5 and neighbouring cars](outputs/X5.jpg)
+
+Press F outside with an empty basket and then V for the driver's seat. Drag to look around the cabin. Press V again for the chase camera. Touch controls offer the same views. The central mirror renders the scene behind the car. Gear and speed are live, while the dashboard navigation artwork is illustrative. Use the HUD map for directions.
+
+[Driver’s seat](outputs/Cabin.jpg) · [Passenger side](outputs/Leather.jpg) · [Tailgate](outputs/Tailgate.jpg)
+
+The hand-modelled vehicle is a stylised interpretation based on [BMW UK’s X5 gallery](https://www.bmw.co.uk/en/all-models/x-series/x5/bmw-x5.html). The six other cars are scenery.
+
 ## Controls
 
 | Action | Control |
@@ -29,7 +39,7 @@ The [West Ealing store walk-through](https://www.youtube.com/watch?v=7-gR8LvsU3w
 | Change bags | New bag, or open the next one after six items |
 | Collect purchases | Take receipt, then Pick up bags |
 | Leave | Walk along the centre aisle or use Walk to exit |
-| Find your car | Walk to the blue SUV in bay 04, or select Walk to car |
+| Find your car | Walk to the black BMW X5 in bay 04, or select Walk to car |
 | Load up | Press E to open the boot, E once per bag and E to close it |
 | Get in and start | Press E for each prompt |
 | Outdoor view | V switches between third and first person |

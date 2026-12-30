@@ -71,12 +71,19 @@ export function ambientPass(renderer,camera){
 
 import street from './surfaces/urban_street_01_1k.hdr'
 import {RGBELoader} from 'three/addons/loaders/RGBELoader.js'
-export function streetGlass(){
+let sky
+export function roadSky(){
+ if(sky)return sky
  const {data,width,height,type}=new RGBELoader().parse(street.buffer)
  const map=new T.DataTexture(data,width,height,T.RGBAFormat,type)
  map.minFilter=map.magFilter=T.LinearFilter
  map.flipY=true
  map.needsUpdate=true
+ map.mapping=T.EquirectangularReflectionMapping
+ sky=map;return sky
+}
+export function streetGlass(){
+ const map=roadSky()
  return new T.ShaderMaterial({
   transparent:true,depthWrite:false,
   uniforms:{panorama:{value:map}},

@@ -56,3 +56,10 @@
 !/outputs/Run.jpg
 !/outputs/Walk.jpg
 !/outputs/DriveHome.jpg
+
+!/work/motors.js
+!/work/panel.js
+!/outputs/X5.jpg
+!/outputs/Cabin.jpg
+!/outputs/Leather.jpg
+!/outputs/Tailgate.jpg

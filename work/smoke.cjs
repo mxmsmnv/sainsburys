@@ -34,7 +34,11 @@ async function test(){
  // The optional practice drive can be exited without starting a purchase.
  await go(1);await page.keyboard.press('f');await go(2)
  await check('#route',/End drive/)
+ await click('#carView');await go(1)
+ await check('#carView',/Chase/)
  await go(9,'s');await check('#place',/Reverse/)
+ await page.keyboard.press('v');await go(1)
+ await check('#carView',/Cockpit/)
  await go(12,'Space');await check('#place',/0 mph/)
  await page.keyboard.press('f');await go(1)
  assert(await page.locator('#roam').isVisible())
@@ -67,6 +71,7 @@ async function test(){
  await action(110);await check('#route',/Start engine/)
  await action(48);await check('#route',/Drive away/)
  await action(4)
+ if(process.env.RUN_ROUTE==='east'){await page.keyboard.press('v');await go(1);await check('#carView',/Chase/)}
  // Accelerate, steer through three corners, then brake in the delivery area.
  const east=process.env.RUN_ROUTE==='east'
  const plan=east?[19,17,36,13,32,13,39]:[23,16,44,13,29,13,45]
