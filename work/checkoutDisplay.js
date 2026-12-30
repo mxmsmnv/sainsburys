@@ -12,7 +12,7 @@ for(const [name,svg] of Object.entries({scan,pay,bag,receipt,done,cart,arrow})){
  for(const el of new DOMParser().parseFromString(svg,'image/svg+xml').querySelectorAll('path'))path.addPath(new Path2D(el.getAttribute('d')))
  icons[name]=path
 }
-const ink='#241d29',accent='#e85a00',green='#007255',white='#ffffff',muted='#625b66'
+const ink='#404040',accent='#f06c00',green='#007550',white='#ffffff',muted='#616161'
 export function glyph(p,key,x,y,size,c=white){
  p.save();p.translate(x-size/2,y-size/2);p.scale(size/24,size/24);p.fillStyle=c;p.fill(icons[key]);p.restore()
 }
@@ -29,11 +29,11 @@ export function screenArt(p,n,items,all,phase,next,packed=0){
  const idle=phase==='idle',scan=phase==='scan',pay=phase==='ready'||phase==='tap'
  const paid=!idle&&!scan&&!pay,packing=phase==='pack'||phase==='open'
  const accent2=paid?green:accent
- box(p,0,0,1000,600,'#fffdf8')
+ box(p,0,0,1000,600,'#ffffff')
  box(p,0,0,1000,106,accent)
  wordmark(p,33,21,331)
  text(p,'Self checkout',831,56,39,white,800,'right')
- box(p,857,17,113,72,'#a43d00',20)
+ box(p,857,17,113,72,'#cc4900',20)
  text(p,'0'+n,913,55,45,white,900,'center')
  if(idle){
  box(p,47,154,199,199,'#fff0dd',100);glyph(p,'scan',146,254,124,accent)

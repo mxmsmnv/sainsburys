@@ -144,7 +144,7 @@ const tills=[-3,0,3].map((x,i)=>{
 sign('Exit  ↑',0,2.76,-.24,2.25,.48,'#187053','white',Math.PI)
 box(0,3.21,-20.98,6.02,.62,.14,0x333438)
 for(let x of [-2.66,2.66])cyl(x,3.76,-20.98,.021,.49,metal)
-sign('Self checkout',0,3.21,-20.901,5.94,.56,'#e96100','white',0,'bold',.8)
+sign('Self checkout',0,3.21,-20.901,5.94,.56,'#f06c00','white',0,'bold',.8)
 for(let x of [-2,2])cyl(x,4,-22.18,.022,1.45,dark)
 const bay=equipmentBay({scene,box,sign,solid,contact,basket})
 frontage({scene,box,sign,cyl,solid,light,orb,contact,plant})

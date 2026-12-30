@@ -11,6 +11,11 @@ async function test(){
  await page.waitForSelector('#startShop:enabled',{timeout:20000})
  for(const [width,height,name] of [[1366,768,'Splash'],[390,844,'Mobile'],[667,375,'Compact']]){
  await page.setViewportSize({width,height})
+ const styles=await page.locator('#startShop').evaluate(el=>{
+ const css=getComputedStyle(el)
+ return [css.backgroundColor,css.borderRadius,el.getBoundingClientRect().height>=48]
+ })
+ assert.deepEqual(styles,['rgb(240, 108, 0)','2px',true])
  if(process.env.SHOTS)await page.screenshot({path:name+'.jpg',quality:92})
  await page.locator('#aboutButton').tap()
  assert.match(await page.locator('#about').innerText(),/Maxim Semenov/)

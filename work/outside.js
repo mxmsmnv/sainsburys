@@ -48,7 +48,7 @@ export function frontage({scene,box,sign,cyl,solid,light,orb,contact,plant}){
  cyl(n*1.445+.46,3.633,1.03+j*1.324,.124,.016,light(0xfff7dc))
  }
  }
- sign('Welcome to Sainsbury’s',0,3.355,.186,3.24,.502,'#ed6600','white',0,'normal',.56)
+ sign('Welcome to Sainsbury’s',0,3.355,.186,3.24,.502,'#f06c00','white',0,'normal',.56)
  for(const s of [-1,1]){
  const x=s*10.64
  box(x,3.18,.02,3.08,6.34,.63,brick)

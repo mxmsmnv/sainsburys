@@ -1,0 +1,80 @@
+/* Local Sainsbury's theme based on Luna's public guidelines. */
+:root{
+ --orange:#f06c00;--orange-hover:#e55000;--ink:#404040;--paper:#fff;--surface:#f6f6f6;
+ --line:#d8d8d8;--disabled:#8c8c8c;--focus:#004c78;--success:#007550;
+ --shadow:0 2px 8px #0002;--font:Nunito,"Trebuchet MS",Arial,sans-serif
+}
+body{font:500 16px/1.5 var(--font);color:var(--ink)}
+button{border-radius:2px;touch-action:manipulation;transition:box-shadow .2s}
+button:focus-visible,#about a:focus-visible,#opening button:focus-visible{outline:3px solid var(--focus);outline-offset:2px;box-shadow:0 0 0 2px white}
+body :is(#roam,#audio,#bill,#route,#back,#more,#step,#carView,#pay,#smallBin,#bigBin,#cancelBin,#closeBag,#bag,#aboutClose,#aboutLink):not([hidden]){
+ min-width:48px!important;min-height:48px!important;border-radius:2px
+}
+body #audio{width:48px;height:48px;top:24px;background:white;color:var(--ink)}
+#hud{padding:24px}
+#hud .pill{min-height:48px;height:48px;padding:0 16px 0 0;background:white;font-size:16px;color:var(--ink);border-radius:2px;box-shadow:var(--shadow)}
+#hud #bag{padding:0 8px 0 16px}
+#hud #count{font:800 16px/32px var(--font);padding:0 8px;min-width:32px;text-align:center;color:white;background:var(--orange)}
+#hud #aboutLink{background:var(--orange)}
+#hud #aboutLink:hover{background:var(--orange-hover)}
+#hud #bag:hover,body #audio:hover,#panel #closeBag:hover{background:var(--surface);color:#000;filter:none}
+body :is(#equipment,#keys,#streetKeys,#hint,#storeMap,#task,#carView,#toast,#radar,#panel),body.checkout #checkoutBar,body.checkout #controls:not([hidden]){
+ border-radius:2px;box-shadow:var(--shadow)
+}
+body #equipment:not([hidden]){background:#fff;gap:8px;padding:8px;border-radius:2px}
+body #equipment button:not([hidden]){border:2px solid var(--orange);background:white;color:var(--ink);padding:8px 16px;box-shadow:none}
+body #equipment #bigBin:not([hidden]),body #roam,body #route:not(:disabled),#panel #pay,body.checkout #controls #step:not([hidden]):enabled{
+ background:var(--orange);color:white;font-weight:800
+}
+body #equipment #bigBin:not([hidden]):hover,body #roam:hover,body #route:not(:disabled):hover,#panel #pay:hover,body.checkout #controls #step:not([hidden]):enabled:hover{background:var(--orange-hover);border-color:var(--orange-hover);filter:none}
+#equipment #bigBin kbd{border-color:#ffffffb3}
+#equipment #smallBin:hover{background:var(--surface)}
+body #task{border-left-color:var(--orange)}
+body #storeMap,body #task,body #keys,body #streetKeys,body #hint,body #toast,body #carView{background:#303030f7;color:white}
+body #storeMap.expanded{box-shadow:0 0 0 100vmax #16161691,0 4px 16px #0004}
+body #storeMap #mapKey,body #storeMap #mapAction{color:white}
+body #storeMap #mapSize{min-height:40px;padding:4px 8px}
+body #storeMap #mapAction:not([hidden]){min-height:36px;padding:4px}
+body #hint b{color:var(--ink);background:white;padding:2px 7px;border-radius:2px}
+body #hint b:has(.desktop){line-height:20px}
+#panel,#receipt,#about{background:var(--paper);color:var(--ink);border-radius:2px}
+#panel #closeBag{background:var(--surface)}
+#panel #bagTitle{font:800 26px/32px var(--font);margin:8px 0 24px}
+#panel .row{border-color:var(--line)}
+#panel .row button{border-radius:2px;background:var(--surface);min-width:44px;min-height:44px}
+#panel .row button:hover{background:#eee}
+body.checkout #checkoutBar{background:var(--paper);color:var(--ink);height:48px;gap:12px;padding:12px 16px}
+body.checkout #checkoutBar span{color:#8c8c8c}
+body.checkout #checkoutBar .past{color:var(--success)}
+body.checkout #checkoutBar .current{color:var(--orange)}
+body.checkout #checkoutBar strong{border-color:var(--line);padding-left:12px}
+body.checkout #controls:not([hidden]){background:white;border:0;padding:8px;gap:8px}
+body.checkout #controls :is(#back,#more):not([hidden]){color:var(--ink);background:var(--surface);padding:8px 12px}
+body.checkout #controls #step:not([hidden]){border-radius:2px;padding:8px 16px}
+body.checkout #controls #step:not([hidden]):disabled{background:var(--disabled);color:white}
+body.checkout #controls #step:not([hidden])::after{font-size:19px;font-weight:800}
+body.checkout #tillKey{color:var(--ink);border-color:var(--line);border-radius:2px}
+body.checkout #tillTouch:not([hidden]){background:var(--orange);color:#fff;width:48px;height:48px}
+body.checkout #tillMini:not([hidden]){border-radius:2px}
+#receipt h2{color:var(--orange)}
+@media(max-width:720px){
+ #hud{padding:12px}
+ #hud .pill{font-size:14px;padding-right:10px}
+ #hud #bag{padding:0 8px}
+ body #audio{top:68px;right:12px}
+ body.checkout #audio{top:10px}
+ #panel{padding:16px}
+ body.checkout #controls #step:not([hidden])::after{font-size:16px}
+ body.checkout #controls #step:not([hidden]){gap:6px;padding:8px}
+ body #hint b:has(.desktop){display:none}
+}
+@media(prefers-reduced-motion:reduce){button{transition:none}}
+
+#opening,#about{touch-action:pan-y pinch-zoom}
+body.checkout #controls #step:not([hidden]):disabled{color:white;background:#616161}
+body #equipment #bigBin:not([hidden])::after{filter:none}
+@media(max-width:360px){
+ body.checkout #controls #step:not([hidden])::after{max-width:39vw}
+ body #equipment:not([hidden]){gap:4px}
+ body #equipment button:not([hidden]){padding:8px 11px}
+}

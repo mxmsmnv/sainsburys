@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no"><title>Grocery Run • West Ealing</title>
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Grocery Run • West Ealing</title>
 <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzMiAzMiI+PHJlY3Qgd2lkdGg9IjMyIiBoZWlnaHQ9IjMyIiByeD0iOCIgZmlsbD0iI2VmNjgxMCIvPjxwYXRoIGZpbGw9IndoaXRlIiBkPSJNNSAxM0gyN0wyNCAyNUg4WiIvPjxwYXRoIGQ9Ik0xMCAxNEwxNSA2TTIyIDE0TDE3IDYiIGZpbGw9Im5vbmUiIHN0cm9rZT0id2hpdGUiIHN0cm9rZS13aWR0aD0iMi41Ii8+PC9zdmc+">
 <style>
 @font-face{font-family:Nunito;font-style:normal;font-weight:200 1000;src:url(data:font/ttf;base64,NUNITO_FONT) format("truetype");font-display:swap}
@@ -41,11 +41,12 @@ body.atcar #stick{display:none}
 
 /*ICONS*/
 /*TILL*/
+/*LUNA*/
 </style><dialog id="opening" aria-labelledby="gameTitle">
 <section tabindex="-1" autofocus>
-<header><span class="wordmark"><!--MARK--></span><span>West Ealing · London</span></header>
+<div class="welcome"><header><span class="wordmark"><!--MARK--></span><span>West Ealing · London</span></header>
 <h1 id="gameTitle">Grocery <em>Run</em></h1>
-<nav><button id="startShop" disabled><span>Loading</span><kbd>↵</kbd></button><button id="startDrive" disabled>Free drive</button></nav>
+<nav><button id="startShop" disabled><span>Loading</span><kbd>↵</kbd></button><button id="startDrive" disabled>Free drive</button></nav></div>
 <button id="aboutButton" aria-haspopup="dialog">About</button>
 </section></dialog>
 <dialog id="about" aria-labelledby="aboutTitle">

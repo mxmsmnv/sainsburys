@@ -18,7 +18,7 @@ export function badge(parent,x,y,z,width,angle=0){
  const canvas=document.createElement('canvas')
  canvas.width=640;canvas.height=160
  const ctx=canvas.getContext('2d')
- ctx.fillStyle='#eb6100';ctx.fillRect(0,0,640,160)
+ ctx.fillStyle='#f06c00';ctx.fillRect(0,0,640,160)
  wordmark(ctx,40,27,560)
  const map=new T.CanvasTexture(canvas)
  map.colorSpace=T.SRGBColorSpace;map.anisotropy=4
