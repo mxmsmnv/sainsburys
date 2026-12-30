@@ -24,7 +24,7 @@ function waves(p,x,y,c){
  for(let i=1;i<=4;i++){p.beginPath();p.arc(x,y,i*13,-.71,.71);p.stroke()}
 }
 export function makeTill(x,n){
- let root=new T.Group();root.position.set(x,.98,-16.86)
+ let root=new T.Group();root.position.set(x,.98,-21.86)
  const B=(...v)=>rounded(root,...v)
  B(0,-.51,0,1.66,.94,.78,dark,.048);B(0,-.51,.393,1.56,.81,.022,coal)
  B(0,-.12,.413,1.57,.041,.025,orange)

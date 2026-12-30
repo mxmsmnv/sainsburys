@@ -17,6 +17,7 @@ async function test(){
   window.advance=n=>{while(n--)cb(time+=50)}
  })
  await page.goto(pathToFileURL(resolve(__dirname,'../outputs/Sainsburys.html')).href)
+ await page.waitForSelector('canvas',{timeout:15000})
  const go=async(n,k)=>{
   if(k)await page.keyboard.down(k)
   await page.evaluate(n=>window.advance(n),n)
@@ -30,11 +31,11 @@ async function test(){
  const click=id=>page.locator(id).click({force:true,timeout:3000})
  const check=async(id,pattern)=>assert.match(await page.locator(id).innerText(),pattern)
  // Enter and collect two distinct cartons.
- await go(1);await go(107,'w');await go(18,'d');await go(6,'w')
- await pan(-35,75);await action(53);await pan(154,0)
- await page.mouse.click(570,327);await go(52);await pan(-84,-60)
+ await go(1);await go(114,'w');await go(18,'d')
+ await pan(-35,75);await action(53);await pan(218,0)
+ await page.mouse.click(570,327);await go(52);await pan(-148,-60)
  await check('#sum',/£3\.40/)
- await go(16,'a');await go(78,'w')
+ await go(16,'a');await go(110,'w')
  await action(23);await action(64);await action(64)
  await check('#step',/Pay £3\.40/)
  await action(38);await action(85)
@@ -43,7 +44,7 @@ async function test(){
  await click('#more');await go(38);await action(52)
  await check('#step',/Take receipt/)
  await action(62);await check('#receipt',/Paid by card · £3\.40/)
- await action(44);await click('#route');await go(124)
+ await action(44);await click('#route');await go(156)
  await check('#place',/Bay 04/)
  await page.keyboard.press('b');await go(1)
  assert(await page.locator('#receipt').isVisible())

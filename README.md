@@ -4,7 +4,11 @@ An unofficial, first-person supermarket simulation. Shop for groceries, scan eac
 
 [Download the offline shop](https://github.com/mxmsmnv/sainsburys-threejs/raw/refs/heads/main/outputs/Sainsburys.html) and open the downloaded file in a WebGL 2 browser. No web server, account or payment details are needed to run it.
 
-![Packing groceries at the self checkout](outputs/Packing.jpg)
+![Central aisle looking towards the self checkout](outputs/MainAisle.jpg)
+
+The [West Ealing store walk-through](https://www.youtube.com/watch?v=7-gR8LvsU3w) informed the entrance gates, customer service counter, fresh produce displays, ceiling lights, price rails and refrigerated cases. The floor plan is approximate. The store contains 40 product types, including 36 with generated package artwork. Small print, promotions and prices are illustrative. The shelf price is the amount charged in the simulation.
+
+[Storefront](outputs/Storefront.jpg) · [Fruit and veg](outputs/Produce.jpg) · [Drinks aisle](outputs/Shelves.jpg) · [Chilled cabinets](outputs/Chilled.jpg)
 
 ## Controls
 

@@ -1,0 +1,118 @@
+import * as T from 'three'
+import groceries from './grocery.png'
+import chilled from './fresh.png'
+import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js'
+
+export async function loadPrints(){
+ return Promise.all([groceries,chilled].map(async src=>{const image=new Image();image.src=src;await image.decode();return image}))
+}
+export const products=[
+ ['Orange juice',185,'#e67819'],['Apple juice',155,'#658625'],['Whole milk',145,'#f9f9ef'],['Cherry juice',210,'#750e24'],
+ ['Corn flakes',245,'#efac26'],['Fruit muesli',290,'#b42559'],['Porridge oats',170,'#235685'],['Granola',320,'#17573c'],
+ ['Penne',115,'#153775'],['Basmati rice',130,'#592653'],['Couscous',150,'#ee6013'],['Lasagne',180,'#a41515'],
+ ['Breakfast tea',260,'#144330'],['Coffee',490,'#562c1e'],['Cocoa',340,'#84311b'],['Peppermint',210,'#078988'],
+ ['Cookies',190,'#53200e'],['Crackers',120,'#b72320'],['Wafers',145,'#e5781c'],['Milk chocolate',165,'#552886'],
+ ['Farmhouse white',140,'#92172a'],['Bread rolls',75,'#b7814c'],['Blueberry muffins',120,'#43265d'],['Brioche',190,'#df952b'],
+ ['Mature Cheddar',280,'#ffbf40'],['Greek yogurt',90,'#fcf9f0'],['Double cream',155,'#fff9f1'],['Salted butter',240,'#f4ce52'],
+ ['Salmon fillets',550,'#222120'],['Chicken breast',475,'#302d24'],['Beef steaks',850,'#241e1d'],['Pork sausages',325,'#292426'],
+ ['Carrots',85,'#dd6616'],['Baby leaf spinach',129,'#3c6e25'],['Cherry tomatoes',170,'#bb3922'],['Tenderstem broccoli',190,'#36602b'],
+ ['Apple',45,'#ba2418'],['Orange',55,'#fa8415'],['Lime',35,'#83b106'],['Peach',60,'#ee9951']
+]
+const smooth=new RoundedBoxGeometry(1,1,1,1,.058)
+const foil=new T.PlaneGeometry(1,1,12,12)
+for(let i=0;i<foil.attributes.position.count;i++){
+ const a=foil.attributes.position,x=a.getX(i),y=a.getY(i)
+ a.setZ(i,.067*Math.cos(x*Math.PI)*Math.cos(y*Math.PI)+.007*(1+Math.sin(x*39+y*18)))
+}
+foil.computeVertexNormals()
+const wrap=new T.CylinderGeometry(.501,.501,1,16,1,true,-1.52,3.04)
+export function stock(api,images){
+ const {texture,form,plane,box,cyl,orb,begin,end,contact}=api,faces=new Map(),edges=new Map()
+ function label(id,side=false){
+ let cache=side?edges:faces
+ if(!cache.has(id)){
+ const [name,,colour]=products[id],n=id<20?id:id-20,img=images[id<20?0:1]
+ const label=texture(256,320,(p,w,h)=>{
+ let row=n>>2,col=n%4,yList=id<20?[0,311,615,922,1210,1536]:[0,.25,.5,.75,1].map(q=>q*img.height)
+ let width=img.width/4
+ p.drawImage(img,col*width+2,yList[row]+2,width-4,yList[row+1]-yList[row]-4,0,0,w,h)
+ if(side){
+ p.fillStyle=colour;p.fillRect(0,0,w,h)
+ p.fillStyle='#faf6eb';p.fillRect(15,23,226,190)
+ p.fillStyle='#29292b';p.font='bold 22px Arial';p.fillText(name,23,51,201)
+ p.font='bold 13px Arial';p.fillText('Nutrition per 100g',23,79)
+ for(let j=0;j<9;j++){p.fillRect(24,90+j*13,205,1);for(let f=0;f<5;f++)p.fillRect(24+f*43,95+j*13,12+Math.sin(j*f)*8,3)}
+ p.fillStyle='#fff';p.fillRect(48,244,160,58);p.fillStyle='#191918'
+ for(let j=0;j<52;j++)p.fillRect(57+j*2.7,249,1+Math.sin(j*7)*.77,39)
+ }
+ let g=p.createLinearGradient(0,0,w,0)
+ for(let [x,c] of [[0,'#0400094c'],[.043,'#ffffff32'],[.13,'#ffffff00'],[.8,'#ffffff00'],[.94,'#ffffff16'],[1,'#0e030045']])g.addColorStop(x,c)
+ p.fillStyle=g;p.fillRect(0,0,w,h)
+ g=p.createLinearGradient(0,0,0,h);g.addColorStop(0,'#16090233');g.addColorStop(.16,'#ffffff01');g.addColorStop(.76,'#00000000');g.addColorStop(1,'#0c061447');p.fillStyle=g;p.fillRect(0,0,w,h)
+ })
+ label.transparent=false;label.alphaTest=0
+ // Match highlights on printed film to the long ceiling fittings.
+ label.onBeforeCompile=shader=>{
+ shader.vertexShader='varying vec3 filmPos; varying vec3 filmNormal;\n'+shader.vertexShader.replace('#include <project_vertex>', `
+ #include <project_vertex>
+ filmPos=mvPosition.xyz;
+ filmNormal=normalize(normalMatrix*normal);
+ #ifdef USE_INSTANCING
+ filmNormal=normalize(normalMatrix*mat3(instanceMatrix)*(normal/vec3(dot(instanceMatrix[0].xyz,instanceMatrix[0].xyz),dot(instanceMatrix[1].xyz,instanceMatrix[1].xyz),dot(instanceMatrix[2].xyz,instanceMatrix[2].xyz))));
+ #endif
+ `)
+ shader.fragmentShader='varying vec3 filmPos; varying vec3 filmNormal;\n'+shader.fragmentShader.replace('#include <opaque_fragment>',`
+ vec3 eyeRay=normalize(filmPos);
+ vec3 reflected=inverseTransformDirection(reflect(eyeRay,normalize(filmNormal)),viewMatrix);
+ float gloss=pow(max(0.,1.-abs(reflected.x)*.93),18.);
+ float facing=abs(dot(eyeRay,normalize(filmNormal)));
+ float edge=pow(1.-facing,3.);
+ outgoingLight*=.68+.29*facing+.12*vMapUv.y;
+ outgoingLight+=vec3(.99,.98,.94)*(.065*gloss+.087*edge);
+ #include <opaque_fragment>
+ `)
+ }
+ cache.set(id,label)
+ }
+ return cache.get(id)
+ }
+ function place(id,x,base,z,rot,w,h,d,options={}){
+ const [name,price,c]=products[id],sin=Math.sin(rot),cos=Math.cos(rot),y=base+h*.5
+ const front=(g,dx,dy,dz,width,height,depth,m,ry=0)=>form(g,x+cos*dx+sin*dz,y+dy,z+cos*dz-sin*dx,width,height,depth,m,rot+ry)
+ if(!options.back)contact(x,base+.002,z,w*1.55,d*1.6)
+ const obj={parts:[],name,price,pos:new T.Vector3(x,y,z),angle:rot,fruit:id>=36,taken:false,normal:new T.Vector3(sin,0,cos),cabinet:options.cabinet}
+ begin(obj)
+ const type=options.type
+ if(id>=36){
+ orb(x,y,z,w,h,d,c)
+ cyl(x,y+h*.493,z,.008,.031,0x664027,.2)
+ orb(x+.024,y+h*.522,z,.055,.013,.034,0x36591b,.38,.32)
+ }else if(type==='bottle'||type==='jar'||type==='pot'){
+ const bottle=type==='bottle',pot=type==='pot',body=bottle?h*.64:h*.88,cy=base+body*.5
+ const cap=id===2?0x1857ab:id===25?0x1f4278:id===26?0xe32472:bottle?0xfff2db:0x282423
+ cyl(x,cy,z,w,body,c)
+ front(wrap,0,cy-y,0,w*1.01,body*.91,w*1.01,label(id))
+ if(bottle){
+ orb(x,base+body,z,w,.37*h,w,c)
+ cyl(x,base+h*.821,z,w*.51,h*.202,c)
+ cyl(x,base+h*.955,z,w*.568,h*.102,cap)
+ cyl(x,base+h*.9,z,w*.548,h*.019,0xebe7d9)
+ }else{cyl(x,base+h*.938,z,w*1.05,h*.124,cap);cyl(x,base+h*.868,z,w*1.032,.009,0xedebe3)}
+ }else{
+ let soft=type==='bag',tray=type==='tray'
+ front(smooth,0,0,0,w,h,d,c)
+ front(soft?foil:plane,0,0,d*.505,w*.978,h*.982,1,label(id))
+ if(!tray)for(let s of [-1,1])front(plane,s*w*.504,0,0,d*.95,h*.93,1,label(id,true),s*Math.PI/2)
+ if(type==='carton'){
+ front(smooth,0,h*.514,0,w*.99,.016,d*.992,0xf9f3e9)
+ front(smooth,0,h*.544,-d*.31,w*.97,.012,.008,0xe0daca)
+ cyl(x+cos*w*.218,base+h+.026,z-sin*w*.218,.042,.024,0xf9f5e4)
+ cyl(x+cos*w*.218,base+h+.04,z-sin*w*.218,.045,.019,id===1?0x7aaf29:0xf9880c)
+ }else if(soft){
+ front(smooth,0,h*.489,0,w*1.035,.015,d*1.034,c)
+ }else if(tray){front(smooth,0,h*.46,d*.514,w*.94,.004,.004,0xc7c7bb)}
+ }
+ end(obj,w,h,d,options.tilt)
+ }
+ return {place,label}
+}
