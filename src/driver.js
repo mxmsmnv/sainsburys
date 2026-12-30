@@ -45,10 +45,9 @@ export function driver(root) {
   const body = new T.Group()
   body.visible = false
   root.add(body)
-  const shirt = cloth(ERIC_PLAYER ? 0xc4bfbb : 0x213241),
-    vest = cloth(ERIC_PLAYER ? 0x73675f : 0x2a3c4d),
-    trousers = cloth(0x25262b),
-    shoe = new T.MeshStandardMaterial({ color: 0x17120f, roughness: 0.42 })
+  const jacket = cloth(0x4b4c48),
+    trousers = cloth(0x233746),
+    shoe = new T.MeshStandardMaterial({ color: 0x55291d, roughness: 0.42 })
   const x = 0.418
   body.add(
     loft(
@@ -59,11 +58,11 @@ export function driver(root) {
         [V(x, 1.05, 0.27), 0.14, 0.09],
         [V(x, 1.1, 0.285), 0.075, 0.06],
       ],
-      vest,
+      jacket,
     ),
   )
   for (const s of [-1, 1]) {
-    // Shirt over the shoulder, joining the sleeve.
+    // Jacket over the shoulder, joining the sleeve.
     body.add(
       loft(
         [
@@ -72,7 +71,7 @@ export function driver(root) {
           [V(x + s * 0.178, 1.01, 0.21), 0.053, 0.053],
           [V(x + s * 0.192, 0.97, 0.15), 0.044, 0.044],
         ],
-        shirt,
+        jacket,
         0.002,
       ),
       loft(

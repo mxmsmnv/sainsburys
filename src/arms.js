@@ -61,11 +61,11 @@ geometry.setIndex(new T.BufferAttribute(values(5, Uint16Array), 1))
   geometry.setAttribute('color', new T.BufferAttribute(tone, 3))
 }
 const skin = new T.MeshStandardMaterial({
-    color: ERIC_PLAYER ? 0xb87a5c : 0xd69672,
+    color: 0xc98a66,
     roughness: 0.6,
     vertexColors: true,
   }),
-  nail = new T.MeshStandardMaterial({ color: ERIC_PLAYER ? 0xcf9a82 : 0xe3ae97, roughness: 0.34 })
+  nail = new T.MeshStandardMaterial({ color: 0xdaa388, roughness: 0.34 })
 
 function weave() {
   const canvas = document.createElement('canvas')
@@ -86,18 +86,18 @@ function weave() {
   return map
 }
 const cloth = new T.MeshStandardMaterial({
-    color: ERIC_PLAYER ? 0xc4bfbb : 0x213241,
+    color: 0x4b4c48,
     roughness: 0.93,
     side: T.DoubleSide,
     bumpMap: weave(),
     bumpScale: 0.35,
   }),
   cuffCloth = new T.MeshStandardMaterial({
-    color: ERIC_PLAYER ? 0xccc7c3 : 0x36475b,
+    color: 0x444541,
     roughness: 0.9,
     side: T.DoubleSide,
   }),
-  button = new T.MeshStandardMaterial({ color: 0xf8f6ef, roughness: 0.35 })
+  button = new T.MeshStandardMaterial({ color: 0x24231f, roughness: 0.35 })
 
 // A tube along +Y in the bind pose. Bones: upper arm, forearm, rolling wrist.
 function tube(rows, radius, segments = 28) {
@@ -332,8 +332,7 @@ function limb(parent, left) {
     o.frustumCulled = false
     sleeve.add(o)
   }
-  if (ERIC_PLAYER)
-    for (const y of [-0.046, -0.076]) {
+  for (const y of [-0.04, -0.058, -0.076]) {
       const o = new T.Mesh(new T.CylinderGeometry(0.0046, 0.0046, 0.0022, 16), button)
       o.position.set(0.0415 * Math.cos(2.6), y, 0.0357 * Math.sin(2.6))
       o.rotation.set(0, -2.6, -pi / 2)

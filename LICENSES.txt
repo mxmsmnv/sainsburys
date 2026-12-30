@@ -21,7 +21,6 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
 THE SOFTWARE.
 
-Eric Rigged 001 © Renderpeople, integrated for in-game use only.
 Casual Walker v1 by tevy, CC0 1.0 https://tevy.dev/models
 Generic passenger car pack by comrade1280, modified, CC BY 4.0 https://creativecommons.org/licenses/by/4.0/
 

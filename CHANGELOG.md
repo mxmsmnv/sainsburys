@@ -27,6 +27,7 @@
 
 ### Changed
 
+- The player is now a Microsoft Rocketbox shopper in a grey jacket and jeans, with matching first-person sleeves. A fresh clone builds the same game as the published site.
 - Rebuilt the store front with an illuminated sign over the entrance, a timber canopy with downlights, brick wings and pale panels for the Argos sign and opening hours.
 - Remodelled the basket, trolley, bag for life, self checkout, payment terminal and bank card at real sizes.
 - Startup is several times faster. Pictures ship as WebP and packed assets are read without the per-byte copy.
@@ -42,7 +43,6 @@
 - Removed the permanent centre dot in first person. The third-person ring still marks a selected product.
 - Replaced the single-folder `work/` source with this modular layout. The earlier source and screenshots remain in the Git history.
 - Pack the published site with `npm run site`.
-- Build with the public fallback player when the private character is missing.
 - Stage generated files before replacing the current build. Keep fixed filenames across runs.
 - Run the browser suite in an isolated folder so temporary screenshots disappear after the tests.
 

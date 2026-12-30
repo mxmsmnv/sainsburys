@@ -29,7 +29,7 @@ Open [index.html](index.html) in a WebGL 2 browser. Keep **src/startup.js** and 
 
 ## Build from source
 
-Use Node.js 22.13 or newer and npm in this folder. A fresh clone builds with a public fallback player. See [player model](CONTRIBUTING.md#player-model). Skip `npm ci` if the locked dependencies are already installed.
+Use Node.js 22.13 or newer and npm in this folder. Skip `npm ci` if the locked dependencies are already installed.
 
 ```sh
 npm ci

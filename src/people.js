@@ -262,7 +262,7 @@ export function neighbours(scene, asset, moving) {
   lane('elena', 'Female_Adult_14', [-25, 40.82], [12, 40.82], 19, { height: 0.104 })
   lane('daniel', 'Male_Adult_04', [-23, 53], [12, 53], 12, { height: 0.104 })
   lane('olena', 'Female_Adult_17', [-29.28, 55], [-29.28, 70], 5, { height: 0.104 })
-  lane('luca', 'Male_Adult_07', [-22, 83], [6, 83], 13, { height: 0.104 })
+  lane('luca', 'Male_Adult_10', [-22, 83], [6, 83], 13, { height: 0.104 })
   lane('maeve', 'Female_Adult_13', [26.24, 107], [26.24, 60], 21, { height: 0.104, bag: true })
   function cycle(x0, x1, z, radius, v, start, color) {
     const rider = person(scene, asset, 'Sports_Male_04'),

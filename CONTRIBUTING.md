@@ -10,7 +10,7 @@ Use Node.js 22.13 or later and npm. On a fresh installation, run `npm ci` once f
 
 ### Player model
 
-The builder uses `assets/eric/player.gz` when it is present. This private file is excluded from Git. Keep it with the authorised local working copy. Without it, or with `DEFAULT_PLAYER=1 npm run build` on macOS or Linux, the game uses the public Casual Walker character.
+The player is the Rocketbox character named by `PLAYER` in `src/avatar.js`. Any adult packed in `assets/people/crowd.gz` works there. Match the sleeve colours in `src/arms.js` and the clothes in `src/driver.js`, and keep the same character out of `src/people.js` and `src/service.js`.
 
 ## Make a change
 

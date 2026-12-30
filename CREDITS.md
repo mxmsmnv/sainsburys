@@ -12,11 +12,11 @@ The [entrance](https://www.givefood.org.uk/needs/at/ealing/donationpoint/sainsbu
 
 ## People and hands
 
-The published game uses Eric Rigged 001 by [Renderpeople](https://renderpeople.com/free-3d-people/) for the player. The character is integrated for gameplay only and is subject to [Renderpeople’s terms](https://renderpeople.com/general-terms-and-conditions/). The locomotion clips, shared skeleton and fallback player use [Casual Walker v1 by tevy](https://tevy.dev/models/casual-walker) (CC0 1.0).
+The locomotion clips and shared skeleton use [Casual Walker v1 by tevy](https://tevy.dev/models/casual-walker) (CC0 1.0).
 
-The pedestrians, cyclists, children, customers and shop staff use 18 characters from the [Microsoft Rocketbox Avatar Library](https://github.com/microsoft/Microsoft-Rocketbox), copyright 2020 Microsoft, under the MIT licence. The meshes are rebound to the Casual Walker skeleton, their textures are resized and recompressed, and staff clothing is recoloured in the game. The packed copy is `assets/people/crowd.gz`.
+The player, pedestrians, cyclists, children, customers and shop staff use 18 characters from the [Microsoft Rocketbox Avatar Library](https://github.com/microsoft/Microsoft-Rocketbox), copyright 2020 Microsoft, under the MIT licence. The meshes are rebound to the Casual Walker skeleton, their textures are resized and recompressed, and staff clothing is recoloured in the game. The packed copy is `assets/people/crowd.gz`.
 
-Earlier versions used [Hiker](https://tevy.dev/models/hiker), [Dog Walker](https://tevy.dev/models/dog-walker) and [Cyclist](https://tevy.dev/models/cyclist) by tevy, CC0 1.0. Their GLBs remain in `assets/` but are no longer part of the build. See [walker preparation](https://github.com/mxmsmnv/sainsburys/blob/d9ba95f91d575d1493781c9b4af2bbab0b9d60ac/work/prepareWalker.cjs) for conversion details.
+Earlier versions used [Hiker](https://tevy.dev/models/hiker), [Dog Walker](https://tevy.dev/models/dog-walker) and [Cyclist](https://tevy.dev/models/cyclist) by tevy, CC0 1.0. Their GLBs remain in `assets/` but are no longer part of the build. Builds before the current one used Eric Rigged 001 by [Renderpeople](https://renderpeople.com/free-3d-people/) for the player. See [walker preparation](https://github.com/mxmsmnv/sainsburys/blob/d9ba95f91d575d1493781c9b4af2bbab0b9d60ac/work/prepareWalker.cjs) for conversion details.
 
 The hand model adapts the [WebXR generic hand](https://github.com/immersive-web/webxr-input-profiles/tree/main/packages/assets/profiles/generic-hand), copyright 2019 Amazon, under the [MIT licence](https://github.com/mxmsmnv/sainsburys/blob/d9ba95f91d575d1493781c9b4af2bbab0b9d60ac/work/HandLicense).
 

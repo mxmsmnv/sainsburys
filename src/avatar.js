@@ -1,5 +1,4 @@
 import * as T from 'three'
-import { unzip } from './unzip.js'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js'
 import { clone } from 'three/addons/utils/SkeletonUtils.js'
@@ -9,44 +8,8 @@ import { loadFigures } from './figures.js'
 import bytes from '../assets/shopper.glb'
 const V = (...v) => new T.Vector3(...v),
   Q = () => new T.Quaternion()
-async function playerMesh(packed) {
-  const data = await unzip(packed)
-  let offset = 0
-  function read(Type, count) {
-    const values = new Type(data, offset, count)
-    offset = (offset + values.byteLength + 3) & ~3
-    return values
-  }
-  const [vertices, indices, colorSize, detailSize] = read(Uint32Array, 4)
-  const geometry = new T.BufferGeometry()
-  function field(name, Type, size, normalized = false) {
-    geometry.setAttribute(name, new T.BufferAttribute(read(Type, vertices * size), size, normalized))
-  }
-  field('position', Float32Array, 3)
-  field('normal', Float32Array, 3)
-  field('uv', Float32Array, 2)
-  field('skinIndex', Uint8Array, 4)
-  field('skinWeight', Uint8Array, 4, true)
-  geometry.setIndex(new T.BufferAttribute(read(Uint16Array, indices), 1))
-  async function image(length) {
-    const url = URL.createObjectURL(new Blob([read(Uint8Array, length)], { type: 'image/jpeg' }))
-    try {
-      return await new T.TextureLoader().loadAsync(url)
-    } finally {
-      URL.revokeObjectURL(url)
-    }
-  }
-  const [map, normalMap] = await Promise.all([image(colorSize), image(detailSize)])
-  map.colorSpace = T.SRGBColorSpace
-  map.anisotropy = 4
-  const material = new T.MeshStandardMaterial({
-    map,
-    normalMap,
-    normalScale: new T.Vector2(0.55, 0.55),
-    roughness: 0.84,
-  })
-  return { geometry, material }
-}
+// The player is this Microsoft Rocketbox character. Nobody else in the game shares the model.
+const PLAYER = 'Male_Adult_07'
 export async function loadWalker() {
   const parse = (data) =>
     new GLTFLoader()
@@ -54,7 +17,6 @@ export async function loadWalker() {
       .parseAsync(data.buffer.slice(data.byteOffset, data.byteOffset + data.byteLength), '')
   const asset = await parse(bytes)
   asset.figures = await loadFigures(asset)
-  if (ERIC_PLAYER) asset.player = await playerMesh(require('../assets/eric/player.gz').default)
   return asset
 }
 function point(bone) {
@@ -87,25 +49,16 @@ export function reach(a, b, c, goal, pole) {
   )
   aim(b, c, goal)
 }
-export function adult(scene, asset, tint = null) {
+export function adult(scene, asset) {
   const root = new T.Group(),
-    model = clone(asset.scene)
-  // The pedestrian GLB folds quantisation into its inverse bind matrices.
-  // Eric uses unquantised metres, so bind him before turning the player.
-  if (!tint && asset.player) {
-    model.updateMatrixWorld(true)
-    const mesh = model.getObjectByProperty('isSkinnedMesh', true)
-    mesh.geometry = asset.player.geometry
-    mesh.material = asset.player.material
-    mesh.bind(new T.Skeleton(mesh.skeleton.bones))
-    mesh.name = 'Eric'
-  }
+    { scene: figure, animations } = asset.figures[PLAYER],
+    model = clone(figure)
   scene.add(root)
   root.add(model)
   model.rotation.y = Math.PI
   const bone = (name) => model.getObjectByName(name)
   const mixer = new T.AnimationMixer(model)
-  const action = (name) => mixer.clipAction(T.AnimationClip.findByName(asset.animations, name)).play()
+  const action = (name) => mixer.clipAction(T.AnimationClip.findByName(animations, name)).play()
   const idle = action('idle'),
     walk = action('walk')
   const spine = bone('spine'),
@@ -123,53 +76,32 @@ export function adult(scene, asset, tint = null) {
     if (!o.isSkinnedMesh) return
     o.frustumCulled = false
     o.receiveShadow = true
-    o.material = o.material.clone()
-    o.material.side = T.FrontSide
-    if (tint) {
-      o.material.onBeforeCompile = (shader) => {
-        shader.uniforms.fabric = { value: new T.Color(tint) }
-        shader.fragmentShader =
-          'uniform vec3 fabric;\n' +
-          shader.fragmentShader.replace(
-            '#include <map_fragment>',
-            `#include <map_fragment>
- vec3 dye=diffuseColor.rgb;
- float chroma=max(max(dye.r,dye.g),dye.b)-min(min(dye.r,dye.g),dye.b);
- float cotton=(1.-smoothstep(.025,.105,chroma))*smoothstep(.065,.18,dye.g);
- diffuseColor.rgb=mix(dye,dye*fabric,cotton);`,
-          )
-      }
+  })
+  const sides = [-1, 1].map((sign) => {
+    const get = (n) => bone(n + (sign < 0 ? '_L' : '_R'))
+    const bag = carrier(root)
+    bag.visible = false
+    return {
+      sign,
+      thigh: get('thigh'),
+      knee: get('calf'),
+      foot: get('foot'),
+      toe: get('toe'),
+      arm: get('upperarm'),
+      fore: get('forearm'),
+      hand: get('hand'),
+      middle: get('middle_01'),
+      bag,
+      thumb: [get('thumb_01'), get('thumb_02')],
+      fingers: ['index', 'middle', 'ring', 'pinky'].flatMap((n) =>
+        [1, 2, 3].map((i) => get(n + '_0' + i)),
+      ),
     }
   })
-  const sides = tint
-    ? []
-    : [-1, 1].map((sign) => {
-        const get = (n) => bone(n + (sign < 0 ? '_L' : '_R'))
-        const bag = carrier(root)
-        bag.visible = false
-        return {
-          sign,
-          thigh: get('thigh'),
-          knee: get('calf'),
-          foot: get('foot'),
-          toe: get('toe'),
-          arm: get('upperarm'),
-          fore: get('forearm'),
-          hand: get('hand'),
-          middle: get('middle_01'),
-          bag,
-          thumb: [get('thumb_01'), get('thumb_02')],
-          fingers: ['index', 'middle', 'ring', 'pinky'].flatMap((n) =>
-            [1, 2, 3].map((i) => get(n + '_0' + i)),
-          ),
-        }
-      })
   const contents = new Map()
-  const bin = tint ? null : basket()
-  if (bin) {
-    bin.visible = false
-    root.add(bin)
-  }
+  const bin = basket()
+  bin.visible = false
+  root.add(bin)
   const joints = [
     spine,
     chest,
@@ -198,12 +130,11 @@ export function adult(scene, asset, tint = null) {
     mixer.update(dt)
     joints.forEach((b, i) => saved[i].copy(b.quaternion))
     const running = amount * effort
-    if (bin) model.position.y = running * (0.028 * Math.cos(phase * 2 + 0.9) - 0.018)
+    model.position.y = running * (0.028 * Math.cos(phase * 2 + 0.9) - 0.018)
     spine.rotateX(handle ? 0.31 : 0)
     chest.rotateY(twist * 0.55)
     head.rotateY(twist * 0.36)
     head.rotateX(T.MathUtils.clamp(-look * 0.48, -0.32, 0.38) - (handle ? 0.22 : 0))
-    if (!bin) return
     bin.visible = small
     if (small && items) {
       for (const [item, copy] of contents)
