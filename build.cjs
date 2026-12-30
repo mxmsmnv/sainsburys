@@ -2,6 +2,8 @@
 const fs = require('node:fs')
 const path = require('node:path')
 const esbuild = require('esbuild')
+// The licensed player is private. Without it, the build uses the public fallback character.
+const eric = fs.existsSync(path.join(__dirname, 'assets/eric/player.gz')) && !process.env.DEFAULT_PLAYER
 const packs = { models: {}, images: {}, audio: {} }
 const assets = {
   name: 'offline-assets',
@@ -26,7 +28,7 @@ async function build() {
     bundle: true,
     format: 'iife',
     write: false,
-    define: { ERIC_PLAYER: 'true' },
+    define: { ERIC_PLAYER: String(eric) },
     loader: { '.svg': 'text', '.glsl': 'text' },
     banner: {
       js: '(() => {function decodeAsset(text){if(Uint8Array.fromBase64)return Uint8Array.fromBase64(text);const raw=atob(text),bytes=new Uint8Array(raw.length);for(let i=0;i<raw.length;i++)bytes[i]=raw.charCodeAt(i);return bytes;}',

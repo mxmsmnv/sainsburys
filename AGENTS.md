@@ -4,7 +4,7 @@ These instructions apply to human contributors and all AI assistants. Read READM
 
 ## Project
 
-This folder is the local modular version. Launch `index.html` directly. Edit the ES modules in `src/`, styles in `styles/` and source assets in `assets/`. Start at `src/main.js`. The four scripts in `dist/` are generated and required for offline play. Treat this folder as a standalone project. Verify the Git root before any Git command.
+This folder is the main source of the GitHub project. `docs/index.html` is the published site. Leave it unchanged unless asked to publish. Launch `index.html` directly. Edit the ES modules in `src/`, styles in `styles/` and source assets in `assets/`. Start at `src/main.js`. The four scripts in `dist/` are generated and required for offline play. Treat this folder as a standalone project. Verify the Git root before any Git command.
 
 Keep the game UI in English. Preserve keyboard, pointer and touch controls, offline loading, attribution and licenses. Never publish credentials, browser profiles or private model sources. Do not commit, push, deploy or rewrite Git history without explicit approval.
 

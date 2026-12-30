@@ -25,11 +25,11 @@ On a phone, move with the stick and swipe to look. Try **G** near a neighbour, *
 
 ## Play offline
 
-Open [index.html](index.html) in a WebGL 2 browser. Keep **src/startup.js** and the **assets**, **styles** and **dist** folders beside it. If **dist** is missing, build the project first. The online link above opens the independently published version. No server or account is required.
+Open [index.html](index.html) in a WebGL 2 browser. Keep **src/startup.js** and the **assets**, **styles** and **dist** folders beside it. If **dist** is missing, build the project first. The online link above opens the published build in `docs/`, which can be older than the source. No server or account is required.
 
 ## Build from source
 
-Use Node.js 22.13 or newer and npm in this folder. This local edition also needs the existing private player asset. See [build requirements](CONTRIBUTING.md) before moving it. Skip `npm ci` if the locked dependencies are already installed.
+Use Node.js 22.13 or newer and npm in this folder. A fresh clone builds with a public fallback player. See [player model](CONTRIBUTING.md#player-model). Skip `npm ci` if the locked dependencies are already installed.
 
 ```sh
 npm ci

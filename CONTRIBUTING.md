@@ -4,13 +4,13 @@
 
 ## Set up
 
-This is the modular working folder. Use its root for npm commands. It is maintained separately from the [standalone GitHub project](https://github.com/mxmsmnv/sainsburys). Verify your current directory and Git root before sharing changes.
+This is the source of the [GitHub project](https://github.com/mxmsmnv/sainsburys). Use its root for npm commands. The published site is served from `docs/index.html`, which `npm run build` does not update. Verify your current directory and Git root before sharing changes.
 
 Use Node.js 22.13 or later and npm. On a fresh installation, run `npm ci` once from the project root. It replaces the local dependency tree. Reuse an existing compatible installation. Chrome is required only for browser tests.
 
 ### Player model
 
-The local builder loads `assets/eric/player.gz`. This private file is excluded from Git. A dependency install cannot recreate it. Keep it with the authorised local working copy. For a build using the public fallback character, use the [standalone source project](https://github.com/mxmsmnv/sainsburys).
+The builder uses `assets/eric/player.gz` when it is present. This private file is excluded from Git. Keep it with the authorised local working copy. Without it, or with `DEFAULT_PLAYER=1 npm run build` on macOS or Linux, the game uses the public Casual Walker character.
 
 ## Make a change
 

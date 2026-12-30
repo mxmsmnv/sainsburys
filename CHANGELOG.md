@@ -2,7 +2,7 @@
 
 [Project overview](README.md) · [Code map](ARCHITECTURE.md)
 
-## Unreleased · Local modular edition
+## Unreleased · Modular edition
 
 ### Added
 
@@ -33,6 +33,8 @@
 - Rebuilt the automatic entrance with sliding glass panels, illuminated signs, safety markings on both sides and an earlier opening trigger for trolleys. The doors reverse if you turn back during closing.
 - Removed the Mini from the parked cars.
 - Removed the permanent centre dot in first person. The third-person ring still marks a selected product.
+- Replaced the single-folder `work/` source with this modular layout. The earlier source and screenshots remain in the Git history.
+- Build with the public fallback player when the private character is missing.
 - Stage generated files before replacing the current build. Keep fixed filenames across runs.
 - Run the browser suite in an isolated folder so temporary screenshots disappear after the tests.
 
