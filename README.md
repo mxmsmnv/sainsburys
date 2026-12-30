@@ -149,3 +149,5 @@ The facade takes cues from the [West Ealing entrance](https://www.givefood.org.u
 [Poly Haven CC0](https://polyhaven.com/license) photography supplies the [street reflection](https://polyhaven.com/a/urban_street_03), [café](https://polyhaven.com/a/comfy_cafe), [decor shop](https://polyhaven.com/a/decor_shop), [gear store](https://polyhaven.com/a/gear_store), [brick](https://polyhaven.com/a/red_brick_03) and [paving](https://polyhaven.com/a/rectangular_paving). These panoramas represent other locations. The chilled doors reflect a cube map captured in the game at startup.
 
 The game includes the processed images for offline play. See [the asset manifest](work/retail/assets.json) for checksums and optional regeneration steps.
+
+[Exterior glazing](outputs/FrontPane.jpg) and [entrance glass from inside](outputs/InPane.jpg) use the cached directional shadow map plus soft frame shadows. [Chilled displays](outputs/CasePane.jpg) use local shading for handles and seals with separate shelf shadows that remain when [the glass slides open](outputs/ColdGlass.jpg). Nearby people cast approximate soft silhouettes.

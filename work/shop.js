@@ -50,7 +50,7 @@ const dark=0x343535,orange=0xf36b06,white=0xfffcf1,metal=0x909698,wood=0xb97a49
 let owner=null,seed=72
 function rand(){seed=(seed*16807)%2147483647;return seed/2147483647}
 function mat(c){if(c.isMaterial)return c;if(!mats.has(c))mats.set(c,new T.MeshLambertMaterial({color:c}));return mats.get(c)}
-const light=c=>new T.MeshBasicMaterial({color:c}),lit=light(0xfffdf0),glass=new T.MeshBasicMaterial({color:0x8dd6f2,transparent:true,opacity:.17,depthWrite:false})
+const light=c=>new T.MeshBasicMaterial({color:c}),lit=light(0xfffdf0),glass=new T.MeshBasicMaterial({color:0x91bfce,transparent:true,opacity:.082,depthWrite:false})
 function form(g,x,y,z,w,h,d,c,ry=0,rz=0,rx=0){
 const surface=!owner&&finish.lookup.get(c)
 let m=mat(c),key=g.id+'-'+(c.isMaterial?m.id:surface?.id||'color')+'-'+!!owner
@@ -108,7 +108,7 @@ let logo=new T.Mesh(new T.CircleGeometry(.124,36),light(0x2277a9));logo.position
 part(1.44,.15,.025,lit,.056);part(1.48,.035,.04,lit,.056,s*.054);part(1.40,.035,.04,lit,.056,s*.054)
 part(1.52,1.7,3.04,glass)
 const sheet=new T.Mesh(new T.PlaneGeometry(1.68,2.99),reflection)
-sheet.position.set(0,1.52,.031);g.add(sheet)
+sheet.receiveShadow=true;sheet.position.set(0,1.52,.031);g.add(sheet)
 part(1.042,1.7,.094,metal,.035);part(.1,1.7,.16,metal);part(1.52,.058,3,0x354347,.03,-s*.82)
 }
 box(0,.012,-.5,3.7,.025,2.9,0x323332)
@@ -587,6 +587,7 @@ cam.rotation.set(pitch,yaw,0,'YXZ');cam.updateMatrixWorld()
 open=T.MathUtils.damp(open,Math.abs(p.x)<3&&Math.abs(p.z)<3.6?1:0,8,dt)
 if(open<.001)open=0;if(open>.999)open=1
 if(animateCases(p,dt))revision++
+windows.update(p,space.moving)
 roll(pushing?travel/Math.max(dt,.001):0,p.z>.2)
 let state=[p.x,p.z,yaw,pitch,open,revision].join(',')
 $('roam').hidden=p.z<=2.32||!!bag.length||!!carried.length||!$('panel').hidden

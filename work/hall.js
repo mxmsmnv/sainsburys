@@ -117,6 +117,23 @@ for(let x of [3.385,8.169]){
 }
 // Long perimeter cases: produce, dairy, meat, bakery
 const pane=api.windows.reflection
+// Recessed shadow below each cold-case shelf stays behind the price strip
+// when the sliding glass opens. All bays share one instanced material.
+const recess=texture(256,128,(ctx,w,h)=>{
+ const shade=ctx.createLinearGradient(0,0,0,h)
+ shade.addColorStop(0,'rgba(8,18,28,.58)')
+ shade.addColorStop(.28,'rgba(9,20,33,.17)')
+ shade.addColorStop(.73,'rgba(9,20,33,0)')
+ shade.addColorStop(1,'rgba(5,12,21,.16)')
+ ctx.fillStyle=shade;ctx.fillRect(0,0,w,h)
+ const side=ctx.createLinearGradient(0,0,w,0)
+ side.addColorStop(0,'rgba(5,12,18,.47)')
+ side.addColorStop(.085,'rgba(5,12,18,0)')
+ side.addColorStop(.915,'rgba(5,12,18,0)')
+ side.addColorStop(1,'rgba(5,12,18,.47)')
+ ctx.fillStyle=side;ctx.fillRect(0,0,w,h)
+})
+recess.depthWrite=false;recess.alphaTest=.003
 const glassGeo=new T.PlaneGeometry(1.54,2.13),handleGeo=new T.BoxGeometry(.045,.812,.054),handleMat=new T.MeshLambertMaterial({color:0x101013})
 for(let side of [-1,1]){
  let angle=-side*pi/2
@@ -142,7 +159,7 @@ for(let side of [-1,1]){
  }
  if(cold){
  let g=new T.Group();g.position.set(side*10.479,1.27,z);g.rotation.y=angle
- g.add(new T.Mesh(glassGeo,pane))
+ const glazing=new T.Mesh(glassGeo,pane);glazing.receiveShadow=true;g.add(glazing)
  let bar=new T.Mesh(handleGeo,handleMat);bar.position.set(-.696,0,.056);g.add(bar)
  for(const edge of [-1,1]){
  const upright=new T.Mesh(new T.BoxGeometry(.024,2.15,.037),handleMat)
@@ -154,6 +171,7 @@ for(let side of [-1,1]){
  }
  for(let row=0;row<5;row++){
  let y=.278+row*.395
+ if(cold)form(plane,side*10.571,y+.198,z,1.583,.39,1,recess,angle)
  box(side*10.802,y,z,.514,.039,1.59,tint)
  box(side*10.534,y,z,.032,.089,1.622,row===2&&i%2?0x432677:rail)
  box(side*10.56,y+.044,z,.008,.008,1.612,metal)

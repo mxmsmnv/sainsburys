@@ -11,7 +11,23 @@ export async function panoramas(){
   t.colorSpace=T.SRGBColorSpace;t.wrapS=T.RepeatWrapping;t.anisotropy=4
   return t
  }))
+ // Soft shadows from nearby people are separate from the cached sun map.
+ const people=Array.from({length:5},()=>new T.Vector3())
+ const count={value:0}
+ function update(player,moving){
+  let n=0
+  const add=(x,z,h)=>{
+   const atEntrance=Math.abs(z)<2.6&&Math.abs(x)<10
+   const atCase=z< -5&&Math.abs(x)>7.9
+   if(n>=people.length||!(atEntrance||atCase))return
+   people[n++].set(x,z,h)
+  }
+  add(player.x,player.z,1.76)
+  for(const b of moving)if(b.r!==.266)add(b.x,b.z,b.r<.25?1.22:1.73)
+  count.value=n
+ }
  const vertexShader=`
+ #include <shadowmap_pars_vertex>
  varying vec3 world;
  varying vec3 axis;
  varying vec2 st;
@@ -25,6 +41,9 @@ export async function panoramas(){
   world=(modelMatrix*p).xyz;
   axis=normalize(mat3(modelMatrix)*n);
   st=uv;
+  #if defined(USE_SHADOWMAP) && NUM_DIR_LIGHT_SHADOWS > 0
+   vDirectionalShadowCoord[0]=directionalShadowMatrix[0]*vec4(world+axis*.018,1.);
+  #endif
   gl_Position=projectionMatrix*viewMatrix*vec4(world,1.);
  }`
  const common=`
@@ -42,10 +61,62 @@ export async function panoramas(){
  }
  `
  const reflection=new T.ShaderMaterial({
-  vertexShader,transparent:true,depthWrite:false,side:T.DoubleSide,forceSinglePass:true,
-  uniforms:{london:{value:london},hall:{value:null}},
+  lights:true,vertexShader,transparent:true,depthWrite:false,side:T.DoubleSide,forceSinglePass:true,
+  uniforms:{...T.UniformsUtils.clone(T.UniformsLib.lights),london:{value:london},hall:{value:null},
+   people:{value:people},personCount:count},
   fragmentShader:common+`
+  #include <common>
+  #include <packing>
+  #include <shadowmap_pars_fragment>
   uniform samplerCube hall;
+  uniform vec3 people[5];
+  uniform int personCount;
+  float sunShade(){
+   #if defined(USE_SHADOWMAP) && NUM_DIR_LIGHT_SHADOWS > 0
+    DirectionalLightShadow sun=directionalLightShadows[0];
+    return 1.-getShadow(directionalShadowMap[0],sun.shadowMapSize,sun.shadowIntensity,sun.shadowBias,sun.shadowRadius,vDirectionalShadowCoord[0]);
+   #else
+    return 0.;
+   #endif
+  }
+  float nearbyShade(bool cold){
+   float shade=0.;
+   for(int i=0;i<5;i++){
+    if(i>=personCount)break;
+    vec2 delta=world.xz-people[i].xy;
+    float gap=abs(cold?delta.x:delta.y);
+    if(gap>2.55)continue;
+    float x=(cold?delta.y:delta.x)-.14*gap;
+    float h=people[i].z-.14*gap;
+    float blur=.055+.18*gap;
+    float head=length(vec2(x,world.y-h+.155))-.155;
+    float torso=max(abs(x)-.242,world.y-h+.33);
+    float edge=min(head,torso);
+    shade=max(shade,(1.-smoothstep(-blur,blur,edge))*(1.-smoothstep(.24,2.55,gap)));
+   }
+   return shade;
+  }
+  float glazingShade(bool cold,bool inside){
+   // Pane space follows sliding doors. Shelf lips and transoms stay in building space.
+   vec2 edge=min(st,1.-st);
+   float jamb=1.-smoothstep(.0,.065,edge.x);
+   float sill=1.-smoothstep(.0,.048,edge.y);
+   float top=smoothstep(.814,1.,st.y);
+   float frame=max(.45*jamb,.34*sill)+.2*top;
+   if(cold){
+    vec2 handle=abs(st-vec2(.066,.473))-vec2(.015,.19);
+    float grip=1.-smoothstep(.0,.034,length(max(handle,0.)));
+    float lip=abs(fract((world.y-.23)/.395+.5)-.5)*.395;
+    float rails=(1.-smoothstep(.004,.058,lip))*step(world.y,1.89);
+    return frame+.42*grip+.17*rails+.23*nearbyShade(true);
+   }
+   float bar=1.-smoothstep(.018,.135,abs(world.y-.981));
+   float lintel=1.-smoothstep(.012,.19,abs(world.y-3.057));
+   float canopy=smoothstep(1.98,3.66,world.y+.11*world.x);
+   float sun=sunShade();
+   return frame+.22*bar+.24*lintel+.27*nearbyShade(false)
+    +(inside?.075:.17)*sun+(inside?.10:.21)*canopy;
+  }
   void main(){
    vec3 view=normalize(world-cameraPosition);
    vec3 normal=normalize(axis);
@@ -63,8 +134,12 @@ export async function panoramas(){
     light*=1.-.65*smoothstep(.54,.68,r.y);
    }
    vec3 glass=vec3(.043,.088,.106)+light*vec3(.74,.86,.93);
-   float opacity=inside?.135:.36;
-   gl_FragColor=vec4(glass,opacity+.41*glancing+.19*(1.-border()));
+   float opacity=(refrigerator?.118:inside?.17:.315)+.39*glancing;
+   float shade=clamp(glazingShade(refrigerator,inside),0.,.86);
+   // Combine the reflected image and shaded transmission in one transparent pass.
+   float alpha=opacity+(1.-opacity)*shade;
+   vec3 tint=refrigerator?vec3(.005,.013,.022):vec3(.006,.014,.019);
+   gl_FragColor=vec4(mix(tint,glass,opacity*(1.-shade)/alpha),alpha);
    #include <colorspace_fragment>
   }`
  })
@@ -87,7 +162,12 @@ export async function panoramas(){
     vec3 sky=texture2D(london,sphere(reflect(v,axis),-.08)).rgb;
     float fresnel=pow(1.-abs(dot(v,axis)),3.);
     vec3 color=mix(interior*vec3(.69,.63,.58),sky*vec3(.74,.87,.94),.19+.59*fresnel);
-    gl_FragColor=vec4(color*(.52+.48*border()),1.);
+    float roof=smoothstep(.66,1.,st.y+.06*st.x);
+    float rail=1.-smoothstep(.0,.085,abs(st.y-.86));
+    float bars=abs(fract((st.x-.5)*5.38+.46)-.5);
+    float mullion=(1.-smoothstep(.016,.11,bars))*(1.-abs(axis.x));
+    float shade=.4*roof+.23*rail+.32*mullion+.48*(1.-border());
+    gl_FragColor=vec4(color*(1.-min(.78,shade)),1.);
     #include <colorspace_fragment>
    }`
   })
@@ -105,5 +185,5 @@ export async function panoramas(){
   finally{reflection.visible=true;renderer.shadowMap.enabled=shadows}
   reflection.uniforms.hall.value=target.texture
  }
- return {reflection,windowFor,capture}
+ return {reflection,windowFor,capture,update}
 }
