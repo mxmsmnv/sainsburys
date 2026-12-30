@@ -3,8 +3,8 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>Grocery Run • West Ealing</title>
-    <link rel="preload" as="script" href="game.js?v=f9725416d9" />
+    <title>Grocery Run • Knightsbridge</title>
+    <link rel="preload" as="script" href="game.js?v=0849cb35b9" />
     <link
       rel="icon"
       href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzMiAzMiI+PHJlY3Qgd2lkdGg9IjMyIiBoZWlnaHQ9IjMyIiByeD0iOCIgZmlsbD0iI2VmNjgxMCIvPjxwYXRoIGZpbGw9IndoaXRlIiBkPSJNNSAxM0gyN0wyNCAyNUg4WiIvPjxwYXRoIGQ9Ik0xMCAxNEwxNSA2TTIyIDE0TDE3IDYiIGZpbGw9Im5vbmUiIHN0cm9rZT0id2hpdGUiIHN0cm9rZS13aWR0aD0iMi41Ii8+PC9zdmc+"
@@ -5313,6 +5313,101 @@ body.atcar #hud .pill {
   margin-left: auto;
 }
 </style>
+    <style>
+#tools #motionButton {
+  display: grid;
+  place-items: center;
+  background: transparent;
+  padding: 0;
+}
+#motionButton svg {
+  width: 23px;
+  height: 23px;
+  transform: rotate(24deg);
+}
+#tools #motionButton[aria-pressed=true] {
+  background: #fff1e6;
+  color: var(--accent);
+  box-shadow: inset 0 -3px var(--accent);
+}
+body:is(.checkout,.taking) #tools #motionButton { display: none; }
+#motionPanel {
+  width: min(380px, 94vw);
+  max-height: 94dvh;
+  padding: 20px;
+  color: var(--ink);
+  border: 0;
+  border-radius: 4px;
+  background: var(--paper);
+  box-shadow: var(--lift);
+}
+#motionPanel::backdrop { background: #0009; }
+#motionPanel h2 { font: 800 22px/1.15 var(--display); margin: 0; }
+#motionPanel p { margin: 14px 0; font-size: 15px; line-height: 1.35; }
+#motionPanel p[role=status] { padding: 10px; font-size: 14px; background: var(--surface); }
+#motionPanel div { display: flex; gap: 6px; }
+#motionPanel button { flex: 1; min-height: 46px; padding: 5px 8px; background: var(--surface); color: var(--ink); font-weight: 700; }
+#motionPanel #motionEnable { background: var(--orange); color: white; }
+#motionPanel #motionEnable:disabled { background: var(--muted); }
+@media(max-width: 409px) {
+  body #tools:has(#motionButton) button:not([hidden]) { width: 41px; min-width: 41px !important; }
+  body.street #task:not([hidden]) { max-width: calc(100vw - 236px); padding: 0 6px; }
+}
+@media(max-width: 359px) {
+  body #tools:has(#motionButton) button:not([hidden]) { width: 38px; min-width: 38px !important; }
+  body.street #task:not([hidden]) { max-width: calc(100vw - 216px); }
+}
+@media(max-height: 400px) {
+  #motionPanel { width: min(540px, 94vw); padding: 14px; }
+  #motionPanel p { margin: 8px 0; font-size: 14px; }
+}
+</style>
+    <style>
+body:has(#cafe[open]) > :not(canvas,#cafe), body:has(#cafe[open]) #radar { display:none }
+#cafe {
+  position:fixed;
+  margin:0;
+  inset:auto auto 5vh 4vw;
+  width:min(345px,92vw);
+  max-height:90dvh;
+  padding:18px;
+  border:0;
+  background:#fffdf8;
+  color:var(--ink);
+  border-radius:6px;
+  box-shadow:0 10px 28px #1a0e0144;
+}
+#cafe::backdrop { background:linear-gradient(90deg,#18120438,transparent 55%) }
+#cafe header {display:flex;align-items:center;justify-content:space-between;gap:8px}
+#cafe h2 {font:800 24px/1.16 var(--display);margin:0;color:#153d36}
+#cafe #leaveCafe {display:grid;place-items:center;background:#efece4;width:40px;height:40px;color:var(--ink)}
+#leaveCafe::before {content:'';width:22px;height:22px;background:currentColor;mask:var(--ri-close) center/contain no-repeat}
+#cafe .menu {display:grid;gap:14px;margin:15px 0}
+#cafe label {font:700 15px/1.3 var(--text)}
+#cafe select {width:100%;padding:0 8px;height:44px;margin-top:5px;background:white;color:#27211d;border:1px solid #b0a38c;font:400 16px var(--text)}
+#cafe small {font:500 13px/1.3 var(--text);color:#695e52}
+#cafeAction:not([hidden]) {width:100%;display:block;background:var(--orange);font:800 17px/1.2 var(--display);min-height:46px;color:#241b15}
+#cafeAction:hover {background:#ff922c}
+#cafe output:not(:empty) {display:block;margin:9px 0;font-weight:700;font-size:14px}
+#cafe:not([data-state=order]) .menu {display:none}
+#cafe:is([data-state=sip],[data-state=brew]) {padding:8px 14px}
+#cafe:is([data-state=sip],[data-state=brew]) header {float:right}
+#cafe:is([data-state=sip],[data-state=brew]) h2 {display:none}
+@media(max-width:740px) {
+  #cafe {inset:auto 4vw 2.5dvh;width:auto;max-height:94dvh;padding:12px}
+  #cafe .menu {gap:9px;margin:7px 0}
+  #cafe select {height:40px}
+  #cafe::backdrop {background:linear-gradient(0deg,#18120444,transparent 55%)}
+  #cafe:not([data-state=order]) h2 {font-size:18px}
+}
+@media(max-height:510px) and (min-width:540px) {
+  #cafe {inset:auto auto 3dvh 2vw;max-height:94dvh;width:36vw;padding:8px;min-width:244px}
+  #cafe .menu {gap:5px;margin:4px 0}
+  #cafe h2 {font-size:19px}
+  #cafe select {height:36px;font-size:14px}
+}
+#interactions #hint.cafe::before {mask-image:url("data:image/svg+xml;base64,PHN2ZyB2aWV3Qm94PSIwIDAgMjQgMjQiIGZpbGw9ImN1cnJlbnRDb2xvciIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cGF0aCBkPSJNMTYgMTNWNUg2VjEzQzYgMTQuMTA0NiA2Ljg5NTQzIDE1IDggMTVIMTRDMTUuMTA0NiAxNSAxNiAxNC4xMDQ2IDE2IDEzWk01IDNIMjBDMjEuMTA0NiAzIDIyIDMuODk1NDMgMjIgNVY4QzIyIDkuMTA0NTcgMjEuMTA0NiAxMCAyMCAxMEgxOFYxM0MxOCAxNS4yMDkxIDE2LjIwOTEgMTcgMTQgMTdIOEM1Ljc5MDg2IDE3IDQgMTUuMjA5MSA0IDEzVjRDNCAzLjQ0NzcyIDQuNDQ3NzIgMyA1IDNaTTE4IDVWOEgyMFY1SDE4Wk0yIDE5SDIwVjIxSDJWMTlaIi8+PC9zdmc+")}
+</style>
   </head>
   <body>
     <dialog id="opening" aria-labelledby="gameTitle" aria-busy="true" data-state="loading">
@@ -5330,7 +5425,7 @@ body.atcar #hud .pill {
 </div>
 </header>
 <div class="welcome">
-<div class="location">West Ealing, London</div>
+<div class="location">Knightsbridge, London</div>
 <h1 id="gameTitle">Grocery <em>Run</em></h1>
 <p class="tagline">Fill a trolley, scan it through the till and get your shopping home. Or just take the X5 around town.</p>
 <div id="loadPanel">
@@ -5355,17 +5450,17 @@ body.atcar #hud .pill {
         <article>
           <h2 id="aboutTitle">Grocery <span>Run</span></h2>
           <p>
-            Explore West Ealing in this 3D shopping game built with Three.js. Pick a basket or trolley, shop the
+            Explore Knightsbridge in this 3D shopping game built with Three.js. Pick a basket or trolley, shop the
             aisles, scan and pack your groceries, then drive home.
           </p>
           <a href="https://github.com/mxmsmnv" target="_blank" rel="noopener noreferrer"
             ><strong>MS</strong
             ><span><b>Maxim Semenov</b>Creator · Agentic AI Business Solutions Architect</span></a
           >
-          <a href="https://stores.sainsburys.co.uk/0040/west-ealing" target="_blank" rel="noopener noreferrer"
+          <a href="https://www.google.com/maps/search/?api=1&amp;query=Hans+Crescent+Knightsbridge+London" target="_blank" rel="noopener noreferrer"
             ><strong id="aboutPin"></strong
             ><span
-              ><b>Sainsbury’s West Ealing Superstore</b>Melbourne Avenue, London<br />W13 9BZ, United Kingdom</span
+              ><b>Knightsbridge, London</b>Brompton Road &amp; Hans Crescent<br />Fictional superstore · SW1X</span
             ></a
           >
           <a href="https://github.com/mxmsmnv/sainsburys" target="_blank" rel="noopener noreferrer"
@@ -5519,7 +5614,7 @@ body.atcar #hud .pill {
       <button id="bigBin"><kbd>2</kbd>Take trolley</button>
       <button id="cancelBin" hidden aria-label="Cancel" title="Cancel"></button>
     </div>
-    <script>globalThis.gamePacks={"packs":[{"src":"models.bin?v=dce95a8182","size":14159592,"files":[["assets/fleet/cars.glb.gz",0,4117231],["assets/fleet/street.glb.gz",4117231,1100974],["assets/people/crowd.gz",5218205,5231513],["assets/right.glb",10449718,94004],["assets/shopper.glb",10543722,94500],["assets/surfaces/urban_street_01_1k.hdr",10638222,1840705],["assets/trees.gz",12478927,1680665]]},{"src":"images.bin?v=5768856133","size":4826274,"files":[["assets/fresh.webp",0,503518],["assets/grocery.webp",503518,503714],["assets/packs/Ru1.webp",1007232,25176],["assets/packs/Ru2.webp",1032408,58474],["assets/packs/Ru3.webp",1090882,51512],["assets/packs/Tw3.webp",1142394,98228],["assets/packs/Tw4.webp",1240622,86054],["assets/packs/Tw7.webp",1326676,131540],["assets/packs/Tw8.webp",1458216,89630],["assets/packs/ap2.webp",1547846,58842],["assets/packs/ap3.webp",1606688,67622],["assets/packs/ap6.webp",1674310,66300],["assets/packs/k0.webp",1740610,86962],["assets/packs/k18.webp",1827572,28982],["assets/packs/k2.webp",1856554,38878],["assets/packs/k32.webp",1895432,73676],["assets/packs/k33.webp",1969108,69744],["assets/packs/k4.webp",2038852,43302],["assets/packs/or8.webp",2082154,42178],["assets/surfaces/belfast_sunset_puresky.webp",2124332,29116],["assets/surfaces/brick_wall_001_diffuse_1k.webp",2153448,203536],["assets/surfaces/clean_asphalt_diff_1k.webp",2356984,166266],["assets/surfaces/comfy_cafe.webp",2523250,155030],["assets/surfaces/decor_shop.webp",2678280,224036],["assets/surfaces/gear_store.webp",2902316,164128],["assets/surfaces/kloofendal_48d_partly_cloudy_puresky.webp",3066444,59346],["assets/surfaces/kloofendal_overcast_puresky.webp",3125790,21904],["assets/surfaces/qwantani_dawn_puresky.webp",3147694,13284],["assets/surfaces/qwantani_night_puresky.webp",3160978,72108],["assets/surfaces/rectangular_paving.webp",3233086,76870],["assets/surfaces/red_brick_03.webp",3309956,334414],["assets/surfaces/smooth_concrete_floor_diff_1k.webp",3644370,201142],["assets/surfaces/terrazzo_tiles_diff_1k.webp",3845512,396766],["assets/surfaces/terrazzo_tiles_rough_1k.webp",4242278,28520],["assets/surfaces/urban_street_03.webp",4270798,168098],["assets/surfaces/white_plaster_02_diff_1k.webp",4438896,243900],["assets/surfaces/wood_table_001_diff_1k.webp",4682796,143478]]},{"src":"audio.bin?v=ec32363b1e","size":560820,"files":[["assets/bags.mp3",0,168956],["assets/motor.mp3",168956,241100],["assets/prompts.mp3",410056,150764]]}],"game":"game.js?v=f9725416d9"}</script>
+    <script>globalThis.gamePacks={"packs":[{"src":"models.bin?v=bc9ce7c3f7","size":14275129,"files":[["assets/fleet/cars.glb.gz",0,4117231],["assets/fleet/routemaster.glb.gz",4117231,115537],["assets/fleet/street.glb.gz",4232768,1100974],["assets/people/crowd.gz",5333742,5231513],["assets/right.glb",10565255,94004],["assets/shopper.glb",10659259,94500],["assets/surfaces/urban_street_01_1k.hdr",10753759,1840705],["assets/trees.gz",12594464,1680665]]},{"src":"images.bin?v=cab3f3e059","size":5524972,"files":[["assets/fresh.webp",0,503518],["assets/grocery.webp",503518,503714],["assets/packs/Ru1.webp",1007232,25176],["assets/packs/Ru2.webp",1032408,58474],["assets/packs/Ru3.webp",1090882,51512],["assets/packs/Tw3.webp",1142394,98228],["assets/packs/Tw4.webp",1240622,86054],["assets/packs/Tw7.webp",1326676,131540],["assets/packs/Tw8.webp",1458216,89630],["assets/packs/after0.webp",1547846,5700],["assets/packs/ap2.webp",1553546,58842],["assets/packs/ap3.webp",1612388,67622],["assets/packs/ap6.webp",1680010,66300],["assets/packs/barilla4.webp",1746310,16038],["assets/packs/barilla6.webp",1762348,10768],["assets/packs/barilla7.webp",1773116,12858],["assets/packs/barilla8.webp",1785974,12572],["assets/packs/border1.webp",1798546,9184],["assets/packs/border2.webp",1807730,8878],["assets/packs/border3.webp",1816608,25672],["assets/packs/border5.webp",1842280,13670],["assets/packs/border9.webp",1855950,13144],["assets/packs/cadbury0.webp",1869094,11548],["assets/packs/cadbury4.webp",1880642,12514],["assets/packs/cadbury6.webp",1893156,13822],["assets/packs/dolmio6.webp",1906978,19620],["assets/packs/dolmio8.webp",1926598,24072],["assets/packs/doritos1.webp",1950670,21156],["assets/packs/doritos2.webp",1971826,26734],["assets/packs/heinz2.webp",1998560,19732],["assets/packs/heinz3.webp",2018292,18490],["assets/packs/heinz8.webp",2036782,17656],["assets/packs/heinz9.webp",2054438,17388],["assets/packs/k0.webp",2071826,86962],["assets/packs/k18.webp",2158788,28982],["assets/packs/k2.webp",2187770,38878],["assets/packs/k32.webp",2226648,73676],["assets/packs/k33.webp",2300324,69744],["assets/packs/k4.webp",2370068,43302],["assets/packs/kettle0.webp",2413370,14146],["assets/packs/kettle1.webp",2427516,17310],["assets/packs/kettle2.webp",2444826,13022],["assets/packs/kettle6.webp",2457848,17686],["assets/packs/lindt0.webp",2475534,10704],["assets/packs/lindt1.webp",2486238,10434],["assets/packs/lindt3.webp",2496672,10216],["assets/packs/lindt5.webp",2506888,10442],["assets/packs/nescafe0.webp",2517330,13808],["assets/packs/nescafe7.webp",2531138,15662],["assets/packs/nescafe8.webp",2546800,18692],["assets/packs/or8.webp",2565492,42178],["assets/packs/quaker1.webp",2607670,19998],["assets/packs/quaker3.webp",2627668,22566],["assets/packs/quaker8.webp",2650234,19074],["assets/packs/ready2.webp",2669308,18466],["assets/packs/san2.webp",2687774,19328],["assets/packs/tilda2.webp",2707102,30712],["assets/packs/tilda4.webp",2737814,22984],["assets/packs/toffee2.webp",2760798,21064],["assets/packs/tomato2.webp",2781862,23176],["assets/packs/tomato9.webp",2805038,17992],["assets/surfaces/belfast_sunset_puresky.webp",2823030,29116],["assets/surfaces/brick_wall_001_diffuse_1k.webp",2852146,203536],["assets/surfaces/clean_asphalt_diff_1k.webp",3055682,166266],["assets/surfaces/comfy_cafe.webp",3221948,155030],["assets/surfaces/decor_shop.webp",3376978,224036],["assets/surfaces/gear_store.webp",3601014,164128],["assets/surfaces/kloofendal_48d_partly_cloudy_puresky.webp",3765142,59346],["assets/surfaces/kloofendal_overcast_puresky.webp",3824488,21904],["assets/surfaces/qwantani_dawn_puresky.webp",3846392,13284],["assets/surfaces/qwantani_night_puresky.webp",3859676,72108],["assets/surfaces/rectangular_paving.webp",3931784,76870],["assets/surfaces/red_brick_03.webp",4008654,334414],["assets/surfaces/smooth_concrete_floor_diff_1k.webp",4343068,201142],["assets/surfaces/terrazzo_tiles_diff_1k.webp",4544210,396766],["assets/surfaces/terrazzo_tiles_rough_1k.webp",4940976,28520],["assets/surfaces/urban_street_03.webp",4969496,168098],["assets/surfaces/white_plaster_02_diff_1k.webp",5137594,243900],["assets/surfaces/wood_table_001_diff_1k.webp",5381494,143478]]},{"src":"audio.bin?v=ec32363b1e","size":560820,"files":[["assets/bags.mp3",0,168956],["assets/motor.mp3",168956,241100],["assets/prompts.mp3",410056,150764]]}],"game":"game.js?v=0849cb35b9"}</script>
     <script>// Runs before the game bundle so the menu is visible while offline packs load.
 ;(() => {
   const get = (id) => document.getElementById(id)
@@ -5633,7 +5728,7 @@ body.atcar #hud .pill {
     })
   menu.prepare = async (tasks) => {
     let completed = 0
-    advance(base, 'Loading West Ealing')
+    advance(base, 'Loading Knightsbridge')
     const resources = await Promise.all(
       tasks.map(async (load) => {
         const result = await load()
