@@ -12,7 +12,7 @@ const geo=new T.BufferGeometry()
 for(let [i,key,size] of [[0,'position',3],[1,'normal',3],[3,'skinIndex',4],[4,'skinWeight',4]])geo.setAttribute(key,new T.BufferAttribute(values(i,i===3?Uint8Array:Float32Array),size))
 geo.setIndex(new T.BufferAttribute(values(5,Uint16Array),1))
 const inv=values(6),bind=Array.from({length:25},(_,i)=>new T.Matrix4().fromArray(inv,i*16).invert())
-const skin=new T.MeshStandardMaterial({color:0xd69672,roughness:.68}),cloth=new T.MeshStandardMaterial({color:0x213241,roughness:.92}),knit=new T.MeshStandardMaterial({color:0x36475b}),plastic=new T.MeshStandardMaterial({color:0xed5905,roughness:.42}),rubber=new T.MeshStandardMaterial({color:0x252427}),steel=new T.MeshStandardMaterial({color:0x99999b,metalness:.28})
+const skin=new T.MeshStandardMaterial({color:ERIC_PLAYER?0xb87a5c:0xd69672,roughness:.68}),cloth=new T.MeshStandardMaterial({color:ERIC_PLAYER?0xe2dbdc:0x213241,roughness:.92}),knit=new T.MeshStandardMaterial({color:ERIC_PLAYER?0xf6eeee:0x36475b}),plastic=new T.MeshStandardMaterial({color:0xed5905,roughness:.42}),rubber=new T.MeshStandardMaterial({color:0x252427}),steel=new T.MeshStandardMaterial({color:0x99999b,metalness:.28})
 function add(parent,g,m,x=0,y=0,z=0){let o=new T.Mesh(g,m);o.position.set(x,y,z);parent.add(o);return o}
 export function rounded(parent,x,y,z,w,h,d,m,r=.004){return add(parent,new RoundedBoxGeometry(w,h,d,2,r),m,x,y,z)}
 function rod(parent,a,b,r,m,r2=r){let o=add(parent,new T.CylinderGeometry(r2,r,a.distanceTo(b),24),m);o.position.lerpVectors(a,b,.5);o.quaternion.setFromUnitVectors(V(0,1,0),b.clone().sub(a).normalize());return o}
@@ -30,7 +30,7 @@ let arm=new T.Group();parent.add(arm)
 rod(arm,V(),V(0,.1,0),.031,skin,.038)
 rod(arm,V(0,.035,0),V(0,.082,0),.042,knit,.044)
 rod(arm,V(0,.079,0),V(0,.81,0),.055,cloth,.087)
-for(let j=0;j<4;j++)rod(arm,V(0,.041+j*.009,0),V(0,.044+j*.009,0),.0426+.00045*j,knit)
+if(!ERIC_PLAYER)for(let j=0;j<4;j++)rod(arm,V(0,.041+j*.009,0),V(0,.044+j*.009,0),.0426+.00045*j,knit)
 for(let j=0;j<4;j++)rod(arm,V(0,.08+j*.028,0),V(0,.095+j*.028,0),.059+.002*j,cloth,.055+.002*j)
 return (pos,elbow,grip,scale,roll=0)=>{
 wrist.position.copy(pos);wrist.scale.setScalar(scale);wrist.rotation.set(0,left?-.15:.20,roll)

@@ -36,7 +36,9 @@ Press **V** or tap the camera to see your [shopper](outputs/Portrait.jpg). In th
 
 ![Pushing a trolley into the supermarket](outputs/MarketWalk.jpg)
 
-The shopper and pedestrians use [Casual Walker v1 by tevy](https://tevy.dev/models/casual-walker) (CC0 1.0). The prepared model is included. To regenerate it, see `work/prepareWalker.cjs`.
+The published game uses Eric Rigged 001 by [Renderpeople](https://renderpeople.com/free-3d-people/) for the player. The character is integrated for gameplay only and is subject to [Renderpeople’s terms](https://renderpeople.com/general-terms-and-conditions/). The pedestrians, locomotion and fallback player use [Casual Walker v1 by tevy](https://tevy.dev/models/casual-walker) (CC0 1.0).
+
+The source builds with Casual Walker by default. For Eric on macOS, extract your own licensed `rp_eric_rigged_001_yup_t.fbx` into `work/eric/` and the matching diffuse and normal JPEGs into `work/eric/tex/`. Run `node prepareEric.mjs` from `work/` after installing dependencies and before building. The script remaps Eric to the gameplay skeleton. Keep the source assets and generated character data private.
 
 ## Baskets and trolleys
 

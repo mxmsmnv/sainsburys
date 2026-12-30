@@ -6,8 +6,36 @@ import {carrier} from './carriers.js'
 import {basket} from './hands.js'
 import bytes from './shopper.glb'
 const V=(...v)=>new T.Vector3(...v),Q=()=>new T.Quaternion()
-export function loadWalker(){
- return new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parseAsync(bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.byteLength),'')
+async function playerMesh(packed){
+ const stream=new Blob([packed]).stream().pipeThrough(new DecompressionStream('gzip'))
+ const data=await new Response(stream).arrayBuffer()
+ let offset=0
+ function read(Type,count){
+  const values=new Type(data,offset,count)
+  offset=(offset+values.byteLength+3)&~3
+  return values
+ }
+ const [vertices,indices,colorSize,detailSize]=read(Uint32Array,4)
+ const geometry=new T.BufferGeometry()
+ function field(name,Type,size,normalized=false){
+  geometry.setAttribute(name,new T.BufferAttribute(read(Type,vertices*size),size,normalized))
+ }
+ field('position',Float32Array,3);field('normal',Float32Array,3);field('uv',Float32Array,2)
+ field('skinIndex',Uint8Array,4);field('skinWeight',Uint8Array,4,true)
+ geometry.setIndex(new T.BufferAttribute(read(Uint16Array,indices),1))
+ async function image(length){
+  const url=URL.createObjectURL(new Blob([read(Uint8Array,length)],{type:'image/jpeg'}))
+  try{return await new T.TextureLoader().loadAsync(url)}finally{URL.revokeObjectURL(url)}
+ }
+ const [map,normalMap]=await Promise.all([image(colorSize),image(detailSize)])
+ map.colorSpace=T.SRGBColorSpace;map.anisotropy=4
+ const material=new T.MeshStandardMaterial({map,normalMap,normalScale:new T.Vector2(.55,.55),roughness:.84})
+ return {geometry,material}
+}
+export async function loadWalker(){
+ const asset=await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parseAsync(bytes.buffer.slice(bytes.byteOffset,bytes.byteOffset+bytes.byteLength),'')
+ if(ERIC_PLAYER)asset.player=await playerMesh(require('./eric/player.gz'))
+ return asset
 }
 function point(bone){return bone.getWorldPosition(V())}
 function aim(joint,end,target){
@@ -30,6 +58,15 @@ function reach(a,b,c,goal,pole){
 }
 export function adult(scene,asset,tint=null){
  const root=new T.Group(),model=clone(asset.scene)
+ // The pedestrian GLB folds quantisation into its inverse bind matrices.
+ // Eric uses unquantised metres, so bind him before turning the player.
+ if(!tint&&asset.player){
+  model.updateMatrixWorld(true)
+  const mesh=model.getObjectByProperty('isSkinnedMesh',true)
+  mesh.geometry=asset.player.geometry;mesh.material=asset.player.material
+  mesh.bind(new T.Skeleton(mesh.skeleton.bones))
+  mesh.name='Eric'
+ }
  scene.add(root);root.add(model);model.rotation.y=Math.PI
  const bone=name=>model.getObjectByName(name)
  const mixer=new T.AnimationMixer(model)
