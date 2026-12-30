@@ -22,9 +22,34 @@ export function controls(){
  el.classList.toggle('off',name==='Sound off')
  el.classList.toggle('returning',/^Return /.test(name))
  if(id==='step')el.dataset.info=name.match(/£[.\d]+/)?.[0]||''
- if(id==='route')el.dataset.info=name.match(/\d+ of \d+/)?.[0].replace(' of ','/')||''
+ if(id==='route'||id==='carView'||id==='bill'){
+ el.dataset.label=name.replace(/ · [BEFV]$/,'')
+ el.dataset.key=name.match(/ · ([BEFV])$/)?.[1]||''
+ }
  }
  reflect()
  new MutationObserver(reflect).observe(el,{subtree:true,childList:true,characterData:true})
  }
+}
+
+export function controlGuide(){
+ const touch=matchMedia('(pointer:coarse)').matches
+ const groups=[
+ ['move','On foot',[
+ ['Move','WASD','Left stick'],['Walk to a spot','Click floor','Tap floor'],['Look around','Drag','Swipe'],
+ ['Run','Shift + move','Push stick fully'],['Switch view','V','Camera'],
+ ['Orbit in third person','Right drag',null],['Zoom','Wheel',null],['Return to entrance before paying','R',null]]],
+ ['shop','Shopping',[
+ ['Basket or trolley','1 / 2','Tap choice'],['Open store map','M','Tap map'],['Take an item','E','Tap item'],
+ ['View items or receipt','B','Basket / receipt'],['Scan, pay and pack','E','Orange button'],['Cancel / close','Esc','Close button']]],
+ ['drive','Driving',[
+ ['Load bags and get in','E','Orange button'],['Accelerate / reverse','W / S','Pedals'],['Steer','A / D','Arrows'],
+ ['Brake','Space','Stop button'],['Switch camera','V','Camera'],['Free drive outside','F','Free drive']]]
+ ]
+ const dialog=document.getElementById('help')
+ const rows=dialog.querySelector('#bindings')
+ rows.innerHTML=groups.map(([icon,title,list])=>'<section><h3 class="'+icon+'">'+title+'</h3>'+list.filter(r=>!touch||r[2]).map(([label,key,tap])=>'<div>'+label+'<kbd>'+(touch?tap:key)+'</kbd></div>').join('')+'</section>').join('')
+ dialog.onclick=e=>{if(e.target===dialog)dialog.close()}
+ dialog.onclose=()=>document.getElementById('helpButton').blur()
+ return ()=>{dialog.showModal();dialog.scrollTop=0}
 }

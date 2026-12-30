@@ -82,11 +82,18 @@ body.atcar #stick{display:none}
  })
 }
 </script>
-<button id="roam" hidden>Free drive &nbsp; F</button><div id="task" hidden></div><div id="streetKeys"><b>WASD</b><b class="run">Shift</b><b class="look"></b><b class="view">V</b></div><div id="hud"><div class="pill"><button class="icon" id="aboutLink" aria-label="About Grocery Run" aria-haspopup="dialog" title="About Grocery Run"><span class="initial" aria-hidden="true"></span></button><span id="place">Entrance</span></div><button class="pill" id="bag"><span id="sum">£0.00</span><span id="count">0</span></button></div>
-<div id="dot"></div><div id="keys"><kbd>M</kbd><b class="look"></b><kbd class="grab">E</kbd><kbd class="goods">B</kbd><span hidden id="bagKey">Shopping</span></div>
-<div id="stick"><div id="knob"></div></div><button hidden id="hint"></button><div hidden id="toast"></div>
+<button id="roam" hidden>Free drive <kbd>F</kbd></button><div id="task" hidden></div><div id="shortcuts" aria-label="Walking controls">
+<span><kbd>WASD</kbd> Move</span><span class="look">Drag to look</span><span><kbd>Shift</kbd> Run</span>
+<button id="mapShortcut"><kbd>M</kbd> Map</button><button id="bagShortcut"><kbd>B</kbd> Items</button>
+</div>
+<dialog id="help" aria-labelledby="helpTitle">
+<form method="dialog"><header><h2 id="helpTitle">Controls</h2><button id="helpClose" aria-label="Close controls" autofocus></button></header>
+<div id="bindings"></div><button id="resume">Resume game</button></form></dialog>
+<div id="hud"><div class="pill"><button class="icon" id="aboutLink" aria-label="About Grocery Run" aria-haspopup="dialog" title="About Grocery Run"><span class="initial" aria-hidden="true"></span></button><span id="place">Entrance</span></div><button class="pill" id="bag" title="View items · B"><span id="sum">£0.00</span><span id="count">0</span></button></div>
+<div id="dot"></div><span hidden id="bagKey">Shopping</span>
+<div id="stick"><div id="knob"></div></div><button hidden id="hint"></button><div hidden id="toast" role="status"></div>
 <aside hidden id="panel"><button style="float:right" id="closeBag" title="Close" aria-label="Close"></button><h2 id="bagTitle">Shopping</h2><div id="list"></div><button id="pay">Pay</button></aside>
-<button id="switchView" title="Switch view · V" aria-label="Switch view" aria-pressed="true"></button><button id="audio" aria-label="Toggle sound">Sound on</button>
+<div id="tools"><button id="helpButton" title="Controls · H" aria-label="Controls" aria-haspopup="dialog"></button><button id="switchView" title="Switch view · V" aria-label="Switch view" aria-pressed="true"></button><button id="audio" aria-label="Toggle sound">Sound on</button></div>
 <div id="checkoutBar" aria-live="polite"><span id="phaseScan"></span><span id="phasePay"></span><span id="phasePack"></span><span id="phaseReceipt"></span><strong id="tillCount"></strong></div>
 <button id="tillMini" hidden></button><button id="tillTouch" hidden></button>
 <div id="controls" hidden><button id="back">Leave</button><button id="more" hidden>New bag</button><button id="step">Scan item</button><kbd id="tillKey">E</kbd></div>

@@ -92,3 +92,142 @@ body.chaseView #toast{top:auto;bottom:132px;transform:translateX(-50%);pointer-e
  body.chaseView #toast{bottom:auto;top:20%;max-width:90vw;white-space:normal}
 }
 @media(pointer:coarse){body #hint b:has(.desktop){display:none}}
+
+/* In-play controls */
+:root{--hud:#151c24f2;--rim:1px solid #ffffff30;--lift:0 4px 18px #10172133;--accent:#ff892d}
+#hud .pill,body #hud #bag:not([hidden]),#tools,body #task,body #storeMap,body #radar,body #hint,body #toast,#shortcuts,body #equipment:not([hidden]),body #roam:not([hidden]),body #carView:not([hidden]),#journey{
+ background:var(--hud);color:white;border:var(--rim);border-radius:16px;box-shadow:var(--lift)
+}
+#hud .pill{padding:5px 16px 5px 5px;gap:10px;font-size:15px;height:52px}
+body #hud #aboutLink:not([hidden]){border-radius:11px;min-width:40px!important;min-height:40px!important}
+#hud #bag:not([hidden]){height:52px;gap:9px}
+#hud #bag #count{border-radius:10px;background:#ff8121;color:#1a1512;min-width:30px;line-height:30px}
+#tools{display:flex;position:absolute;top:24px;right:190px;padding:3px;gap:2px;z-index:2}
+#tools :is(#switchView,#audio,#helpButton):not([hidden]){position:static;display:grid;place-items:center;min-width:44px!important;min-height:44px!important;height:44px;width:44px;padding:0;border-radius:12px;color:white;background:none;box-shadow:none;--gap:0;--size:22px}
+#tools #switchView[aria-pressed=true]:not([hidden]){color:var(--accent)}
+#tools button:hover:not([hidden]),#shortcuts button:hover,#hud #bag:not([hidden]):hover{background:#344353}
+body:is(.checkout,.atcar) #tools{right:22px}
+body.checkout #tools #helpButton,body:has(#panel:not([hidden]),#receipt:not([hidden])) #tools{display:none}
+#shortcuts{position:absolute;left:50%;bottom:24px;transform:translateX(-50%);padding:5px 8px;display:flex;align-items:center;white-space:nowrap;font-size:13px;font-weight:700}
+#shortcuts>*{display:flex;align-items:center;gap:7px;padding:6px 10px;background:transparent;border-radius:10px;min-height:38px}
+#shortcuts .look{--gap:0;--size:19px}
+#shortcuts kbd,#roam kbd,#equipment button kbd,#hint b::after,#help kbd{font:800 12px/22px var(--font);padding:0 7px;border-radius:6px;color:#fff;background:#ffffff17;border:1px solid #ffffff40;box-shadow:0 2px #ffffff30}
+body:not(.shopping) #mapShortcut,body:is(.taking,.checkout,.paid,.atcar) #shortcuts,body:has(#panel:not([hidden]),#equipment:not([hidden]),#storeMap.expanded) #shortcuts{display:none}
+body #roam:not([hidden]){font-size:14px!important;font-weight:800;--gap:9px;padding:12px 15px;bottom:24px;--size:21px}
+#roam kbd{margin-left:6px}
+body #roam:hover:not([hidden]){background:#273343}
+body #task{border-left:0;padding:9px 14px;border-radius:12px;font-size:13px}
+body #task::before,#mapSize span:first-child::before,#hint::before,#roam::before{background:var(--accent)}
+body #radar{border:3px solid var(--hud);border-radius:16px}
+body #storeMap:not(.expanded){padding:5px 8px}
+body #storeMap #mapSize span:first-child{font-size:13px;--gap:6px}
+body #storeMap #mapAction:not([hidden]){font-size:12px!important;--gap:6px;--size:16px}
+body #equipment:not([hidden]){padding:7px;gap:6px;top:auto;bottom:94px}
+body #equipment :is(#smallBin,#bigBin,#cancelBin):not([hidden]){background:#ffffff16;border:0;color:white;border-radius:11px;font-size:15px!important;--gap:9px;--size:23px;gap:2px;padding:10px 14px}
+body #equipment #bigBin:not([hidden]),body #hint b,#help #resume,body #journey #route:enabled{background:var(--accent);color:#20170e}
+body #equipment button kbd{order:2;margin:0 0 0 7px}
+body #equipment #bigBin kbd,body #hint b::after{background:#fff9;border-color:#fffc;color:#20170e}
+body #equipment button.returning::after{display:none}
+body #equipment #smallBin:hover:not([hidden]),body #equipment #cancelBin:hover:not([hidden]){background:#405062}
+body #equipment #bigBin:hover:not([hidden]),body #hint:hover b,#help #resume:hover{background:#ffa759}
+body #hint:not([hidden]){bottom:96px;top:auto;transform:translateX(-50%);padding:7px 7px 7px 16px;gap:10px;min-height:56px;--gap:0;--size:23px}
+#hint strong{text-overflow:ellipsis;overflow:hidden;max-width:31vw}
+#hint span{color:#ffd1a7;font-weight:800}
+body #hint b{display:flex;align-items:center;gap:10px;border-radius:11px;min-height:42px;padding:8px 12px}
+#hint b::after{content:"E"}
+body #toast:not([hidden]){top:14%;bottom:auto;transform:translateX(-50%);white-space:normal;max-width:90vw;width:max-content;padding:11px 18px;line-height:1.3}
+body #journey{padding:6px;gap:6px}
+body #journey :is(#route,#bill):not([hidden]),body #carView:not([hidden]){border-radius:11px;--gap:7px;--size:22px;padding:10px 13px}
+body #journey button{background:#ffffff12}
+#journey button[data-label]::after,#carView[data-label]::after{content:attr(data-label);font:800 14px var(--font);margin:0}
+#journey #route[data-label]::after{content:attr(data-label);margin:0;font:800 14px var(--font)}
+#journey button[data-key]:not([data-key=""])::after,#carView[data-key]:not([data-key=""])::after{content:attr(data-label) "  ·  " attr(data-key)!important}
+#panel #pay:not([hidden]),#controls #more:not([hidden]){font-size:14px!important;--gap:8px;border-radius:10px}
+body #controls:not([hidden]),body #panel{border-radius:18px}
+body.checkout #controls button:not([hidden]),body.checkout #controls #step:not([hidden]){border-radius:12px}
+#help{color:white;background:#171f29;border:var(--rim);border-radius:22px;padding:22px;width:min(94vw,530px);max-height:88dvh;touch-action:pan-y;box-shadow:0 20px 90px #0006}
+#help::backdrop{background:#09121c99;backdrop-filter:blur(6px)}
+#help header,#bindings section div{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#help h2{margin:0;font-size:26px}
+#helpClose{background:#ffffff19;--gap:0;border-radius:12px;height:44px;width:44px}
+#bindings{font-size:14px;line-height:1.25}
+#bindings section div{padding:5px 0;border-bottom:1px solid #ffffff15}
+#bindings h3{color:#ffa04e;margin:16px 0 4px;font-size:16px}
+#bindings kbd{white-space:nowrap}
+#help #resume{margin-top:20px;width:100%;padding:12px;font-weight:800;border-radius:12px}
+@media(max-width:1080px){#shortcuts>*{padding-inline:7px}#shortcuts span:nth-child(3){display:none}}
+@media(max-width:940px),(pointer:coarse){#shortcuts,#roam kbd,#hint b::after,#equipment button kbd{display:none}
+ body #journey button[data-key]:not([data-key=""])::after,body #carView[data-key]:not([data-key=""])::after{content:attr(data-label)!important}}
+@media(max-width:760px),(pointer:coarse){
+ #hud{padding:10px}#hud .pill{height:48px;font-size:13px;padding-right:10px;gap:7px;max-width:52vw}
+ #hud #place{line-height:1.1}
+ #hud #bag:not([hidden]){height:48px}
+ #tools,body.atcar #tools{right:10px;top:66px}
+ body.checkout #tools{right:10px;top:10px}
+ body.atcar #carView:not([hidden]){top:126px;right:10px}
+ body #task{left:10px;top:68px;max-width:45vw}
+ body #roam:not([hidden]){bottom:116px;right:12px;padding:10px 12px}
+ body #equipment:not([hidden]){bottom:auto;top:27%;max-width:98vw;gap:4px;padding:5px}
+ body #equipment :is(#smallBin,#bigBin,#cancelBin):not([hidden]){font-size:13px!important;padding:8px;--gap:4px;--size:20px}
+ body #hint:not([hidden]){bottom:30%;min-width:min(94vw,350px);padding-left:11px;gap:7px;white-space:normal;font-size:13px}
+ #hint strong{max-width:none;text-align:left;flex:1;line-height:1.2}
+ body #toast:not([hidden]){top:16%}
+ body #stick{background:#121f2ca8;border:var(--rim);box-shadow:inset 0 0 0 8px #ffffff10,0 4px 14px #0002}
+ body #knob{border:4px solid #fffb;box-shadow:0 2px 9px #0004;background:var(--accent)}
+ body #journey{bottom:29%;max-width:98vw}
+ body.atcar #journey{bottom:92px}
+ body #journey :is(#route,#bill):not([hidden]){padding:8px;--gap:5px}
+ body #storeMap #mapSize span:first-child{font-size:11px}
+}
+body:is(.checkout,.atcar,.taking) #tools #switchView:not([hidden]),body.atcar #journey #bill:not([hidden]){display:none}
+body.atcar #task[data-mode=free]{display:none}
+body #pedals button{border-radius:15px;box-shadow:var(--lift);border:var(--rim);min-height:52px;touch-action:none}
+#pedals button:active,#pedals button.held{box-shadow:inset 0 0 0 3px var(--accent);background:#ff8121;color:#181e23}
+body #pedals #brake::after{content:"Space";margin-left:7px;font:800 12px var(--font)}
+body #journey #route:disabled{opacity:.77}
+body #journey #route:enabled:hover{background:#ffa959}
+#help header{position:sticky;top:-22px;padding:10px 0;background:#171f29}
+#help #resume{position:sticky;bottom:-12px}
+@media(min-width:800px){
+ #help{width:min(880px,94vw)}
+ #bindings{display:grid;grid-template-columns:1.25fr 1fr 1fr;gap:24px}
+ #bindings section div{min-height:42px}
+ #bindings kbd{font-size:11px}
+}
+@media(max-width:1200px){
+ body.atcar #journey{bottom:92px}
+}
+@media(max-width:940px),(pointer:coarse){
+ body #pedals #brake::after{display:none}
+ body #pedals button{padding:10px 14px}
+}
+@media(max-height:520px){
+ body #tools{top:10px;right:164px}
+ body.atcar #tools,body.checkout #tools{right:10px}
+ body.atcar #carView:not([hidden]){top:70px}
+ body #hint:not([hidden]),body #equipment:not([hidden]){bottom:14px;top:auto}
+ body #storeMap #mapSize span:first-child{font-size:0}
+ body #toast:not([hidden]){top:21%}
+ body #roam:not([hidden]){bottom:16px}
+ body #hud{padding:10px}
+ body #shortcuts{display:none}
+ body #task{display:none}
+ body #stick{bottom:12px;left:10px;width:88px;height:88px}
+}
+@media(pointer:coarse){
+ #storeMap #mapKey{font-size:0;--size:16px}
+ body #storeMap #mapAction:not(.stop){font-size:0!important}
+ body #storeMap #mapAction:not(.stop)::after{content:"Tap to walk";font:700 12px var(--font)}
+}
+body.atcar:has(#pedals:not([hidden])) #journey{left:auto;right:24px;bottom:auto;top:154px;transform:none;padding:0}
+@media(max-width:760px),(pointer:coarse){
+ body.atcar:has(#pedals:not([hidden])) #journey{top:184px;right:10px}
+ body #pedals{left:12px;right:12px;transform:none;pointer-events:none}
+ body #pedals button{pointer-events:auto}
+ body #pedals #reverse{margin-left:auto}
+ body #pedals button.held{box-shadow:inset 0 0 0 3px var(--accent)}
+}
+@media(max-height:520px){
+ body.atcar:has(#pedals:not([hidden])) #journey{top:130px;right:10px}
+ body.atcar #radar{bottom:82px}
+}

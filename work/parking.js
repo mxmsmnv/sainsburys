@@ -307,8 +307,12 @@ export function trip(scene,cam,rig,getBags,ok,nav,goal,reset){
  }
  for(let id of ['left','right','brake','gas','reverse']){
  let b=$(id),key={left:'KeyA',right:'KeyD',brake:'Space',gas:'KeyW',reverse:'KeyS'}[id]
- b.onpointerdown=e=>{b.setPointerCapture(e.pointerId);held[key]=true}
- b.onlostpointercapture=()=>held[key]=false
+ b.onpointerdown=e=>{b.setPointerCapture(e.pointerId);held[key]=true;b.classList.add('held')}
+ b.onlostpointercapture=()=>{held[key]=false;b.classList.remove('held')}
  }
- return {mirror(renderer){if(inside||phase==='start'||phase==='starting'||phase==='ready')model.reflect(renderer)},roam,action,cancel,frame,hud,walk,get driving(){return phase==='drive'||phase==='finish'},get walking(){return guide},get active(){return phase!=='walk'},lookAround(dx,dy){if(inside){lookX=clamp(lookX-dx*.006,-1.53,1.53);lookY=clamp(lookY-dy*.005,-.77,.54);stale=true}},key(k,down){if(k==='KeyV'&&down)return flipView();if((free?k==='KeyF':k==='KeyE')&&down)action();else held[k]=down},blur(){held={}}}
+ return {mirror(renderer){if(inside||phase==='start'||phase==='starting'||phase==='ready')model.reflect(renderer)},roam,action,cancel,frame,hud,walk,get driving(){return phase==='drive'||phase==='finish'},get walking(){return guide},get active(){return phase!=='walk'},lookAround(dx,dy){if(inside){lookX=clamp(lookX-dx*.006,-1.53,1.53);lookY=clamp(lookY-dy*.005,-.77,.54);stale=true}},key(k,down){if(k==='KeyV'&&down)return flipView();if((free?k==='KeyF':k==='KeyE')&&down)action();else{
+ held[k]=down
+ const id={KeyW:'gas',KeyS:'reverse',KeyA:'left',KeyD:'right',Space:'brake'}[k]
+ if(id)$(id).classList.toggle('held',down)
+ }},blur(){held={};$('pedals').querySelectorAll('.held').forEach(b=>b.classList.remove('held'))}}
 }

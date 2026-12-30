@@ -49,7 +49,14 @@ async function test(){
 
  async function shot(name){if(process.env.SHOTS)await page.screenshot({path:name+'.jpg',quality:94})}
 
- await go(1);await go(44,'w')
+ await go(1)
+ await page.keyboard.press('h')
+ assert(await page.locator('#help').isVisible())
+ await page.keyboard.press('Escape')
+ await page.locator('#helpButton').tap({timeout:3000})
+ await page.locator('#resume').tap({timeout:3000})
+ assert(!await page.locator('#help').isVisible())
+ await go(44,'w')
  await page.mouse.move(140,300);await page.mouse.down({button:'right'})
  await page.mouse.move(472,300);await page.mouse.up({button:'right'})
  await page.mouse.wheel(0,-600);await page.waitForTimeout(120);await go(14)

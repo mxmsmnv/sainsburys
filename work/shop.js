@@ -1,6 +1,6 @@
 import {loadWalker} from './avatar.js'
 import {checkoutZone} from './tillDecor.js'
-import {controls} from './ui.js'
+import {controls,controlGuide} from './ui.js'
 import {roll} from './sound.js'
 import {wordmark,shopFonts} from './branding.js'
 import {basket} from './hands.js'
@@ -327,7 +327,20 @@ $('hint').onclick=()=>near()?enter():take(focus)
 $('aboutLink').onclick=()=>{
  keys={};drag=null;target=null;joy=[0,0];roll();journey.blur();$('about').showModal()
 }
+const guidePanel=controlGuide()
+$('helpButton').onclick=()=>{
+ keys={};endDrag();joy=[0,0];roll();journey.blur();guidePanel()
+}
+$('mapShortcut').onclick=()=>floorMap.toggle()
+$('bagShortcut').onclick=()=>toggle()
 window.onkeydown=e=>{
+ if($('help').open){
+  if(e.code==='KeyH'&&!e.repeat)$('help').close()
+  return
+ }
+ if(!intro.open&&!$('about').open&&!e.repeat&&(e.code==='KeyH'||e.key==='?')){
+  e.preventDefault();$('helpButton').click();return
+ }
  if($('about').open||((e.key==='Enter'||e.code==='Space')&&(e.target===$('aboutButton')||e.target===$('aboutLink'))))return
  if(intro.open){
  if(e.key==='Enter'&&e.target!==$('startDrive')){e.preventDefault();$('startShop').click()}
@@ -415,7 +428,7 @@ stick.onpointermove=e=>{if(stick.hasPointerCapture(e.pointerId))joystick(e)}
 stick.onlostpointercapture=()=>{joy=[0,0];$('knob').style.transform=''}
 function ok(x,z){return (z<.42?Math.abs(x)<11.45:z<13.8?x> -13.45&&x<15.7:x> -41.6&&x<26.5)&&z<54.1&&z> -23.5&&!walls.some(b=>Math.abs(x-b.x)<b.w/2+.29&&Math.abs(z-b.z)<b.d/2+.29)}
 function tick(now){
- if($('about').open){last=now;return requestAnimationFrame(tick)}
+ if($('about').open||$('help').open){last=now;return requestAnimationFrame(tick)}
 // Limit idle pedestrian animation without slowing movement or interaction.
 if((p.z>1.25||streetCam)&&!rig.busy&&!register.active&&!journey.active&&!target&&!journey.walking&&!auto&&!drag&&!Object.values(keys).some(Boolean)&&!joy[0]&&!joy[1]&&now-last<32){
  requestAnimationFrame(tick);return
@@ -471,7 +484,7 @@ if(journey.walking){
  pitch=T.MathUtils.damp(pitch,-.18,5,dt)
  if(!journey.walking){yaw=Math.PI;pitch=-.21}
 }
-let step=dt*(keys.ShiftLeft?5:3.15)/Math.max(target ? .16 : 1,Math.hypot(dx,dz))
+let step=dt*(keys.ShiftLeft||keys.ShiftRight||Math.hypot(...joy)>.97?5:3.15)/Math.max(target ? .16 : 1,Math.hypot(dx,dz))
 if(target?.path)step=Math.min(1,step)
  if(target?.path&&ok(p.x+dx*step,p.z+dz*step)){
  p.x+=dx*step;p.z+=dz*step
@@ -526,8 +539,19 @@ dot.hidden=!!streetCam&&(!focus||waiting!==null||!!near())
 if(!streetCam){dot.style.left='';dot.style.top=''}
 $('hint').hidden=!focus;$('hint').classList.toggle('atTill',!!near())
 if(waiting)$('hint').hidden=true
-else if(near()){$('hint').hidden=false;$('hint').innerHTML='Self checkout <b>E</b>'}
-else if(focus)$('hint').innerHTML=focus.name+' · '+money(focus.price)+' <b><span class="desktop">E</span></b>'
+else if(near()||focus){
+ const till=!!near(),label=till?'Self checkout':focus.name,price=till?'':money(focus.price)
+ const hint=$('hint'),key=label+price
+ hint.hidden=false
+ if(hint.dataset.item!==key){
+  hint.dataset.item=key
+  const title=document.createElement('strong'),detail=document.createElement('span'),button=document.createElement('b')
+  title.textContent=label
+  detail.textContent=price
+  button.textContent=till?'Start':'Take'
+  hint.replaceChildren(title,detail,button)
+ }
+}
 }else {
 $('hint').hidden=true
 if(previous==='basket'+revision)return requestAnimationFrame(tick)
@@ -552,6 +576,7 @@ if(intro.open){
  function launch(driving){
   intro.close();intro.remove();fx('ok')
   if(driving)freeDrive()
+  else if(matchMedia('(pointer:coarse)').matches)note('Tap to walk · Swipe to look')
   last=now;revision++;requestAnimationFrame(tick)
  }
  start.onclick=()=>launch(false)

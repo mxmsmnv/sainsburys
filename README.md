@@ -64,6 +64,10 @@ The hand-modelled vehicle is a stylised interpretation based on [BMW UK’s X5 g
 
 ## Controls
 
+Press **H** or **?** to pause and open the [controls guide](outputs/Guide.jpg). The gamepad button opens the same guide during walking and driving. Use **Escape** or **Resume game** to return. Touch controls show gestures instead of keyboard shortcuts. Push the stick fully to run. While driving, steer with the left thumb and use the pedals with the right.
+
+![Selecting a product](outputs/ShoppingControls.jpg)
+
 | Action | Control |
 | --- | --- |
 | Store map | Press M inside to expand the map. Click a department or drag the destination marker and release to walk there. Press Esc or select Stop to cancel. |
