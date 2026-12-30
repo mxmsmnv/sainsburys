@@ -37,11 +37,6 @@ for(let x of [-8.05,-3.45,3.45,8.05])for(let z of [-4.02,-12.07,-19]){
  box(x,3.98,z,.77,.037,.766,0xa7a6a4)
  for(let i=0;i<5;i++)box(x,3.963-.012*i,z,.695-i*.108,.013,.69-i*.108,0xd9d9d5)
 }
-for(let x of [-8.1,-1.31,8.14])for(let z of [-5.35,-13.9,-18.1]){
- if(x===-1.31&&z===-13.9)continue
- box(x,2,z,.432,4,.435,white);box(x,.145,z,.456,.29,.452,metal);solid(x,z,.446,.445)
- contact(x,.003,z,1.16,1.16)
-}
 for(let i=0;i<6;i++){
  const x=i%2?1.21:-1.21,z=-1.3-Math.floor(i/2)*.46
  cyl(x,.483,z,.074,.956,metal);cyl(x,.932,z,.089,.076,0x363639);cyl(x,.043,z,.15,.086,metal)
@@ -196,7 +191,14 @@ for(let side of [-1,1]){
 // Double-sided gondolas. Each shelf has distinct facings, depths and price rails.
 for(let [index,[x,z,title,first]] of aisles.entries()){
  let fruit=first===36,drinks=first===0,h=fruit?1.298:2.097
+ // Enclose the support in the shelf spine. The aisle board hangs on the
+ // inner half, leaving the outer bay divider clear up to the ceiling.
+ const support=x+Math.sign(x)*1.594
+ box(support,(4+h)/2,z,.34,4-h,.32,white)
+ box(support,h+.045,z,.39,.09,.374,metal)
+ box(support,3.93,z,.44,.14,.43,white)
  box(x,h/2,z,6.458,h,.158,0x484848);box(x,.1,z,6.61,.197,1.301,black);solid(x,z,6.65,1.369,h)
+ solid(support,z,.34,.32,4)
  for(let side of [-1,1]){
  let u=x+side*3.233
  box(u,h/2,z,.064,h,1.361,rail)

@@ -43,11 +43,23 @@ export async function woodland(){
  }
  let seed=317
  const rand=()=>((seed=seed*16807%2147483647)/2147483647)
- function plant(scene,x,z,variant,scale,y=0){
+ function plant(scene,x,z,variant,scale,y=0,wallClearance=Infinity){
  const tree=new T.Group();tree.position.set(x,y,z);tree.rotation.y=rand()*6.28
  tree.scale.set(scale*(.58+.19*rand()),scale,scale*(.63+.17*rand()))
  for(const [geo,mat] of models.slice(2*variant,2*variant+2)){
  const mesh=new T.Mesh(geo,mat);mesh.castShadow=mesh.receiveShadow=true;tree.add(mesh)
+ }
+ // Fit the rotated canopy and trunk inside the setback from the shop wall.
+ // Reserve enough space for the wind displacement in the foliage shader.
+ if(Number.isFinite(wallClearance)){
+  const a=tree.rotation.y,c=Math.cos(a)*tree.scale.x,s=Math.sin(a)*tree.scale.z
+  let reach=0
+  for(const mesh of tree.children){
+   const v=mesh.geometry.attributes.position
+   for(let i=0;i<v.count;i++)reach=Math.max(reach,-Math.sign(x)*(c*v.getX(i)+s*v.getZ(i)))
+  }
+  const fit=Math.min(1,(wallClearance-.22)/Math.max(.001,reach))
+  tree.scale.x*=fit;tree.scale.z*=fit
  }
  scene.add(tree)
  return tree

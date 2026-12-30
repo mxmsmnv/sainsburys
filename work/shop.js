@@ -61,8 +61,8 @@ let o={matrix:dummy.matrix.clone(),color:c.isMaterial?null:m.color}
 groups.get(key).a.push(o);if(owner)owner.parts.push(o);return o}
 const box=(...v)=>form(cube,...v),orb=(...v)=>form(ball,...v),cyl=(x,y,z,w,h,c,a=0)=>form(tube,x,y,z,w,h,w,c,0,a)
 const space=walkingSpace(walls),ok=space.open
-function plant(scene,x,z,variant,scale,y){
- const tree=addTree(scene,x,z,variant,scale,y)
+function plant(scene,x,z,variant,scale,y,wallClearance){
+ const tree=addTree(scene,x,z,variant,scale,y,wallClearance)
  // Include the lower trunk and root flare, ignoring the canopy.
  space.post(x,z,[.61,.36,.64][variant]*Math.max(tree.scale.x,tree.scale.z))
 }

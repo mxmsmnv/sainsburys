@@ -97,6 +97,9 @@ export function frontage({scene,box,sign,cyl,solid,light,orb,contact,plant}){
  }
  plant(scene,tx,6.69,s<0?0:2,1.05,.49)
  contact(tx,.009,6.69,5.35,4.62)
- for(let j=0;j<6;j++)plant(scene,s*(14.65+j%2),-18+j*4.52,j%3,.94+.12*(j%3))
+ for(let j=0;j<5;j++){
+  const offset=14.65+j%2
+  plant(scene,s*offset,-18+j*4.52,j%3,.94+.12*(j%3),0,offset-12.11)
+ }
  }
 }
