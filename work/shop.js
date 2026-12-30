@@ -257,12 +257,12 @@ const picker=$('equipment')
 function station(){
  return p.z>=-1.88&&p.z<=4.35&&p.x>=-3.35&&p.x<=9.45
 }
-function setEquipment(kind,point=p){
+function setEquipment(kind,point=p,animate=true){
  document.body.classList.toggle('equipped',!!kind)
  roll();rolling.clear();cartView=false;orbit=0
  if(kind==='trolley')pitch=-.38
  else if(rig.kind==='trolley'&&pitch===-.38)pitch=.064
- rig.equip(kind);bay.set(kind,point);revision++;r.shadowMap.needsUpdate=true
+ rig.equip(kind,animate);bay.set(kind,point);revision++;r.shadowMap.needsUpdate=true
  const name=kind==='trolley'?'Trolley':kind?'Basket':'Shopping'
  $('bagTitle').textContent=name
  $('bag').setAttribute('aria-label',name)
@@ -292,9 +292,16 @@ function offer(){
 let guide=false
 let carried=[],outside=false,walkPhase=Math.PI*.5,run=0,effort=0,stride=0,lastStep=0,auto=false,doorWasOpen=false
 function toggleBill(){
- $('receipt').hidden=!$('receipt').hidden
+ const receipt=$('receipt')
+ if(receipt.hidden){
+  keys={};joy=[0,0];target=null;endDrag();stopAuto()
+  journey.pauseForReceipt()
+  receipt.hidden=false;receipt.scrollTop=0
+  $('closeReceipt').focus({preventScroll:true})
+ }else receipt.hidden=true
  revision++
 }
+$('receipt').onclick=e=>{if(e.target.closest('#closeReceipt'))toggleBill()}
 $('bill').onclick=toggleBill
 $('route').onclick=()=>{
  if(!outside){
@@ -304,15 +311,27 @@ $('route').onclick=()=>{
  journey.action();revision++
  }
 }
+// Practice driving temporarily borrows the shopping camera and hands.
+let practiceReturn=null
 const journey=trip(scene,cam,rig,()=>carried,ok,nav,goal,()=>{
  removeBags(carried);bag.forEach(o=>show(o,true));bag=[];update()
  document.body.classList.remove('paid');$('journey').hidden=true;$('receipt').hidden=true
  $('route').textContent='Walk to exit';outside=false;auto=false;keys={};target=null
  $('toast').hidden=true;yaw=.14;pitch=.064;revision++
+ if(practiceReturn){
+  const saved=practiceReturn
+  practiceReturn=null
+  p.copy(saved.position)
+  setEquipment(saved.kind,p,false)
+  yaw=saved.yaw;pitch=saved.pitch;cartView=saved.cartView;orbit=saved.orbit
+  zoom=saved.zoom;zoomGoal=saved.zoomGoal
+  stride=run=effort=turnFollow=0
+ }
 })
 function freeDrive(){
  if(!bag.length&&!journey.active&&!register.active&&!carried.length&&p.z>2.32&&$('panel').hidden){
- waiting=null;picker.hidden=true;setEquipment(null);keys={};target=drag=null;joy=[0,0];$('roam').hidden=true;journey.roam()
+ practiceReturn={position:p.clone(),kind:rig.kind,yaw,pitch,cartView,orbit,zoom,zoomGoal}
+ waiting=null;picker.hidden=true;setEquipment(null);keys={};target=null;endDrag();joy=[0,0];$('roam').hidden=true;journey.roam()
  }
 }
 $('roam').onclick=freeDrive
@@ -394,6 +413,10 @@ function readPrice(id){
 }
 window.onkeydown=e=>{
  if(timePanel.open){if(e.code==='KeyT'&&!e.repeat)timePanel.close();return}
+ if(carried.length&&!$('receipt').hidden&&!document.querySelector('dialog[open]')){
+  if(!e.repeat&&(e.code==='Escape'||e.code==='KeyB')){e.preventDefault();toggleBill()}
+  return
+ }
  if(e.code==='KeyT'&&!e.repeat&&!intro.open&&!desk.open&&!register.active&&!rig.busy&&!document.querySelector('dialog[open]')&&$('panel').hidden){
   $('timeButton').click();return
  }
@@ -483,7 +506,7 @@ el.onpointerdown=e=>{if(waiting)return
 if(e.button===2&&chase()&&!register.active&&!journey.active&&!rig.busy&&!drag){
  el.setPointerCapture(e.pointerId);drag={id:e.pointerId,x:e.clientX,y:e.clientY,orbit,pitch};return
 }
-if(e.button!==0||drag)return;if(journey.active){el.setPointerCapture(e.pointerId);journey.press(e);if(!$('receipt').hidden)toggleBill();return}if(register.active){register.click(e);return}stopAuto();if(carried.length&&!$('receipt').hidden){toggleBill();return}if(rig.busy)return;if(!$('panel').hidden)return toggle();el.setPointerCapture(e.pointerId);drag={id:e.pointerId,x:e.clientX,y:e.clientY,yaw,pitch};target=null}
+if(e.button!==0||drag)return;if(journey.active){if(!$('receipt').hidden)return toggleBill();el.setPointerCapture(e.pointerId);journey.press(e);return}if(register.active){register.click(e);return}stopAuto();if(carried.length&&!$('receipt').hidden){toggleBill();return}if(rig.busy)return;if(!$('panel').hidden)return toggle();el.setPointerCapture(e.pointerId);drag={id:e.pointerId,x:e.clientX,y:e.clientY,yaw,pitch};target=null}
 el.onpointermove=e=>{if(journey.active&&e.buttons){journey.drag(e);return}if(drag?.id!==e.pointerId)return;let dx=e.clientX-drag.x,dy=e.clientY-drag.y
 if(!drag.moved&&Math.hypot(dx,dy)<=5)return
 drag.moved=true;el.style.cursor='grabbing'

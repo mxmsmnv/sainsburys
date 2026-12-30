@@ -53,6 +53,15 @@ async function test(){
  await click('#smallBin');await go(1)
  await check('#smallBin',/Take basket/)
  await click(process.env.BASKET?'#smallBin':'#bigBin');await go(15)
+ if(process.env.INTERRUPT){
+  const gear=process.env.BASKET?'Basket':'Trolley'
+  await page.keyboard.press('f');await go(2)
+  await check('#route',/End drive/)
+  await go(7,'w');await page.keyboard.press('v');await go(2)
+  await page.keyboard.press('f');await go(2)
+  assert.equal(await page.locator('#bag').getAttribute('aria-label'),gear)
+  assert(await page.locator('#equipment').isVisible())
+ }
  await go(67,'w');await go(32,'d')
  const shot=async name=>{if(process.env.SHOTS)await page.screenshot({path:name+'.jpg',quality:94})}
  await shot(process.env.BASKET?'HandBasket':'Push')
@@ -65,7 +74,14 @@ async function test(){
  await check('#list',/Eager Orange 1L/)
  await check('#list',/Cawston Apple & Elderflower 1L/)
  await go(28,'a');await go(193,'w')
- await action(23);await shot("TillGear");await action(64);await action(64)
+ await action(23);await shot("TillGear");await action(64)
+ if(process.env.INTERRUPT){
+  await page.keyboard.press('Escape');await go(2)
+  assert(await page.locator('#controls').isHidden())
+  await check('#count',/^2$/);await check('#sum',/£3\.40/)
+  await action(23);await action(64)
+ }
+ await action(64)
  await check('#step',/Pay £3\.40/)
  await action(38);await action(85)
  await check('#step',/Open bag/)
@@ -86,6 +102,17 @@ async function test(){
  await action(110);await check('#route',/Start engine/)
  await action(48);await check('#route',/Drive away/)
  await action(4)
+ if(process.env.INTERRUPT){
+  await page.keyboard.press('b');await go(2)
+  await check('#route',/Resume/)
+  await shot('DrivingReceipt')
+  await page.keyboard.press('Escape');await go(1)
+  assert(await page.locator('#receipt').isHidden())
+  await page.keyboard.press('b');await go(1)
+  await page.locator('#closeReceipt').click({timeout:3000})
+  assert(await page.locator('#receipt').isHidden())
+  await action(2);await check('#route',/Pause/)
+ }
  if(process.env.RUN_ROUTE==='east'){await page.keyboard.press('v');await go(1);await check('#carView',/Chase/)}
  // Accelerate, steer through three corners, then brake in the delivery area.
  const east=process.env.RUN_ROUTE==='east'

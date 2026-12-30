@@ -120,11 +120,11 @@ Press **H** or **?** to pause and open the [controls guide](outputs/Guide.jpg). 
 | Load up | Press E to open the boot, E once per bag and E to close it |
 | Get in and start | Press E for each prompt |
 | Outdoor view | V switches between third and first person |
-| Free drive | Press F outside with an empty basket for a practice drive. Press F again to return to the entrance. |
+| Free drive | Press F outside with an empty basket for a practice drive. Press F again to resume at your previous spot with the same view and shopping equipment. |
 | Drive | W accelerates, S brakes then reverses, A/D steer, Space brakes. E pauses and resumes during the mission. |
 | Start over | Choose Shop again after parking inside the gold circle |
 
-On a touch screen use the virtual stick and drag to look. Sound starts after user input and can be muted at any time. Leave or Escape cancels checkout before payment. A paid receipt stays available on the walk outside.
+On a touch screen use the virtual stick and drag to look. Sound starts after user input and can be muted at any time. Leave or Escape cancels checkout before payment. Press B to read your receipt after collecting your bags. Close it with B, Escape or the × button. Opening the receipt while driving pauses the car. Choose Resume or press E to continue.
 
 ![Driving to the house](outputs/DriveHome.jpg)
 
@@ -150,7 +150,7 @@ The build writes the offline HTML and the matching GitHub Pages entry in docs/in
 
 Run `node steeringtest.cjs` to check turns, reverse and pointer controls. Run `node blocktest.cjs` to drive the X5 around one, two and three blocks and return to Broadway. Run `node collisiontest.cjs` to check pedestrian movement against trees, cars, pedestrians and bicycles. Run `node gaittest.cjs` to check footstep timing.
 
-Run `node checkouttest.cjs` to exercise the checkout controls and mobile display. Run `node wheeltest.cjs` to test the trolley controls and wheel audio. The default smoke test follows the west road. Run `RUN_ROUTE=east node smoke.cjs` to test the other route.
+Run `node checkouttest.cjs` to exercise the checkout controls and mobile display. Run `node wheeltest.cjs` to test the trolley controls and wheel audio. Run `INTERRUPT=1 node smoke.cjs` to check practice driving with a trolley, cancelling a partial scan and reopening the receipt in the car. The default smoke test follows the west road. Run `RUN_ROUTE=east node smoke.cjs` to test the other route.
 
 ## Shop windows and street materials
 

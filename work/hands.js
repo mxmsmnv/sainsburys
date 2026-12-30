@@ -84,8 +84,8 @@ let left=hand(arms,true),bin=new T.Group(),active=null,stored=new Map()
 const small=basket(),cart=trolley()
 arms.add(bin);bin.add(small,cart)
 let kind=null,arrival=0
-function equip(next){
- arms.add(bin);kind=next;arrival=next ? .62 : 0
+function equip(next,animate=true){
+ arms.add(bin);kind=next;arrival=next&&animate ? .62 : 0
  small.visible=kind==='basket';cart.visible=kind==='trolley'
  bin.visible=!!kind;bin.scale.setScalar(1)
 }

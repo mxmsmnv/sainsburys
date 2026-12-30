@@ -12,7 +12,7 @@ const custom={
 const names={
  '[data-weather="auto"]':'cloud-windy','[data-weather="dry"]':'sun','[data-weather="rain"],#timeButton[data-weather="rain"]':'rainy','[data-weather="snow"],#timeButton[data-weather="snow"]':'snowy',
  '#timeButton:not([data-weather]),[data-time="1"],[data-season="1"]':'sun','#timeButton[data-night=true]:not([data-weather]),[data-time="3"]':'moon-clear',
- '#timeClose':'close','[data-season="0"]':'flower','[data-season="2"]':'leaf','[data-season="3"]':'snowflake',
+ '#timeClose,#closeReceipt':'close','[data-season="0"]':'flower','[data-season="2"]':'leaf','[data-season="3"]':'snowflake',
  '[data-time="0"]':'sun-foggy','[data-time="2"]':'sun-cloudy',
  '#hint.service':'customer-service-2','.exitDesk,#priceCheck button':'close','.findItem':'search','.takeBack':'arrow-go-back','.previous':'arrow-left','.findTill':'barcode-box','.showWay':'map-pin-2',
  '#helpButton':'gamepad','#helpClose':'close','#resume':'play','#shortcuts .look':'mouse','#bindings .move':'walk','#bindings .shop':'shopping-basket-2','#bindings .drive':'steering-2',

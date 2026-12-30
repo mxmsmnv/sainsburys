@@ -302,3 +302,11 @@ body:is(.checkout,.taking) #tools #timeButton:not([hidden]){display:none}
  }
  body.checkout #controls #step:not([hidden]){height:auto;min-height:48px;max-width:calc(100vw - 115px)}
 }
+
+body.checkout #closeReceipt{display:none}
+body:not(.checkout) #receipt{z-index:14}
+#receipt #closeReceipt{
+ position:sticky;top:0;float:right;display:grid;place-items:center;width:44px;height:44px;
+ padding:0;margin:-10px -10px 0 0;color:var(--ink);background:var(--surface);--size:22px;--gap:0
+}
+#receipt #closeReceipt:hover{background:#ffe7ce}

@@ -267,7 +267,7 @@ export function checkout(rig,cam,getBag,done){
  till=null;done(paid,bags);scanned=[]
  }
  function receipt(){
- $('receipt').innerHTML='<h2 class="wordmark">'+receiptMark+'</h2><b>Self checkout · Demo receipt</b><p></p>'+scanned.map(o=>'<div><span>'+o.name+'</span><span>'+price(o.price)+'</span></div>').join('')+'<div class="total"><span>Total</span><span>'+scannedTotal()+'</span></div><div class="approved">Paid by card · '+scannedTotal()+'</div>Contactless •••• 0348<div class="barcode"></div>'
+ $('receipt').innerHTML='<button id="closeReceipt" aria-label="Close receipt" title="Close receipt"></button><h2 class="wordmark">'+receiptMark+'</h2><b>Self checkout · Demo receipt</b><p></p>'+scanned.map(o=>'<div><span>'+o.name+'</span><span>'+price(o.price)+'</span></div>').join('')+'<div class="total"><span>Total</span><span>'+scannedTotal()+'</span></div><div class="approved">Paid by card · '+scannedTotal()+'</div>Contactless •••• 0348<div class="barcode"></div>'
  nextStage()
  }
  function scan(){
