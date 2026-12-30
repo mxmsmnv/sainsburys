@@ -27,7 +27,7 @@ function takeAsset(key, type) {
   if (Uint8Array.fromBase64) return Uint8Array.fromBase64(data)
   return Uint8Array.from(atob(data), (c) => c.charCodeAt(0))
 }
-async function build() {
+async function build(plugins = []) {
   const output = await esbuild.build({
     absWorkingDir: __dirname,
     entryPoints: ['src/main.js'],
@@ -37,7 +37,7 @@ async function build() {
     loader: { '.svg': 'text', '.glsl': 'text' },
     banner: { js: '(() => {' + takeAsset },
     footer: { js: '})();' },
-    plugins: [assets],
+    plugins: [...plugins, assets],
     legalComments: 'none',
     minify: true,
   })

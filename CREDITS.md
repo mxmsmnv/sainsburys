@@ -33,13 +33,17 @@ Adapted from the following Sketchfab models under [CC BY 4.0](https://creativeco
 
 The [source manifest](https://github.com/mxmsmnv/sainsburys/blob/d9ba95f91d575d1493781c9b4af2bbab0b9d60ac/work/fleet/sources.json) covers the BMW, Audi and Ford and includes Objaverse download URLs, authors, dates and SHA-256 checksums. The game uses the packed GLBs directly.
 
+The drinks display uses the [Coca-Cola wordmark](https://commons.wikimedia.org/wiki/File:Coca-Cola_logo.svg). Coca-Cola is a trademark of The Coca-Cola Company.
+
 ## Environment
+
+The entrance planters use [Gazania](https://polyhaven.com/a/flower_gazania) from Poly Haven (CC0), with local compressed geometry and WebP textures.
 
 Trees were generated with [TreeGen Studio](https://samg-coder.github.io/ProcThreeTree/) by SamG-Coder and contributors. See the [licence](https://github.com/mxmsmnv/sainsburys/blob/d9ba95f91d575d1493781c9b4af2bbab0b9d60ac/work/TreeLicense).
 
 [Poly Haven CC0](https://polyhaven.com/license) photography supplies the [street reflection](https://polyhaven.com/a/urban_street_03), [café](https://polyhaven.com/a/comfy_cafe), [decor shop](https://polyhaven.com/a/decor_shop), [gear store](https://polyhaven.com/a/gear_store), [brick](https://polyhaven.com/a/red_brick_03) and [paving](https://polyhaven.com/a/rectangular_paving). These panoramas represent other locations. The chilled doors reflect a cube map captured in the game at startup.
 
-The sky and exterior glass use five CC0 panoramas from Poly Haven. [Qwantani Dawn](https://polyhaven.com/a/qwantani_dawn_puresky) gives way to [Kloofendal clouds](https://polyhaven.com/a/kloofendal_48d_partly_cloudy_puresky) with stronger [overcast](https://polyhaven.com/a/kloofendal_overcast_puresky) in winter. [Belfast Sunset](https://polyhaven.com/a/belfast_sunset_puresky) fades into [Qwantani Night](https://polyhaven.com/a/qwantani_night_puresky). The [sky manifest](https://github.com/mxmsmnv/sainsburys/blob/d9ba95f91d575d1493781c9b4af2bbab0b9d60ac/work/retail/sky.json) and [street asset manifest](https://github.com/mxmsmnv/sainsburys/blob/d9ba95f91d575d1493781c9b4af2bbab0b9d60ac/work/retail/assets.json) record source files and checksums.
+The sky and exterior glass use five CC0 panoramas from Poly Haven. [Qwantani Dawn](https://polyhaven.com/a/qwantani_dawn_puresky) gives way to [Kloppenheim 03](https://polyhaven.com/a/kloppenheim_03_puresky) with stronger [overcast](https://polyhaven.com/a/kloofendal_overcast_puresky) in winter. [Belfast Sunset](https://polyhaven.com/a/belfast_sunset_puresky) fades into [Qwantani Night](https://polyhaven.com/a/qwantani_night_puresky). The [sky manifest](https://github.com/mxmsmnv/sainsburys/blob/d9ba95f91d575d1493781c9b4af2bbab0b9d60ac/work/retail/sky.json) and [street asset manifest](https://github.com/mxmsmnv/sainsburys/blob/d9ba95f91d575d1493781c9b4af2bbab0b9d60ac/work/retail/assets.json) record source files and checksums.
 
 Additional [Poly Haven](https://polyhaven.com/license) materials include [terrazzo](https://polyhaven.com/a/terrazzo_tiles) by Amal Kumar, [plaster](https://polyhaven.com/a/white_plaster_02) by Rob Tuytel, [timber](https://polyhaven.com/a/wood_table_001) by Dimitrios Savva and Rico Cilliers, [concrete](https://polyhaven.com/a/smooth_concrete_floor) and [asphalt](https://polyhaven.com/a/clean_asphalt) by Dimitrios Savva, [brickwork](https://polyhaven.com/a/brick_wall_001) by Dimitrios Savva and Rob Tuytel and [Urban Street 01](https://polyhaven.com/a/urban_street_01) by Andreas Mischok.
 

@@ -16,6 +16,8 @@ import { makeTill } from './till.js'
 import { buildHall } from './hall.js'
 import floorShader from '../assets/floor.glsl'
 import * as T from 'three'
+import { roadTraffic, streetFixtures, gazanias } from './streetLife.js'
+import { stopSigns, transit } from './transit.js'
 export function buildWorld(
   { scene, r },
   { images, finish, trees: { plant: addTree, clock }, avatar, windows },
@@ -315,10 +317,15 @@ export function buildWorld(
     light,
     scene,
   })
+  stopSigns({ sign, box, cyl, orb, solid })
   furniture.glow()
-  const crowd = crowdSystem(scene, avatar, space.moving)
+  const bus = transit(scene, avatar, texture, space)
+  streetFixtures({ box, sign, solid, cyl, texture, form, plane })
+  for(const side of [-1,1]) gazanias(scene,side*10.51,6.69)
+  const traffic = roadTraffic(scene,space,bus,texture)
+  const crowd = crowdSystem(scene, avatar, space.moving, space.open)
   const street = streetView(scene, walls, avatar),
-    nav = navigatorUI()
+    nav = navigatorUI(bus.route)
 
   for (let { g, m, a } of groups.values()) {
     let mesh = new T.InstancedMesh(g, m, a.length)
@@ -335,6 +342,8 @@ export function buildWorld(
   windows.capture(r, scene)
   return {
     clock,
+    bus,
+    traffic,
     avatar,
     windows,
     space,

@@ -1,3 +1,4 @@
+import { original, printCola, softDrinks } from './cola.js'
 import * as T from 'three'
 import { range } from './range.js'
 import { real } from './real.js'
@@ -58,6 +59,7 @@ export const products = [
   ['Peach', 60, '#ee9951'],
   ...real,
   ...range,
+  ...softDrinks,
 ]
 const smooth = new RoundedBoxGeometry(1, 1, 1, 1, 0.058)
 const foil = new T.PlaneGeometry(1, 1, 12, 12)
@@ -84,10 +86,14 @@ export function stock(api, images) {
         img = images[id < 20 ? 0 : 1]
       const photo = real[id - 40]
       const extra = id >= 57 && !side ? images[id - 38] : null
-      const width = extra ? extra.width : photo && !side ? 512 : 256
-      const height = extra ? extra.height : photo && !side ? 768 : 320
+      const cola = id >= original && id < original + softDrinks.length
+      const carton = cola && products[id][4] === 'case'
+      const width = carton ? 768 : cola ? 384 : extra ? extra.width : photo && !side ? 512 : 256
+      const height = carton ? 256 : cola ? 512 : extra ? extra.height : photo && !side ? 768 : 320
       const label = texture(width, height, (p, w, h) => {
-        if (extra) {
+        if (cola) {
+          printCola(p, w, h, id)
+        } else if (extra) {
           p.drawImage(extra, 0, 0)
         } else if (photo && !side) {
           const [, , , , l, t, r, b] = photo,
@@ -225,7 +231,17 @@ export function stock(api, images) {
     const type = options.type
     if (id >= 57) {
       const shape = products[id][4]
-      if (shape === 'tin' || shape === 'can') {
+      if (shape === 'case') {
+        front(smooth, 0, 0, 0, w, h, d, c)
+        const print = label(id)
+        for (const sign of [-1, 1]) {
+          front(plane, 0, 0, sign * d * .502, w * .994, h * .97, 1, print, sign < 0 ? Math.PI : 0)
+          front(plane, sign * w * .502, 0, 0, d * .99, h * .97, 1, print, sign * Math.PI / 2)
+          front(smooth, sign * w * .504, h * .315, 0, .002, .017, .077, 0x401011)
+        }
+        form(plane, x, y + h * .504, z, w * .98, d * .88, 1, print, 0, rot, -Math.PI / 2)
+        front(smooth, 0, h * .51, d * .413, w * .98, .001, .003, 0x7d0a0f)
+      } else if (shape === 'tin' || shape === 'can') {
         const silver = 0xbac1c5
         cyl(x, y, z, w, h * 0.97, c)
         front(wrap, 0, 0, 0, w * 1.012, h * 0.948, w * 1.012, label(id))

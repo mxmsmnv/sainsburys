@@ -19,6 +19,8 @@
     <link rel="stylesheet" href="styles/theme.css" />
     <link rel="stylesheet" href="styles/motion.css" />
     <link rel="stylesheet" href="styles/cafe.css" />
+    <link rel="stylesheet" href="styles/bus.css" />
+    <link rel="stylesheet" href="styles/home.css" />
   </head>
   <body>
     <dialog id="opening" aria-labelledby="gameTitle" aria-busy="true" data-state="loading">
@@ -120,6 +122,26 @@
       </form>
     </dialog>
     <button id="roam" hidden>Free drive <kbd>F</kbd></button>
+    <button id="enterFlat" hidden>Go upstairs · E</button>
+    <section id="flatBar" hidden>
+      <span id="flatTip"></span>
+      <button id="cook" hidden>Choose ingredients · E</button>
+      <button id="goDown">Go outside</button>
+    </section>
+    <dialog id="pantry" aria-labelledby="pantryTitle">
+      <header><h2 id="pantryTitle">Kitchen cupboard</h2><button id="shutPantry" aria-label="Close">×</button></header>
+      <p>Choose a product to use with your kitchen staples.</p>
+      <div id="ingredients"></div>
+    </dialog>
+    <section id="busPanel" aria-label="Bus route 14" hidden>
+      <div class="lineNumber"><i aria-hidden="true"></i>14</div>
+      <div class="stopInfo">
+        <strong id="busStop" aria-live="polite"></strong>
+        <span id="busStatus"></span>
+        <span id="busLine" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+      </div>
+      <button id="busAction" type="button"><span id="busLabel"></span><kbd>E</kbd></button>
+    </section>
     <div id="task" hidden></div>
     <div id="shortcuts" aria-label="Walking controls">
       <span><kbd>WASD</kbd> Move</span><button type="button" id="mouseLook" class="look"><kbd>Q</kbd> Mouse look</button><span><kbd>Shift</kbd> Run</span>

@@ -14,9 +14,24 @@ Use **How to play** on the title screen to review controls. The speaker toggles 
 6. Follow the centre aisle to the exit. Find the black X5 in bay **04**. Stand behind it and follow the **E** prompts to open the boot, load each bag, close the boot and start the car.
 7. Follow the gold marker to No. 18. Stop inside the circle beside the orange door. Select **Shop again** for another trip.
 
+## Going home
+
+You can carry paid bags past the car park to the orange door at No. 18 or drive to the gold marker. Use **Go upstairs** or **E**. Walk straight ahead to the hob, press **E**, then choose a product. Once preparation finishes, **E** eats the meal or drinks the beverage. Press **R** to head outside. The cupboard keeps unused groceries until you reload the game. On a first visit without groceries you’ll find a few ingredients to try.
+
+## Riding the bus
+
+At the start, turn away from the supermarket and approach the red bus stop sign at the car park crossing. The red rectangle on the street map tracks the bus. Walk up without a basket, trolley or shopping bags. If the bus is away, the stop panel shows an estimated wait.
+
+The fictional **14** loop serves **Sainsbury’s → Sloane Street → Hans Crescent → Hans Road → Sainsbury’s**. A circuit takes about 75 seconds of game time in clear traffic.
+
+- Press **E** or tap **Board bus** when the doors open. Your seat is at the front of the upper deck.
+- Turn with the mouse or swipe to look around. Use **V**, the camera button or the mouse wheel for an exterior view.
+- During the ride, press **E** or tap **Request stop** to get off automatically at the next stop. Repeat to cancel.
+- While the doors are open, press **E** or tap **Get off** to leave immediately. Stay aboard to continue round the loop.
+
 ## A coffee break
 
-Choose **Café** on the store map or follow the chocolate aisle to the back left. At the counter, press **E** or tap the prompt. Pick a coffee and an optional pastry. The café takes a separate in-game card payment so your grocery basket stays unchanged. Once seated, choose **Drink coffee** and then **Back to shopping**.
+Choose **Café** on the store map or follow the chocolate aisle to the back left. At the counter, press **E** or tap the prompt. Pick a coffee and an optional pastry. The café takes a separate in-game card payment so your grocery basket stays unchanged. Once seated, choose **Drink coffee** and recycle the empty cup before returning to the shop.
 
 ## Motion controls
 

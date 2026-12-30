@@ -1,5 +1,7 @@
 import * as T from 'three'
 import { person, shopper } from './people.js'
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
+import { wordmark } from './branding.js'
 import { fx } from './sound.js'
 
 const plum = 0x552039,
@@ -9,7 +11,7 @@ const plum = 0x552039,
 export function counter({ box, sign, solid, contact, light, plane, form, texture }) {
   const x = -6.98
   const strip = light(0xfff2d7)
-  solid(x, -2.82, 5.66, 1.11, 1.1)
+  solid(x, -3.26, 5.69, 2.11, 1.1)
   solid(x, -4.46, 5.65, 0.29, 2.9)
   box(x, 1.42, -4.46, 5.65, 2.84, 0.28, 0xe4ded6)
   box(x, 0.52, -2.82, 5.56, 1.04, 1.04, plum)
@@ -123,6 +125,58 @@ export function counter({ box, sign, solid, contact, light, plane, form, texture
   }
 }
 
+// The two garments have different depths and slopes in chest-bone space.
+// Position the clasp on the fabric and let the whole pin follow the skeleton.
+function nameBadge(chest, texture, name, figure) {
+  const cardigan = figure === 'Female_Adult_14'
+  const pin = new T.Group()
+  pin.name = 'Name badge · ' + name
+  if (cardigan) {
+    pin.position.set(.077, .055, .087)
+    pin.rotation.set(-.55, .35, -.043, 'YXZ')
+  } else {
+    pin.position.set(.085, .078, .123)
+    pin.rotation.set(-.326, .272, .024, 'YXZ')
+  }
+  chest.add(pin)
+  const width = .082, height = .039
+  const clasp = new T.Mesh(
+    new RoundedBoxGeometry(.039, .012, .007, 2, .0015),
+    new T.MeshStandardMaterial({ color: 0x554f52, metalness: .42, roughness: .55 }),
+  )
+  clasp.position.set(0, .006, -.003)
+  pin.add(clasp)
+  const shell = new T.Mesh(
+    new RoundedBoxGeometry(width, height, .0036, 3, .00175),
+    new T.MeshStandardMaterial({color: 0xe2d9ca, roughness: .41}),
+  )
+  shell.position.z = .0018
+  shell.receiveShadow = true
+  pin.add(shell)
+  const print = texture(512, 240, (c, w, h) => {
+    c.beginPath()
+    c.roundRect(0, 0, w, h, 15)
+    c.clip()
+    c.fillStyle = '#fffdf6'
+    c.fillRect(0, 0, w, h)
+    c.fillStyle = '#ed6700'
+    c.fillRect(0, 0, w, 82)
+    wordmark(c, 109, 12, 294)
+    c.font = '800 132px MaryAnn, Nunito, Arial'
+    c.fillStyle = '#38202c'
+    c.textAlign = 'center'
+    c.textBaseline = 'middle'
+    c.fillText(name, w / 2, 169, w - 46)
+  })
+  const face = new T.Mesh(
+    new T.PlaneGeometry(width - .0019, height - .0019),
+    new T.MeshStandardMaterial({map: print.map, alphaTest: .4, roughness: .58}),
+  )
+  face.position.z = .0037
+  face.receiveShadow = true
+  pin.add(face)
+}
+
 export function team(scene, asset, texture, post) {
   const staff = []
   function create(figure, x, z, angle, name, dye, hem) {
@@ -131,20 +185,7 @@ export function team(scene, asset, texture, post) {
     a.root.position.set(x, 0, z)
     a.root.rotation.y = angle
     staff.push(a)
-    if (name) {
-      const tag = texture(384, 162, (c, w, h) => {
-        c.fillStyle = '#fff'
-        c.fillRect(0, 0, w, h)
-        c.fillStyle = '#f16c00'
-        c.fillRect(0, 0, w, 38)
-        c.font = '800 85px MaryAnn,Nunito'
-        c.fillStyle = '#54203b'
-        c.fillText(name, 23, 128)
-      })
-      const badge = new T.Mesh(new T.PlaneGeometry(0.146, 0.062), tag)
-      badge.position.set(0.082, 0.085, 0.18)
-      a.bones.chest.add(badge)
-    }
+    if (name) nameBadge(a.bones.chest, texture, name, figure)
     return a
   }
   const maya = create('Female_Adult_14', -6.49, -3.58, Math.PI, 'Maya', 0x80234b, 0.9)

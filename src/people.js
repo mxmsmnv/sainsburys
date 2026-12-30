@@ -1,3 +1,4 @@
+import { journeys, itinerary, footHeight, waitForTraffic } from './pedestrianRoutes.js'
 import { neighbours as stories } from './locals.js'
 import { touches } from './collision.js'
 import * as T from 'three'
@@ -135,11 +136,11 @@ function ride(actor, color) {
     }
   }
 }
-export function neighbours(scene, asset, moving) {
+export function neighbours(scene, asset, moving, open = () => true) {
   const paths = [],
     people = []
-  function lane(id, figure, from, to, offset, options = {}) {
-    const { child, bag, scale = 1, height = 0, speed = 1.08, wait = 2.5 } = options
+  function walk(id, figure, offset, options = {}) {
+    const { child, bag, scale = 1, speed = 1.08 } = options
     const actor = person(scene, asset, figure, { scale })
     actor.lines = stories[id]
     people.push(actor)
@@ -151,22 +152,19 @@ export function neighbours(scene, asset, moving) {
       if (carry) carry(0)
       if (kid) kid.pose(dt, 0, 0, 0.22 * Math.sin(t))
     }
-    const length = Math.hypot(to[0] - from[0], to[1] - from[1])
-    const yaw = Math.atan2(from[0] - to[0], from[1] - to[1])
-    const walk = length / speed,
-      span = walk + wait
+    const route = itinerary(journeys[id], speed)
     let time = offset,
       yieldSide = 0,
       slide = 0
-    paths.push((dt, p) => {
+    paths.push((dt, p, bus, cars) => {
       const previous = time
-      time = (time + dt) % (2 * span)
-      const back = time >= span,
-        t = time % span,
-        f = Math.min(1, t / walk)
-      const angle = yaw + (back ? pi : 0) + pi * smooth((t - walk) / wait)
-      const x = T.MathUtils.lerp(from[0], to[0], back ? 1 - f : f),
-        z = T.MathUtils.lerp(from[1], to[1], back ? 1 - f : f)
+      let point = route(time + dt)
+      const waiting = waitForTraffic(point, bus, cars)
+      if (!waiting) time += dt
+      else point = route(time)
+      const { x, z, yaw, distance, pace, pause, turn: browse } = point
+      const height = footHeight(x, z)
+      const angle = yaw + browse
       const range = Math.hypot(x - p.x, z - p.z)
       const visible = range < 25 && !(z > 3 && p.z < -5)
       actor.root.visible = visible
@@ -175,23 +173,40 @@ export function neighbours(scene, asset, moving) {
         yieldSide = slide = 0
         return
       }
-      const distance = (f + Number(back)) * length
-      const weight = smooth(Math.min(t, walk - t) / 0.23)
+      const weight = waiting ? 0 : smooth(pace / 0.23)
       const turn = Math.sin(time * 1.71) * 0.14 + (1 - weight) * 0.24
       const side = kid ? 0.306 : 0
       // Both members of a family yield together so their hands stay joined.
-      const cross = (x - p.x) * Math.cos(yaw) - (z - p.z) * Math.sin(yaw)
+      let avoid = p, separation = range
+      // Give the player priority, then step around earlier groups on this path.
+      if (range > 2.24) {
+        for (const body of moving) {
+          const gap = Math.hypot(body.x - x, body.z - z)
+          if (gap < separation) {
+            avoid = body
+            separation = gap
+          }
+        }
+      }
+      const cross = (x - avoid.x) * Math.cos(yaw) - (z - avoid.z) * Math.sin(yaw)
       // Keep to the same side until the player has passed, even if they turn.
-      if (range > 2.24) yieldSide = 0
+      if (separation > 2.24) yieldSide = 0
       else if (!yieldSide || yieldSide * (cross + slide) < -0.1)
         yieldSide = Math.sign(cross + slide) || 1
       const clearance =
-        yieldSide * smooth((2.22 - range) / 1.32) * Math.max(0, (kid ? 1.02 : 0.73) - cross * yieldSide)
-      const shift = slide + T.MathUtils.clamp(clearance - slide, -dt * 1.68, dt * 1.68)
-      const px = x + Math.cos(yaw) * shift,
-        pz = z - Math.sin(yaw) * shift
+        yieldSide * smooth((2.22 - separation) / 1.32) * Math.max(0, (kid ? 1.02 : 0.73) - cross * yieldSide)
+      let shift = slide + T.MathUtils.clamp(clearance - slide, -dt * 1.68, dt * 1.68)
       const sx = side * Math.cos(angle),
         sz = -side * Math.sin(angle)
+      // Do not sidestep through a shelf, shop window or entrance pillar.
+      const clear = (offset) => {
+        const u = x + Math.cos(yaw) * offset, v = z - Math.sin(yaw) * offset
+        return open(u - sx, v - sz) && (!kid || open(u + sx, v + sz))
+      }
+      while (Math.abs(shift) > 0.01 && !clear(shift)) shift *= 0.7
+      if (!clear(shift)) shift = 0
+      const px = x + Math.cos(yaw) * shift,
+        pz = z - Math.sin(yaw) * shift
       const blocked = touches(p, px - sx, pz - sz, 0.295) || (kid && touches(p, px + sx, pz + sz, 0.206))
       if (blocked) {
         time = previous
@@ -199,7 +214,10 @@ export function neighbours(scene, asset, moving) {
         const step = shift - slide,
           dx = step * Math.cos(yaw),
           dz = -step * Math.sin(yaw)
-        const safe = (who, r) => !touches(p, who.root.position.x + dx, who.root.position.z + dz, r)
+        const safe = (who, r) => {
+          const pos = who.root.position
+          return open(pos.x + dx, pos.z + dz) && !touches(p, pos.x + dx, pos.z + dz, r)
+        }
         if (safe(actor, 0.295) && (!kid || safe(kid, 0.206))) {
           for (const who of kid ? [actor, kid] : [actor]) {
             who.root.position.x += dx
@@ -215,7 +233,7 @@ export function neighbours(scene, asset, moving) {
           who.root.rotation.y = angle
         }
         moving.push({ x: pos.x, z: pos.z, r })
-        who.pose(dt, distance, blocked ? 0 : weight, s * turn)
+        who.pose(dt, distance, blocked ? 0 : weight, kid ? s * turn + pause * 0.35 : turn)
       }
       place(actor, -1, 0.295)
       if (kid) {
@@ -228,42 +246,28 @@ export function neighbours(scene, asset, moving) {
       if (carry) {
         carry(distance * 4.5)
         // Browse a shelf during the pause at the end of each shopping aisle.
-        if (z < 0 && t > walk) {
-          const stretch = Math.sin((pi * (t - walk)) / wait) ** 4
+        if (z < 0 && browse) {
+          const stretch = pause ** 4
           const wrist = actor.world(-0.32, 0.84 + 0.48 * stretch, -0.08 - 0.52 * stretch)
           actor.arm(-1, wrist)
         }
       }
     })
   }
-  // Leave the central checkout and door lanes open for the player.
-  lane('kasia', 'Female_Adult_01', [2.3, -7.08], [7.23, -7.08], 2.2, {
-    child: 'Male_Child_01',
-    speed: 0.82,
-    wait: 4,
-  })
-  lane('samuel', 'Male_Adult_12', [-7.25, -8.37], [-2.35, -8.37], 1.7, {
-    child: 'Female_Child_01',
-    speed: 0.85,
-  })
-  lane('ines', 'Female_Adult_09', [0.78, -4.6], [0.78, -18.5], 5.8, { bag: true, speed: 0.82 })
-  lane('priya', 'Female_Adult_08', [-0.68, -17.5], [-0.68, -6.6], 1.7, { bag: true, scale: 0.98 })
-  lane('diego', 'Male_Adult_10', [2.24, -15.6], [7.3, -15.6], 3, { bag: true })
-  lane('june', 'Business_Female_01', [-7.3, -16.1], [-2.4, -16.1], 0.4)
-  lane('amina', 'Female_Adult_06', [-7.35, 4.26], [7.35, 4.26], 3.2, {
-    child: 'Female_Child_02',
-    speed: 0.94,
-  })
-  lane('adam', 'Male_Adult_16', [-7.25, 29.95], [10, 29.95], 9, {
-    child: 'Male_Child_01',
-    height: 0.104,
-  })
-  lane('kenji', 'Business_Male_02', [-5.72, 5.53], [-1.4, 5.53], 2.8, { speed: 0.78 })
-  lane('elena', 'Female_Adult_14', [-25, 40.82], [12, 40.82], 19, { height: 0.104 })
-  lane('daniel', 'Male_Adult_04', [-23, 53], [12, 53], 12, { height: 0.104 })
-  lane('olena', 'Female_Adult_17', [-29.28, 55], [-29.28, 70], 5, { height: 0.104 })
-  lane('luca', 'Male_Adult_10', [-22, 83], [6, 83], 13, { height: 0.104 })
-  lane('maeve', 'Female_Adult_13', [26.24, 107], [26.24, 60], 21, { height: 0.104, bag: true })
+  walk('kasia', 'Female_Adult_01', 1.2, { child: 'Male_Child_01', speed: 0.82 })
+  walk('samuel', 'Male_Adult_12', 0, { child: 'Female_Child_01', speed: 0.85 })
+  walk('ines', 'Female_Adult_09', 2.4, { bag: true, speed: 0.82 })
+  walk('priya', 'Female_Adult_08', 1.7, { bag: true, scale: 0.98 })
+  walk('diego', 'Male_Adult_10', 3, { bag: true })
+  walk('june', 'Business_Female_01', 6.4)
+  walk('amina', 'Female_Adult_06', 3.2, { child: 'Female_Child_02', speed: 0.94 })
+  walk('adam', 'Male_Adult_16', 3, { child: 'Male_Child_01' })
+  walk('kenji', 'Business_Male_02', 1.1, { speed: 1.2 })
+  walk('elena', 'Female_Adult_14', 17)
+  walk('daniel', 'Male_Adult_04', 12, { speed: 1.33 })
+  walk('olena', 'Female_Adult_17', 5)
+  walk('luca', 'Male_Adult_10', 13, { speed: 1.21 })
+  walk('maeve', 'Female_Adult_13', 7)
   function cycle(x0, x1, z, radius, v, start, color) {
     const rider = person(scene, asset, 'Sports_Male_04'),
       pedal = ride(rider, color)
@@ -309,10 +313,10 @@ export function neighbours(scene, asset, moving) {
     })
   }
   cycle(-6.6, 6.6, 7.12, 0.78, 2.32, 8.55, 0x15847b)
-  cycle(-29, 12, 24.3, 2.85, 4.45, 22, 0xdb5140)
-  const tick = (dt, p) => {
+  cycle(-26, 10, 25, 1.52, 4.45, 22, 0xdb5140)
+  const tick = (dt, p, bus, cars) => {
     moving.length = 0
-    for (const update of paths) update(dt, p)
+    for (const update of paths) update(dt, p, bus, cars)
   }
   tick.people = people
   return tick

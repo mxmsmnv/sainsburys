@@ -1,3 +1,4 @@
+import { colaPallet } from './cola.js'
 import { facing } from './planogram.js'
 import { aisleBoard } from './signage.js'
 import { counter } from './service.js'
@@ -59,37 +60,14 @@ export function buildHall(api, images) {
     if (i < 2) {
       box(x, 0.817, z - 0.466, 0.052, 0.062, 0.98, metal)
       box(x, 0.362, z - 0.466, 0.052, 0.04, 0.98, metal)
-      solid(x, z - 0.466, 0.08, 1)
+      solid(x, z - 0.46, 0.15, 1.07, 0.97)
     }
   }
   sign('ENTRY|up', -0.93, 0.682, -1.311, 0.526, 0.161, '#fffcf2', '#07633c', 0, 'bold', 0.63)
   box(-0.926, 0.68, -1.334, 0.576, 0.212, 0.042, metal)
   // Customer service counter and promotional drinks pallet
   counter(api)
-  const cola = texture(384, 232, (p, w, h) => {
-    p.fillStyle = '#dadbdc'
-    p.fillRect(0, 0, w, h)
-    p.fillStyle = '#ab2429'
-    p.font = 'italic 39px Georgia'
-    p.fillText('Diet', 29, 52)
-    p.font = 'italic bold 153px Georgia'
-    p.fillText('Cola', 9, 177, 356)
-    p.font = 'bold 20px MaryAnn,"Mary Ann",Nunito,Arial'
-    p.fillText('24  ×  330ml', 231, 218)
-  })
-  for (let j = 0; j < 6; j++)
-    for (let k = 0; k < 3; k++)
-      for (let i = 0; i < 2; i++) {
-        let x = -2.987 + i * 0.449,
-          y = 0.295 + j * 0.257,
-          z = -3.53 + 0.306 * k
-        box(x, y, z, 0.442, 0.249, 0.298, 0xd8d6d4)
-        if (k === 2) form(plane, x, y, z + 0.151, 0.439, 0.247, 1, cola)
-        if (i === 1) form(plane, x + 0.224, y, z, 0.294, 0.246, 1, cola, pi / 2)
-      }
-  box(-2.76, 0.081, -3.21, 1.011, 0.162, 1.024, black)
-  solid(-2.76, -3.21, 1.011, 1.024)
-  contact(-2.76, 0.004, -3.21, 2.12, 2.1)
+  colaPallet(api, place)
   for (let y of [0, 1]) {
     for (let side of [-1, 1])
       box(-5.58 + 2.52 * y + 0.94 * side, 3.72, -5.124, 0.012, 0.53, 0.012, metal)
@@ -182,7 +160,7 @@ export function buildHall(api, images) {
   produce(5.79, -2.21, 4)
   for (let x of [3.385, 8.169]) {
     box(x, 0.79, -2.217, 0.59, 1.58, 0.465, 0x645947)
-    solid(x, -2.217, 0.59, 0.48)
+    solid(x, -2.117, 0.59, 0.68, 1.58)
     for (let j = 0; j < 3; j++)
       for (let f of [-1, 1]) {
         const y = 0.55 + j * 0.491,
@@ -225,6 +203,19 @@ export function buildHall(api, images) {
   })
   recess.depthWrite = false
   recess.alphaTest = 0.003
+  const ovenLight = light(0xffdc9b)
+  const chillerLight = light(0xd4f5ff)
+  const vent = texture(512, 64, (p, w, h) => {
+    p.fillStyle = '#37383a'
+    p.fillRect(0, 0, w, h)
+    for (let x = 5; x < w; x += 13) {
+      p.fillStyle = '#171718'
+      p.fillRect(x, 9, 6, 46)
+      p.fillStyle = '#656664'
+      p.fillRect(x, 55, 6, 2)
+    }
+  })
+  vent.transparent = false
   const glassGeo = new T.PlaneGeometry(1.54, 2.13),
     handleGeo = new T.BoxGeometry(0.045, 0.812, 0.054),
     handleMat = new T.MeshLambertMaterial({ color: 0x101013 })
@@ -237,12 +228,29 @@ export function buildHall(api, images) {
         bread = side === -1 && i < 8
       let cold = !bread && !veg
       const section = veg ? 32 : meat ? 28 : bread ? 20 : 24
-      let tint = bread ? oak : black
+      // Keep each perimeter bay focused on one family instead of a
+      // checkerboard of unrelated products behind every door.
+      const family = section + (bread ? Math.floor(i / 2) : i % 4)
+      const adjacent = section + ((family - section + 1) % 4)
+      const tint = bread ? oak : black
       box(side * 11.467, 1.263, z, 0.861, 2.526, 1.663, tint)
-      solid(side * 11.22, z, 1.44, 1.665)
+      solid(side * 11.17, z, 1.54, 1.665, 2.53)
       box(side * 10.861, 0.139, z, 0.784, 0.278, 1.661, 0x36373a)
       box(side * 10.751, 2.421, z, 0.574, 0.231, 1.665, coal)
-      if (cold) box(side * 10.506, 1.31, z - 0.811, 0.021, 1.984, 0.014, light(0xb2faff))
+      if (cold) {
+        box(side * 10.506, 1.31, z - 0.811, 0.021, 1.984, 0.014, chillerLight)
+        form(plane, side * 10.466, .135, z, 1.57, .151, 1, vent, angle)
+        box(side * 10.461, 2.42, z + side * .6, .036, .109, .209, black)
+        sign(meat ? '2°C' : '4°C', side * 10.44, 2.42, z + side * .6, .181, .088,
+          '#121916', '#81ffc1', angle, 'bold', .76)
+      }
+      box(side * 10.46, 2.42, z, .015, .192, 1.654, bread ? 0x503325 : coal)
+      sign(products[family][0], side * 10.449, 2.42, z, .92, .153,
+        bread ? '#503325' : '#303236', '#fffbee', angle, 'bold', .72)
+      if (bread) {
+        for (const dir of [-1, 1])
+          box(side * 10.532, 1.358, z + dir * .791, .084, 2.205, .042, oak)
+      }
       box(side * 10.509, 2.291, z, 0.057, 0.029, 1.654, led)
       box(side * 10.811, 1.31, z - 0.813, 0.618, 2.202, 0.036, rail)
       const band = veg ? '#17534a' : meat ? '#6a2637' : bread ? '#74432a' : '#28566b'
@@ -310,8 +318,17 @@ export function buildHall(api, images) {
         box(side * 10.802, y, z, 0.514, 0.039, 1.59, tint)
         box(side * 10.534, y, z, 0.032, 0.089, 1.622, row === 2 && i % 2 ? 0x432677 : rail)
         box(side * 10.56, y + 0.044, z, 0.008, 0.008, 1.612, metal)
+        box(side * 10.615, y - .024, z, .042, .009, 1.54,
+          bread ? ovenLight : cold ? chillerLight : led)
+        if (bread || veg) {
+          const rim = bread ? 0xc2915e : 0x1a3a31
+          for (const dy of [.065, .101])
+            box(side * 10.581, y + dy, z, .014, .024, 1.55, rim)
+          for (const post of [-.759, -.389, 0, .389, .759])
+            box(side * 10.594, y + .074, z + post, .022, .095, .026, rim)
+        }
         for (let j = 0; j < 2; j++) {
-          const id = section + ((row + j + i) % 4),
+          const id = row === 4 || (row === 3 && j === 1) ? adjacent : family,
             center = z + (j - 0.5) * 0.779
           ticket(id, side * 10.512, y, center, angle)
           let tub = id === 25 || id === 26
@@ -320,18 +337,26 @@ export function buildHall(api, images) {
             if ((a * 5 + j * 19 + i + row * 2) % 23 === 0) continue
             let type = tub ? 'pot' : meat || id === 24 || id === 27 ? 'tray' : 'bag'
             let height = tub ? 0.133 : meat ? 0.244 : veg ? 0.231 : id === 27 ? 0.133 : 0.221
-            for (let stack = 0; stack < (tub || id === 27 ? 2 : 1); stack++)
-              place(
-                id,
-                side * (10.707 + 0.019 * Math.sin(i + j + a)),
-                y + 0.022 + stack * (height + 0.007),
-                v,
-                angle,
-                0.168,
-                height,
-                tub ? 0.169 : 0.118,
-                { type, tilt: tub ? 0 : -0.12, cabinet: cold },
-              )
+            const depth = tub ? .169 : .118
+            const layers = cold && (a + row + i) % 4 === 0 ? 1 : 2
+            for (let layer = 0; layer < layers; layer++) {
+              let lower
+              for (let stack = 0; stack < (tub || id === 27 ? 2 : 1); stack++) {
+                const unit = place(
+                  id,
+                  side * (10.707 + 0.019 * Math.sin(i + j + a) + layer * .203),
+                  y + 0.022 + stack * (height + 0.007),
+                  v,
+                  angle,
+                  0.168,
+                  height,
+                  depth,
+                  { type, tilt: tub ? 0 : -0.12, cabinet: cold, back: layer > 0 },
+                )
+                if (lower) lower.above = unit
+                lower = unit
+              }
+            }
           }
           if (!bread) box(side * 10.78, y + 0.092, center + 0.376, 0.411, 0.128, 0.009, rail)
           if (meat) box(side * 10.587, y + 0.061, center, 0.022, 0.06, 0.72, 0x877058)
@@ -386,7 +411,7 @@ export function buildHall(api, images) {
     box(support, 3.93, z, 0.44, 0.14, 0.43, white)
     box(x, h / 2, z, 6.458, h, 0.158, 0x484848)
     box(x, 0.1, z, 6.61, 0.197, 1.301, black)
-    solid(x, z, 6.65, 1.369, h)
+    solid(x, z, 6.65, 1.412, h)
     solid(support, z, 0.34, 0.32, 4)
     for (let side of [-1, 1]) {
       let u = x + side * 3.233
@@ -611,7 +636,14 @@ export function buildHall(api, images) {
         for (let k of [-1, 1])
           ticket(index === 6 ? 19 : id + (k === 1 ? 1 : 0), u + 0.296 * side, Y, z + 0.33 * k, rot)
       }
-      solid(u + 0.135 * side, z, 0.301, 1.303)
+      solid(u + 0.135 * side, z, 0.337, 1.34, h)
+      // A lit lip over the front row, and a pair of narrow corner guards.
+      box(u + side * .221, h - .072, z, .069, .012, 1.25, led)
+      for (const dir of [-1, 1]) {
+        box(u + side * .032, h / 2, z + dir * .665, .103, h, .026, metal)
+        box(u + side * .154, .097, z + dir * .639, .274, .185, .041, black)
+      }
+      box(u + side * .143, .089, z, .276, .168, 1.258, black)
       const endTitle = [
         'Fresh veg',
         'Juice & milk',

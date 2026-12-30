@@ -1,8 +1,10 @@
+import { apartment } from './home.js'
 import { interactions } from './interactions.js'
 import { mouseLook } from './mouseLook.js'
 import { motionControls } from './motion.js'
 import { touchGuard } from './touch.js'
 import { greetings } from './locals.js'
+import { cloudTime } from './sky.js'
 import { seasons, weather } from './seasons.js'
 import { team, helpDesk } from './service.js'
 import { controls, controlGuide } from './ui.js'
@@ -27,6 +29,8 @@ export function buildStore(resources, intro) {
   const { scene, cam, r, sun } = stage
   const {
     clock,
+    bus,
+    traffic,
     avatar,
     windows,
     space,
@@ -61,6 +65,7 @@ export function buildStore(resources, intro) {
     focus,
     last = 0,
     toastTimer
+  const flat = apartment(texture)
   const cart = new ShoppingCart()
   const bag = cart.items
   const cartPanel = new CartView(document, putBack)
@@ -155,7 +160,7 @@ export function buildStore(resources, intro) {
   function resize() {
     revision++
     stage.resize()
-    if (labels.dialog.open) {
+    if (labels.dialog.open || bus.riding) {
       const view = streetCam || cam
       view.aspect = cam.aspect
       view.updateProjectionMatrix()
@@ -176,7 +181,7 @@ export function buildStore(resources, intro) {
     cartPanel.render(cart)
   }
   function toggle() {
-    if (waiting) return
+    if (waiting || bus.riding || flat.active) return
     if (carried.length) return toggleBill()
     if (register.active || rig.busy) return
     revision++
@@ -346,8 +351,76 @@ export function buildStore(resources, intro) {
         stride = run = effort = turnFollow = 0
       }
     },
+    bus,
   )
+  bus.enter = () => {
+    keys = {}
+    joy = [0, 0]
+    target = null
+    endDrag()
+    roll()
+    orbit = yaw = 0
+    pitch = -.135
+    stride = run = 0
+    streetCam = null
+    street(0, p, yaw, pitch, 0, 0, 0, null)
+    nav(p, yaw, 'hidden')
+    $('place').textContent = 'Upper deck'
+    $('toast').hidden = true
+    revision++
+  }
+  bus.exit = (position, angle) => {
+    p.set(position.x, 1.61, position.z)
+    third = false
+    yaw = Math.PI - angle
+    pitch = -.16
+    keys = {}
+    joy = [0, 0]
+    endDrag()
+    revision++
+  }
+  function goHome(){
+    if (!flat.prompt || flat.active || bus.riding || !$('receipt').hidden) return
+    const purchases=carried.length || journey.atHome ? bag.map(item=>item.name) : []
+    if(journey.atHome) journey.action()
+    else if(carried.length) {
+      removeBags(carried)
+      cart.empty().forEach(o=>shelf.show(o,true))
+      update()
+      document.body.classList.remove('paid')
+      $('journey').hidden=true
+      outside=false
+    }
+    keys={}
+    joy=[0,0]
+    target=null
+    endDrag()
+    stopAuto()
+    roll()
+    streetCam=null
+    yaw=0
+    pitch=-.115
+    $('toast').hidden=true
+    hello.update(cam,p,false)
+    nav(p,0,'hidden')
+    flat.enter(purchases)
+    revision++
+  }
+  $('enterFlat').onclick=goHome
+  flat.exit=()=>{
+    keys={}
+    joy=[0,0]
+    target=null
+    third=false
+    p.set(-5.75,1.61,53.5)
+    for(const dx of [0,.7,-.7,1.4,-1.4]) if(space.available(-5.75+dx,53.5)){p.x+=dx;break}
+    yaw=0
+    pitch=-.13
+    endDrag()
+    revision++
+  }
   function freeDrive() {
+    if (bus.riding || flat.active) return
     if (
       !bag.length &&
       !journey.active &&
@@ -616,7 +689,21 @@ export function buildStore(resources, intro) {
       }
       return
     }
+    if (flat.active) {
+      if ($('pantry').open) return
+      if (e.code==='KeyE' && !e.repeat) {keys={}; joy=[0,0];flat.kitchen()}
+      else if (e.code==='KeyR' && !e.repeat) flat.leave()
+      else if (e.code.startsWith('Arrow') || ['KeyA','KeyS','KeyD','KeyW'].includes(e.code)) keys[e.code]=true
+      return
+    }
+    if (e.code==='KeyE' && !e.repeat && flat.prompt) return goHome()
+    if (bus.riding) {
+      if (!e.repeat && e.code === 'KeyE') bus.use()
+      if (!e.repeat && e.code === 'KeyV') changeCamera()
+      return
+    }
     if (rig.busy || e.repeat) return
+    if (e.code === 'KeyE' && bus.actionable && bus.use()) return
     let k = e.code
     if (journey.active) {
       if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Enter'].includes(k))
@@ -754,9 +841,17 @@ export function buildStore(resources, intro) {
   }
   let turnFollow = 0
   function chase() {
+    if (bus.riding || flat.active) return false
     return p.z <= 2.32 ? insideView : rig.kind ? cartView : third
   }
   function changeCamera() {
+    if(flat.active)return
+    if (bus.riding) {
+      bus.flip()
+      yaw = 0
+      pitch = -.135
+      return
+    }
     if (journey.active || rig.busy || register.active || waiting || !$('panel').hidden) return
     if (p.z <= 2.32) insideView = !insideView
     else if (rig.kind) cartView = !cartView
@@ -800,6 +895,7 @@ export function buildStore(resources, intro) {
       journey.wheelView(external)
       return
     }
+    if (bus.riding) return bus.flip(external)
     if (external === chase()) return
     endDrag()
     changeCamera()
@@ -815,6 +911,9 @@ export function buildStore(resources, intro) {
   }
   el.onpointerdown = (e) => {
     if (look.locked()) {
+      if(e.button===0 && flat.prompt) return goHome()
+      if(e.button===0 && flat.active) return flat.kitchen()
+      if (e.button === 0 && canLook() && bus.actionable) return bus.use()
       if (e.button === 0 && canLook() && !rig.busy && !$('hint').hidden) $('hint').click()
       return
     }
@@ -878,7 +977,7 @@ export function buildStore(resources, intro) {
     if (drag?.id !== e.pointerId) return
     let click = !drag.moved && drag.orbit === undefined
     endDrag()
-    if (!click) return
+    if (!click || bus.riding || flat.active) return
     let o = pick((2 * e.clientX) / innerWidth - 1, 1 - (2 * e.clientY) / innerHeight, streetCam || cam)
     if (!carried.length && p.z <= 1.25 && p.z > -2.24 && desk.hit(ray.ray)) {
       if (atDesk()) return speak()
@@ -1011,11 +1110,16 @@ export function buildStore(resources, intro) {
       tilt = motion.frame(driving ? 'drive' : walking ? 'walk' : null, dt, turnPhone)
     }
     clock.value = now * 0.001
-    if (!intro.open) advanceTime(elapsed)
+    if (!intro.open) {advanceTime(elapsed);cloudTime.value+=dt}
+    if(flat.active) {
+      yaw+=dt*1.8*((keys.ArrowLeft?1:0)-(keys.ArrowRight?1:0))
+      flat.frame(dt,cam.aspect,yaw,pitch,keys,joy,r)
+      return
+    }
     const underRoof = Math.abs(p.x) < 9.4 && p.z < 3.3 && p.z > 0
     rainfall(
       intro.open ? 0 : weather.value.x,
-      journey.inCabin
+      journey.inCabin || bus.riding
         ? 0.87
         : p.z <= 0 && Math.abs(p.x) < 12.2 && p.z > -24.5
           ? 1
@@ -1034,7 +1138,19 @@ export function buildStore(resources, intro) {
       renderShop(scene, desk.view())
       return
     }
-    crowd(dt, p)
+    const observer=bus.riding ? bus.route.pose : journey.driving ? journey.vehicle.position : p
+    crowd(dt, observer,bus.route.pose,traffic.cars)
+    traffic.step(intro.open?0:dt, bus.riding||journey.active?null:p, journey.active?journey.vehicle:null)
+    const walking = !journey.active && !bus.riding && !register.active && !intro.open
+    if (!intro.open) bus.step(dt, p, journey.active ? journey.vehicle : null, walking,
+      walking && !waiting && !rig.busy && !rig.kind && !bag.length && !carried.length && $('panel').hidden)
+    flat.offer(p,journey.atHome,walking && !rig.kind && !rig.busy && !waiting && !$('receipt').open && $('receipt').hidden && $('panel').hidden && (!bag.length || carried.length))
+    if (bus.riding) {
+      hello.update(cam, p, false)
+      streetCam = bus.camera(cam.aspect, yaw, pitch)
+      renderShop(scene, streetCam)
+      return
+    }
     if (doors(dt, p, rig.kind === 'trolley', space.moving)) foley('door')
     if (journey.active) {
       street(dt, p, yaw, pitch, 0, 0, 0, null)

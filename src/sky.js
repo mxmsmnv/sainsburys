@@ -1,12 +1,13 @@
 import * as T from 'three'
 import { climate, skyLight, weather } from './seasons.js'
-import skyDay from '../assets/surfaces/kloofendal_48d_partly_cloudy_puresky.webp'
+import skyDay from '../assets/surfaces/kloppenheim_03_puresky.webp'
 import skyGrey from '../assets/surfaces/kloofendal_overcast_puresky.webp'
 import skyRise from '../assets/surfaces/qwantani_dawn_puresky.webp'
 import skySet from '../assets/surfaces/belfast_sunset_puresky.webp'
 import skyNight from '../assets/surfaces/qwantani_night_puresky.webp'
 
-export const skyUniforms = { climate, skyLight, weather }
+export const cloudTime = { value: 0 }
+export const skyUniforms = { climate, skyLight, weather, cloudTime }
 export async function loadSky() {
   const loader = new T.TextureLoader()
   await Promise.all(
@@ -24,11 +25,12 @@ export const skyShader = `
 uniform sampler2D skyDay,skyGrey,skyRise,skySet,skyNight;
 uniform vec4 climate;
 uniform vec3 skyLight,weather;
+uniform float cloudTime;
 vec3 skyAt(vec3 v){
  float longitude=atan(v.z,v.x)/6.2831853;
  float elevation=asin(clamp(v.y,0.,1.))*.63661977;
  float horizon=1.-smoothstep(0.,.55,v.y);
- vec2 uv=vec2(longitude+.85-.17*skyLight.x,elevation);
+ vec2 uv=vec2(longitude+.85-.17*skyLight.x+cloudTime*.00037,elevation);
  vec3 color=vec3(0.);
  // Explicit LOD avoids a blurred stripe where longitude wraps.
  if(climate.x>0.){

@@ -39,9 +39,10 @@ export function parking({ furniture, scene, plant, box, orb, cyl, solid, sign, c
     }
   }
   for (let x of [-15]) {
-    box(x, 3.51, 22, 0.16, 1.23, 4.8, grey)
-    box(x, 2.03, 19.66, 0.116, 4.07, 0.116, grey)
-    sign('Way out|up', x + 0.089, 3.51, 22, 4.68, 1.1, '#19624c', 'white', pi / 2, 'bold', 0.64)
+    solid(x,19.66,.116,.116,5.93)
+    box(x, 5.31, 22, 0.16, 1.23, 4.8, grey)
+    box(x, 2.96, 19.66, 0.116, 5.93, 0.116, grey)
+    sign('Way out|up', x + 0.089, 5.31, 22, 4.68, 1.1, '#19624c', 'white', pi / 2, 'bold', 0.64)
   }
   for (const u of [-19, -5, 6, 13]) plant(scene, u, 29.85, u === 6 ? 1 : 2, 0.822)
   // Approach to the street beyond the exit
@@ -84,7 +85,7 @@ export function parking({ furniture, scene, plant, box, orb, cyl, solid, sign, c
   sign('04', -4.03, 2.43, 17.342, 0.683, 0.528, '#ec6500', 'white', 0, 'bold', 0.73)
   solid(-4.03, 17.31, 0.123, 0.123)
 }
-export function trip(scene, cam, rig, getBags, ok, nav, goal, reset) {
+export function trip(scene, cam, rig, getBags, ok, nav, goal, reset, transit) {
   const model = car(scene),
     { root, hatch, door, wheel, wheels, starter } = model
   const sitter = driver(root)
@@ -635,7 +636,7 @@ export function trip(scene, cam, rig, getBags, ok, nav, goal, reset) {
         const angle = root.rotation.y - turn * fraction
         const x = pos.x - Math.sin(angle) * speed * dt,
           z = pos.z - Math.cos(angle) * speed * dt
-        if (!drivable(x, z, angle)) continue
+        if (!drivable(x, z, angle) || transit.hitsCar(x, z, angle)) continue
         pos.set(x, 0, z)
         root.rotation.y = angle
         moved = true
@@ -788,6 +789,8 @@ export function trip(scene, cam, rig, getBags, ok, nav, goal, reset) {
     hud,
     walk,
     checkProgress,
+    get vehicle() { return root },
+    get atHome() { return phase==='finish' },
     get inCabin() {
       return inside || ['start', 'starting', 'ready'].includes(phase)
     },

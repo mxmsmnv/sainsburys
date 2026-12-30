@@ -64,6 +64,8 @@ export function frontage({ furniture, scene, box, sign, cyl, solid, light, orb, 
   for (const s of [-1, 1]) {
     const x = s * 10.64
     box(x, 3.18, 0.02, 3.08, 6.34, 0.63, brick)
+    solid(x, 0.06, 3.18, 0.72, 6.34)
+    solid(x, 0.39, 1.84, 0.18, 0.87)
     // Brick wing: stone plinth, soldier course, coping and a tall display window.
     box(x, 0.26, 0.335, 3.14, 0.52, 0.09, 0xcac4b9)
     box(x, 0.535, 0.35, 3.18, 0.045, 0.13, 0xb9b4aa)
@@ -82,6 +84,7 @@ export function frontage({ furniture, scene, box, sign, cyl, solid, light, orb, 
     for (let j = 0; j < 9; j++) box(x + (j - 4) * 0.18, 5.06, 0.39, 0.075, 0.86, 0.06, 0xb17244)
     box(s * 9.17, 3.2, 0.34, 0.09, 6.2, 0.2, graphite)
     box(s * 12.14, 3.21, -11.9, 0.25, 6.39, 24.59, brick)
+    solid(s * 12.078, -11.9, 0.375, 24.59, 6.39)
     box(s * 12.14, 6.413, -11.94, 0.39, 0.148, 24.74, graphite)
     for (let k = 0; k < 5; k++) {
       const u = s * (1.72 + 1.84 * k)
@@ -94,6 +97,7 @@ export function frontage({ furniture, scene, box, sign, cyl, solid, light, orb, 
       box(s * 3.18, 3.6, z, 0.34, 0.08, 0.36, graphite)
     }
     box(s * 5.4, 0.201, 0.25, 7.38, 0.19, 0.312, metal)
+    solid(s * 5.4, 0.25, 7.38, 0.312, 0.296)
     for (const k of [-1, 1]) {
       box(x + k * 1.21, 3.3, 0.42, 0.13, 0.46, 0.17, graphite)
       for (const e of [-1, 1]) box(x + k * 1.21, 3.3 + e * 0.236, 0.43, 0.09, 0.012, 0.11, light(0xffe3b0))
@@ -112,7 +116,7 @@ export function frontage({ furniture, scene, box, sign, cyl, solid, light, orb, 
     box(tx, 0.234, 6.69, 3.16, 0.485, 2.24, 0xcac4b9)
     box(tx, 0.481, 6.69, 2.975, 0.037, 2.062, 0x443424)
     solid(tx, 6.69, 3.16, 2.24, 0.6)
-    furniture.bed(tx, 0.5, 6.69, 2.78, 1.8, 148)
+    furniture.bed(tx, 0.5, 6.69, 2.78, 1.8, 26)
     plant(scene, tx, 6.69, s < 0 ? 0 : 2, 1.05, 0.49)
     contact(tx, 0.009, 6.69, 5.35, 4.62)
     for (let j = 0; j < 5; j++) {

@@ -15,6 +15,7 @@ export function neighbourhood({ box, sign, cyl, solid, orb, plant, scene }) {
   // Bookshop, with a glazed reading room and bookcases behind the mullions.
   box(-20.5, 4, 6.8, 14, 8, 12.8, 0xbb8466)
   solid(-20.5, 6.8, 14, 12.8, 8)
+  solid(-20.5, 13.33, 14, 0.27, 3.8)
   box(-20.5, 8.12, 6.8, 14.42, 0.28, 13.2, slate)
   for (let i = -3; i <= 3; i++) {
     const x = -20.5 + 1.96 * i
@@ -46,7 +47,8 @@ export function neighbourhood({ box, sign, cyl, solid, orb, plant, scene }) {
   }
   // Open decks and brick stair core on the opposite side of the forecourt.
   box(24, 5, -0.6, 14, 10, 22, 0x212326)
-  solid(24, 0.1, 16, 25, 12)
+  solid(24, 0, 16.08, 24.08, 12)
+  solid(19, 11, 4.4, 3.52, 11.3)
   for (let i = 0; i < 4; i++) {
     const y = i * 2.92
     box(24, y + 0.37, 0, 16, 0.78, 24, 0xcac5bc)
@@ -56,8 +58,14 @@ export function neighbourhood({ box, sign, cyl, solid, orb, plant, scene }) {
       box(17.76, y + 1.97, 10 - k * 3.8, 1.34, 0.47, 1.76, glass)
     }
   }
-  for (let z = -12; z <= 12; z += 4) box(16, 5, z, 0.46, 10, 0.54, brick)
-  for (let x = 16; x <= 32; x += 4) box(x, 5, 12, 0.48, 10, 0.47, brick)
+  for (let z = -12; z <= 12; z += 4) {
+    box(16, 5, z, 0.46, 10, 0.54, brick)
+    solid(16, z, 0.46, 0.54, 10)
+  }
+  for (let x = 16; x <= 32; x += 4) {
+    box(x, 5, 12, 0.48, 10, 0.47, brick)
+    if (x > 16) solid(x, 12, 0.48, 0.47, 10)
+  }
   box(19, 5.65, 11, 4.4, 11.3, 3.4, brick)
   box(19, 11.37, 11, 4.65, 0.19, 3.7, slate)
   sign('P', 19, 8.7, 12.72, 2.4, 2.4, '#125594', 'white', 0, 'bold', 0.83)
@@ -71,6 +79,8 @@ export function neighbourhood({ box, sign, cyl, solid, orb, plant, scene }) {
     [21, -22, 5],
   ]) {
     box(x, n * 1.48, z, 14, n * 2.96, 10, 0xb7977a)
+    solid(x, z, 14, 10, n * 2.96)
+    for (const s of [-1, 1]) solid(x + 4 * s, z + 5.75, 4.3, 1.54, 1.33)
     box(x, n * 2.96, z, 14.5, 0.28, 10.5, cream)
     box(x + 3, n * 2.96 + 0.74, z, 4, 1.5, 4, slate)
     for (let j = 0; j < n; j++) {
@@ -100,6 +110,7 @@ export function neighbourhood({ box, sign, cyl, solid, orb, plant, scene }) {
   for (let k = -5; k <= 5; k++) box(-1.5, 0.079, 35.31 + k * 0.79, 6, 0.009, 0.041, 0x9a9284)
   for (let s of [-1, 1]) {
     const x = -1.5 + 2.92 * s
+    solid(x - s * 0.04, 35.34, 0.28, 7.7, 3.02)
     for (let k = -1; k <= 1; k++) {
       box(x, 1.55, 35.34 + k * 2.58, 0.19, 2.93, 2.34, glass)
       box(x, 5.21, 35.34 + k * 2.58, 0.19, 1.76, 1.28, cream)
@@ -139,7 +150,7 @@ export function neighbourhood({ box, sign, cyl, solid, orb, plant, scene }) {
     [-3.65, 41.65],
     [0.65, 52.45],
     [-2.1, 29.88],
-    [2.06, 18.94],
+    [3.12, 18.94],
   ]) {
     for (let k = 0; k < 7; k++) cyl(x, 0.19 + k * 0.38, z, 0.112, 0.38, k % 2 ? cream : slate)
     orb(x, 2.81, z, 0.38, 0.38, 0.38, 0xffac13)
@@ -149,8 +160,10 @@ export function neighbourhood({ box, sign, cyl, solid, orb, plant, scene }) {
   for (const x of [5, 9]) {
     box(x, 1.24, 53.8, 0.085, 2.48, 0.085, slate)
     box(x, 1.24, 52.85, 0.085, 2.48, 0.085, slate)
+    solid(x, 52.85, 0.085, 0.085, 2.48)
   }
-  solid(7, 53.8, 4, 0.12)
+  solid(7, 53.8, 4.085, 0.12, 2.48)
+  solid(7, 53.51, 3.7, 0.45, 0.6)
   box(7, 2.5, 53.32, 4.38, 0.17, 1.54, 0xbe202d)
   box(7, 2.38, 53.32, 4.24, 0.086, 1.42, slate)
   box(7, 0.54, 53.51, 3.7, 0.12, 0.45, 0xbe202d)
@@ -158,6 +171,7 @@ export function neighbourhood({ box, sign, cyl, solid, orb, plant, scene }) {
   box(8.55, 1.46, 53.77, 0.81, 1.54, 0.09, cream)
   sign('HANS CRESCENT', 7, 2.18, 53.73, 3.84, 0.4, '#1b2532', 'white', pi)
   cyl(10, 1.66, 52.73, 0.094, 3.32, slate)
+  solid(10, 52.73, 0.094, 0.094, 3.32)
   box(10, 2.97, 52.73, 0.93, 1.09, 0.1, cream)
   orb(10, 3.12, 52.66, 0.71, 0.71, 0.06, 0xcf1f30)
   orb(10, 3.12, 52.62, 0.46, 0.46, 0.04, cream)

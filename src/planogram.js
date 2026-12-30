@@ -1,3 +1,4 @@
+import { original, zero } from './cola.js'
 // Ordered left-to-right along the shelf. Each column is one labelled run of facings.
 // Keep staples on lower shelves, premium and impulse ranges at eye level.
 const grocery = [
@@ -42,7 +43,7 @@ const hotDrinks = [
   [83, 84, 85, 14, 46, 47, 48, 49],
   [13, 13, 14, 85, 47, 46, 49, 48],
 ]
-export function facing(aisle, side, row, bay, half, original) {
+export function facing(aisle, side, row, bay, half, fallback) {
   const column = bay * 2 + half
   switch (aisle) {
     case 2:
@@ -55,6 +56,7 @@ export function facing(aisle, side, row, bay, half, original) {
     case 6: return chocolate[row][side > 0 ? column : 7 - column]
     case 7:
       if (bay === 3 && row > 0) return 89
+      if (bay === 2 && row > 0) return half === 0 ? original : zero
   }
-  return original
+  return fallback
 }

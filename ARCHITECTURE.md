@@ -23,6 +23,9 @@
 | People | [people.js](src/people.js), [locals.js](src/locals.js), [service.js](src/service.js) | Pedestrians, greetings and the service desk |
 | Characters | [figures.js](src/figures.js), [avatar.js](src/avatar.js) | Unpacking the crowd, walking clips and arm poses |
 | Checkout | [till.js](src/till.js), [checkoutDisplay.js](src/checkoutDisplay.js), [carriers.js](src/carriers.js) | Scanning, payment, receipt and bagging |
+| Walking and traffic | [collision.js](src/collision.js), [streetLife.js](src/streetLife.js), [pedestrianRoutes.js](src/pedestrianRoutes.js) | Static clearance, moving bodies, traffic and pedestrian itineraries |
+| No. 18 | [home.js](src/home.js), [apartmentModel.js](src/apartmentModel.js) | Stairwell, apartment scene, furniture boundaries and session cupboard |
+| Bus 14 | [busRoute.js](src/busRoute.js), [transit.js](src/transit.js), [busModel.js](src/busModel.js) | Loop geometry and collision checks, stops and passengers, moving Routemaster and upper deck |
 | Driving | [parking.js](src/parking.js), [vehicle.js](src/vehicle.js), [district.js](src/district.js) | Loading the car, driving and returning home |
 | Car models | [motors.js](src/motors.js), [cabin.js](src/cabin.js), [upholstery.js](src/upholstery.js) | Parked cars, paint and plates, X5 interior and its materials |
 | Store front | [outside.js](src/outside.js), [displays.js](src/displays.js) | Sign, canopy, brickwork and posters |

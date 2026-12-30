@@ -1,4 +1,4 @@
-import { knightsbridge, busBay } from './knightsbridge.js'
+import { knightsbridge } from './knightsbridge.js'
 import { lineup, lengths } from './motors.js'
 import { blocks, roads, routeHome, streets, west, east } from './blocks.js'
 import * as T from 'three'
@@ -11,7 +11,7 @@ export const home = [-7, 48.5]
 export function drivable(x, z, angle) {
   const sin = Math.sin(angle),
     cos = Math.cos(angle)
-  if (z < 21 || Math.abs(z - busBay.z) < 5) {
+  if (z < 21) {
     // Separate an oriented X5 footprint from parked cars and bay signs.
     const intersects = (px, pz, w, d) => {
       const dx = px - x,
@@ -26,7 +26,6 @@ export function drivable(x, z, angle) {
       )
     }
     if (
-      intersects(busBay.x, busBay.z, busBay.length / 2, busBay.width / 2) ||
       lineup.some(([px, , model]) => intersects(px, 16, 1.02, lengths[model] / 2)) ||
       intersects(-4.03, 17.31, 0.07, 0.07) ||
       intersects(-9.84, 13.52, 0.07, 0.07) ||
@@ -133,7 +132,7 @@ export function district({
       box(x, 3.12, 58, 5.96, 6.26, 6.64, 0x945336)
       box(x, 6.24, 58, 6.15, 0.25, 7.09, iron)
       box(x + 1.25, 1.17, 54.59, 1.24, 2.36, 0.23, i ? 0x26463e : 0xf48126)
-      sign(String(18 + i * 2), x + 1.25, 1.77, 54.459, 0.49, 0.33, null, 'white', pi)
+      sign(String(18 + i * 2), x + 1.25, 1.53, 54.41, 0.49, 0.33, null, 'white', pi)
     }
     for (let side of [-1, 1]) {
       if (x + 38 > 51 || (side > 0 && i < -3)) continue
@@ -145,11 +144,11 @@ export function district({
   }
   for (let x of [-28, -18, -10, 1, 12, 26])
     for (let z of [40.7, 53.4]) {
-      if (z > 52 && x === 26) continue
+      if (x === 26) continue
       plant(scene, x, z, x === 1 ? 0 : z < 50 ? 1 : 2, 0.704 + (x % 3) * 0.053, 0.1)
     }
   for (let x of [-40.6, 25.7])
-    for (let z of [27, 37, 48]) {
+    for (let z of [27, 33, 48]) {
       furniture.lamp(x, z, x < 0 ? 1 : -1)
       solid(x, z, 0.16, 0.16)
     }
@@ -206,7 +205,7 @@ export function streetView(scene, walls, asset) {
     const angle = enabled.tracking ? bearing + clamp(delta(yaw - bearing), -0.24, 0.24) : bearing
     heading +=
       Math.atan2(Math.sin(angle - heading), Math.cos(angle - heading)) * (1 - Math.exp(-dt * 14))
-    const pavement = (p.z >= 28.6 && p.z < 42 && p.x > -30 && p.x < 15) || p.z > 52
+    const pavement = p.z>28.6 && !roads.some(([l,r,t,b])=>p.x>l && p.x<r && p.z>t && p.z<b)
     hero.root.position.set(p.x, pavement ? 0.104 : 0, p.z)
     hero.root.rotation.y = enabled.cart ?? heading
     hero.pose(
@@ -286,7 +285,7 @@ export function streetView(scene, walls, asset) {
   }
 }
 
-export function navigatorUI() {
+export function navigatorUI(route) {
   const map = document.createElement('canvas')
   map.width = 440
   map.height = 288
@@ -335,7 +334,7 @@ export function navigatorUI() {
     ctx.setTransform(1, 0, 0, 1, 0, 0)
     rect(0, 0, 440, 288, '#f2f2f2')
     // Keep the destination and player in frame as the walking distance changes.
-    const drivingMap = free || driving || done
+    const drivingMap = free || driving || done || p.z > 53
     const scale = drivingMap ? 2.44 : Math.min(6.55, 350 / (Math.abs(p.x-x)+1), 208 / (Math.abs(p.z-z)+1))
     const centreX = drivingMap ? 53 / scale - 7 : (p.x + x) / 2
     const centreZ = drivingMap ? 60 : (p.z + z) / 2
@@ -409,6 +408,20 @@ export function navigatorUI() {
       ctx.lineWidth = 3/scale
       ctx.stroke()
     }
+    ctx.save()
+    ctx.fillStyle='#7f0442'
+    ctx.fillRect(-6.8,53.1,2.1,1.5)
+    ctx.translate(route.pose.x, route.pose.z)
+    ctx.rotate(route.pose.a)
+    ctx.fillStyle = '#bd1831'
+    ctx.strokeStyle = 'white'
+    ctx.lineWidth = 2 / scale
+    ctx.beginPath()
+    ctx.roundRect(-5.74, -1.34, 11.48, 2.68, .6)
+    ctx.fill()
+    ctx.stroke()
+    rect(4.45, -.98, .55, 1.96, '#ffffff')
+    ctx.restore()
     ctx.save()
     ctx.translate(p.x, p.z)
     ctx.rotate(-yaw)

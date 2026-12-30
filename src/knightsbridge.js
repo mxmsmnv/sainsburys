@@ -1,10 +1,7 @@
 import * as T from 'three'
-import { routemaster } from './motors.js'
-import { roadSky } from './materials.js'
 import { climate } from './seasons.js'
 
 // A short, walkable composite of Brompton Road and the terraces off Hans Place.
-export const busBay = { x: 6.6, z: 50.54, length: 11.48, width: 2.67 }
 const stone = 0xebe5d7, sandstone = 0xcac4b9, iron = 0x222b2c, brass = 0xb38b53
 const red = 0x945336, slate = 0x39434b, green = 0x23534a
 const pi = Math.PI
@@ -317,41 +314,4 @@ export function knightsbridge({ scene, box, cyl, form, plane, orb, solid, sign, 
     furniture.bed(x,.175,z,4.4,.88,54)
   }
   for(const s of [-1,1]) sign('HANS PLACE GARDENS',-7.5,2.03,(s<0?84:100)+s*.32,3.4,.43,'#183a30','#ffe3ad',s<0?pi:0)
-  doubleDecker({ scene, solid, contact, sign })
-}
-
-// The exported variant has right-hand doors. Mirror along its length so
-// passengers board from the pavement in left-hand traffic.
-function doubleDecker({ scene, solid, contact, sign }) {
-  const { x, z, length, width } = busBay
-  const bus = routemaster()
-  bus.name = 'New Routemaster'
-  bus.scale.x = -1
-  bus.position.set(x + 5.712, .012, z)
-  bus.traverse((part) => {
-    if (!part.isMesh) return
-    const m = part.material
-    if (m.name === 'signText') part.visible = false
-    if (m.name === 'body' || m.name === 'glass' || m.name === 'chrome') {
-      m.envMap = roadSky()
-      m.envMapIntensity = m.name === 'glass' ? .82 : .37
-      m.roughness = m.name === 'glass' ? .09 : .32
-      m.metalness = m.name === 'glass' ? .53 : .22
-    }
-    if (m.name === 'lampHead' || m.name === 'lampRed') {
-      m.emissive.copy(m.color)
-      m.emissiveIntensity = .68
-    }
-    part.castShadow = part.receiveShadow = true
-  })
-  scene.add(bus)
-  solid(x, z, length, width, 4.45)
-  contact(x, .018, z, 15.2, 4.78)
-  for (const axle of [-2.888, 3.012])
-    for (const side of [-1, 1]) contact(x + axle, .019, z + side * 1.07, 1.52, .92)
-  sign('14   Putney Heath', x - 5.43, 2.967, z, 1.77, .36, '#101418', '#fff3ce', -pi / 2, 'bold', .76)
-  sign('LT12 GRN', x - 5.54, .452, z, .582, .143, '#f3f3ea', '#191b1e', -pi / 2, 'bold', .8)
-  sign('LT12 GRN', x + 5.75, .572, z - .22, .582, .143, '#f3bf22', '#191b1e', pi / 2, 'bold', .8)
-  sign('14', x + 5.69, 2.844, z - .3, .46, .38, '#101418', '#fff3ce', pi / 2, 'bold', .85)
-  sign('14   Putney Heath', x - 2.89, 2.315, z + 1.302, 1.41, .23, '#121619', '#fff2cd', 0, 'bold', .73)
 }

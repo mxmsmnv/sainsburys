@@ -1,0 +1,175 @@
+/* Luna colour tokens, display headings and a single primary action. */
+#busPanel:not([hidden]) {
+  position: fixed;
+  z-index: 12;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: max(92px, env(safe-area-inset-bottom));
+  padding: 12px 16px;
+  background: #fff;
+  border-top: 4px solid #f06c00;
+  border-radius: 4px;
+  color: #262626;
+  box-shadow: 0 2px 12px #0004;
+  white-space: nowrap;
+  font:
+    16px/24px Arial,
+    sans-serif;
+}
+#busPanel .lineNumber,
+#busAction,
+#busStop,
+#busLabel {
+  font:
+    bold 18px/24px MaryAnn,
+    'Mary Ann',
+    'Trebuchet MS',
+    Arial,
+    sans-serif;
+}
+#busPanel .lineNumber {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: white;
+  background: #7f0442;
+  padding: 8px;
+  border-radius: 4px;
+}
+#busPanel .lineNumber i {
+  width: 24px;
+  height: 24px;
+  background: currentColor;
+  mask: var(--busIcon) center/contain no-repeat;
+}
+#busPanel .stopInfo {
+  display: grid;
+  min-width: 128px;
+  gap: 2px;
+}
+#busStatus {
+  color: #404040;
+  font:
+    14px/20px Arial,
+    sans-serif;
+}
+#busLine {
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+  margin: 4px 0 2px;
+}
+#busLine::before {
+  content: '';
+  position: absolute;
+  inset: 3px 2px;
+  background: #d8d8d8;
+}
+#busLine i {
+  width: 8px;
+  height: 8px;
+  background: #fff;
+  border: 2px solid #737373;
+  border-radius: 50%;
+  z-index: 1;
+}
+#busLine i.here {
+  background: #f06c00;
+  border-color: #e55000;
+  transform: scale(1.4);
+}
+#busAction:not([hidden]) {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 12px 16px;
+  min-height: 48px;
+  border: none;
+  border-radius: 4px;
+  color: #000;
+  background: #f06c00;
+}
+#busAction kbd {
+  background: none;
+  border: 1px solid currentColor;
+  color: inherit;
+  padding: 0 5px;
+  font: bold 14px/20px Arial;
+}
+#busAction:hover {
+  background: #e55000;
+}
+#busAction:focus-visible {
+  outline: 3px solid #004c78;
+  outline-offset: 3px;
+}
+#busPanel.requested #busStatus {
+  color: #2e7d32;
+  font-weight: bold;
+}
+#busPanel.requested #busAction {
+  color: #7f0442;
+  background: #fff;
+  box-shadow: inset 0 0 0 2px currentColor;
+}
+body.onBus :is(#shortcuts, #roam, #stick, #bag, #interactions, #task, #radar) {
+  display: none !important;
+}
+body.onBus #busPanel {
+  bottom: max(20px, env(safe-area-inset-bottom));
+}
+@media (pointer: coarse), (max-width: 720px) {
+  #busAction kbd {
+    display: none;
+  }
+  #busPanel:not([hidden]) {
+    padding: 8px;
+    gap: 8px;
+    bottom: max(120px, env(safe-area-inset-bottom));
+  }
+  #busPanel .lineNumber {
+    flex-direction: column;
+    padding: 4px 8px;
+    gap: 0;
+  }
+  #busPanel .stopInfo {
+    min-width: 108px;
+  }
+  #busAction:not([hidden]) {
+    padding: 10px;
+  }
+  #busStop,
+  #busLabel {
+    font-size: 16px;
+  }
+  body.onBus #busPanel:not([hidden]) {
+    bottom: max(16px, env(safe-area-inset-bottom));
+  }
+}
+@media (max-width: 360px) {
+  #busPanel .lineNumber {
+    display: none;
+  }
+}
+@media (max-height: 500px) {
+  #busPanel:not([hidden]) {
+    bottom: 12px;
+  }
+}
+#busPanel {
+  --busIcon: url(data:image/svg+xml;base64,PHN2ZyB2aWV3Qm94PSIwIDAgMjQgMjQiIGZpbGw9ImN1cnJlbnRDb2xvciIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cGF0aCBkPSJNMTcgMjBIN1YyMUM3IDIxLjU1MjMgNi41NTIyOCAyMiA2IDIySDRDMy40NDc3MiAyMiAzIDIxLjU1MjMgMyAyMVYxMkgyVjhIM1Y1QzMgMy44OTU0MyAzLjg5NTQzIDMgNSAzSDE5QzIwLjEwNDYgMyAyMSAzLjg5NTQzIDIxIDVWOEgyMlYxMkgyMVYyMUMyMSAyMS41NTIzIDIwLjU1MjMgMjIgMjAgMjJIMThDMTcuNDQ3NyAyMiAxNyAyMS41NTIzIDE3IDIxVjIwWk01IDVWMTFIMTlWNUg1Wk0xOSAxM0g1VjE4SDE5VjEzWk03LjUgMTdDNi42NzE1NyAxNyA2IDE2LjMyODQgNiAxNS41QzYgMTQuNjcxNiA2LjY3MTU3IDE0IDcuNSAxNEM4LjMyODQzIDE0IDkgMTQuNjcxNiA5IDE1LjVDOSAxNi4zMjg0IDguMzI4NDMgMTcgNy41IDE3Wk0xNi41IDE3QzE1LjY3MTYgMTcgMTUgMTYuMzI4NCAxNSAxNS41QzE1IDE0LjY3MTYgMTUuNjcxNiAxNCAxNi41IDE0QzE3LjMyODQgMTQgMTggMTQuNjcxNiAxOCAxNS41QzE4IDE2LjMyODQgMTcuMzI4NCAxNyAxNi41IDE3WiIvPjwvc3ZnPg==);
+}
+body:has(#busPanel:not([hidden])) :is(#roam, #shortcuts) {
+  display: none !important;
+}
+@media (max-height: 500px) and (max-width: 720px) {
+  body:not(.onBus) #busPanel:not([hidden]) {
+    left: auto;
+    right: 12px;
+    transform: none;
+  }
+}

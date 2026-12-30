@@ -1,6 +1,7 @@
 import * as T from 'three'
+import { cafeBakes } from './cafeBakes.js'
 import { person } from './people.js'
-import { fx } from './sound.js'
+import { fx, foley } from './sound.js'
 import { money } from './ShoppingCart.js'
 
 const pi = Math.PI
@@ -17,7 +18,7 @@ const pastries = [
 const dark = 0x302721, bronze = 0xbb7740, oak = 0xb97a49, cream = 0xfff2d7, pine = 0x153d36
 
 // The bar, case and cakes share the store's instanced geometry.
-function fittings({ box, orb, cyl, form, plane, sign, solid, light, contact, texture }) {
+function fittings({ box, orb, cyl, form, plane, sign, solid, light, contact, texture }, bakes) {
   const warm = light(0xffe1a3)
   const glass = new T.MeshBasicMaterial({ color: 0xbce6e5, transparent: true, opacity: .12, depthWrite: false })
   const cup = new T.CylinderGeometry(.5, .38, 1, 18)
@@ -58,7 +59,7 @@ function fittings({ box, orb, cyl, form, plane, sign, solid, light, contact, tex
   for(let i=0;i<41;i++) box(-10.32+i*.082,.515,-21.588,.062,.79,.042,i%2?oak:bronze)
   box(-8.68,.936,-21.96,3.45,.072,.85,cream)
   box(-8.68,.889,-21.555,3.4,.016,.027,warm)
-  // Three tiers behind glass. Staggered crescent segments give the croissants a curved profile.
+  // Three tiers behind glass. Paper-lined trays and shared pastry meshes.
   box(-9.55,1.316,-21.59,1.53,.68,.012,glass)
   for(const s of [-1,1]) {
     box(-9.55+s*.764,1.316,-21.925,.012,.68,.67,glass)
@@ -71,34 +72,46 @@ function fittings({ box, orb, cyl, form, plane, sign, solid, light, contact, tex
     box(-9.55,y+.009,-21.622,1.51,.05,.01,bronze)
     box(-9.55,y+.19,-21.655,1.5,.01,.018,warm)
     sign(pastries[i].name+'   '+money(pastries[i].cost),-9.55,y+.019,-21.577,.61,.079,'#fffae9','#302721',0,'bold',.57)
+    box(-9.55,y+.012,-21.93,1.464,.002,.543,cream)
     for(let k=0;k<12;k++) {
       const x=-10.16+(k%6)*.246, z=-21.781-Math.floor(k/6)*.254
-      if (i===0) {
-        for(let f=-3; f<=3; f++) {
-          const a=Math.abs(f)
-          orb(x+f*.025,y+.056-a*.006,z+.007*f*f,.066-a*.006,.084-a*.015,.132-a*.023,a%2?0xca711d:0xe7973f,-f*.195)
-        }
-      } else if (i===1) {
-        form(cup,x,y+.055,z,.127,.082,.127,0x663722)
-        orb(x,y+.102,z,.156,.08,.145,0xd39750)
-        for(let f=0;f<5;f++)orb(x+.049*Math.cos(f*2.5),y+.131,z+.044*Math.sin(f*2.5),.023,.018,.026,0x503444)
-      } else {
-        cyl(x,y+.027,z,.161,.028,0xcb8442)
-        for(let f=0;f<8;f++) orb(x+.055*Math.cos(f*2.5),y+.042,z+.047*Math.sin(f*3.37),.021,.009,.024,0x522d1a)
-      }
+      const scale=.971+.066*Math.sin(1.16*k+i)
+      form(bakes.shapes[i],x,y+.013,z,scale,scale,scale,bakes.material,Math.cos(k*1.63)*.19)
     }
   }
-  // Two-group espresso machine, steam wand, stacked takeaway cups, payment reader.
-  box(-7.46,1.37,-22.17,.78,.36,.305,0x2b2b2c)
-  box(-7.46,1.292,-22.02,.81,.119,.235,0x86847f)
+  // Polished group heads, slotted drain, pressure dial and cup warmer.
+  const steel = new T.MeshStandardMaterial({color:0xc8c7c3,metalness:.39,roughness:.24})
+  box(-7.46,1.439,-22.17,.799,.319,.305,0x2b2b2c)
+  box(-7.46,1.378,-22.02,.81,.159,.235,steel)
+  box(-7.46,1.467,-22.02,.812,.016,.248,bronze)
+  box(-7.46,1.214,-22.222,.793,.436,.062,steel)
+  for(const x of [-7.856,-7.064]) box(x,1.29,-22.136,.024,.61,.318,dark)
   for(let i=0;i<2;i++){
     const x=-7.65+i*.37
-    cyl(x,1.186,-21.99,.124,.091,0x6b6862)
-    cyl(x,1.127,-21.99,.032,.029,dark)
-    box(x,1.015,-21.992,.347,.074,.37,0x232222)
-    for(let j=0;j<4;j++) cyl(x-.094+j*.063,1.298,-21.889,.032,.022,j===0?warm:0x222222,pi/2)
-    for(let j=0;j<6;j++)form(cup,x,1.608+j*.022,-22.136,.1,.104,.1,cream)
+    cyl(x,1.264,-21.99,.127,.068,steel)
+    cyl(x,1.235,-21.99,.136,.009,dark)
+    cyl(x,1.219,-21.99,.051,.028,steel)
+    box(x+.091,1.249,-21.92,.032,.028,.203,dark,.88)
+    box(x,1.009,-21.992,.347,.074,.37,0x232222)
+    for(let j=0;j<16;j++) box(x-.152+j*.02,1.049,-21.992,.008,.007,.313,steel)
+    for(let j=0;j<4;j++) cyl(x-.094+j*.063,1.378,-21.897,.032,.022,j===0?warm:0x222222,pi/2)
+    for(let j=0;j<6;j++){
+      form(cup,x,1.651+j*.019,-22.136,.1,.104,.1,pine)
+      cyl(x,1.7+j*.019,-22.136,.103,.005,cream)
+    }
   }
+  const dial = texture(128,128,c=>{
+    c.fillStyle='#fff9e9'
+    c.beginPath(); c.arc(64,64,63,0,2*pi); c.fill()
+    c.translate(64,64)
+    c.fillStyle='#1c211e'
+    c.rotate(-2.1)
+    for(let i=0;i<17;i++){ c.fillRect(-2,-56,4,12); c.rotate(.26) }
+    c.rotate(-1.8)
+    c.fillStyle='#bd2904'
+    c.fillRect(-3,-39,6,47)
+  })
+  form(plane,-7.465,1.377,-21.884,.091,.091,1,dial)
   cyl(-7.881,1.159,-22.017,.014,.201,0x909698,-.18)
   for(let j=0;j<3;j++) {
     const x=-8.63+j*.124
@@ -119,6 +132,18 @@ function fittings({ box, orb, cyl, form, plane, sign, solid, light, contact, tex
   cyl(-5.91,.035,-22.203,.517,.054,dark)
   cyl(-5.91,.459,-21.533,.391,.079,pine)
   for(const s of [-1,1])for(const q of [-1,1])cyl(-5.91+s*.133,.213,-21.533+q*.128,.03,.445,dark,s*.12)
+  // Open bin inside the existing seating collision footprint.
+  const binBody = new T.CylinderGeometry(.162,.155,.763,32,1,true)
+  const binRim = new T.RingGeometry(.107,.164,36)
+  const binLiner = new T.CylinderGeometry(.108,.108,.16,28,1,true)
+  form(binBody,-5.277,.392,-21.937,1,1,1,pine)
+  form(binRim,-5.277,.776,-21.937,1,1,1,steel,0,0,-pi/2)
+  form(binLiner,-5.277,.695,-21.937,1,1,1,new T.MeshBasicMaterial({color:0x16181b,side:T.BackSide}))
+  cyl(-5.277,.618,-21.937,.225,.014,0x16181b)
+  cyl(-5.277,.043,-21.937,.315,.073,dark)
+  cyl(-5.277,.531,-21.937,.333,.008,bronze)
+  for (const a of [0,-1.31]) sign('Cups only',-5.277+.162*Math.sin(a),.593,-21.937+.162*Math.cos(a),.187,.077,'#153d36','#fffae9',a,'bold',.41)
+  contact(-5.277,.008,-21.937,.55,.55)
   contact(-5.91,.005,-22.203,2.38,2.45)
   form(cup,-6.12,.87,-22.416,.124,.16,.124,cream)
   for(let i=0;i<9;i++) {
@@ -129,7 +154,7 @@ function fittings({ box, orb, cyl, form, plane, sign, solid, light, contact, tex
   cyl(-5.91,2.117,-22.36,.399,.016,warm)
 }
 
-function serving(scene) {
+function serving(scene, bakes, texture) {
   const cup = new T.Group(), pastry = new T.Group()
   scene.add(cup,pastry)
   function mesh(parent, shape, shade, x=0,y=0,z=0) {
@@ -139,10 +164,30 @@ function serving(scene) {
     return item
   }
   const ring = new T.TorusGeometry(.046,.003,8,36)
-  mesh(cup,new T.CylinderGeometry(.046,.032,.105,36),pine).material.side=T.DoubleSide
+  const paper = mesh(cup,new T.CylinderGeometry(.046,.032,.105,40,1,true),cream)
+  paper.material.side=T.DoubleSide
   mesh(cup,ring,cream,0,.0525).rotation.x=pi/2
-  mesh(cup,new T.CylinderGeometry(.044,.039,.049,36),bronze)
-  const coffee = mesh(cup,new T.CylinderGeometry(.043,.032,.04,36),0x87451c,0,.026)
+  mesh(cup,new T.CylinderGeometry(.032,.032,.003,32),cream,0,-.051)
+  const sleeve=mesh(cup,new T.CylinderGeometry(.0445,.036,.063,48,1,true),0xffffff)
+  sleeve.material.map=texture(512,128,c=>{
+    c.fillStyle='#164137'
+    c.fillRect(0,0,512,128)
+    c.fillStyle='#ffb869'
+    c.fillRect(0,5,512,3)
+    c.fillRect(0,120,512,3)
+    c.textAlign='center'
+    c.font='800 35px Nunito,Arial'
+    c.fillStyle='#fff9e9'
+    for(const x of [128,384]) {
+      c.fillText('Café',x,66)
+      c.font='700 16px Nunito,Arial'
+      c.fillText('KNIGHTSBRIDGE',x,92)
+      c.font='800 35px Nunito,Arial'
+    }
+  }).map
+  sleeve.rotation.y=pi/2
+  const coffee = mesh(cup,new T.CylinderGeometry(.044,.032,.04,36),0x87451c,0,.026)
+  coffee.material.roughness=.23
   const milk = new T.Group()
   cup.add(milk)
   const dot = new T.SphereGeometry(1,14,10)
@@ -151,28 +196,16 @@ function serving(scene) {
     leaf.scale.set(.013-j*.001,.0014,.006)
     leaf.rotation.y=side*.4
   }
-  const plate=mesh(pastry,new T.CylinderGeometry(.122,.089,.014,30),cream)
-  const choices=pastries.map(()=>{
-    const g=new T.Group()
-    plate.parent.add(g)
-    return g
+  mesh(pastry,new T.CylinderGeometry(.122,.089,.014,44),cream)
+  mesh(pastry,new T.TorusGeometry(.117,.003,8,48),pine,0,.007).rotation.x=pi/2
+  const choices=bakes.shapes.map(shape=>{
+    const food=new T.Mesh(shape,bakes.material)
+    food.position.y=.007
+    pastry.add(food)
+    return food
   })
-  for(let i=-4;i<=4;i++){
-    const j=Math.abs(i)
-    const flake=mesh(choices[0],dot,j%2?0xcb731f:0xe79944,i*.019,.043-j*.004,i*i*.004-.022)
-    flake.scale.set(.027-j*.002,.037-j*.005,.059-j*.009)
-    flake.rotation.y=-i*.225
-  }
-  mesh(choices[1],new T.CylinderGeometry(.057,.041,.062,20),0x6b3820,0,.039)
-  mesh(choices[1],dot,0xda9a53,0,.074).scale.set(.069,.036,.068)
-  mesh(choices[2],new T.CylinderGeometry(.079,.073,.021,26),0xce863a,0,.0175)
-  for(let j=0;j<11;j++){
-    const x=.048*Math.cos(j*2.54),z=.05*Math.sin(j*3.34)
-    mesh(choices[1],dot,0x503444,x,.104-(x*x+z*z)*4,z).scale.set(.009,.007,.009)
-    mesh(choices[2],dot,0x532413,x,.028,z).scale.set(.008,.006,.008)
-  }
   pastry.position.set(-6.028,.795,-22.108)
-  const stream=mesh(scene,new T.CylinderGeometry(.003,.002,.052,8),0x64320f,-7.65,1.092,-21.99)
+  const stream=mesh(scene,new T.CylinderGeometry(.003,.002,.1,8),0x64320f,-7.65,1.156,-21.99)
   const card=mesh(scene,new T.BoxGeometry(.086,.054,.002),0x135985)
   mesh(card,new T.BoxGeometry(.013,.009,.001),0xe7be6d,-.025,.005,.001)
   mesh(card,new T.BoxGeometry(.083,.006,.001),0x51c1c8,0,-.016,.001)
@@ -181,6 +214,7 @@ function serving(scene) {
   return {
     cup,coffee,milk,pastry,stream,card,clear,
     select(drink,food){
+      coffee.visible=true
       coffee.material.color.setHex(drink.coffee)
       milk.visible=!!drink.milk
       choices.forEach((g,i)=>{g.visible=i===food})
@@ -190,20 +224,26 @@ function serving(scene) {
 
 export function cafe(api) {
   const { scene, avatar } = api
-  fittings(api)
+  const bakes = cafeBakes()
+  fittings(api, bakes)
   const barista = person(scene,avatar,'Female_Adult_14',{dye:pine,hem:.9})
   barista.root.position.set(-8.16,0,-22.693)
   barista.root.rotation.y=pi
-  const order=serving(scene)
+  const order=serving(scene, bakes, api.texture)
   const dialog=document.createElement('dialog')
   dialog.id='cafe'
   dialog.setAttribute('aria-label','Café and bakery')
-  const options=list=>list.map(({name,cost},i)=>'<option value="'+i+'">'+name+' · '+money(cost)+'</option>').join('')
+  const options=(type,list)=>list.map(({name,cost},i)=>
+    `<label><input type="radio" name="${type}" value="${i}" ${type==='coffee'&&i===0?'checked':''}>
+      ${name}<b>${money(cost)}</b></label>`).join('')
   dialog.innerHTML=`<header><h2>Café &amp; Bakery</h2><button aria-label="Close café" id="leaveCafe"></button></header>
     <div class="menu">
-      <label>Barista coffee<select id="drink">${options(drinks)}</select></label>
-      <label>From the bakery<select id="pastry"><option value="-1">Just coffee</option>${options(pastries)}</select></label>
-      <small>Eat in · Paid separately from your shopping</small>
+      <fieldset id="drink"><legend>Barista coffee</legend>${options('coffee',drinks)}</fieldset>
+      <fieldset id="pastry"><legend>From the bakery</legend>
+        <label><input name="bake" type="radio" value="-1" checked>Just coffee</label>
+        ${options('bake',pastries)}
+      </fieldset>
+      <small>Eat in · Pay separately from your shopping</small>
     </div>
     <output aria-live="polite"></output><button id="cafeAction"></button>`
   document.body.append(dialog)
@@ -221,10 +261,11 @@ export function cafe(api) {
     status.textContent=message
     action.hidden=!label
     action.textContent=label || ''
+    if (label && dialog.open && next!=='order') action.focus({preventScroll:true})
   }
   function choose(){
-    menuDrink=drinks[drink.value]
-    side=Number(pastry.value)
+    menuDrink=drinks[drink.querySelector(':checked').value]
+    side=Number(pastry.querySelector(':checked').value)
     total=money(menuDrink.cost+(pastries[side]?.cost||0))
     change('order','Tap card · '+total)
   }
@@ -235,18 +276,22 @@ export function cafe(api) {
     } else if(state==='ready') {
       change('sip',null,menuDrink.name+' · '+total+' paid')
       fx('lift')
+    } else if (state==='empty') {
+      change('recycle',null,'Recycling your cup…')
+      fx('lift')
     } else if (state==='done') dialog.close()
   }
   drink.onchange=pastry.onchange=choose
   action.onclick=step
   dialog.querySelector('#leaveCafe').onclick=()=>dialog.close()
   dialog.onkeydown=e=>{
-    if(e.code==='KeyE'&&!e.repeat&&e.target.tagName!=='SELECT') {
+    if(e.code==='KeyE'&&!e.repeat) {
       e.preventDefault()
       step()
     }
   }
   dialog.onclose=()=>{
+    if(dialog.open)return
     order.clear()
     hands.brace(null)
     hands.hide()
@@ -298,14 +343,18 @@ export function cafe(api) {
       stream.visible=t>1.44&&t<3.1
       const fill=smooth(t,1.42,3.1)
       coffee.position.y=-.026+.051*fill
-      milk.position.y=-.052+.052*fill
+      coffee.scale.set(.8+.2*fill,1,.8+.2*fill)
+      milk.scale.setScalar(smooth(t,2.6,3.11))
+      milk.position.y=.046*(1-milk.scale.y)
+      stream.scale.y=1-.5*fill
+      stream.position.y=1.205-.05*stream.scale.y
       if(t>3.37) {
         fx('place')
         order.pastry.visible=side>=0
         change('ready','Drink coffee',menuDrink.name+(side<0?'':' & '+pastries[side].name)+' · Paid '+total)
       }
     }
-    if(state==='ready'||state==='sip'||state==='done'){
+    if(state==='ready'||state==='sip'||state==='empty'){
       const sip=state==='sip'
       const up=sip?smooth(t,.42,1.41)-smooth(t,2.06,2.98):0
       const tilt=sip?smooth(t,1.28,1.87)-smooth(t,1.98,2.5):0
@@ -320,13 +369,31 @@ export function cafe(api) {
         hands.brace(view.position)
         hands.set('right',null,{at:cup.position,axis:v(0,1,0).applyQuaternion(cup.quaternion),palm:v(-1,0,0),radius:.041,seat:.074},grip)
         const consumed=smooth(t,1.42,2.19)
-        coffee.position.y=.025-.036*consumed
-        milk.position.y=-.036*consumed
+        coffee.position.y=.025-.052*consumed
+        coffee.scale.set(1-.2*consumed,1,1-.2*consumed)
+        milk.position.y=-.052*consumed
+        if(consumed===1) coffee.visible=milk.visible=false
         if(t>=3.55) {
           hands.hide()
-          change('done','Back to shopping',menuDrink.name+' · Paid '+total)
+          change('empty','Recycle cup','Finished your '+menuDrink.name.toLowerCase()+'?')
         }
       }
+    }
+    if(state==='recycle') {
+      const reach=smooth(t,.36,1.45), lift=smooth(t,.25,.77)
+      const fall=Math.max(0,t-1.59)
+      view.position.set(-5.91+.174*reach,1.226+.041*reach,-21.556)
+      view.lookAt(-5.91+.633*reach,.799+.031*reach,-22.15+.213*reach)
+      cup.position.set(-5.833+.556*reach,.841+.145*lift-4.9*fall*fall,-22.094+.157*reach)
+      cup.rotation.x=.133*reach+.55*fall
+      if (t<1.64) {
+        hands.brace(view.position)
+        hands.set('right',null,{at:cup.position,axis:v(0,1,0).applyQuaternion(cup.quaternion),palm:v(-1,0,0),radius:.041,seat:.074},
+          smooth(t,0,.29)-smooth(t,1.46,1.64))
+      } else hands.hide()
+      if(t>=1.84 && prev<1.84) foley('drop')
+      if(t>=1.89) cup.visible=false
+      if(t>=2.24) change('done','Back to shopping','Cup recycled · Thank you')
     }
   }
   return {

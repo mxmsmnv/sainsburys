@@ -6,7 +6,7 @@ Take a trolley through a Knightsbridge supermarket, scan every item at the self 
 
 [![Knightsbridge supermarket in Grocery Run](assets/arrival.webp)](https://mxmsmnv.github.io/sainsburys/)
 
-The modular edition imagines a full-size supermarket in Knightsbridge. Explore three connected blocks, shop for 99 different products or stop for coffee and a pastry. The online link opens the last published version, which may differ from your local build.
+The modular edition imagines a full-size supermarket in Knightsbridge. Explore three connected blocks, shop for 103 different products or stop for coffee and a pastry. The online link opens the last published version, which may differ from your local build.
 
 ## Choose a trip
 
@@ -16,6 +16,10 @@ The modular edition imagines a full-size supermarket in Knightsbridge. Explore t
 | **Free drive** | Select it on the title screen | Explore three connected blocks from the cockpit or chase camera |
 
 Select **How to play** to check the controls or use the speaker icon to mute sound before starting. For a quick first run, choose a basket with **1**, take one product with **E** and press **B** to find the checkout. Follow the **E** prompts through payment and packing. Look for the gold marker on the drive home.
+
+**Take bus 14** for a circuit of the neighbourhood. Start shopping, turn around and walk to the stop by the crossing. Board with **E** or tap **Board bus**. See [riding the bus](PLAYING.md#riding-the-bus) for stops and camera controls.
+
+**Go home** on foot or drive to the orange door at No. 18. Go upstairs and use the hob to make a meal from your shopping. See [Playing Grocery Run](PLAYING.md#going-home).
 
 ## Essential controls
 

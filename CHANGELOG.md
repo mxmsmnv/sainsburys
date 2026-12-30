@@ -6,8 +6,15 @@
 
 ### Added
 
+- Walk to the residential streets and garden beyond the bus stop. Watch for traffic at crossings. Families stop at shelves and leave the store together.
+- Bring paid groceries upstairs at No. 18, choose an ingredient at the hob and eat or drink at home.
+- Added café pastries, an espresso machine, cup recycling, new drink displays, flower beds, a drifting daytime sky and seated bus passengers.
+- Added collision boundaries to street furniture, garden fences, display stock and apartment furniture. Walking now checks short steps even when frames are slow.
+
+- Fitted name badges for Maya and Sam at Customer Services, with a printed wordmark, rounded edges and clips.
+- Ride bus 14 around four stops, switch between the upper deck and an exterior view, and ring the bell to get off. Passengers board and leave through separate doors.
 - A fictional Knightsbridge district with a stone-fronted supermarket, mansion blocks, a garden square, a station sign and a double-decker bus.
-- 42 more products with pack photography and shelf tickets, bringing the grocery range to 99.
+- 42 more products with pack photography and shelf tickets, plus four more options for a total of 103.
 - A map destination for Café & Bakery, with a barista, a choice of coffee and pastries, card payment and a seat at the table.
 - Optional motion controls for looking around and steering on supported phones.
 

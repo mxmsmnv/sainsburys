@@ -152,7 +152,7 @@ function materials() {
   }
   return palette
 }
-function fit(model, parts, color) {
+export function fit(model, parts, color) {
   const paint = lacquer(color)
   for (const { part, style, geometry, map } of models.get(model)) {
     const parent = parts[part]

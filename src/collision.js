@@ -19,7 +19,7 @@ export class WalkingSpace {
     return true
   }
   open = (x, z) => {
-    if (z <= -23.5 || z >= 54.1) return false
+    if (z <= -23.5 || z >= 114.23) return false
     if (z < 0.42 ? Math.abs(x) >= 11.45 : z < 13.8 ? x <= -13.45 || x >= 15.7 : x <= -41.6 || x >= 26.5)
       return false
     for (const b of this.walls)

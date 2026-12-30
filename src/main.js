@@ -6,6 +6,7 @@ import { loadWalker } from './avatar.js'
 import { panoramas } from './windows.js'
 import { shopFonts } from './branding.js'
 import { loadSky } from './sky.js'
+import { loadFlowers } from './streetLife.js'
 import { loadCars } from './motors.js'
 
 class Game {
@@ -26,6 +27,7 @@ class Game {
       shopFonts,
       loadSky,
       loadCars,
+      loadFlowers,
     ])
     this.loop = buildStore({ images, finish, trees, avatar, windows }, this.intro)
     this.intro.rendering()

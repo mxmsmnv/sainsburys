@@ -59,6 +59,19 @@ function friction(d, vol, freq, delay = 0) {
 }
 export function fx(id) {
   if (!ctx || !enabled) return
+  if(id==='sizzle'){
+    friction(3.2,.098,4100)
+    for(let i=0;i<15;i++) friction(.09,.12,2200+i*180,i*.188)
+  }
+  if (id === 'busBell') {
+    tone(987, .39, .087)
+    tone(1480, .19, .04)
+  }
+  if (id === 'busDoors') {
+    friction(.53, .1, 2900)
+    tone(170, .41, .024, 0, 74, 'triangle')
+    tone(66, .12, .055, .47, 38)
+  }
   if (id === 'espresso') {
     tone(98, 1.43, 0.026, 0, 121, 'triangle')
     friction(1.55, 0.095, 2250)
