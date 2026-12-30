@@ -201,7 +201,10 @@ $('list').innerHTML=bag.length?'':'Walk up to a shelf and click a product.'
 for(let name of new Set(bag.map(o=>o.name))){let items=bag.filter(o=>o.name===name),o=items[items.length-1],row=document.createElement('div');row.className='row';row.innerHTML='<span>'+name+' × '+items.length+'</span>'+money(o.price*items.length)+'<button aria-label="Return to shelf" title="Return to shelf"></button>'
 row.lastChild.onclick=()=>{show(o,true);bag.splice(bag.indexOf(o),1);update()};$('list').append(row)}
 $('pay').hidden=!bag.length;$('pay').textContent='Find self checkout →'}
-function toggle(){if(waiting)return;if(carried.length)return toggleBill();if(register.active||rig.busy)return;revision++;target=null;drag=null;keys={};$('panel').hidden=!$('panel').hidden;update()}
+function toggle(){if(waiting)return;if(carried.length)return toggleBill();if(register.active||rig.busy)return;revision++;target=null;endDrag();keys={};joy=[0,0]
+ $('panel').hidden=!$('panel').hidden
+ if(!$('panel').hidden)floorMap.update(false,p,yaw,null)
+ update()}
 $('bag').onclick=$('closeBag').onclick=toggle
 $('pay').onclick=()=>{toggle();if(near())enter();else{if(p.z<=1.25)walkTo({x:0,z:-20.42,face:0,name:'Checkout'});else{note('Follow the centre aisle to Self checkout');guide=true;revision++}}}
 const rig=shopper(r,cam,show,o=>{
@@ -347,7 +350,11 @@ if(k==='KeyB'||k==='Escape'&&!$('panel').hidden)return toggle()
 if(!$('panel').hidden)return
 keys[k]=true;target=null
 if(k==='KeyE')near()?enter():focus?take(focus):note('Aim at a nearby item')
-if(k==='KeyR'){p.set(2.2,1.61,15);yaw=.14;pitch=.064}}
+if(k==='KeyR'){
+ p.set(2.2,1.61,15);yaw=.14;pitch=rig.kind==='trolley'?-.38:.064
+ orbit=0;zoom=3.46;keys={};endDrag();joy=[0,0];rolling.clear();roll()
+ $('toast').hidden=true;floorMap.close();revision++
+}}
 window.onkeyup=e=>{keys[e.code]=false;journey.key(e.code,false)}
 window.onblur=()=>{roll();journey.blur();keys={};endDrag();joy=[0,0]}
 const el=r.domElement
@@ -410,7 +417,7 @@ function ok(x,z){return (z<.42?Math.abs(x)<11.45:z<13.8?x> -13.45&&x<15.7:x> -41
 function tick(now){
  if($('about').open){last=now;return requestAnimationFrame(tick)}
 // Limit idle pedestrian animation without slowing movement or interaction.
-if(p.z>1.25&&!journey.active&&!target&&!journey.walking&&!auto&&!drag&&!Object.values(keys).some(Boolean)&&!joy[0]&&!joy[1]&&now-last<32){
+if((p.z>1.25||streetCam)&&!rig.busy&&!register.active&&!journey.active&&!target&&!journey.walking&&!auto&&!drag&&!Object.values(keys).some(Boolean)&&!joy[0]&&!joy[1]&&now-last<32){
  requestAnimationFrame(tick);return
 }
 let dt=Math.min(.05,(now-last)/1000);last=now;clock.value=now*.001
@@ -439,7 +446,7 @@ if(target?.path){
  pitch=T.MathUtils.damp(pitch,desired,9,dt)
  if(target.face===undefined||faceDirection(target.face,dt)&&Math.abs(pitch-desired)<.012)target=null
  }
-}else if(target){dx=target.x-p.x;dz=target.z-p.z;if(Math.hypot(dx,dz)<.09)target=null}
+}else if(target){dx=target.x-p.x;dz=target.z-p.z;if(Math.hypot(dx,dz)<.09){target=null;dx=dz=0}}
 let ox=p.x,oz=p.z
 if(auto){
  let routeX=p.z< -19.08&&Math.abs(p.x)>.34
@@ -471,7 +478,7 @@ if(target?.path)step=Math.min(1,step)
  }else{
 if(ok(p.x+dx*step,p.z))p.x+=dx*step
 if(ok(p.x,p.z+dz*step))p.z+=dz*step
-if(target?.path&&p.x===ox&&p.z===oz&&Math.hypot(dx,dz)>.012){target=null;note('Choose another spot')}
+if(target&&p.x===ox&&p.z===oz&&Math.hypot(dx,dz)>.012){target=null;note('Choose another spot')}
  }
 travel=Math.hypot(p.x-ox,p.z-oz)
 onFoot(travel)
@@ -502,7 +509,21 @@ if(carried.length){
  $('place').textContent=outside?'Outside · '+carried.length+(carried.length===1?' bag':' bags'):'Exit · '+Math.ceil(Math.hypot(p.x,p.z-1.25))+' m'
 }
 if(outside)journey.hud()
-focus=!carried.length&&p.z< -1?pick():null;if(focus&&p.distanceTo(focus.pos)>2.15)focus=null
+focus=!rig.busy&&!carried.length&&p.z< -1?pick():null;if(focus&&p.distanceTo(focus.pos)>2.15)focus=null
+// In chase view mark the actual shelf selection, not Eric's back.
+const dot=$('dot')
+document.body.classList.toggle('chaseView',!!streetCam)
+if(streetCam&&focus){
+ streetCam.updateMatrixWorld()
+ const screen=focus.pos.clone().project(streetCam)
+ if(Math.abs(screen.x)>.98||Math.abs(screen.y)>.98||Math.abs(screen.z)>1)focus=null
+ else{
+  dot.style.left=(screen.x+1)*50+'%'
+  dot.style.top=(1-screen.y)*50+'%'
+ }
+}
+dot.hidden=!!streetCam&&(!focus||waiting!==null||!!near())
+if(!streetCam){dot.style.left='';dot.style.top=''}
 $('hint').hidden=!focus;$('hint').classList.toggle('atTill',!!near())
 if(waiting)$('hint').hidden=true
 else if(near()){$('hint').hidden=false;$('hint').innerHTML='Self checkout <b>E</b>'}

@@ -82,3 +82,13 @@ body #equipment #bigBin:not([hidden])::after{filter:none}
 #switchView[aria-pressed=true]{background:var(--ink);color:#fff}
 body:is(.checkout,.taking,.atcar) #switchView,body:has(#panel:not([hidden]),#receipt:not([hidden])) #switchView{display:none}
 @media(max-width:720px){#switchView{top:68px;right:68px}}
+
+body.chaseView #hint{top:auto;bottom:76px;transform:translateX(-50%)}
+body.chaseView #dot{width:15px;height:15px;background:transparent;border:3px solid white;box-shadow:0 0 0 2px var(--ink),inset 0 0 0 1px #333}
+body:has(#panel:not([hidden])) :is(#stick,#dot,#keys,#streetKeys,#radar){display:none}
+body.chaseView #toast{top:auto;bottom:132px;transform:translateX(-50%);pointer-events:none}
+@media(max-width:720px){
+ body.chaseView #hint{bottom:29%;max-width:90vw}
+ body.chaseView #toast{bottom:auto;top:20%;max-width:90vw;white-space:normal}
+}
+@media(pointer:coarse){body #hint b:has(.desktop){display:none}}

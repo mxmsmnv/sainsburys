@@ -130,10 +130,27 @@ export function adult(scene,asset,tint=null){
  if(!handle&&!loaded&&!holding)continue
  const z=-.06+.048*s*amount*Math.sin(phase)
  const grip=handle?handle.clone().add(direction(s*.173,0,0)):absolute(s*.395,.81,z)
- const wrist=grip.clone().add(handle?direction(0,.042,.086):direction(-s*.023,.088,.019))
+ const wrist=grip.clone().add(handle?direction(0,.056,.068):direction(-s*.023,.088,.019))
  reach(arm,fore,hand,wrist,direction(s*.36,-.9,.51))
+ if(handle){
+ // Rest the palm above the bar, with the knuckles parallel to it.
+ aim(hand,middle,grip.clone().add(direction(0,.032,-.023)))
+ const axis=point(middle).sub(point(hand)).normalize()
+ const across=point(fingers[0]).sub(point(fingers[9])).projectOnPlane(axis).normalize()
+ const inward=direction(-s,0,0).projectOnPlane(axis).normalize()
+ const roll=Math.atan2(axis.dot(across.clone().cross(inward)),across.dot(inward))
+ const localAxis=axis.applyQuaternion(hand.getWorldQuaternion(Q()).invert())
+ hand.rotateOnAxis(localAxis,roll);hand.updateWorldMatrix(false,true)
+ for(let i=0;i<12;i+=3){
+  const [base,mid,tip]=fingers.slice(i,i+3)
+  aim(base,mid,point(base).add(direction(0,-.039,-.013)))
+  aim(mid,tip,point(mid).add(direction(0,-.019,.022)))
+  tip.rotateX(-.65)
+ }
+ }else{
  aim(hand,middle,grip)
  fingers.forEach((finger,i)=>finger.rotateX(-[.3,.7,.48][i%3]))
+ }
  const anchor=root.worldToLocal(point(middle))
  if(loaded){
  bag.position.copy(anchor);bag.position.y-=.326

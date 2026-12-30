@@ -68,7 +68,8 @@ The hand-modelled vehicle is a stylised interpretation based on [BMW UK’s X5 g
 | --- | --- |
 | Store map | Press M inside to expand the map. Click a department or drag the destination marker and release to walk there. Press Esc or select Stop to cancel. |
 | Walk and look | Click the floor to walk or use WASD, hold the left mouse button and drag to turn, Shift to hurry |
-| Pick up a product | Click a nearby item or aim at it and press E |
+| Pick up a product | Click a nearby item or aim at it and press E. In third person the ring marks the selected product. Tap the product label to pick it up. |
+| Return to the starting point on foot | R before payment. Keeps your items and realigns the trolley. |
 | Take or return empty equipment at the entrance | Click the basket stack or a trolley, or press 1 for a basket or 2 for a trolley |
 | Inspect basket, trolley or receipt | B |
 | Return an unpaid item | Minus button in the basket |

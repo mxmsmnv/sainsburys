@@ -124,17 +124,36 @@ export function streetView(scene,walls,asset){
  hero.pose(dt,enabled.phase,gait,loads,enabled.cart!=null?0:clamp(delta(yaw-heading),-.91,.91),pitch,enabled.handle,enabled.small,enabled.contents)
  const indoors=p.z<=2.32
  const a=clamp(.17-pitch,-.15,indoors?.46:.96)
- let d=enabled.zoom
  const viewAngle=yaw+enabled.orbit+(enabled.cart!=null?.63:0)
- const x=Math.sin(viewAngle),z=Math.cos(viewAngle)
- for(let i=.38;i<d;i+=.12){
+ function clearance(angle){
+ const x=Math.sin(angle),z=Math.cos(angle)
+ for(let i=.24;i<enabled.zoom+.1;i+=.12){
  const u=p.x+i*x,v=p.z+i*z
- if((!indoors&&v<.35)||v< -23.58||walls.some(b=>b.h>1.2&&Math.abs(u-b.x)<b.w/2+.14&&Math.abs(v-b.z)<b.d/2+.14)){d=i-.1;break}
+ if((!indoors&&v<.35)||v< -23.58||walls.some(b=>b.h>1.2&&Math.abs(u-b.x)<b.w/2+.14&&Math.abs(v-b.z)<b.d/2+.14))return i-.1
  }
- if(d<1){hero.root.visible=false;return null}
+ return enabled.zoom
+ }
+ // Slide along shelving instead of dropping to first person in narrow aisles.
+ let angleView=viewAngle,d=clearance(viewAngle)
+ if(d<1.45){
+ let best=d
+ for(let i=1;i<=12&&d<1.45;i++){
+ for(const sign of [1,-1]){
+ const candidate=viewAngle+sign*i*pi/12,space=clearance(candidate)
+ const score=Math.min(space,1.85)-i*.05
+ if(score>best){best=score;angleView=candidate;d=space}
+ }
+ }
+ }
+ if(d<.72){hero.root.visible=false;return null}
+ const x=Math.sin(angleView),z=Math.cos(angleView)
  camera.aspect=enabled.aspect;camera.fov=camera.aspect<1?77:55;camera.updateProjectionMatrix()
  camera.position.set(p.x+d*x,Math.min(indoors?3.08:8,1.37+d*Math.tan(a)+.48),p.z+d*z)
- if(enabled.cart!=null)camera.lookAt(p.x-.52*Math.sin(enabled.cart),.95,p.z-.52*Math.cos(enabled.cart))
+ if(indoors&&camera.aspect<1&&Math.abs(enabled.orbit)<.1){
+ // Frame the facing shelf as well as the player on narrow screens.
+ camera.lookAt(p.x-.75*Math.sin(yaw),1.13,p.z-.75*Math.cos(yaw))
+ }
+ else if(enabled.cart!=null)camera.lookAt(p.x-.52*Math.sin(enabled.cart),.95,p.z-.52*Math.cos(enabled.cart))
  else if(Math.abs(enabled.orbit)>.1||enabled.zoom<3)camera.lookAt(p.x,enabled.zoom<2?1.32:1.03,p.z)
  else if(indoors)camera.lookAt(p.x-.36*x,1.02,p.z-.36*z)
  else camera.lookAt(p.x-x*1.9,1.31-1.9*Math.tan(a),p.z-z*1.9)
