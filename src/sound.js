@@ -1,0 +1,355 @@
+import prompts from '../assets/prompts.mp3'
+let ctx,
+  out,
+  speech,
+  voice,
+  enabled = true
+export function unlock() {
+  if (!window.AudioContext) return
+  if (!ctx) {
+    ctx = new AudioContext()
+    out = ctx.createGain()
+    out.gain.value = enabled ? 0.69 : 0
+    out.connect(ctx.destination)
+    vehicles = ctx.decodeAudioData(carSounds.slice().buffer).catch(() => null)
+    bagBuffer = ctx.decodeAudioData(bagClips.slice().buffer).catch(() => null)
+    speech = ctx.decodeAudioData(prompts.slice().buffer).catch(() => null)
+  }
+  if (ctx.state === 'suspended') ctx.resume()
+}
+for (let ev of ['pointerdown', 'keydown'])
+  window.addEventListener(ev, unlock, { capture: true, once: true })
+export function mute() {
+  unlock()
+  enabled = !enabled
+  if (out) out.gain.setTargetAtTime(enabled ? 0.69 : 0, ctx.currentTime, 0.01)
+  return enabled
+}
+function tone(hz, ms, vol, delay = 0, end = hz, type = 'sine') {
+  let t = ctx.currentTime + delay,
+    g = ctx.createGain(),
+    osc = ctx.createOscillator()
+  osc.type = type
+  osc.frequency.setValueAtTime(hz, t)
+  osc.frequency.exponentialRampToValueAtTime(end, t + ms)
+  g.gain.setValueAtTime(0, t)
+  g.gain.linearRampToValueAtTime(vol, t + 0.004)
+  g.gain.setValueAtTime(vol, t + ms * 0.66)
+  g.gain.exponentialRampToValueAtTime(0.0001, t + ms)
+  osc.connect(g).connect(out)
+  osc.start(t)
+  osc.stop(t + ms + 0.002)
+}
+function friction(d, vol, freq, delay = 0) {
+  let b = ctx.createBuffer(1, Math.ceil(ctx.sampleRate * d), ctx.sampleRate),
+    a = b.getChannelData(0),
+    s = ctx.createBufferSource(),
+    f = ctx.createBiquadFilter()
+  for (let i = 0; i < a.length; i++)
+    a[i] =
+      (Math.random() * 2 - 1) *
+      vol *
+      Math.sin((i / a.length) * Math.PI) *
+      (0.68 + 0.32 * Math.sin(i * 0.009))
+  s.buffer = b
+  f.type = 'bandpass'
+  f.frequency.value = freq
+  s.connect(f).connect(out)
+  s.start(ctx.currentTime + delay)
+}
+export function fx(id) {
+  if (!ctx || !enabled) return
+  if (id === 'cart') {
+    friction(0.28, 0.044, 1300)
+    tone(880, 0.09, 0.038)
+    tone(1340, 0.15, 0.024, 0.074)
+    tone(430, 0.16, 0.03, 0.122)
+  }
+  if (id === 'scan') {
+    tone(2430, 0.112, 0.13)
+    tone(4860, 0.084, 0.021)
+    tone(2410, 0.086, 0.014, 0.065)
+  }
+  if (id === 'tap') {
+    tone(1740, 0.155, 0.11)
+    tone(3490, 0.11, 0.017)
+  }
+  if (id === 'ok') {
+    tone(1140, 0.092, 0.095)
+    tone(1620, 0.15, 0.095, 0.105)
+  }
+  if (id === 'lift') friction(0.22, 0.046, 2300)
+  if (id === 'place') {
+    friction(0.116, 0.097, 680)
+    tone(154, 0.073, 0.084, 0, 61)
+    friction(0.09, 0.04, 2800, 0.055)
+  }
+  if (id === 'print') {
+    friction(0.81, 0.048, 2400)
+    for (let i = 0; i < 14; i++) tone(610 + (i % 3) * 27, 0.054, 0.016, i * 0.054, 477, 'triangle')
+    friction(0.1, 0.114, 1100, 0.76)
+  }
+}
+let turn = 0
+export function quiet() {
+  turn++
+  if (voice) {
+    voice.stop()
+    voice = null
+  }
+}
+export async function say(i) {
+  quiet()
+  if (!enabled || !speech) return
+  let current = turn,
+    b = await speech
+  if (!b || turn !== current) return
+  let [from, duration] = [
+    [0, 2.36],
+    [3.1, 2.96],
+    [6.71, 1.8],
+    [8.93, 1.73],
+    [11.05, 2.28],
+  ][i]
+  voice = ctx.createBufferSource()
+  voice.buffer = b
+  let speaker = ctx.createBiquadFilter()
+  speaker.type = 'highpass'
+  speaker.frequency.value = 210
+  voice.connect(speaker).connect(out)
+  voice.start(0, from, duration)
+}
+
+import bagClips from '../assets/bags.mp3'
+let bagBuffer
+const clips = {
+  open: [0.175, 1.97, 0.56],
+  drop: [2.49, 0.57, 0.7],
+  tear: [4.29, 0.56, 0.6],
+  paper: [6.19, 0.85, 0.68],
+  liftBag: [0.72, 0.95, 0.52],
+  brush: [0.92, 0.52, 0.14],
+  shoe0: [7.98, 0.31, 0.32],
+  shoe1: [8.65, 0.34, 0.32],
+  shoe2: [9.32, 0.31, 0.33],
+  shoe3: [10, 0.31, 0.34],
+  latch: [11.51, 0.54, 0.24],
+}
+export async function foley(id, effort = 0, outside = false) {
+  if (!ctx || !enabled) return
+  if (id === 'door') {
+    friction(1.02, 0.085, 925)
+    friction(0.84, 0.064, 2850, 0.06)
+    tone(215, 0.82, 0.013, 0, 355, 'triangle')
+    tone(365, 0.26, 0.011, 0.77, 143)
+    id = 'latch'
+  }
+  if (id === 'drop') friction(0.23, 0.046, 2700, 0.02)
+  let b = await bagBuffer
+  if (!b || !enabled) return
+  let [from, len, vol] = clips[id],
+    src = ctx.createBufferSource(),
+    g = ctx.createGain()
+  src.buffer = b
+  let at = ctx.currentTime
+  if (id.startsWith('shoe')) {
+    const rate = 0.96 + effort * 0.18 + (Number(id.at(-1)) % 2) * 0.036
+    src.playbackRate.value = rate
+    vol *= 0.82 + 0.42 * effort
+    if (outside) vol *= 0.88
+    const eq = ctx.createBiquadFilter()
+    eq.type = 'lowpass'
+    eq.frequency.value = outside ? 2850 : 7200
+    src.connect(eq).connect(g)
+    len /= rate
+  } else src.connect(g)
+  g.gain.setValueAtTime(0, at)
+  g.gain.linearRampToValueAtTime(vol, at + 0.012)
+  g.gain.setValueAtTime(vol, at + len - 0.052)
+  g.gain.linearRampToValueAtTime(0, at + len)
+  g.connect(out)
+  src.start(at, from, len * src.playbackRate.value)
+}
+import carSounds from '../assets/motor.mp3'
+let vehicles
+const effects = {
+  unlock: [0, 0.62, 0.83],
+  open: [2.44, 1.93, 1.65],
+  close: [4.63, 1.3, 0.88],
+  handle: [6.45, 0.95, 0.93],
+  shut: [8.27, 0.99, 1.25],
+  start: [9.75, 2.84, 1.32],
+  road: [12.6, 7, 1.53],
+}
+export async function motor(id) {
+  if (!ctx || !enabled) return
+  if (id === 'unlock') {
+    tone(1710, 0.085, 0.047)
+    tone(1710, 0.081, 0.05, 0.139)
+  }
+  if (id === 'open') friction(1.18, 0.023, 1610, 0.08)
+  if (id === 'start') {
+    tone(64, 0.64, 0.048, 0.13, 143, 'triangle')
+    friction(0.59, 0.086, 353, 0.17)
+  }
+  if (id === 'road') {
+    friction(6.8, 0.08, 324)
+    friction(6.7, 0.022, 1400)
+  }
+  let b = await vehicles
+  if (!enabled || !b) return
+  let [from, len, vol] = effects[id],
+    src = ctx.createBufferSource(),
+    g = ctx.createGain(),
+    now = ctx.currentTime
+  src.buffer = b
+  g.gain.setValueAtTime(0, now)
+  g.gain.linearRampToValueAtTime(vol, now + 0.012)
+  g.gain.setValueAtTime(vol, now + len - 0.24)
+  g.gain.linearRampToValueAtTime(0, now + len)
+  src.connect(g).connect(out)
+  src.start(now, from, len)
+}
+let engine
+export function rpm(v) {
+  if (!ctx) return
+  if (v < 0) {
+    if (engine) {
+      engine.g.gain.setTargetAtTime(0, ctx.currentTime, 0.09)
+      for (let o of engine.parts) o.stop(ctx.currentTime + 0.44)
+      engine = null
+    }
+    return
+  }
+  if (!engine) {
+    let g = ctx.createGain()
+    g.gain.value = 0
+    g.connect(out)
+    let parts = [1, 2, 3, 4.02].map((m, i) => {
+      let o = ctx.createOscillator(),
+        a = ctx.createGain()
+      a.gain.value = [0.53, 0.32, 0.15, 0.055][i]
+      o.type = i ? 'sine' : 'triangle'
+      o.connect(a).connect(g)
+      o.start(ctx.currentTime)
+      return o
+    })
+    engine = { parts, g }
+  }
+  engine.g.gain.setTargetAtTime(0.072 + 0.011 * v, ctx.currentTime, 0.12)
+  engine.parts.forEach((o, i) =>
+    o.frequency.setTargetAtTime(
+      (44 + 8 * v - (v > 5 ? 15 : 0)) * [1, 2, 3, 4.02][i],
+      ctx.currentTime,
+      0.13,
+    ),
+  )
+}
+
+// Synthesise a tyre rumble and four staggered castor bearings once. The
+// short metallic resonances follow the axle impacts rather than footsteps.
+let rollBuffer, rolling
+function wheelBed() {
+  const hz = ctx.sampleRate,
+    buffer = ctx.createBuffer(2, Math.round(hz * 3.6), hz)
+  for (let channel = 0; channel < 2; channel++) {
+    const samples = buffer.getChannelData(channel)
+    let low = 0,
+      mid = 0
+    for (let i = 0; i < samples.length; i++) {
+      const t = i / hz,
+        white = Math.random() * 2 - 1
+      low += 0.031 * (white - low)
+      mid += 0.155 * (white - mid)
+      samples[i] =
+        (low * 0.84 + mid * 0.18) * (0.87 + 0.09 * Math.cos(t * 39) + 0.04 * Math.sin(t * 108))
+    }
+    for (let wheel = 0; wheel < 4; wheel++) {
+      const turns = 24 + wheel
+      for (let n = 0; n < turns; n++) {
+        const at = Math.floor((samples.length * (n + Math.random() * 0.25 + wheel * 0.18)) / turns)
+        const amp = (wheel % 2 === channel ? 1 : 0.47) * (0.4 + 0.6 * Math.random())
+        for (let j = 0; j < hz * 0.05; j++) {
+          const t = j / hz
+          const body = 0.133 * Math.sin(t * 2 * Math.PI * (142 + wheel * 18)) * Math.exp(-93 * t)
+          const mesh =
+            (0.056 * Math.sin(t * 2 * Math.PI * (890 + wheel * 137)) + 0.039 * Math.sin(t * 13228)) *
+            Math.exp(-151 * t)
+          samples[(at + j) % samples.length] +=
+            amp * (body + mesh + 0.11 * (Math.random() - 0.5) * Math.exp(-307 * t))
+        }
+      }
+    }
+  }
+  return buffer
+}
+export function roll(speed = 0, outdoors = false) {
+  if (!ctx) return
+  const now = ctx.currentTime
+  if (!enabled || speed < 0.035 || document.hidden) {
+    if (rolling) {
+      rolling.gain.gain.cancelScheduledValues(now)
+      rolling.gain.gain.setTargetAtTime(0, now, 0.034)
+      rolling.source.stop(now + 0.18)
+      rolling = null
+    }
+    return
+  }
+  if (!rolling) {
+    const source = ctx.createBufferSource(),
+      gain = ctx.createGain(),
+      tone = ctx.createBiquadFilter()
+    source.buffer = rollBuffer ??= wheelBed()
+    source.loop = true
+    gain.gain.value = 0
+    tone.type = 'lowpass'
+    tone.Q.value = 0.42
+    source.connect(tone).connect(gain).connect(out)
+    source.start(now, Math.random() * 3)
+    rolling = { source, gain, tone }
+  }
+  const v = Math.min(speed / 3.15, 1.65)
+  rolling.source.playbackRate.setTargetAtTime(0.29 + 0.76 * v, now, 0.065)
+  rolling.tone.frequency.setTargetAtTime(outdoors ? 3900 : 2350, now, 0.09)
+  rolling.gain.gain.setTargetAtTime((outdoors ? 0.69 : 0.5) * Math.sqrt(v), now, 0.05)
+}
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) roll()
+})
+
+// Filter a looping noise bed and short, scattered impacts through the master bus.
+let shower,
+  level = -1
+export function rainfall(amount, shelter) {
+  if (!ctx) return
+  const volume = amount * (1 - 0.86 * shelter)
+  if (level === volume) return
+  level = volume
+  if (!shower && !volume) return
+  if (!shower) {
+    const buffer = ctx.createBuffer(1, ctx.sampleRate * 4, ctx.sampleRate)
+    const samples = buffer.getChannelData(0)
+    let burst = 0
+    for (let i = 0; i < samples.length; i++) {
+      if (Math.random() < 95 / ctx.sampleRate) burst = Math.random() * 0.65
+      burst *= 0.989
+      samples[i] = (Math.random() * 2 - 1) * (0.31 + burst)
+    }
+    const src = ctx.createBufferSource(),
+      filter = ctx.createBiquadFilter(),
+      gain = ctx.createGain()
+    gain.gain.value = 0
+    src.buffer = buffer
+    src.loop = true
+    src.connect(filter).connect(gain).connect(out)
+    src.start()
+    shower = { filter, gain, src }
+  }
+  const { filter, gain, src } = shower
+  filter.frequency.setTargetAtTime(5200 - 4650 * shelter, ctx.currentTime, 0.14)
+  gain.gain.setTargetAtTime(volume * 0.49, ctx.currentTime, 0.13)
+  if (!volume) {
+    src.stop(ctx.currentTime + 0.75)
+    shower = null
+  }
+}

@@ -2,10 +2,12 @@
 
 [Project overview](README.md) · [Code map](ARCHITECTURE.md)
 
-## Unreleased · Standalone build
+## Unreleased · Modular edition
 
 ### Added
 
+- Eighteen detailed characters for pedestrians, families, cyclists, customers and shop staff.
+- Compact, hatchback and minivan models in the car park, with UK number plates and glossier paint.
 - Contextual action prompts for nearby products, customer services and self checkout. Shelf markers show which item you can take or inspect.
 
 - Mouse look while walking, with Esc to release the cursor and Q to resume. Opening a menu, map or checkout restores the cursor.
@@ -14,21 +16,27 @@
 - Evening title screen with sound and control settings, startup progress and a retry action for loading failures.
 - Textured asphalt and road paint, drains, street signs and tactile paving at crossings.
 - Slatted benches, planted beds, clipped hedges and street lamps with pools of light after dark.
+- Separate modules for the scene, game loop, shelf selection, basket and basket display. The offline entry point is now `index.html`.
+- Independent model, image and audio packs. Stable ordering keeps identical rebuilds from rewriting unchanged packs.
 - Shared instructions for AI assistants, isolated scratch runs and a cleanup command.
 - Tests for interrupted tasks, active workspaces and failed build staging.
 - A player guide, architecture overview and contributor instructions.
 
 ### Changed
 
+- Rebuilt the BMW X5 cabin with sculpted leather seats, a curved display, walnut trim, a centre console, door cards and a headliner.
+- Relaxed the arms and hands of standing and walking characters. Service staff rest their palms on the counter and wave with an open hand.
 - Aligned the location, clock, tools, basket, keyboard hints and driving controls. The walking map now keeps the destination and player visible together.
 - Grouped season, time and weather settings with a day-to-night slider and a compact landscape layout.
 
 - Improved the two-sided automatic door stickers with a single high-contrast disc, large arrows and curved lettering.
 - Rebuilt the automatic entrance with sliding glass panels, illuminated signs, safety markings on both sides and an earlier opening trigger for trolleys. The doors reverse if you turn back during closing.
+- Removed the Mini from the parked cars.
 - Removed the permanent centre dot in first person. The third-person ring still marks a selected product.
+- Replaced the single-folder `work/` source with this modular layout. The earlier source and screenshots remain in the Git history.
+- Build with the public fallback player when the private character is missing.
 - Stage generated files before replacing the current build. Keep fixed filenames across runs.
 - Run the browser suite in an isolated folder so temporary screenshots disappear after the tests.
-- Browser tests now open `docs/index.html`. The builder skips the extra standalone copy when `outputs` is a symbolic link.
 
 ## 2026-12-30 · West Ealing
 

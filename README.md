@@ -4,7 +4,7 @@
 
 Take a trolley through a West Ealing supermarket, scan every item at the self checkout and drive your shopping home. Grocery Run is a single-player Three.js game for desktop and touch browsers.
 
-[![West Ealing supermarket in Grocery Run](work/arrival.jpg)](https://mxmsmnv.github.io/sainsburys/)
+[![West Ealing supermarket in Grocery Run](assets/arrival.jpg)](https://mxmsmnv.github.io/sainsburys/)
 
 ## Choose a trip
 
@@ -25,22 +25,21 @@ On a phone, move with the stick and swipe to look. Try **G** near a neighbour, *
 
 ## Play offline
 
-Open [docs/index.html](docs/index.html) from a local checkout in a WebGL 2 browser. You can also [download the standalone HTML](https://github.com/mxmsmnv/sainsburys/raw/refs/heads/main/docs/index.html) and open it directly. The file includes the models, textures and sound. No server or account is required.
+Open [index.html](index.html) in a WebGL 2 browser. Keep **src/startup.js** and the **assets**, **styles** and **dist** folders beside it. If **dist** is missing, build the project first. The online link above opens the published build in `docs/`, which can be older than the source. No server or account is required.
 
 ## Build from source
 
-From a fresh checkout, run the following with Node.js 22.13 or newer and npm. Skip `npm ci` if the locked dependencies are already installed.
+Use Node.js 22.13 or newer and npm in this folder. A fresh clone builds with a public fallback player. See [player model](CONTRIBUTING.md#player-model). Skip `npm ci` if the locked dependencies are already installed.
 
 ```sh
-cd work
 npm ci
 npm run build
 npm test
 ```
 
-The build updates `docs/index.html`. A clean checkout uses the bundled Casual Walker character. For the full shopping and driving tests, run `npm run test:play` with Google Chrome installed.
+The build writes four scripts to `dist/`. Reload `index.html` after rebuilding. For the full shopping and driving tests, run `npm run test:play` with Google Chrome installed.
 
-[Code map](ARCHITECTURE.md) · [Contributor guide](CONTRIBUTING.md) · [Credits and licences](CREDITS.md)
+[Code map](ARCHITECTURE.md) · [AI instructions](AGENTS.md) · [Credits and licences](CREDITS.md)
 
 ---
 

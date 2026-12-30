@@ -1,0 +1,1256 @@
+import { interactions } from './interactions.js'
+import { mouseLook } from './mouseLook.js'
+import { greetings } from './locals.js'
+import { seasons, weather } from './seasons.js'
+import { team, helpDesk } from './service.js'
+import { controls, controlGuide } from './ui.js'
+import { roll, rainfall, foley, mute, fx } from './sound.js'
+import { pushCart } from './equipment.js'
+import { findPath, shopMap } from './storemap.js'
+import { trip } from './parking.js'
+import { removeBags } from './carriers.js'
+import { checkout } from './till.js'
+import { shopper } from './hands.js'
+import * as T from 'three'
+import { ambientPass } from './materials.js'
+import { GameLoop } from './GameLoop.js'
+import { ShoppingCart, money } from './ShoppingCart.js'
+import { CartView } from './CartView.js'
+import { Shelf } from './Shelf.js'
+import { StoreScene } from './StoreScene.js'
+import { buildWorld } from './world.js'
+export function buildStore(resources, intro) {
+  const $ = (s) => document.getElementById(s)
+  const stage = new StoreScene()
+  const { scene, cam, r, sun } = stage
+  const {
+    clock,
+    avatar,
+    windows,
+    space,
+    ok,
+    texture,
+    doors,
+    targets,
+    goods,
+    labels,
+    animateCases,
+    tills,
+    bay,
+    goal,
+    crowd,
+    street,
+    nav,
+  } = buildWorld(stage, resources)
+  let third = true,
+    insideView = false,
+    streetCam = null,
+    orbit = 0,
+    zoom = 3.46,
+    zoomGoal = 3.46
+  let p = cam.position,
+    yaw = 0.14,
+    pitch = 0.064,
+    keys = {},
+    drag,
+    joy = [0, 0],
+    target,
+    focus,
+    last = 0,
+    toastTimer
+  const cart = new ShoppingCart()
+  const bag = cart.items
+  const cartPanel = new CartView(document, putBack)
+  const shelf = new Shelf(targets, () => {
+    revision++
+    r.shadowMap.needsUpdate = true
+  })
+  const ray = shelf.raycaster
+  p.set(2.2, 1.61, 15)
+  const renderShop = ambientPass(r, cam)
+  let revision = 0,
+    previous = ''
+  const floorMap = shopMap(walkTo)
+  const staff = team(scene, avatar, texture, space.post)
+  function putBack(o) {
+    if (!cart.remove(o)) return
+    shelf.show(o, true)
+    update()
+    if (!desk.open) note(o.name + ' returned · −' + money(o.price))
+  }
+  const desk = helpDesk({ goods, bag: () => bag, remove: putBack, walkTo, money })
+  function atDesk() {
+    return !carried.length && !rig.busy && p.x > -9.98 && p.x < -4.02 && p.z < -0.45 && p.z > -2.21
+  }
+  function speak() {
+    if (!atDesk()) return
+    keys = {}
+    joy = [0, 0]
+    target = null
+    endDrag()
+    floorMap.close()
+    roll()
+    streetCam = null
+    street(0, p, yaw, pitch, 0, 0, 0, null)
+    $('toast').hidden = true
+    revision++
+    desk.show()
+  }
+  controls()
+  function walkTo(dest) {
+    if (rig.busy || register.active || journey.active) return
+    stopAuto()
+    keys = {}
+    joy = [0, 0]
+    target = null
+    revision++
+    if (!dest) return
+    if (p.z > 1.25) {
+      target = dest
+      return
+    }
+    const path = findPath(p, dest, ok)
+    if (!path.length) {
+      note('Choose a clear spot in the aisle')
+      return
+    }
+    target = { ...dest, path, name: dest.name || 'Destination' }
+    // Centre the view on a stocked facing, avoiding gaps between shelf bays.
+    if (dest.face !== undefined && !['Exit', 'Checkout', 'Services'].includes(dest.name)) {
+      const here = path.at(-1),
+        sin = Math.sin(dest.face),
+        cos = Math.cos(dest.face)
+      let score = Infinity
+      for (const item of goods) {
+        if (item.taken || item.normal.x * sin + item.normal.z * cos < 0.94) continue
+        const dx = here.x - item.pos.x,
+          dz = here.z - item.pos.z,
+          along = dx * sin + dz * cos,
+          across = dx * cos - dz * sin
+        if (along < 0.35 || along > 1.9 || Math.abs(across) > 0.58) continue
+        const rank =
+          (item === dest.product ? -10 : 0) +
+          Math.abs(across) +
+          0.76 * Math.abs(item.pos.y - 1.34) +
+          0.35 * along
+        if (rank >= score) continue
+        score = rank
+        target.face = Math.atan2(dx, dz)
+        target.pitch = Math.atan2(item.pos.y - p.y, Math.hypot(dx, dz))
+      }
+    }
+  }
+  function faceDirection(angle, dt) {
+    const diff = Math.atan2(Math.sin(angle - yaw), Math.cos(angle - yaw))
+    yaw += diff * (1 - Math.exp(-dt * 8))
+    return Math.abs(diff) < 0.02
+  }
+  function resize() {
+    revision++
+    stage.resize()
+    if (labels.dialog.open) {
+      const view = streetCam || cam
+      view.aspect = cam.aspect
+      view.updateProjectionMatrix()
+      renderShop(scene, view)
+    }
+  }
+  resize()
+  onresize = resize
+  function note(msg) {
+    $('toast').textContent = msg
+    $('toast').hidden = false
+    clearTimeout(toastTimer)
+    toastTimer = setTimeout(() => ($('toast').hidden = true), 2200)
+  }
+  function update() {
+    rig.sync(bag)
+    revision++
+    cartPanel.render(cart)
+  }
+  function toggle() {
+    if (waiting) return
+    if (carried.length) return toggleBill()
+    if (register.active || rig.busy) return
+    revision++
+    target = null
+    endDrag()
+    keys = {}
+    joy = [0, 0]
+    $('panel').hidden = !$('panel').hidden
+    if (!$('panel').hidden) floorMap.update(false, p, yaw, null)
+    update()
+  }
+  $('bag').onclick = $('closeBag').onclick = toggle
+  $('pay').onclick = () => {
+    toggle()
+    if (near()) enter()
+    else {
+      if (p.z <= 1.25) walkTo({ x: 0, z: -20.42, face: 0, name: 'Checkout' })
+      else {
+        note('Follow the centre aisle to Self checkout')
+        guide = true
+        revision++
+      }
+    }
+  }
+  const rig = shopper(r, cam, shelf.show, (o) => {
+    fx('place')
+    cart.add(o)
+    update()
+    note(o.name + ' added · ' + money(o.price))
+    document.body.classList.remove('taking')
+    revision++
+  })
+  const rolling = pushCart(scene, rig.bin, space.available)
+  let cartView = false
+  let waiting = null
+  const picker = $('equipment')
+  function station() {
+    return p.z >= -1.88 && p.z <= 4.35 && p.x >= -3.35 && p.x <= 9.45
+  }
+  function setEquipment(kind, point = p, animate = true) {
+    document.body.classList.toggle('equipped', !!kind)
+    roll()
+    rolling.clear()
+    cartView = false
+    orbit = 0
+    if (kind === 'trolley') pitch = -0.38
+    else if (rig.kind === 'trolley' && pitch === -0.38) pitch = 0.064
+    rig.equip(kind, animate)
+    bay.set(kind, point)
+    revision++
+    r.shadowMap.needsUpdate = true
+    const name = kind === 'trolley' ? 'Trolley' : kind ? 'Basket' : 'Shopping'
+    $('bagTitle').textContent = name
+    $('bag').setAttribute('aria-label', name)
+    $('bagKey').textContent = name
+    document.body.classList.toggle('cart', kind === 'trolley')
+  }
+  function choose(kind, point = p) {
+    if (carried.length || rig.busy || bag.length || register.active || journey.active) return
+    const item = waiting
+    waiting = null
+    if (rig.kind === kind) kind = null
+    const before = pitch
+    setEquipment(kind, point)
+    if (item) pitch = before
+    fx(kind === 'trolley' ? 'cart' : 'place')
+    if (item && kind) {
+      take(item)
+      return
+    }
+    $('toast').hidden = true
+  }
+  $('smallBin').onclick = () => choose('basket')
+  $('bigBin').onclick = () => choose('trolley')
+  $('cancelBin').onclick = () => {
+    waiting = null
+    revision++
+  }
+  function offer() {
+    const visible =
+      !carried.length && !bag.length && !rig.busy && $('panel').hidden && (station() || !!waiting)
+    picker.hidden = !visible
+    if (!visible) return
+    $('smallBin').lastChild.textContent = rig.kind === 'basket' ? 'Return basket' : 'Take basket'
+    $('bigBin').lastChild.textContent = rig.kind === 'trolley' ? 'Return trolley' : 'Take trolley'
+    $('cancelBin').hidden = !waiting
+  }
+  let guide = false
+  let carried = [],
+    outside = false,
+    walkPhase = Math.PI * 0.5,
+    run = 0,
+    effort = 0,
+    stride = 0,
+    lastStep = 0,
+    auto = false
+  function toggleBill() {
+    const receipt = $('receipt')
+    if (receipt.hidden) {
+      keys = {}
+      joy = [0, 0]
+      target = null
+      endDrag()
+      stopAuto()
+      journey.pauseForReceipt()
+      receipt.hidden = false
+      receipt.scrollTop = 0
+      receipt.querySelector('.receiptLines').scrollTop = 0
+      $('closeReceipt').focus({ preventScroll: true })
+    } else receipt.hidden = true
+    revision++
+  }
+  $('receipt').onclick = (e) => {
+    if (e.target.closest('#closeReceipt')) toggleBill()
+  }
+  $('bill').onclick = toggleBill
+  $('route').onclick = () => {
+    if (!outside) {
+      auto = !auto
+      keys = {}
+      target = null
+      $('receipt').hidden = true
+      revision++
+      $('route').textContent = auto ? 'Stop walking' : 'Walk to exit'
+    } else {
+      journey.action()
+      revision++
+    }
+  }
+  // Practice driving temporarily borrows the shopping camera and hands.
+  let practiceReturn = null
+  const journey = trip(
+    scene,
+    cam,
+    rig,
+    () => carried,
+    ok,
+    nav,
+    goal,
+    () => {
+      removeBags(carried)
+      cart.empty().forEach((o) => shelf.show(o, true))
+      update()
+      document.body.classList.remove('paid')
+      $('journey').hidden = true
+      $('receipt').hidden = true
+      $('route').textContent = 'Walk to exit'
+      outside = false
+      auto = false
+      keys = {}
+      target = null
+      $('toast').hidden = true
+      yaw = 0.14
+      pitch = 0.064
+      revision++
+      if (practiceReturn) {
+        const saved = practiceReturn
+        practiceReturn = null
+        p.copy(saved.position)
+        setEquipment(saved.kind, p, false)
+        yaw = saved.yaw
+        pitch = saved.pitch
+        cartView = saved.cartView
+        orbit = saved.orbit
+        zoom = saved.zoom
+        zoomGoal = saved.zoomGoal
+        stride = run = effort = turnFollow = 0
+      }
+    },
+  )
+  function freeDrive() {
+    if (
+      !bag.length &&
+      !journey.active &&
+      !register.active &&
+      !carried.length &&
+      p.z > 2.32 &&
+      $('panel').hidden
+    ) {
+      practiceReturn = {
+        position: p.clone(),
+        kind: rig.kind,
+        yaw,
+        pitch,
+        cartView,
+        orbit,
+        zoom,
+        zoomGoal,
+      }
+      waiting = null
+      picker.hidden = true
+      setEquipment(null)
+      keys = {}
+      target = null
+      endDrag()
+      joy = [0, 0]
+      $('roam').hidden = true
+      journey.roam()
+    }
+  }
+  $('roam').onclick = freeDrive
+  function stopAuto() {
+    journey.cancel()
+    if (auto) {
+      auto = false
+      $('route').textContent = 'Walk to exit'
+      revision++
+    }
+  }
+  function onFoot(distance, dt) {
+    const speed = distance / Math.max(0.001, dt)
+    stride = T.MathUtils.damp(stride, Math.min(1, speed / 1.55), 16, dt)
+    if (stride < 0.001) stride = 0
+    if (distance > 0.00001) effort = T.MathUtils.clamp((speed - 1.8) / 2.6, 0, 1)
+    if (distance > 0.00001) {
+      // One half-cycle per footfall, driven by actual ground travel after collisions.
+      const previous = Math.floor(walkPhase / Math.PI)
+      walkPhase += (Math.PI * distance) / (0.755 + 0.615 * effort)
+      if (Math.floor(walkPhase / Math.PI) !== previous) {
+        foley('shoe' + (lastStep++ % 4), effort, p.z > 0.3)
+        if (carried.length && lastStep % 3 === 0) foley('brush')
+      }
+    }
+    if (!carried.length) return
+    if (!outside && p.z > 1.25) {
+      outside = true
+      auto = false
+      target = null
+      keys = {}
+      $('route').textContent = 'Shop again'
+      note('Your black BMW X5 is in bay 04')
+      foley('liftBag')
+    }
+  }
+  const register = checkout(
+    rig,
+    cam,
+    () => bag,
+    (paid, bags) => {
+      if (paid) {
+        setEquipment(null)
+        carried = bags
+        guide = false
+        outside = false
+        auto = false
+        walkPhase = Math.PI * 0.5
+        run = effort = stride = 0
+        yaw = Math.PI
+        pitch = -0.06
+        document.body.classList.add('paid')
+        $('journey').hidden = false
+        note('Receipt collected · Follow the aisle to the exit')
+      } else update()
+      revision++
+      keys = {}
+      target = null
+      joy = [0, 0]
+    },
+  )
+
+  $('audio').onclick = () => {
+    $('audio').textContent = mute() ? 'Sound on' : 'Sound off'
+  }
+  function near() {
+    if (carried.length) return null
+    return tills.find((t) => Math.abs(p.x - t.root.position.x) < 1.35 && p.z < -19.52 && p.z > -21.5)
+  }
+  function enter() {
+    floorMap.close()
+    if (!bag.length) {
+      note('Pick up a product first')
+      return
+    }
+    keys = {}
+    joy = [0, 0]
+    target = null
+    drag = null
+    focus = null
+    guide = false
+    revision++
+    if (rig.kind === 'trolley') {
+      roll()
+      rolling.clear()
+      rig.arms.add(rig.bin)
+    }
+    streetCam = null
+    street(0, p, yaw, pitch, 0, 0, 0, null)
+    $('toast').hidden = true
+    register.begin(near())
+  }
+  function take(o) {
+    if (rig.busy || !o || o.taken) return
+    if (p.distanceTo(o.pos) > 2.15) {
+      note('Move closer to the shelf')
+      return
+    }
+    keys = {}
+    joy = [0, 0]
+    target = null
+    drag = null
+    focus = null
+    revision++
+    if (!rig.kind) {
+      waiting = o
+      offer()
+      return
+    }
+    streetCam = null
+    street(0, p, yaw, pitch, 0, 0, 0, null)
+    picker.hidden = true
+    document.body.classList.add('taking')
+    $('toast').hidden = true
+    rig.start(o)
+  }
+  function pick(x = 0, y = 0, camera = cam) {
+    return shelf.pick(p, camera, x, y)
+  }
+  const prompts = interactions(targets, $('hint'), $('dot'), money, readPrice)
+  $('hint').onclick = () => (atDesk() ? speak() : near() ? enter() : take(focus))
+  $('aboutLink').onclick = () => {
+    keys = {}
+    drag = null
+    target = null
+    joy = [0, 0]
+    roll()
+    journey.blur()
+    $('about').showModal()
+  }
+  const timePanel = $('timePanel')
+  let previewTime = false
+  const advanceTime = seasons(
+    scene,
+    sun,
+    r,
+    () => {
+      keys = {}
+      endDrag()
+      joy = [0, 0]
+      roll()
+      journey.blur()
+    },
+    () => {
+      previewTime = true
+      revision++
+    },
+  )
+  const hello = greetings(crowd.people, ok, () => {
+    keys = {}
+    endDrag()
+    joy = [0, 0]
+    target = null
+    roll()
+    revision++
+    streetCam = null
+    street(0, p, yaw, pitch, 0, 0, 0, null)
+  })
+  const guidePanel = controlGuide()
+  $('helpButton').onclick = () => {
+    keys = {}
+    endDrag()
+    joy = [0, 0]
+    roll()
+    journey.blur()
+    guidePanel()
+  }
+  $('mapShortcut').onclick = () => floorMap.toggle()
+  $('bagShortcut').onclick = () => toggle()
+  function readPrice(id) {
+    keys = {}
+    endDrag()
+    target = null
+    joy = [0, 0]
+    roll()
+    floorMap.close()
+    labels.inspect(id)
+  }
+  window.onkeydown = (e) => {
+    if (e.code === 'KeyQ' && !e.repeat && !e.metaKey && !e.ctrlKey && !e.altKey && canLook()) {
+      e.preventDefault()
+      look.toggle()
+      return
+    }
+    if (hello.dialog.open) {
+      if (e.code === 'KeyG' && !e.repeat) hello.dialog.close()
+      return
+    }
+    if (timePanel.open) {
+      if (e.code === 'KeyT' && !e.repeat) timePanel.close()
+      return
+    }
+    if (carried.length && !$('receipt').hidden && !document.querySelector('dialog[open]')) {
+      if (!e.repeat && (e.code === 'Escape' || e.code === 'KeyB')) {
+        e.preventDefault()
+        toggleBill()
+      }
+      return
+    }
+    if (
+      e.code === 'KeyT' &&
+      !e.repeat &&
+      !intro.open &&
+      !desk.open &&
+      !register.active &&
+      !rig.busy &&
+      !document.querySelector('dialog[open]') &&
+      $('panel').hidden
+    ) {
+      $('timeButton').click()
+      return
+    }
+    if (labels.dialog.open) {
+      if (e.code === 'KeyL' && !e.repeat) labels.dialog.close()
+      return
+    }
+    if (desk.open) return
+    if ($('help').open) {
+      if (e.code === 'KeyH' && !e.repeat) $('help').close()
+      return
+    }
+    if (!intro.open && !$('about').open && !e.repeat && (e.code === 'KeyH' || e.key === '?')) {
+      e.preventDefault()
+      $('helpButton').click()
+      return
+    }
+    if (
+      $('about').open ||
+      ((e.key === 'Enter' || e.code === 'Space') &&
+        ((intro.contains(e.target) && e.target.closest('button')) || e.target === $('aboutLink')))
+    )
+      return
+    if (intro.open) {
+      if (e.key === 'Enter' && e.target !== $('startDrive')) {
+        e.preventDefault()
+        $('startShop').click()
+      }
+      return
+    }
+    if (rig.busy || e.repeat) return
+    let k = e.code
+    if (journey.active) {
+      if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Enter'].includes(k))
+        e.preventDefault()
+      if (k === 'KeyB' && carried.length) toggleBill()
+      else journey.key(k, true)
+      return
+    }
+    if (register.active) {
+      if (k === 'KeyE' || k === 'Enter' || k === 'Space') {
+        e.preventDefault()
+        register.step()
+      }
+      if (k === 'Escape') register.leave()
+      return
+    }
+    if (!picker.hidden && (k === 'Digit1' || k === 'Digit2'))
+      return choose(k === 'Digit1' ? 'basket' : 'trolley')
+    if (waiting) {
+      if (k === 'Escape') {
+        waiting = null
+        revision++
+      }
+      return
+    }
+    if (k === 'KeyG') return hello.open()
+    if (k === 'KeyM') {
+      floorMap.toggle()
+      return
+    }
+    if (k === 'Escape') {
+      floorMap.close()
+      target = null
+      revision++
+    }
+    if (k === 'KeyF') return freeDrive()
+    if (k === 'KeyV') return changeCamera()
+    if (k === 'ShiftLeft' || k === 'ShiftRight') {
+      keys[k] = true
+      return
+    }
+    if (carried.length) {
+      if (k === 'KeyB' || (k === 'Escape' && !$('receipt').hidden)) return toggleBill()
+      if (k === 'KeyE' && outside) {
+        keys = {}
+        drag = null
+        target = null
+        journey.action()
+        revision++
+        return
+      }
+      if (k === 'KeyR' || k === 'KeyE') return
+      stopAuto()
+    }
+    if (k === 'KeyB' || (k === 'Escape' && !$('panel').hidden)) return toggle()
+    if (!$('panel').hidden) return
+    keys[k] = true
+    target = null
+    if (k === 'KeyL' && focus) return readPrice(focus.id)
+    if (k === 'KeyE')
+      atDesk() ? speak() : near() ? enter() : focus ? take(focus) : note('Aim at a nearby item')
+    if (k === 'KeyR') {
+      p.set(2.2, 1.61, 15)
+      yaw = 0.14
+      pitch = rig.kind === 'trolley' ? -0.38 : 0.064
+      orbit = 0
+      zoom = zoomGoal = 3.46
+      run = effort = stride = 0
+      keys = {}
+      endDrag()
+      joy = [0, 0]
+      rolling.clear()
+      roll()
+      $('toast').hidden = true
+      floorMap.close()
+      revision++
+    }
+  }
+  window.onkeyup = (e) => {
+    keys[e.code] = false
+    journey.key(e.code, false)
+  }
+  window.onblur = () => {
+    roll()
+    journey.blur()
+    keys = {}
+    endDrag()
+    joy = [0, 0]
+  }
+  const el = r.domElement
+  function canLook() {
+    return !intro.open && !journey.active && !register.active && !waiting && !desk.open &&
+      $('panel').hidden && $('receipt').hidden && !$('storeMap').classList.contains('expanded') &&
+      !document.querySelector('dialog[open]')
+  }
+  const look = mouseLook(el, canLook, (dx, dy, buttons) => {
+    if (rig.busy || (!dx && !dy)) return
+    if ((buttons & 2) && chase()) {
+      orbit -= dx * 0.005
+      pitch = T.MathUtils.clamp(pitch - dy * 0.003, -0.77, 0.36)
+    } else {
+      orbit = 0
+      turnFollow = 0.34
+      yaw -= dx * 0.003
+      pitch = T.MathUtils.clamp(pitch - dy * 0.003, -1.32, 1.26)
+    }
+    revision++
+  }, note)
+  // Keep the view clear when walking with the keyboard or watching an animation.
+  let cursorTimer
+  function showSceneCursor(event) {
+    if (event.pointerType !== 'mouse') return
+    clearTimeout(cursorTimer)
+    el.classList.remove('cursor-idle')
+    if (event.buttons || event.type === 'pointerleave' || event.type === 'pointercancel') return
+    cursorTimer = setTimeout(() => el.classList.add('cursor-idle'), 1500)
+  }
+  for (const type of ['pointerenter', 'pointermove', 'pointerdown', 'pointerup', 'pointerleave', 'pointercancel']) {
+    el.addEventListener(type, showSceneCursor)
+  }
+  let turnFollow = 0
+  function chase() {
+    return p.z <= 2.32 ? insideView : rig.kind ? cartView : third
+  }
+  function changeCamera() {
+    if (journey.active || rig.busy || register.active || waiting || !$('panel').hidden) return
+    if (p.z <= 2.32) insideView = !insideView
+    else if (rig.kind) cartView = !cartView
+    else third = !third
+    orbit = 0
+    revision++
+  }
+  $('switchView').onclick = changeCamera
+  el.oncontextmenu = (e) => {
+    if (chase()) e.preventDefault()
+  }
+  el.onwheel = (e) => {
+    if (
+      e.ctrlKey ||
+      e.metaKey ||
+      intro.open ||
+      desk.open ||
+      register.active ||
+      rig.busy ||
+      waiting ||
+      !$('panel').hidden ||
+      !$('receipt').hidden ||
+      document.querySelector('dialog[open]')
+    )
+      return
+    const zooming = e.shiftKey || !!(e.buttons & 2)
+    const delta = e.deltaY || (zooming ? e.deltaX : 0)
+    if (!delta) return
+    e.preventDefault()
+    if (zooming) {
+      if (!journey.active && chase()) {
+        const unit = e.deltaMode === 1 ? 32 : e.deltaMode === 2 ? 400 : 1
+        zoomGoal = T.MathUtils.clamp(zoomGoal + delta * unit * 0.003, 1.4, 4.8)
+        revision++
+      }
+      return
+    }
+    // Set a direction instead of toggling on every event in a trackpad gesture.
+    const external = delta > 0
+    if (journey.active) {
+      journey.wheelView(external)
+      return
+    }
+    if (external === chase()) return
+    endDrag()
+    changeCamera()
+    if (external) zoom = Math.min(zoomGoal, 1.8)
+  }
+  function endDrag() {
+    drag = null
+    el.style.cursor = ''
+  }
+  el.onlostpointercapture = (e) => {
+    journey.release(e)
+    if (drag?.id === e.pointerId) endDrag()
+  }
+  el.onpointerdown = (e) => {
+    if (look.locked()) {
+      if (e.button === 0 && canLook() && !rig.busy && !$('hint').hidden) $('hint').click()
+      return
+    }
+    if (waiting) return
+    if (e.button === 2 && chase() && !register.active && !journey.active && !rig.busy && !drag) {
+      el.setPointerCapture(e.pointerId)
+      drag = { id: e.pointerId, x: e.clientX, y: e.clientY, orbit, pitch }
+      return
+    }
+    if (e.button !== 0 || drag) return
+    if (journey.active) {
+      if (!$('receipt').hidden) return toggleBill()
+      el.setPointerCapture(e.pointerId)
+      journey.press(e)
+      return
+    }
+    if (register.active) {
+      register.click(e)
+      return
+    }
+    stopAuto()
+    if (carried.length && !$('receipt').hidden) {
+      toggleBill()
+      return
+    }
+    if (rig.busy) return
+    if (!$('panel').hidden) return toggle()
+    el.setPointerCapture(e.pointerId)
+    drag = { id: e.pointerId, x: e.clientX, y: e.clientY, yaw, pitch }
+    target = null
+  }
+  el.onpointermove = (e) => {
+    if (journey.active && e.buttons) {
+      journey.drag(e)
+      return
+    }
+    if (drag?.id !== e.pointerId) return
+    let dx = e.clientX - drag.x,
+      dy = e.clientY - drag.y
+    if (!drag.moved && Math.hypot(dx, dy) <= 5) return
+    if (e.pointerType === 'touch') {
+      const scale = T.MathUtils.clamp(700 / Math.min(innerWidth, innerHeight), 1, 2)
+      dx *= scale
+      dy *= scale * 0.8
+    }
+    drag.moved = true
+    el.style.cursor = 'grabbing'
+    if (drag.orbit !== undefined) {
+      orbit = drag.orbit - dx * 0.008
+      pitch = T.MathUtils.clamp(drag.pitch - dy * 0.004, -0.77, 0.36)
+      revision++
+      return
+    }
+    orbit = 0
+    turnFollow = 0.34
+    yaw = drag.yaw - dx * 0.004
+    pitch = T.MathUtils.clamp(drag.pitch - dy * 0.004, -1.32, 1.26)
+  }
+  el.onpointerup = (e) => {
+    journey.release(e)
+    if (drag?.id !== e.pointerId) return
+    let click = !drag.moved && drag.orbit === undefined
+    endDrag()
+    if (!click) return
+    let o = pick((2 * e.clientX) / innerWidth - 1, 1 - (2 * e.clientY) / innerHeight, streetCam || cam)
+    if (!carried.length && p.z <= 1.25 && p.z > -2.24 && desk.hit(ray.ray)) {
+      if (atDesk()) return speak()
+      return walkTo({ x: -6.49, z: -1.44, face: 0, name: 'Services' })
+    }
+    // A click beside a till still belongs to the floor or the product under the cursor.
+    const nearbyTill = near()
+    if (nearbyTill && ray.ray.intersectsBox(nearbyTill.clickBounds)) return enter()
+    if (carried.length) o = null
+    if (streetCam && p.z > 2.32) o = null
+    if (!bag.length && !carried.length) {
+      const hit = bay.pick(ray.ray, p)
+      if (hit) {
+        target = null
+        return choose(hit.kind, hit.point)
+      }
+    }
+    if (!carried.length && p.z < -16 && bag.length) {
+      const targetTill = tills.find((k) => ray.ray.intersectsBox(k.clickBounds))
+      if (targetTill)
+        return walkTo({ x: targetTill.root.position.x, z: -20.42, face: 0, name: 'Checkout' })
+    }
+    if (!carried.length && p.z < -0.25) {
+      const id = labels.hit(ray, p)
+      if (id !== undefined) return readPrice(id)
+    }
+    if (o && p.distanceTo(o.pos) < 2.15) return take(o)
+    if (o)
+      walkTo({
+        x: o.pos.x + o.normal.x * 1.26,
+        z: o.pos.z + o.normal.z * 1.26,
+        face: o.angle,
+        name: o.name,
+        product: o,
+      })
+    else if (ray.ray.direction.y < -0.035) {
+      let a = ray.ray.at(-ray.ray.origin.y / ray.ray.direction.y, new T.Vector3())
+      walkTo(
+        p.z > 1.25
+          ? { x: a.x, z: a.z }
+          : { x: T.MathUtils.clamp(a.x, -10.2, 10.2), z: T.MathUtils.clamp(a.z, -22.7, 1.75) },
+      )
+    } else if (p.z > 0 && ray.ray.direction.z < 0) target = { x: 0, z: -2 }
+  }
+  el.onpointercancel = (e) => {
+    journey.release(e)
+    endDrag()
+  }
+  let stick = $('stick'), stickPointer = null
+  function joystick(e) {
+    let b = stick.getBoundingClientRect(),
+      x = e.clientX - b.left - b.width / 2,
+      y = e.clientY - b.top - b.height / 2,
+      d = Math.max(34, Math.hypot(x, y))
+    joy = [x / d, y / d]
+    $('knob').style.transform = 'translate(' + joy[0] * 32 + 'px,' + joy[1] * 32 + 'px)'
+  }
+  stick.onpointerdown = (e) => {
+    if (stickPointer !== null) return
+    stickPointer = e.pointerId
+    stopAuto()
+    target = null
+    stick.setPointerCapture(e.pointerId)
+    joystick(e)
+  }
+  stick.onpointermove = (e) => {
+    if (stick.hasPointerCapture(e.pointerId)) joystick(e)
+  }
+  stick.onlostpointercapture = (e) => {
+    if (e.pointerId !== stickPointer) return
+    stickPointer = null
+    joy = [0, 0]
+    $('knob').style.transform = ''
+  }
+
+  const loop = new GameLoop(tick)
+  function tick(now) {
+    if (look.locked() && !canLook()) look.release()
+    if (timePanel.open) {
+      last = now
+      if (previewTime) {
+        renderShop(scene, journey.active ? cam : streetCam || cam)
+        previewTime = false
+      }
+      return
+    }
+    if (hello.dialog.open) {
+      if (now - last >= 32) {
+        renderShop(scene, hello.view(p, Math.min(0.05, (now - last) / 1000)))
+        last = now
+      }
+      return
+    }
+    if (labels.dialog.open || $('about').open || $('help').open) {
+      last = now
+      return
+    }
+    // Limit idle pedestrian animation without slowing movement or interaction.
+    if (
+      !rig.busy &&
+      !register.active &&
+      !journey.active &&
+      !target &&
+      !journey.walking &&
+      !auto &&
+      !drag &&
+      !Object.values(keys).some(Boolean) &&
+      !joy[0] &&
+      !joy[1] &&
+      now - last < 32
+    ) {
+      return
+    }
+    const elapsed = Math.min(0.5, Math.max(0, (now - last) / 1000))
+    let dt = Math.min(0.05, elapsed)
+    last = now
+    clock.value = now * 0.001
+    if (!intro.open) advanceTime(elapsed)
+    const underRoof = Math.abs(p.x) < 9.4 && p.z < 3.3 && p.z > 0
+    rainfall(
+      intro.open ? 0 : weather.value.x,
+      journey.inCabin
+        ? 0.87
+        : p.z <= 0 && Math.abs(p.x) < 12.2 && p.z > -24.5
+          ? 1
+          : underRoof
+            ? 0.55
+            : 0,
+    )
+    if (desk.open || journey.active || register.active) hello.update(cam, p, false)
+    staff(dt, p, desk.open)
+    if (desk.open) {
+      renderShop(scene, desk.view())
+      return
+    }
+    crowd(dt, p)
+    if (doors(dt, p, rig.kind === 'trolley', space.moving)) foley('door')
+    if (journey.active) {
+      street(dt, p, yaw, pitch, 0, 0, 0, null)
+      if (!journey.driving) nav(p, yaw, 'hidden')
+      if (journey.frame(dt) || weather.value.x + weather.value.y > 0) {
+        journey.mirror(r)
+        renderShop(scene)
+      }
+      return
+    }
+    if (register.active) {
+      nav(p, yaw, 'hidden')
+      if (register.frame(dt)) {
+        renderShop(scene)
+        register.overlay()
+      }
+      return
+    }
+    const pushing = rig.kind === 'trolley'
+    let travel = 0
+    if (rig.busy || waiting || !$('panel').hidden) roll()
+    if (streetCam && !$('panel').hidden) {
+      streetCam = null
+      street(0, p, yaw, pitch, 0, 0, 0, null)
+    }
+    if (rig.arriving) revision++
+    if (rig.busy) {
+      revision++
+    } else if (!waiting && $('panel').hidden) {
+      let a = (keys.KeyD ? 1 : 0) - (keys.KeyA ? 1 : 0) + joy[0],
+        b = (keys.KeyW || keys.ArrowUp ? 1 : 0) - (keys.KeyS || keys.ArrowDown ? 1 : 0) - joy[1]
+      yaw += dt * 1.8 * ((keys.ArrowLeft ? 1 : 0) - (keys.ArrowRight ? 1 : 0))
+      let dx = a * Math.cos(yaw) - b * Math.sin(yaw),
+        dz = -a * Math.sin(yaw) - b * Math.cos(yaw)
+      if (pushing && target && !target.path)
+        faceDirection(Math.atan2(p.x - target.x, p.z - target.z), dt)
+      if (target?.path) {
+        const path = target.path
+        while (path.length && Math.hypot(path[0].x - p.x, path[0].z - p.z) < 0.012) path.shift()
+        if (path.length) {
+          dx = path[0].x - p.x
+          dz = path[0].z - p.z
+          faceDirection(Math.atan2(-dx, -dz), dt)
+          pitch = T.MathUtils.damp(pitch, -0.145, 6, dt)
+        } else {
+          dx = dz = 0
+          const desired = target.pitch ?? -0.145
+          pitch = T.MathUtils.damp(pitch, desired, 9, dt)
+          if (
+            target.face === undefined ||
+            (faceDirection(target.face, dt) && Math.abs(pitch - desired) < 0.012)
+          )
+            target = null
+        }
+      } else if (target) {
+        dx = target.x - p.x
+        dz = target.z - p.z
+        if (Math.hypot(dx, dz) < 0.09) {
+          target = null
+          dx = dz = 0
+        }
+      }
+      let ox = p.x,
+        oz = p.z
+      if (auto) {
+        let routeX = p.z < -19.08 && Math.abs(p.x) > 0.34
+        dx = routeX ? -p.x : -p.x * 0.95
+        dz = routeX ? -20.36 - p.z : p.z > -18.99 && Math.abs(p.x) > 1.09 ? -1 : 2
+        if (!routeX && Math.abs(p.x) > 1.09 && p.z > -19.08) {
+          dx = 0
+          dz = p.z > -18.99 ? -1 : -0.25
+        }
+        if (Math.abs(p.x) > 1.09 && p.z >= -18.99 && p.z < -1.1) {
+          let lane = Math.abs(p.x) > 8.1 ? Math.sign(p.x) * 9.1 : 0
+          let row = [-3.49, -7.97, -11.85, -16.1].find((z) => Math.abs(p.z - z) < 0.89)
+          if (row !== undefined) {
+            dx = -p.x
+            dz = row - p.z
+          } else if (lane) {
+            dx = lane - p.x
+            dz = 1
+          } else {
+            dx = 0
+            dz = 1
+          }
+        }
+        if (p.z >= -1.1 && Math.abs(p.x) > 0.85) {
+          dx = -p.x
+          dz = -1.02 - p.z
+        }
+        let angle = Math.atan2(-dx, -dz)
+        yaw += Math.atan2(Math.sin(angle - yaw), Math.cos(angle - yaw)) * Math.min(1, dt * 4.8)
+        pitch = T.MathUtils.damp(pitch, -0.06, 5, dt)
+      }
+      if (journey.walking) {
+        target = null
+        ;[dx, dz] = journey.walk(p)
+        let angle = journey.walking ? Math.atan2(-dx, -dz) : Math.PI
+        yaw += Math.atan2(Math.sin(angle - yaw), Math.cos(angle - yaw)) * Math.min(1, dt * 6)
+        pitch = T.MathUtils.damp(pitch, -0.18, 5, dt)
+        if (!journey.walking) {
+          yaw = Math.PI
+          pitch = -0.21
+        }
+      }
+      const sprint =
+        (keys.ShiftLeft || keys.ShiftRight || Math.hypot(...joy) > 0.97) &&
+        Math.hypot(dx, dz) > 0.1 &&
+        !auto &&
+        !journey.walking
+      run = T.MathUtils.damp(run, sprint ? 1 : 0, sprint ? 7 : 12, dt)
+      const pace = 1.8 + run * (pushing ? 1.1 : carried.length ? 1.55 : rig.kind ? 1.95 : 2.6)
+      let step = (dt * pace) / Math.max(target ? 0.16 : 1, Math.hypot(dx, dz))
+      if (target) step = Math.min(1, step)
+      space.move(p, dx * step, dz * step)
+      if (target) {
+        const blocked =
+          Math.hypot(p.x - ox, p.z - oz) < 0.2 * step * Math.hypot(dx, dz) && Math.hypot(dx, dz) > 0.012
+        target.wait = blocked ? (target.wait || 0) + dt : 0
+        if (target.path?.length && target.wait > 0.3 && !target.detour) {
+          const goal = target.path.at(-1),
+            path = findPath(p, goal, space.available)
+          if (path.length && Math.hypot(path.at(-1).x - goal.x, path.at(-1).z - goal.z) < 0.12) {
+            target.path = path
+            target.wait = 0
+          }
+          target.detour = true
+        }
+        if (!blocked) target.detour = false
+        if (target.wait > 2) {
+          target = null
+          note('Choose another spot')
+        }
+      }
+      travel = Math.hypot(p.x - ox, p.z - oz)
+      journey.checkProgress(travel, dt, space.available)
+      onFoot(travel, dt)
+      if (travel < 0.0001) run = 0
+      if (travel > 0.001 && drag?.orbit === undefined)
+        orbit = T.MathUtils.damp(Math.atan2(Math.sin(orbit), Math.cos(orbit)), 0, 8, dt)
+      $('switchView').setAttribute('aria-pressed', String(!!chase()))
+      if (pushing) rolling.move(p, yaw, dt, travel)
+      turnFollow = Math.max(0, turnFollow - dt)
+      zoom = T.MathUtils.damp(zoom, zoomGoal, 13, dt)
+      streetCam = street(
+        dt,
+        p,
+        yaw,
+        pitch,
+        p.x - ox,
+        p.z - oz,
+        carried.length,
+        chase()
+          ? {
+              zoom,
+              orbit,
+              contents: rig.stored,
+              small: rig.kind === 'basket',
+              handle: pushing ? rig.bin.localToWorld(new T.Vector3(0, 0.046, 0.495)) : null,
+              cart: pushing ? rolling.heading : null,
+              aspect: cam.aspect,
+              phase: walkPhase,
+              stride,
+              effort,
+              tracking: !!drag?.moved || turnFollow > 0,
+            }
+          : null,
+      )
+      revision++ // Animated shoppers remain visible in first person.
+      p.y = 1.61 + stride * (0.012 + 0.012 * run) * Math.sin(2 * walkPhase - 0.82)
+      cam.rotation.set(pitch, yaw, 0, 'YXZ')
+      cam.updateMatrixWorld()
+      if (animateCases(p, dt)) revision++
+      windows.update(p, space.moving)
+      roll(pushing ? travel / Math.max(dt, 0.001) : 0, p.z > 0.2)
+      let state = [p.x, p.z, yaw, pitch, revision].join(',')
+      $('roam').hidden = p.z <= 2.32 || !!bag.length || !!carried.length || !$('panel').hidden
+      nav(p, yaw, p.z > 1.25 ? (carried.length ? 'boot' : 'street') : 'hidden')
+      const indoors = p.z <= 1.25 && $('panel').hidden && $('receipt').hidden
+      document.body.classList.toggle('shopping', indoors)
+      floorMap.update(indoors, p, yaw, target)
+      if (previous === state) return
+      offer()
+      previous = state
+      $('place').textContent =
+        p.z > 19 ? 'West Ealing' : p.z > 0 ? 'Entrance' : p.z < -20 ? 'Checkouts' : 'Shop floor'
+      if (guide && bag.length) {
+        let ang = Math.atan2(-p.x, p.z + 20.54) + yaw
+        $('place').textContent =
+          ['↑', '↗', '→', '↘', '↓', '↙', '←', '↖'][((Math.round((ang * 4) / Math.PI) % 8) + 8) % 8] +
+          ' Checkout · ' +
+          Math.round(Math.hypot(p.x, p.z + 20.54)) +
+          ' m'
+      }
+      if (carried.length) {
+        $('place').textContent = outside
+          ? 'Outside · ' + carried.length + (carried.length === 1 ? ' bag' : ' bags')
+          : 'Exit · ' + Math.ceil(Math.hypot(p.x, p.z - 1.25)) + ' m'
+      }
+      if (outside) journey.hud()
+    document.body.classList.toggle('chaseView', !!streetCam)
+    const deskNearby = atDesk(), tillNearby = near()
+    const browsing = !rig.busy && !carried.length && !waiting && p.z < -1
+    focus = deskNearby || tillNearby || browsing
+      ? prompts.update(p, streetCam || cam, deskNearby || tillNearby ? null : pick(), deskNearby, tillNearby)
+      : prompts.hide()
+    } else {
+      focus = prompts.hide()
+      if (previous === 'basket' + revision) return
+      previous = 'basket' + revision
+    }
+    if (pushing) {
+      if (rolling.heading === undefined) rolling.move(p, yaw, dt, 0)
+      if (!$('panel').hidden) cam.rotation.set(-0.75, rolling.heading, 0, 'YXZ')
+      else if (!rig.busy) cam.rotation.set(pitch, yaw, 0, 'YXZ')
+      else {
+        const turn = rig.glance
+        const offset = Math.atan2(Math.sin(rolling.heading - yaw), Math.cos(rolling.heading - yaw))
+        cam.rotation.set(pitch + (-0.72 - pitch) * turn, yaw + offset * turn, 0, 'YXZ')
+      }
+      cam.updateMatrixWorld()
+    }
+    renderShop(scene, ($('panel').hidden && streetCam) || cam)
+    r.shadowMap.autoUpdate = false
+    hello.update(
+      streetCam || cam,
+      p,
+      !intro.open &&
+        !carried.length &&
+        !waiting &&
+        !rig.busy &&
+        $('panel').hidden &&
+        !$('storeMap').classList.contains('expanded'),
+    )
+    if (intro.open) {
+      const start = $('startShop'),
+        drive = $('startDrive')
+      intro.ready()
+      function launch(driving) {
+        intro.close()
+        intro.remove()
+        fx('ok')
+        if (driving) freeDrive()
+        else if (matchMedia('(pointer:coarse)').matches) note('Left stick to move · Swipe right side to look')
+        else {
+          note('Move mouse to look · Esc for cursor · Q to resume')
+          look.start()
+        }
+        last = now
+        revision++
+        loop.start()
+      }
+      start.onclick = () => launch(false)
+      drive.onclick = () => launch(true)
+      return false
+    }
+    if (streetCam && $('panel').hidden) return
+    if (carried.length) rig.carry(carried, walkPhase, !$('receipt').hidden ? 0.6 : 0)
+    else if (rig.kind || stride > 0.01)
+      rig.draw(dt, bag, true, rig.busy ? 0 : stride, !$('panel').hidden, walkPhase, effort)
+  }
+  return loop
+}
