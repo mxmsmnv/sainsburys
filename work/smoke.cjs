@@ -31,6 +31,13 @@ async function test(){
  const action=async n=>{await page.keyboard.press('e');await go(n)}
  const click=id=>page.locator(id).click({force:true,timeout:3000})
  const check=async(id,pattern)=>assert.match(await page.locator(id).innerText(),pattern)
+ // The optional practice drive can be exited without starting a purchase.
+ await go(1);await page.keyboard.press('f');await go(2)
+ await check('#route',/End drive/)
+ await go(9,'s');await check('#place',/Reverse/)
+ await go(12,'Space');await check('#place',/0 mph/)
+ await page.keyboard.press('f');await go(1)
+ assert(await page.locator('#roam').isVisible())
  // Enter and collect two distinct cartons.
  await go(1);await go(114,'w');await go(18,'d')
  await pan(-35,75);await action(53);await pan(218,0)
@@ -59,8 +66,17 @@ async function test(){
  await action(46);await check('#route',/Get in/)
  await action(110);await check('#route',/Start engine/)
  await action(48);await check('#route',/Drive away/)
- await action(40);await go(24,'s');await check('#place',/0 mph/)
- await go(22,'a');await go(150)
+ await action(4)
+ // Accelerate, steer through three corners, then brake in the delivery area.
+ const east=process.env.RUN_ROUTE==='east'
+ const plan=east?[19,17,36,13,32,13,39]:[23,16,44,13,29,13,45]
+ await page.keyboard.down('w')
+ for(let i=0;i<plan.length;i++){
+ const turnRight=(i===1)!==east
+ await go(plan[i],i%2?(turnRight?'d':'a'):null)
+ }
+ await page.keyboard.up('w')
+ await go(18,'Space')
  await check('#place',/Journey complete/)
  await click('#route');await go(4)
  await check('#sum',/£0\.00/)

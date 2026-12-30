@@ -1,3 +1,4 @@
+import {district,streetView,navigatorUI} from './district.js'
 import {parking,trip} from './parking.js'
 import {removeBags} from './carriers.js'
 import {foley} from './sound.js'
@@ -52,7 +53,7 @@ box(0,-.07,16,75,.135,13.8,0x55565a)
 for(let i=-4;i<=4;i++)box(0,0,9.55+i*.99+4,4.4,.012,.54,0xf7f4df)
 for(let s of [-1,1])for(let i=0;i<7;i++)box(s*(4+i*2.8),0,16,.11,.012,5,white)
 for(let i=-7;i<=7;i++){let h=5+rand()*9
-for(let z of [-32,34]){box(i*6,h/2,z,5.95,h,6,[0xb08570,0xc59071,0xe1c49d][Math.floor(rand()*3)])
+for(let z of [-32,63]){box(i*6,h/2,z,5.95,h,6,[0xb08570,0xc59071,0xe1c49d][Math.floor(rand()*3)])
 for(let a=-1;a<=1;a++)for(let y=2;y<h-1;y+=3)box(i*6+a*1.6,y,z-Math.sign(z)*3,1,1.6,.12,0x516875)}}
 function tree(x,z){
 cyl(x,2,z,.42,4,0x66503b)
@@ -157,6 +158,10 @@ sign('Exit  ↑',0,2.76,-.24,2.25,.48,'#187053','white',Math.PI)
 sign('Self checkout',0,2.94,-22.15,5.2,.76,'#e96100')
 for(let x of [-2,2])cyl(x,4,-22.18,.022,1.45,dark)
 parking({box,orb,cyl,solid,sign,contact,light})
+const goal=district({box,orb,cyl,solid,sign,light,scene})
+const street=streetView(scene,walls),nav=navigatorUI()
+let third=true,streetCam=null
+
 for(let {g,m,a} of groups.values()){
 let mesh=new T.InstancedMesh(g,m,a.length);a.forEach((o,i)=>{mesh.setMatrixAt(i,o.matrix);if(o.color)mesh.setColorAt(i,o.color);o.mesh=mesh;o.i=i})
 mesh.receiveShadow=true;mesh.castShadow=!m.transparent&&!m.isMeshBasicMaterial&&a.length<13000;scene.add(mesh)}
@@ -195,12 +200,18 @@ $('route').onclick=()=>{
  journey.action();revision++
  }
 }
-const journey=trip(scene,cam,rig,()=>carried,ok,()=>{
+const journey=trip(scene,cam,rig,()=>carried,ok,nav,goal,()=>{
  removeBags(carried);bag.forEach(o=>show(o,true));bag=[];update()
  document.body.classList.remove('paid');$('journey').hidden=true;$('receipt').hidden=true
  $('route').textContent='Walk to exit';outside=false;auto=false;keys={};target=null
  $('toast').hidden=true;yaw=.14;pitch=.064;revision++
 })
+function freeDrive(){
+ if(!bag.length&&!journey.active&&!register.active&&!carried.length&&p.z>2.32&&$('panel').hidden){
+ keys={};target=drag=null;joy=[0,0];$('roam').hidden=true;journey.roam()
+ }
+}
+$('roam').onclick=freeDrive
 function stopAuto(){journey.cancel();if(auto){auto=false;$('route').textContent='Walk to exit';revision++}}
 function onFoot(distance){
  if(distance>.00001){
@@ -247,7 +258,9 @@ function pick(x=0,y=0){
  return item?.above&&!item.above.taken?item.above:item
 }
 $('hint').onclick=()=>near()?enter():take(focus)
-window.onkeydown=e=>{if(rig.busy||e.repeat)return;let k=e.code;if(journey.active){if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Enter'].includes(k))e.preventDefault();if(k==='KeyB')toggleBill();else journey.key(k,true);return}if(register.active){if(k==='KeyE'||k==='Enter'||k==='Space'){e.preventDefault();register.step()}if(k==='Escape')register.leave();return}
+window.onkeydown=e=>{if(rig.busy||e.repeat)return;let k=e.code;if(journey.active){if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Enter'].includes(k))e.preventDefault();if(k==='KeyB'&&carried.length)toggleBill();else journey.key(k,true);return}if(register.active){if(k==='KeyE'||k==='Enter'||k==='Space'){e.preventDefault();register.step()}if(k==='Escape')register.leave();return}
+if(k==='KeyF')return freeDrive()
+if(k==='KeyV'){third=!third;revision++;return}
 if(carried.length){
  if(k==='KeyB'||k==='Escape'&&!$('receipt').hidden)return toggleBill()
  if(k==='KeyE'&&outside){keys={};drag=null;target=null;journey.action();revision++;return}
@@ -269,9 +282,10 @@ el.onpointerup=e=>{if(drag?.id!==e.pointerId)return;let click=!drag.moved;drag=n
 let o=pick(2*e.clientX/innerWidth-1,1-2*e.clientY/innerHeight)
 if(near())return enter()
 if(carried.length)o=null
+if(streetCam){ray.setFromCamera({x:2*e.clientX/innerWidth-1,y:1-2*e.clientY/innerHeight},streetCam);o=null}
 if(o&&p.distanceTo(o.pos)<2.15)return take(o)
 if(o)target={x:o.pos.x+o.normal.x*1.26,z:o.pos.z+o.normal.z*1.26}
-else if(ray.ray.direction.y<-.035){let a=ray.ray.at(-p.y/ray.ray.direction.y,new T.Vector3());target={x:a.x,z:a.z}}
+else if(ray.ray.direction.y<-.035){let a=ray.ray.at(-ray.ray.origin.y/ray.ray.direction.y,new T.Vector3());target={x:a.x,z:a.z}}
 else if(p.z>0&&ray.ray.direction.z<0)target={x:0,z:-2}}
 el.onpointercancel=()=>drag=null
 let stick=$('stick')
@@ -279,11 +293,15 @@ function joystick(e){let b=stick.getBoundingClientRect(),x=e.clientX-b.left-b.wi
 stick.onpointerdown=e=>{stopAuto();target=null;stick.setPointerCapture(e.pointerId);joystick(e)}
 stick.onpointermove=e=>{if(stick.hasPointerCapture(e.pointerId))joystick(e)}
 stick.onlostpointercapture=()=>{joy=[0,0];$('knob').style.transform=''}
-function ok(x,z){return Math.abs(x)<(z<.42?11.45:13.6)&&z<19.6&&z> -23.5&&!walls.some(b=>Math.abs(x-b.x)<b.w/2+.29&&Math.abs(z-b.z)<b.d/2+.29)}
+function ok(x,z){return (z<.42?Math.abs(x)<11.45:z<13.8?Math.abs(x)<13.6:x> -41.6&&x<26.5)&&z<54.1&&z> -23.5&&!walls.some(b=>Math.abs(x-b.x)<b.w/2+.29&&Math.abs(z-b.z)<b.d/2+.29)}
 function tick(now){
+// Limit idle pedestrian animation without slowing movement or interaction.
+if(p.z>1.25&&!journey.active&&!target&&!journey.walking&&!auto&&!drag&&!Object.values(keys).some(Boolean)&&!joy[0]&&!joy[1]&&now-last<32){
+ requestAnimationFrame(tick);return
+}
 let dt=Math.min(.05,(now-last)/1000);last=now
-if(journey.active){if(journey.frame(dt))renderShop(scene);requestAnimationFrame(tick);return}
-if(register.active){if(register.frame(dt)){renderShop(scene);register.overlay()}requestAnimationFrame(tick);return}
+if(journey.active){street(dt,p,yaw,pitch,0,0,0,null);if(!journey.driving)nav(p,yaw,'hidden');if(journey.frame(dt))renderShop(scene);requestAnimationFrame(tick);return}
+if(register.active){nav(p,yaw,'hidden');if(register.frame(dt)){renderShop(scene);register.overlay()}requestAnimationFrame(tick);return}
 if(rig.busy){revision++}else if($('panel').hidden){
 let a=(keys.KeyD?1:0)-(keys.KeyA?1:0)+joy[0],b=(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0)-joy[1]
 yaw+=dt*1.8*((keys.ArrowLeft?1:0)-(keys.ArrowRight?1:0))
@@ -317,15 +335,19 @@ let step=dt*(keys.ShiftLeft?5:3.15)/Math.max(target ? .16 : 1,Math.hypot(dx,dz))
 if(ok(p.x+dx*step,p.z))p.x+=dx*step
 if(ok(p.x,p.z+dz*step))p.z+=dz*step
 onFoot(Math.hypot(p.x-ox,p.z-oz))
+streetCam=street(dt,p,yaw,pitch,p.x-ox,p.z-oz,carried.length,third&&p.z>2.32?{aspect:cam.aspect,phase:walkPhase}:null)
+if(p.z>1.25)revision++
 cam.rotation.set(pitch,yaw,0,'YXZ');cam.updateMatrixWorld()
 open=T.MathUtils.damp(open,Math.abs(p.x)<3&&Math.abs(p.z)<3.6?1:0,8,dt)
 if(open<.001)open=0;if(open>.999)open=1
 if(animateCases(p,dt))revision++
 let state=[p.x,p.z,yaw,pitch,open,revision].join(',')
+$('roam').hidden=p.z<=2.32||!!bag.length||!!carried.length||!$('panel').hidden
+nav(p,yaw,p.z>1.25?(carried.length?'boot':'street'):'hidden')
 if(previous===state)return requestAnimationFrame(tick)
 previous=state
 for(let {g,s} of doors)g.position.set(s*(.85+1.64*open),0,.015)
-$('place').textContent=p.z>0?'Entrance':p.z< -20?'Checkouts':'Shop floor'
+$('place').textContent=p.z>19?'West Ealing':p.z>0?'Entrance':p.z< -20?'Checkouts':'Shop floor'
 if(guide&&bag.length){let ang=Math.atan2(-p.x,p.z+20.54)+yaw;$('place').textContent=['↑','↗','→','↘','↓','↙','←','↖'][(Math.round(ang*4/Math.PI)%8+8)%8]+' Checkout · '+Math.round(Math.hypot(p.x,p.z+20.54))+' m'}
 if(carried.length){
  $('place').textContent=outside?'Outside · '+carried.length+(carried.length===1?' bag':' bags'):'Exit · '+Math.ceil(Math.hypot(p.x,p.z-1.25))+' m'
@@ -340,7 +362,8 @@ $('hint').hidden=true
 if(previous==='basket'+revision)return requestAnimationFrame(tick)
 previous='basket'+revision
 }
-renderShop(scene);r.shadowMap.autoUpdate=false
+renderShop(scene,streetCam||cam);r.shadowMap.autoUpdate=false
+if(streetCam&&$('panel').hidden)return requestAnimationFrame(tick)
 if(carried.length)rig.carry(carried,walkPhase,!$('receipt').hidden?.6:0)
 else if(p.z<.2||bag.length||rig.busy||!$("panel").hidden)rig.draw(dt,bag,p.z<.2,rig.busy?0:.006*Math.sin(3.2*p.z+3*p.x),!$("panel").hidden)
 requestAnimationFrame(tick)}

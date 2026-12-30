@@ -1,3 +1,5 @@
+import {drivable,home} from './district.js'
+const clamp=T.MathUtils.clamp
 import {car,V,pi} from './vehicle.js'
 import {foley,motor,rpm} from './sound.js'
 import * as T from 'three'
@@ -8,7 +10,7 @@ export function parking({box,orb,cyl,solid,sign,contact,light}){
  for(let j=0;j<17;j++){
  let x=9-j*3.4
  box(x,.002,24.25,1.65,.01,.093,chalk)
- for(let z of [19.23,28.22]){if(z<20&&x< -1&&x> -10)continue;box(x,.041,z,3.39,.115,.26,0xb3ad9f);box(x,.175,z+(z>20?.56:-.56),3.39,.29,.83,0x4c763d)}
+ for(let z of [19.23,28.22]){if(z<20&&x< -1&&x> -10||z>20&&x> -42&&x< -28)continue;box(x,.041,z,3.39,.115,.26,0xb3ad9f);box(x,.175,z+(z>20?.56:-.56),3.39,.29,.83,0x4c763d);solid(x,z+(z>20?.56:-.56),3.39,.83,.36)}
  }
  for(let i of [-4,-3,-2])box(i*3.4,.007,19.23,3.45,.04,.33,0x55565a)
  for(let x of [-12,-28,-39]){
@@ -17,6 +19,7 @@ export function parking({box,orb,cyl,solid,sign,contact,light}){
  }
  for(let i=0;i<8;i++){
  let x=-10-i*5
+ if(x===-35)continue
  for(let z of [18.99,28.39]){
  cyl(x,1.88,z,.089,3.76,grey);box(x,3.737,z,.761,.13,.309,grey);box(x,3.66,z,.707,.021,.281,light(0xfffaf0))
  if(i%2===0){cyl(x,1.3,z>22?29.81:17.7,.35,2.6,0x6c4e37);for(let a=-1;a<=1;a++)orb(x+a*.884,3.45+.36*a,z>22?29.84:17.68,3.64,3.48,3.47,[0x61913c,0x518341,0x8eac4b][a+1])}
@@ -45,7 +48,7 @@ export function parking({box,orb,cyl,solid,sign,contact,light}){
  for(let a of [-1,1])for(let y of [1.55,4.55])box(-73.46,y,z+a*1.13,.1,1.52,1.15,0x44566a)
  }
  for(let x of [-17,-24,-31,-38,-45]){
- box(x,2.4,9,6.92,4.86,8.7,0xb7977a)
+ box(x,2.4,9,6.92,4.86,8.7,0xb7977a);solid(x,9,6.92,8.88)
  for(let i=-2;i<3;i++)box(x+1.2*i,2.54,13.37,.836,2.56,.09,0x566777)
  }
  // Bay markers and simple parked vehicles
@@ -64,10 +67,11 @@ export function parking({box,orb,cyl,solid,sign,contact,light}){
  solid(x,16,1.94,4.22);contact(x,.012,16,3.75,6.64)
  }
  for(let s of [-1,1]){
- cyl(s*3.16,1.427,13.75,.068,2.85,grey)
- box(s*3.16,2.52,13.75,.714,.92,.059,grey)
- sign('P',s*3.16,2.52,13.714,.668,.872,'#206498','white',pi,'bold',.79)
- solid(s*3.16,13.75,.086,.086)
+ cyl((s<0?-3.16:4.02),1.427,13.75,.068,2.85,grey)
+ box((s<0?-3.16:4.02),2.52,13.75,.714,.92,.059,grey)
+ sign('P',(s<0?-3.16:4.02),2.52,13.786,.668,.872,'#206498','white',0,'bold',.79)
+ sign('P',(s<0?-3.16:4.02),2.52,13.714,.668,.872,'#206498','white',pi,'bold',.79)
+ solid((s<0?-3.16:4.02),13.75,.086,.086)
  }
  solid(-5.4,16,2.09,4.4)
  cyl(-3.94,1.26,15.55,.062,2.52,grey)
@@ -76,9 +80,9 @@ export function parking({box,orb,cyl,solid,sign,contact,light}){
  solid(-3.94,15.55,.123,.123)
 
 }
-export function trip(scene,cam,rig,getBags,ok,reset){
+export function trip(scene,cam,rig,getBags,ok,nav,goal,reset){
  const model=car(scene),{root,hatch,door,wheel,wheels}=model
- let phase='walk',clock=0,once=false,twice=false,loaded=0,from,look,path=[],guide=false,stale=true,size='',speed=0,metres=0,offset=0,steer=0,throttle=false,held={},braking=false
+ let phase='walk',clock=0,once=false,twice=false,loaded=0,from,look,path=[],guide=false,stale=true,size='',speed=0,free=false,steer=0,throttle=false,held={}
  const button=$('route'),label=$('place'),leftShoulder=V(-.53,.84,3.66),rightShoulder=V(.53,.84,3.66)
  function near(){return cam.position.distanceTo(V(-5.4,1.61,12.74))<1.58&&cam.position.z<13.54}
  function set(s,title,lock=false){
@@ -119,8 +123,24 @@ export function trip(scene,cam,rig,getBags,ok,reset){
  let a=path[0],dx=a.x-p.x,dz=a.z-p.z,n=Math.hypot(dx,dz)
  return [dx/n,dz/n]
  }
+ function roam(){
+ if(phase!=='walk')return
+ free=true;cam.updateMatrixWorld()
+ document.body.classList.add('atcar','paid');$('journey').hidden=false
+ $('pedals').hidden=false;throttle=true;motor('start');held={};prev=-1
+ set('drive','End drive · F')
+ }
+ function leaveFree(){
+ rpm(-1);free=false;speed=steer=0;held={};throttle=false
+ root.position.set(-5.4,0,16);root.rotation.y=pi;wheel.rotation.z=0
+ rig.arms.visible=true;model.speed('P    0 mph')
+ $('pedals').hidden=true;document.body.classList.remove('atcar')
+ cam.position.set(2.2,1.61,15);cam.fov=cam.aspect<1?81:60;cam.updateProjectionMatrix()
+ set('walk','Walk to exit');reset()
+ }
  function action(){
  if(button.disabled)return
+ if(free){leaveFree();return}
  $('receipt').hidden=true;$('toast').hidden=true
  if(phase==='walk'){
  if(guide){cancel();hud();if(!near())return}
@@ -133,12 +153,12 @@ export function trip(scene,cam,rig,getBags,ok,reset){
  }else if(phase==='close')set('closing','Closing boot…',true)
  else if(phase==='enter'){set('boarding','Getting in…',true);label.textContent='Driver’s door'}
  else if(phase==='start'){set('starting','Starting engine…',true);motor('start')}
- else if(phase==='ready'){set('drive','Pause');throttle=true;motor('road');$('pedals').hidden=false}
- else if(phase==='drive'){throttle=!throttle;if(!throttle){speed=0;rpm(-1)}stale=true;button.textContent=throttle?'Pause':'Drive'}
+ else if(phase==='ready'){set('drive','Pause · E');goal.visible=true;throttle=true;motor('road');$('pedals').hidden=false}
+ else if(phase==='drive'){throttle=!throttle;if(!throttle){speed=0;rpm(-1)}stale=true;button.textContent=throttle?'Pause · E':'Resume · E'}
  else if(phase==='finish'){
- rpm(-1);rig.stretch(false);rig.detach();root.position.set(-5.4,0,16);rig.arms.visible=true;root.rotation.y=pi;wheel.rotation.z=0;model.speed('P    0 mph')
+ goal.visible=false;rpm(-1);rig.stretch(false);rig.detach();root.position.set(-5.4,0,16);rig.arms.visible=true;root.rotation.y=pi;wheel.rotation.z=0;model.speed('P    0 mph')
  document.body.classList.remove('atcar');cam.position.set(2.2,1.61,15);cam.fov=cam.aspect<1?81:60
- cam.updateProjectionMatrix();reset();loaded=0;speed=metres=offset=steer=0;held={};throttle=false;set('walk','Walk to exit')
+ cam.updateProjectionMatrix();reset();loaded=0;speed=steer=0;held={};throttle=false;set('walk','Walk to exit')
  }
  }
  function waiting(){
@@ -223,28 +243,39 @@ export function trip(scene,cam,rig,getBags,ok,reset){
  rig.gripRight(rr,V(.769,.611,.293))
  }
  function drive(dt){
- const accel=held.KeyW||held.ArrowUp,brake=held.KeyS||held.ArrowDown||held.Space||braking
- speed=Math.max(0,Math.min(8.4,speed+dt*(brake?-9:throttle||accel?2.68:-4.9)))
- if(speed<.01)speed=0
- metres+=speed*dt
- let axis=Number(!!(held.KeyD||held.ArrowRight))-Number(!!(held.KeyA||held.ArrowLeft))
- steer=T.MathUtils.damp(steer,axis,6,dt)
- let radius=4.15,s=Math.max(0,metres-2.15),angle=Math.min(pi/2,s/radius)
- let curved=angle>.001&&angle<pi/2
- offset=T.MathUtils.clamp(offset+steer*dt*speed*.31,-.55,.55)
- let x=-5.4-radius*(1-Math.cos(angle))-Math.max(0,s-radius*pi/2)-offset*Math.cos(angle)
- let z=16+Math.min(metres,2.15)+radius*Math.sin(angle)-offset*Math.sin(angle)
- root.position.set(x,0,z);root.rotation.y=pi-angle-steer*.047
- wheel.rotation.z=T.MathUtils.damp(wheel.rotation.z,-(curved?.64:0)-steer*.27,6,dt)
- for(let o of wheels)o.rotation.x-=speed*dt/.36
- let mph=Math.round(speed*2.237)
- if(mph!==prev){prev=mph;model.speed('D    '+mph+' mph');label.textContent='Way out · '+mph+' mph'}
- if(throttle||speed>0)rpm(speed);else rpm(-1)
- if(metres>=37){speed=0;model.speed('P    0 mph');rpm(-1);$('pedals').hidden=true;set('finish','Shop again');label.textContent='Journey complete';$('toast').textContent='Shopping loaded · Car park exited';$('toast').hidden=false}
+ const gas=held.KeyW||held.ArrowUp,reverse=held.KeyS||held.ArrowDown
+ const brake=held.Space
+ if(throttle){
+ const torque=gas?1:reverse?-1:0
+ if(brake||!torque||torque*speed<0){
+ const loss=(brake?14:torque?9:3.2)*dt
+ speed=Math.sign(speed)*Math.max(0,Math.abs(speed)-loss)
+ }else speed=clamp(speed+torque*dt*5,-4,10)
+ const axis=Number(!!(held.KeyD||held.ArrowRight))-Number(!!(held.KeyA||held.ArrowLeft))
+ steer=T.MathUtils.damp(steer,axis,9,dt)
+ const turn=steer*speed*dt/4.2
+ const angle=root.rotation.y-turn
+ const x=root.position.x-Math.sin(angle)*speed*dt,z=root.position.z-Math.cos(angle)*speed*dt
+ if(drivable(x,z,angle)){
+ root.position.set(x,0,z);root.rotation.y=angle
+ }else speed=0
+ wheel.rotation.z=-steer*.93
+ for(const o of wheels)o.rotation.x-=speed*dt/.36
+ }
+ const mph=Math.round(Math.abs(speed)*2.237)
+ if(mph!==prev){prev=mph;model.speed((speed<0?'R':'D')+'    '+mph+' mph')}
+ const distance=Math.hypot(root.position.x-home[0],root.position.z-home[1])
+ label.textContent=(!free&&distance<3?'Brake here':speed<0?'Reverse':'West Ealing')+' · '+mph+' mph'
+ if(throttle)rpm(Math.abs(speed));else rpm(-1)
+ if(!free&&distance<3&&Math.abs(speed)<.35){
+ speed=0;model.speed('P    0 mph');rpm(-1);$('pedals').hidden=true
+ set('finish','Shop again');label.textContent='Journey complete'
+ $('toast').textContent='Grocery Run complete  ·  No. 18';$('toast').hidden=false
+ }
  }
  document.addEventListener('visibilitychange',()=>{
  if(document.hidden){
- held={};if(phase==='drive'&&throttle)action()
+ held={};if(free){speed=0;rpm(-1)}else if(phase==='drive'&&throttle)action()
  if(phase==='ready')rpm(-1)
  }
  })
@@ -259,19 +290,20 @@ export function trip(scene,cam,rig,getBags,ok,reset){
  cam.fov=cam.aspect<1?85:phase==='open'||phase==='load'||phase==='loading'||phase==='close'||phase==='closing'||phase==='enter'?63:78
  cam.updateProjectionMatrix()
  if(['open','load','loading','close','closing','enter'].includes(phase))bagAction()
- else{if(phase==='drive')drive(dt);cabin()
- if(metres>25){
+ else if(phase==='drive'||phase==='finish'){
+ if(phase==='drive')drive(dt)
  rig.arms.visible=false
- let travel=Math.min(1,(metres-25)/12)
- face(V(-2.25+travel*1.44,1.96+travel*1.11,5.37+travel*3.96),V(0,.862,-1.56))
- cam.fov=cam.aspect<1?79:54;cam.updateProjectionMatrix()
- }}
+ nav(root.position,root.rotation.y,free?'free':phase)
+ face(V(0,3.84,7.36),V(0,.78,-2.29))
+ cam.fov=cam.aspect<1?79:58;cam.updateProjectionMatrix()
+ }else{cabin()
+ }
  return true
  }
- for(let id of ['left','right','brake']){
- let b=$(id),key={left:'KeyA',right:'KeyD',brake:'KeyS'}[id]
+ for(let id of ['left','right','brake','gas','reverse']){
+ let b=$(id),key={left:'KeyA',right:'KeyD',brake:'Space',gas:'KeyW',reverse:'KeyS'}[id]
  b.onpointerdown=e=>{b.setPointerCapture(e.pointerId);held[key]=true}
  b.onlostpointercapture=()=>held[key]=false
  }
- return {action,cancel,frame,hud,walk,get walking(){return guide},get active(){return phase!=='walk'},key(k,down){if(k==='KeyE'&&down)action();else held[k]=down},blur(){held={}}}
+ return {roam,action,cancel,frame,hud,walk,get driving(){return phase==='drive'||phase==='finish'},get walking(){return guide},get active(){return phase!=='walk'},key(k,down){if((free?k==='KeyF':k==='KeyE')&&down)action();else held[k]=down},blur(){held={}}}
 }

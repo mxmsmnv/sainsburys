@@ -58,11 +58,12 @@ export function ambientPass(renderer,camera){
  }))
  quad.frustumCulled=false
  const flat=new T.Camera()
- return scene=>{
+ return (scene,view=camera)=>{
+  uniforms.invP.value=view.projectionMatrixInverse
   renderer.getDrawingBufferSize(size)
   target.setSize(size.x,size.y)
   renderer.setRenderTarget(target)
-  renderer.render(scene,camera)
+  renderer.render(scene,view)
   renderer.setRenderTarget(null)
   renderer.render(quad,flat)
  }

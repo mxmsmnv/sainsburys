@@ -1,0 +1,17 @@
+#radar,#task{position:absolute;left:24px;pointer-events:none;box-shadow:0 6px 26px #08121c42}
+#radar{bottom:24px;width:206px;height:135px;border:3px solid #e7e5df;border-radius:15px;opacity:.96}
+#task{bottom:169px;width:212px;padding:13px 15px;border-radius:12px;background:#111921ed;color:#fff;border-left:4px solid #ffad2e}
+#task b{font-size:10px;letter-spacing:1.5px;color:#ffbb48}
+#task strong{display:block;line-height:1.25;margin:5px 0;font-size:17px}
+#task span{font-size:12px;color:#e0e6e9}
+body.street #dot,body.street #keys,body.atcar #bill{display:none}
+#streetKeys{display:none;position:absolute;bottom:26px;left:50%;transform:translateX(-50%);background:#121a21df;color:white;padding:12px 20px;border-radius:26px;font-size:13px;white-space:nowrap;pointer-events:none}
+body.street:not(.paid) #streetKeys{display:block}
+#pedals{left:auto;right:22px}
+#pedals #gas{background:#116854}
+@media(max-width:980px){#radar{width:150px;height:98px;left:12px;bottom:15px}#task{width:160px;left:12px;bottom:120px;padding:9px}#task strong{font-size:14px}#task span{font-size:10px}#task b{font-size:9px}#pedals button{padding:11px 13px}}
+@media(pointer:coarse),(max-width:760px){body.street:not(.paid) #streetKeys{display:none}#pedals{left:50%;right:auto;transform:translateX(-50%)}#task{top:74px;bottom:auto;left:12px}#radar{left:auto;right:12px;bottom:100px;width:120px;height:79px}body.atcar #radar{bottom:145px}body.street #radar{bottom:18px}#journey{z-index:1}}
+#roam{position:absolute;right:24px;bottom:26px;background:#ffbb48;color:#201d19;border-radius:22px;padding:12px 18px;font-weight:bold;box-shadow:0 3px 12px #12161d36}
+body.atcar #bag{display:none}body.atcar #audio{right:22px}
+@media(max-width:890px){#roam{bottom:135px;right:12px;font-size:12px}#pedals button{white-space:nowrap;padding:10px}}
+@media(max-width:760px){body.atcar #audio{top:12px;right:10px}body.atcar #place{font-size:11px}body.atcar #task{top:68px}}
