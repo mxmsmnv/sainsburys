@@ -21,7 +21,11 @@ async function test(){
  assert.match(await page.locator('#about').innerText(),/Maxim Semenov/)
  assert.match(await page.locator('#about').innerText(),/W13 9BZ/)
  if(process.env.SHOTS)await page.screenshot({path:name+'About.jpg',quality:92})
- if(width===390)await page.locator('#aboutClose').tap()
+ if(width===390)await page.locator('#aboutDone').tap()
+ else if(width===667){
+ await page.locator('#about').evaluate(el=>el.scrollTop=el.scrollHeight)
+ await page.locator('#aboutClose').click()
+ }
  else await page.keyboard.press('Escape')
  await page.waitForSelector('#about',{state:'hidden'})
  }

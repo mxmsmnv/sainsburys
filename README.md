@@ -40,7 +40,7 @@ Choose at the entrance or when picking your first item. Use the entrance control
 
 [Putting an item in the trolley](outputs/CartDrop.jpg)
 
-The interface follows the [Luna guidelines](https://dev.luna.js-devops.co.uk/guidelines) for Sainsbury’s orange, grey surfaces, rectangular buttons, type hierarchy and focus states. The local theme uses [Nunito](https://github.com/google/fonts/tree/main/ofl/nunito) under the SIL Open Font License. The wordmark reuses the storefront vector. Controls use [Remix Icon](https://remixicon.com/) 4.9.1 by Remix Design under the Remix Icon License v1.0, with custom boot and pedal symbols. The game embeds the font, icon artwork and license notices so it works offline. Hover over an action to see its label.
+The interface follows the [Luna guidelines](https://dev.luna.js-devops.co.uk/guidelines) for Sainsbury’s orange, grey surfaces, rectangular buttons, type hierarchy and focus states. The local theme prefers installed Mary Ann fonts and falls back to [Nunito](https://github.com/google/fonts/tree/main/ofl/nunito) under the SIL Open Font License. The wordmark reuses the storefront vector. Controls use [Remix Icon](https://remixicon.com/) 4.9.1 by Remix Design under the Remix Icon License v1.0, with custom boot and pedal symbols. The game embeds the font, icon artwork and license notices so it works offline. Hover over an action to see its label.
 
 ## BMW X5 · Bay 04
 

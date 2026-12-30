@@ -3,7 +3,7 @@
 <style>
 @font-face{font-family:Nunito;font-style:normal;font-weight:200 1000;src:url(data:font/ttf;base64,NUNITO_FONT) format("truetype");font-display:swap}
 
-*{box-sizing:border-box;user-select:none}body{margin:0;overflow:hidden;font:15px Nunito,Arial,sans-serif;color:#26211f;background:#b7def4;touch-action:none}canvas{display:block}button{font:inherit;border:0;cursor:pointer;color:inherit}button:hover{filter:brightness(.94)}#hud{position:absolute;inset:0;pointer-events:none;padding:24px;display:flex;justify-content:space-between;align-items:flex-start}button,aside{pointer-events:auto}.pill{display:flex;align-items:center;gap:12px;background:#fffdf9;border-radius:32px;padding:8px 18px 8px 8px;box-shadow:0 4px 20px #26180420;font-weight:bold;height:52px}.icon{background:#ed6400;color:white;display:grid;place-items:center;width:36px;height:36px;border-radius:50%;font:bold 28px Georgia}#bag{padding:0 10px 0 18px}#count{border-radius:24px;background:#ef6500;color:white;padding:7px 11px}#dot,#hint,#keys,#toast{position:absolute;left:50%;transform:translate(-50%,-50%);pointer-events:none}#dot{top:50%;width:7px;height:7px;border-radius:100%;background:white;box-shadow:0 0 4px #000}#keys,#hint,#toast{white-space:nowrap;background:#211f1dea;color:white;padding:14px 21px;border-radius:32px;bottom:6px;font-size:14px;display:flex;gap:9px;align-items:center}#hint{top:61%;bottom:auto;background:white;color:#272420;box-shadow:0 4px 18px #0003;pointer-events:auto}#toast{bottom:76px;background:#ffffff;color:#252220}kbd{padding:4px 7px;background:#ffffff23;border:1px solid #ffffff42;border-radius:6px;font:bold 12px Nunito,Arial}#hint b{color:#d25400}i{margin:0 6px;height:16px;border-right:1px solid #ffffff50}aside{position:absolute;top:16px;right:16px;width:min(375px,calc(100% - 32px));max-height:92%;overflow:auto;background:#fffcf7;border-radius:24px;padding:24px;box-shadow:0 6px 40px #0003;touch-action:pan-y}h2{margin:4px 0 22px}aside button{border-radius:30px;background:#f1eae3;padding:9px 13px}.row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:13px 0;border-top:1px solid #ddd6cd}.row span{flex:1}#pay{background:#e95f00;color:white;width:100%;padding:14px;margin-top:20px;font-weight:bold}[hidden]{display:none!important}#stick,.mobile{display:none}
+*{box-sizing:border-box;user-select:none}body{margin:0;overflow:hidden;font:15px "Mary Ann",MaryAnn,Nunito,Arial,sans-serif;color:#26211f;background:#b7def4;touch-action:none}canvas{display:block}button{font:inherit;border:0;cursor:pointer;color:inherit}button:hover{filter:brightness(.94)}#hud{position:absolute;inset:0;pointer-events:none;padding:24px;display:flex;justify-content:space-between;align-items:flex-start}button,aside{pointer-events:auto}.pill{display:flex;align-items:center;gap:12px;background:#fffdf9;border-radius:32px;padding:8px 18px 8px 8px;box-shadow:0 4px 20px #26180420;font-weight:bold;height:52px}.icon{background:#ed6400;color:white;display:grid;place-items:center;width:36px;height:36px;border-radius:50%;font:bold 28px Georgia}#bag{padding:0 10px 0 18px}#count{border-radius:24px;background:#ef6500;color:white;padding:7px 11px}#dot,#hint,#keys,#toast{position:absolute;left:50%;transform:translate(-50%,-50%);pointer-events:none}#dot{top:50%;width:7px;height:7px;border-radius:100%;background:white;box-shadow:0 0 4px #000}#keys,#hint,#toast{white-space:nowrap;background:#211f1dea;color:white;padding:14px 21px;border-radius:32px;bottom:6px;font-size:14px;display:flex;gap:9px;align-items:center}#hint{top:61%;bottom:auto;background:white;color:#272420;box-shadow:0 4px 18px #0003;pointer-events:auto}#toast{bottom:76px;background:#ffffff;color:#252220}kbd{padding:4px 7px;background:#ffffff23;border:1px solid #ffffff42;border-radius:6px;font:bold 12px "Mary Ann",MaryAnn,Nunito,Arial}#hint b{color:#d25400}i{margin:0 6px;height:16px;border-right:1px solid #ffffff50}aside{position:absolute;top:16px;right:16px;width:min(375px,calc(100% - 32px));max-height:92%;overflow:auto;background:#fffcf7;border-radius:24px;padding:24px;box-shadow:0 6px 40px #0003;touch-action:pan-y}h2{margin:4px 0 22px}aside button{border-radius:30px;background:#f1eae3;padding:9px 13px}.row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:13px 0;border-top:1px solid #ddd6cd}.row span{flex:1}#pay{background:#e95f00;color:white;width:100%;padding:14px;margin-top:20px;font-weight:bold}[hidden]{display:none!important}#stick,.mobile{display:none}
 @media(pointer:coarse),(max-width:720px){#hud{padding:12px}.pill{font-size:13px;gap:7px;height:44px}.icon{width:30px;height:30px;font-size:22px}.desktop,#keys{display:none}.mobile{display:block}#stick{display:grid;place-items:center;position:absolute;bottom:34px;left:24px;border:2px solid #fffd;border-radius:100%;width:106px;height:106px;background:#2224}#knob{border-radius:100%;width:44px;height:44px;background:white}#toast{bottom:145px}#hint{font-size:13px}}
 #keys{font-size:13px;padding:10px 18px;bottom:0}#hint{top:36%;padding:10px 17px}#toast{top:15%;bottom:auto}body.taking #keys,body.taking #hint,body.taking #dot,body.taking #stick{display:none}#dot{border:1px solid #3339;width:8px;height:8px}#hud{z-index:1}aside{z-index:2}
 
@@ -16,7 +16,7 @@
 body.checkout #audio{right:24px}
 body.checkout :is(#bag,#stick,#keys,#dot,#hint,#toast){display:none}
 #receipt{top:14%;right:1.5%;width:min(295px,94%);max-height:73vh;border-radius:4px;box-shadow:0 6px 36px #0003;font:14px monospace}
-#receipt h2{color:#e46008;font:700 25px Nunito,Arial}#receipt p{padding-top:10px;border-top:1px dashed #777}
+#receipt h2{color:#e46008;font:700 25px "Mary Ann",MaryAnn,Nunito,Arial}#receipt p{padding-top:10px;border-top:1px dashed #777}
 #receipt div{display:flex;justify-content:space-between;padding:5px 0}
 @media(max-width:720px){#controls{gap:4px;bottom:12px}#controls button,#controls #step{font-size:13px;min-width:0;padding:12px}#audio{top:68px;right:12px;height:36px;font-size:12px;padding:8px 12px}body.checkout #audio{top:12px;right:12px}#receipt{right:3%;top:14%;width:94%}}
 body.paid #keys,body.paid #dot,body.paid #hint{display:none}
@@ -50,24 +50,36 @@ body.atcar #stick{display:none}
 <button id="aboutButton" aria-haspopup="dialog">About</button>
 </section></dialog>
 <dialog id="about" aria-labelledby="aboutTitle">
+<form id="aboutForm" method="dialog">
+<header><small>About the project</small><button id="aboutClose" type="submit" aria-label="Close" title="Close" autofocus></button></header>
 <article>
-<button id="aboutClose" aria-label="Close" autofocus></button>
-<small>About the project</small>
 <h2 id="aboutTitle">Grocery <span>Run</span></h2>
 <p>Explore West Ealing in this 3D shopping game built with Three.js. Pick a basket or trolley, shop the aisles, scan and pack your groceries, then drive home.</p>
 <a href="https://github.com/mxmsmnv" target="_blank" rel="noopener noreferrer"><strong>MS</strong><span><b>Maxim Semenov</b>Creator · Agentic AI Business Solutions Architect</span></a>
 <a href="https://stores.sainsburys.co.uk/0040/west-ealing" target="_blank" rel="noopener noreferrer"><strong id="aboutPin"></strong><span><b>Sainsbury’s West Ealing Superstore</b>Melbourne Avenue, London<br>W13 9BZ, United Kingdom</span></a>
 <a href="https://github.com/mxmsmnv/sainsburys" target="_blank" rel="noopener noreferrer"><strong id="aboutCode"></strong><span><b>Source code</b>mxmsmnv / sainsburys</span></a>
 <footer>An independent game inspired by Sainsbury’s. The layout and prices are illustrative. All payments are simulated.</footer>
-</article>
+<button id="aboutDone" type="submit">Done</button>
+</article></form>
 </dialog><script>
 {
  const byId=id=>document.getElementById(id),info=byId('about')
  byId('opening').showModal()
  byId('aboutButton').onclick=()=>info.showModal()
- byId('aboutClose').onclick=()=>info.close()
- info.onclose=()=>{if(byId('opening'))byId('opening').querySelector('section').focus();else byId('aboutLink').blur()}
- info.onclick=e=>{if(e.target===info)info.close()}
+ function dismiss(){
+  if(info.open)info.close()
+ }
+ info.addEventListener('close',()=>{
+  info.scrollTop=0
+  if(byId('opening'))byId('opening').querySelector('section').focus({preventScroll:true})
+  else byId('aboutLink').blur()
+ })
+ info.addEventListener('click',e=>{
+  if(e.target===info||e.target.closest('button[type=submit]')){e.preventDefault();dismiss()}
+ })
+ info.addEventListener('keydown',e=>{
+  if(e.key==='Escape'){e.preventDefault();e.stopPropagation();dismiss()}
+ })
 }
 </script>
 <button id="roam" hidden>Free drive &nbsp; F</button><div id="task" hidden></div><div id="streetKeys"><b>WASD</b><b class="run">Shift</b><b class="look"></b><b class="view">V</b></div><div id="hud"><div class="pill"><button class="icon" id="aboutLink" aria-label="About Grocery Run" aria-haspopup="dialog" title="About Grocery Run"><span class="initial" aria-hidden="true"></span></button><span id="place">Entrance</span></div><button class="pill" id="bag"><span id="sum">£0.00</span><span id="count">0</span></button></div>

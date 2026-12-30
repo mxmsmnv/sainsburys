@@ -38,12 +38,12 @@ body #mapSize span:first-child{font-size:0;--size:17px}
 body #mapSize::before{display:none}
 body #audio{border-radius:50%;width:50px;padding:0!important;right:191px}
 body #controls #step:not([hidden]){min-width:82px;--size:28px}
-#route[data-info]:not([data-info=""])::after,#step[data-info]:not([data-info=""])::after{content:attr(data-info);font:800 16px Nunito,Arial;vertical-align:middle;margin-left:8px}
+#route[data-info]:not([data-info=""])::after,#step[data-info]:not([data-info=""])::after{content:attr(data-info);font:800 16px "Mary Ann",MaryAnn,Nunito,Arial;vertical-align:middle;margin-left:8px}
 body #roam{border-radius:30px}
 body #pedals button{font-size:13px;--size:22px;min-width:44px}
 body #brake{--gap:0}
 #streetKeys b+b{margin-left:18px}
-#streetKeys b,#keys kbd,#keys b{font:800 13px Nunito,Arial;--size:19px}
+#streetKeys b,#keys kbd,#keys b{font:800 13px "Mary Ann",MaryAnn,Nunito,Arial;--size:19px}
 #streetKeys .look,#keys .look{--gap:0}
 #keys{gap:17px}
 #hint{--size:20px;max-width:94vw}

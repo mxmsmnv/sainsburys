@@ -59,7 +59,7 @@ let signs=new Map()
 function sign(t,x,y,z,w,h,bg='#343535',fg='white',rot=0,font='bold',size=.65){
 let k=[t,w,h,bg,fg,font,size].join('|')
 if(!signs.has(k))signs.set(k,texture(Math.min(2048,Math.ceil(180*w/h)),180,(p,W,H)=>{if(bg){p.fillStyle=bg;p.fillRect(0,0,W,H)}p.fillStyle=fg;if(t==='Sainsbury’s'){wordmark(p,.075*W,(H-.85*W*58/306)/2,.85*W,fg);return}
-p.font=(font==='bold'?800:600)+' '+H*size+'px Nunito,Arial';p.textAlign='center';p.textBaseline='middle';p.fillText(t,W/2,H*.53,W*.94)}))
+p.font=(font==='bold'?800:600)+' '+H*size+'px "Mary Ann",MaryAnn,Nunito,Arial';p.textAlign='center';p.textBaseline='middle';p.fillText(t,W/2,H*.53,W*.94)}))
 form(plane,x,y,z,w,h,1,signs.get(k),rot)}
 // Street
 box(0,-.13,0,120,.19,110,0x777976)

@@ -43,12 +43,12 @@
 @media(prefers-reduced-motion:reduce){#opening::before{animation:none}}
 #about{width:min(480px,92vw);padding:0;border:none;border-radius:2px;overflow:auto;max-height:90dvh;background:white;color:var(--ink);box-shadow:0 24px 95px #06130fa6;touch-action:pan-y}
 #about::backdrop{background:#0b161bc4;backdrop-filter:blur(7px)}
-#about article{padding:clamp(16px,4vw,32px)}
+#about article{padding:0 clamp(16px,4vw,32px) 24px}
 #about h2{font-size:clamp(32px,6vw,40px);line-height:1.25;letter-spacing:-.05em;font-weight:800;margin:8px 0 16px}
 #about h2 span{color:var(--orange)}
-#about small{font:900 12px Nunito,Arial;letter-spacing:.16em;text-transform:uppercase;color:#616161}
+#about small{font:900 12px "Mary Ann",MaryAnn,Nunito,Arial;letter-spacing:.16em;text-transform:uppercase;color:#616161}
 #about p{line-height:1.48;font-size:16px;margin:0 0 20px}
-#about footer{font:650 13px/1.45 Nunito,Arial;color:#716864;border-top:1px solid #dedbd2;margin-top:14px;padding-top:16px}
+#about footer{font:650 13px/1.45 "Mary Ann",MaryAnn,Nunito,Arial;color:#716864;border-top:1px solid #dedbd2;margin-top:14px;padding-top:16px}
 #about a{display:flex;align-items:center;gap:14px;min-height:75px;color:inherit;text-decoration:none;border-radius:2px;padding:12px;background:var(--surface);margin:8px 0}
 #about a:hover{background:#eee}
 #about a b{display:block;font-size:16px;line-height:1.25;font-weight:800}
@@ -56,7 +56,12 @@
 #about a strong{display:grid;place-items:center;background:var(--ink);color:#fff;width:43px;height:43px;border-radius:50%;font-weight:800;--gap:0;--size:25px}
 #about a:nth-of-type(2) strong{background:var(--orange)}
 #about a::after{content:"";width:17px;height:17px;background:#4c4947;mask:var(--ri-arrow-right-up) center/contain no-repeat}
-#about #aboutClose{position:absolute;top:16px;right:16px;width:38px;height:38px;border-radius:50%;background:var(--surface);--size:22px;--gap:0}
+#about header{position:sticky;top:0;z-index:2;display:flex;align-items:center;justify-content:space-between;background:white;padding:12px 12px 0 clamp(16px,4vw,32px)}
+#about #aboutClose{display:grid;place-items:center;width:48px;height:48px;background:var(--surface);--size:24px;--gap:0}
+#about #aboutClose::before{pointer-events:none}
+#about #aboutDone{display:block;margin-top:16px;width:100%;min-height:48px;font:800 19px var(--font);background:var(--orange);color:white}
+#about #aboutDone:hover{background:var(--orange-hover)}
+#about :is(button,a){touch-action:manipulation}
 #about a:focus-visible{outline:3px solid #f47b21}
 #aboutLink{padding:0}
 #opening section:focus{outline:none}

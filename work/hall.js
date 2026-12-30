@@ -14,11 +14,11 @@ function ticket(id,x,y,z,rot,promo=false){
  if(!tickets.has(key))tickets.set(key,texture(470,155,(p,w,h)=>{
  p.fillStyle='#fffef6';p.fillRect(0,0,w,h)
  p.fillStyle='#252326';wordmark(p,10,6,130,'#252326')
- p.font='23px Nunito,Arial';p.fillText(name,10,57,238)
- p.fillStyle='#353331';p.font='16px Nunito,Arial';p.fillText('Price per item',12,84)
+ p.font='23px "Mary Ann",MaryAnn,Nunito,Arial';p.fillText(name,10,57,238)
+ p.fillStyle='#353331';p.font='16px "Mary Ann",MaryAnn,Nunito,Arial';p.fillText('Price per item',12,84)
  for(let i=0;i<63;i++)p.fillRect(14+3*i,102,1.5+Math.sin(i*7),39)
- if(promo){p.fillStyle=navy;p.fillRect(252,0,218,155);p.fillStyle='white';p.font='bold 23px Nunito,Arial';p.fillText('Nectar Prices',279,30);p.beginPath();p.ellipse(359,88,94,49,0,0,pi*2);p.fill()}
- p.fillStyle='#231f22';p.textAlign='center';p.font='bold 65px Nunito,Arial'
+ if(promo){p.fillStyle=navy;p.fillRect(252,0,218,155);p.fillStyle='white';p.font='bold 23px "Mary Ann",MaryAnn,Nunito,Arial';p.fillText('Nectar Prices',279,30);p.beginPath();p.ellipse(359,88,94,49,0,0,pi*2);p.fill()}
+ p.fillStyle='#231f22';p.textAlign='center';p.font='bold 65px "Mary Ann",MaryAnn,Nunito,Arial'
  p.fillText(price<100?price+'p':'£'+(price/100).toFixed(2),360,promo?109:100,173)
  }))
  form(plane,x,y,z,.239,.079,1,tickets.get(key),rot)
@@ -74,7 +74,7 @@ sign('Customer services',-6.98,2.596,-3.944,5.49,.52,'#f0eeea','#383636',0,'norm
 for(let x of [-5.29,-8.46]){box(x,1.285,-2.77,.102,.394,.1,black);box(x,1.47,-2.77,.63,.384,.066,black);sign('Sainsbury’s',x,1.47,-2.728,.583,.327,'#f36516','white',0,'bold',.289)}
 const cola=texture(384,232,(p,w,h)=>{
  p.fillStyle='#dadbdc';p.fillRect(0,0,w,h);p.fillStyle='#ab2429';p.font='italic 39px Georgia';p.fillText('Diet',29,52);p.font='italic bold 153px Georgia';p.fillText('Cola',9,177,356)
- p.font='bold 20px Nunito,Arial';p.fillText('24  ×  330ml',231,218)
+ p.font='bold 20px "Mary Ann",MaryAnn,Nunito,Arial';p.fillText('24  ×  330ml',231,218)
 })
 for(let j=0;j<6;j++)for(let k=0;k<3;k++)for(let i=0;i<2;i++){
  let x=-2.987+i*.449,y=.295+j*.257,z=-3.53+.306*k
