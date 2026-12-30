@@ -20,6 +20,10 @@ The [West Ealing store walk-through](https://www.youtube.com/watch?v=7-gR8LvsU3w
 
 [Storefront](outputs/Storefront.jpg) · [Fruit and veg](outputs/Produce.jpg) · [Drinks aisle](outputs/Shelves.jpg) · [Chilled cabinets](outputs/Chilled.jpg)
 
+## Aisles and shelf prices
+
+The eight [hanging signs](outputs/SignsCereal.jpg) match the numbered store map. Click or tap a shelf label to inspect it, or aim at a nearby product and press **L**. Close with **Esc** or the cross. The label, basket and checkout share one price in pence. Items with a known weight or volume also show a comparison price. The [Nectar tickets](outputs/OfferTicket.jpg) are illustrative, with the displayed price applied automatically. The barcodes are internal game references.
+
 ## About the project
 
 Choose **About** on the title screen or the **S** icon during play. The [About panel](outputs/About.jpg) links to the creator [Maxim Semenov](https://github.com/mxmsmnv), the source code and the [West Ealing Superstore](https://stores.sainsburys.co.uk/0040/west-ealing) on Melbourne Avenue, London W13 9BZ, United Kingdom.

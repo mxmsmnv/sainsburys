@@ -1,3 +1,4 @@
+import {shelfLabels} from './signage.js'
 import {team,helpDesk} from './service.js'
 import {loadWalker} from './avatar.js'
 import {checkoutZone} from './tillDecor.js'
@@ -122,7 +123,8 @@ const floorMaterial=new T.ShaderMaterial({
  uniforms:finish.uniforms,fragmentShader:floorShader})
 const floor=new T.Mesh(new T.PlaneGeometry(24,24),floorMaterial)
 floor.rotation.x=-Math.PI/2;floor.position.set(0,0,-12);scene.add(floor)
-const animateCases=buildHall({box,orb,cyl,form,plane,texture,sign,solid,light,contact,scene,
+const labels=shelfLabels({scene,box,texture})
+const animateCases=buildHall({ticket:labels.ticket,box,orb,cyl,form,plane,texture,sign,solid,light,contact,scene,
  begin(o){owner=o},
  end(o,w,h,d,tilt){
  if(tilt){
@@ -137,6 +139,7 @@ const animateCases=buildHall({box,orb,cyl,form,plane,texture,sign,solid,light,co
  hit.userData.item=o;targets.push(hit);goods.push(o);owner=null
  }
 },images)
+labels.finish()
 checkoutZone({box,sign,cyl,solid,light,contact})
 // Checkout
 const tills=[-3,0,3].map((x,i)=>{
@@ -208,7 +211,12 @@ function faceDirection(angle,dt){
  yaw+=diff*(1-Math.exp(-dt*8))
  return Math.abs(diff)<.02
 }
-function resize(){revision++;cam.aspect=innerWidth/innerHeight;cam.fov=cam.aspect<1?81:60;cam.updateProjectionMatrix();r.setPixelRatio(Math.min(devicePixelRatio,1.6,Math.sqrt(3600000/(innerWidth*innerHeight))));r.setSize(innerWidth,innerHeight)}
+function resize(){revision++;cam.aspect=innerWidth/innerHeight;cam.fov=cam.aspect<1?81:60;cam.updateProjectionMatrix();r.setPixelRatio(Math.min(devicePixelRatio,1.6,Math.sqrt(3600000/(innerWidth*innerHeight))));r.setSize(innerWidth,innerHeight)
+ if(labels.dialog.open){
+ const view=streetCam||cam
+ view.aspect=cam.aspect;view.updateProjectionMatrix();renderShop(scene,view)
+ }
+}
 resize();onresize=resize
 function note(msg){$('toast').textContent=msg;$('toast').hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').hidden=true,2200)}
 function show(o,vis){revision++;r.shadowMap.needsUpdate=true;o.taken=!vis;for(let a of o.shadow?[...o.parts,o.shadow]:o.parts){a.mesh.setMatrixAt(a.i,vis?a.matrix:zero);a.mesh.instanceMatrix.needsUpdate=true}}
@@ -350,7 +358,15 @@ $('helpButton').onclick=()=>{
 }
 $('mapShortcut').onclick=()=>floorMap.toggle()
 $('bagShortcut').onclick=()=>toggle()
+function readPrice(id){
+ keys={};endDrag();target=null;joy=[0,0];roll();floorMap.close()
+ labels.inspect(id)
+}
 window.onkeydown=e=>{
+ if(labels.dialog.open){
+  if(e.code==='KeyL'&&!e.repeat)labels.dialog.close()
+  return
+ }
  if(desk.open)return
  if($('help').open){
   if(e.code==='KeyH'&&!e.repeat)$('help').close()
@@ -380,6 +396,7 @@ if(carried.length){
 if(k==='KeyB'||k==='Escape'&&!$('panel').hidden)return toggle()
 if(!$('panel').hidden)return
 keys[k]=true;target=null
+if(k==='KeyL'&&focus)return readPrice(focus.id)
 if(k==='KeyE')atDesk()?speak():near()?enter():focus?take(focus):note('Aim at a nearby item')
 if(k==='KeyR'){
  p.set(2.2,1.61,15);yaw=.14;pitch=rig.kind==='trolley'?-.38:.064
@@ -438,6 +455,10 @@ if(!carried.length&&p.z< -16&&bag.length){
  const targetTill=tills.find(k=>ray.ray.intersectsBox(k.clickBounds))
  if(targetTill)return walkTo({x:targetTill.root.position.x,z:-20.42,face:0,name:'Checkout'})
 }
+if(!carried.length&&p.z<-.25){
+ const id=labels.hit(ray,p)
+ if(id!==undefined)return readPrice(id)
+}
 if(o&&p.distanceTo(o.pos)<2.15)return take(o)
 if(o)walkTo({x:o.pos.x+o.normal.x*1.26,z:o.pos.z+o.normal.z*1.26,face:o.angle,name:o.name})
 else if(ray.ray.direction.y<-.035){let a=ray.ray.at(-ray.ray.origin.y/ray.ray.direction.y,new T.Vector3());walkTo(p.z>1.25?{x:a.x,z:a.z}:{x:T.MathUtils.clamp(a.x,-10.2,10.2),z:T.MathUtils.clamp(a.z,-22.7,1.75)})}
@@ -450,7 +471,7 @@ stick.onpointermove=e=>{if(stick.hasPointerCapture(e.pointerId))joystick(e)}
 stick.onlostpointercapture=()=>{joy=[0,0];$('knob').style.transform=''}
 function ok(x,z){return (z<.42?Math.abs(x)<11.45:z<13.8?x> -13.45&&x<15.7:x> -41.6&&x<26.5)&&z<54.1&&z> -23.5&&!walls.some(b=>Math.abs(x-b.x)<b.w/2+.29&&Math.abs(z-b.z)<b.d/2+.29)}
 function tick(now){
- if($('about').open||$('help').open){last=now;return requestAnimationFrame(tick)}
+ if(labels.dialog.open||$('about').open||$('help').open){last=now;return requestAnimationFrame(tick)}
 // Limit idle pedestrian animation without slowing movement or interaction.
 if(!rig.busy&&!register.active&&!journey.active&&!target&&!journey.walking&&!auto&&!drag&&!Object.values(keys).some(Boolean)&&!joy[0]&&!joy[1]&&now-last<32){
  requestAnimationFrame(tick);return

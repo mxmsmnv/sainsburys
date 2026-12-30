@@ -251,3 +251,9 @@ body:has(#service[open])>:not(canvas,#service){display:none!important}
  #service .results{max-height:19dvh}
  #service::backdrop{background:linear-gradient(transparent 36%,#10131a88)}
 }
+#priceCheck{width:min(94vw,570px);border-radius:18px;padding:14px 18px 18px;background:var(--hud);color:white;border:var(--rim)}
+#priceCheck::backdrop{background:#10141980;backdrop-filter:blur(3px)}
+#priceCheck header{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;font-weight:800}
+#priceCheck button{background:#ffffff15;border-radius:11px;width:44px;height:44px;--gap:0}
+#priceCheck canvas{width:100%;height:auto;border-radius:4px}
+#priceCheck small{display:block;margin-top:12px;color:#f3f0eb}

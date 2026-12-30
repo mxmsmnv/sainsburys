@@ -70,7 +70,7 @@ export function shopMap(go){
  <path d="M120 28V220" stroke="#dcd8cc" stroke-width="15"/>
  ${zones.map(({x,z,name,w,h,fill},i)=>`<g data-zone="${i}" transform="translate(${X(x)} ${Z(z)}) rotate(${h>w?-90:0})">
  <rect x="${-Math.max(w,h)*5}" y="${-Math.min(w,h)*5}" width="${Math.max(w,h)*10}" height="${Math.min(w,h)*10}" rx="3" fill="${fill}"/>
- <text y="3.5" fill="white" font-size="10" text-anchor="middle" font-weight="bold">${name}</text></g>`).join('')}
+ <text y="3.5" fill="white" font-size="${i<8?9:10}" text-anchor="middle" font-weight="bold">${i<8?(i+1)+" · ":""}${name}</text></g>`).join('')}
  <g pointer-events="none">
  <path id="walkLine" fill="none" stroke="#ff8718" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
  <circle id="waypoint" r="5.8" fill="#ff831b" stroke="white" stroke-width="2"/>

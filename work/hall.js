@@ -1,3 +1,4 @@
+import {aisleBoard} from './signage.js'
 import {counter} from './service.js'
 import {wordmark} from './branding.js'
 import {dimensions} from './real.js'
@@ -7,23 +8,9 @@ import {stock,products} from './stock.js'
 export function buildHall(api,images){
 const {box,orb,cyl,form,plane,texture,sign,solid,light,contact,scene}=api
 const {place}=stock(api,images)
-const pi=Math.PI,white=0xfaf9f3,black=0x212326,coal=0x303236,metal=0xaeb0ac,oak=0xad794d,navy='#41206e'
+const pi=Math.PI,white=0xfaf9f3,black=0x212326,coal=0x303236,metal=0xaeb0ac,oak=0xad794d
 const led=light(0xfffef8),green=light(0x45ffb3),rail=0x48474a
-const tickets=new Map(),fridges=[]
-function ticket(id,x,y,z,rot,promo=false){
- let [name,price]=products[id],key=id+':'+promo
- if(!tickets.has(key))tickets.set(key,texture(470,155,(p,w,h)=>{
- p.fillStyle='#fffef6';p.fillRect(0,0,w,h)
- p.fillStyle='#252326';wordmark(p,10,6,130,'#252326')
- p.font='23px MaryAnn,"Mary Ann",Nunito,Arial';p.fillText(name,10,57,238)
- p.fillStyle='#353331';p.font='16px MaryAnn,"Mary Ann",Nunito,Arial';p.fillText('Price per item',12,84)
- for(let i=0;i<63;i++)p.fillRect(14+3*i,102,1.5+Math.sin(i*7),39)
- if(promo){p.fillStyle=navy;p.fillRect(252,0,218,155);p.fillStyle='white';p.font='bold 23px MaryAnn,"Mary Ann",Nunito,Arial';p.fillText('Nectar Prices',279,30);p.beginPath();p.ellipse(359,88,94,49,0,0,pi*2);p.fill()}
- p.fillStyle='#231f22';p.textAlign='center';p.font='bold 65px MaryAnn,"Mary Ann",Nunito,Arial'
- p.fillText(price<100?price+'p':'£'+(price/100).toFixed(2),360,promo?109:100,173)
- }))
- form(plane,x,y,z,.239,.079,1,tickets.get(key),rot)
-}
+const fridges=[],ticket=api.ticket
 // Aisle lighting and suspended ceiling
 const ceiling=texture(1024,32,(p,w,h)=>{
  for(let i=0;i<w;i++){
@@ -99,7 +86,7 @@ function produce(x,z,count){
  box(X,Y,Z-.254*s,.99,.047,.512,black)
  box(X,Y+.027,Z,.994,.109,.036,rail)
  for(let u of [-.477,.477])box(X+u,Y+.099,Z-.251*s,.029,.18,.5,0x174443)
- ticket(id,X,Y+.028,Z+.023*s,rot,j===1)
+ ticket(id,X,Y+.028,Z+.023*s,rot)
  for(let k=0;k<4;k++){
  if((row*5+k+j*3)%13===1)continue
  let a=X+(k-1.5)*.225
@@ -151,7 +138,14 @@ for(let side of [-1,1]){
  if(cold)box(side*10.506,1.31,z-.811,.021,1.984,.014,light(0xb2faff))
  box(side*10.509,2.291,z,.057,.029,1.654,led)
  box(side*10.811,1.31,z-.813,.618,2.202,.036,rail)
- if(i%4===1)sign(veg?'Fresh produce':meat?'Meat & fish':bread?'Bakery':'Dairy',side*11.78,3.05,z,4.99,.731,bread?'#885137':'#f4f2ef',bread?'white':'#323539',angle,'normal',.62)
+ const band=veg?'#17534a':meat?'#6a2637':bread?'#74432a':'#28566b'
+ box(side*11.56,3.044,z,.15,.94,1.665,parseInt(band.slice(1),16))
+ box(side*11.46,2.558,z,.077,.034,1.665,led)
+ if(i===1||i===5||i===10){
+ const origin=i===10?z:z-.832
+ sign(veg?'Fresh produce':meat?'Meat & fish':bread?'Bakery':'Dairy',side*11.473,3.145,origin,5.38,.642,band,'white',angle,'bold',.74)
+ sign(veg?'Vegetables   •   Salad':meat?'Chicken   •   Beef   •   Salmon':bread?'Bread   •   Rolls   •   Pastries':'Cheese   •   Yogurt   •   Butter',side*11.473,2.711,origin,5.38,.246,band,'white',angle,'normal',.84)
+ }
  if(cold){
  let g=new T.Group();g.position.set(side*10.479,1.27,z);g.rotation.y=angle
  g.add(new T.Mesh(glassGeo,pane))
@@ -165,7 +159,7 @@ for(let side of [-1,1]){
  box(side*10.56,y+.044,z,.008,.008,1.612,metal)
  for(let j=0;j<2;j++){
  const id=section+(row+j+i)%4,center=z+(j-.5)*.779
- ticket(id,side*10.512,y,center,angle,(row+j+i)%4===0)
+ ticket(id,side*10.512,y,center,angle)
  let tub=id===25||id===26
  for(let a=0;a<4;a++){
  let v=center+(a-1.5)*.184
@@ -189,14 +183,10 @@ for(let [index,[x,z,title,first]] of aisles.entries()){
  let u=x+side*3.233
  box(u,h/2,z,.064,h,1.361,rail)
  box(u,h+.014,z,.089,.049,1.38,metal)
- box(x+(x>0?-1.117:1.117)+side*1.365,3.61,z,.017,.775,.013,metal)
  }
- let signX=x+(x>0?-1.117:1.117)
- box(signX,2.964,z,3.45,.593,.067,white)
+ aisleBoard(api,index,x+(x>0?-1.51:1.51),z,title)
  for(let s of [-1,1]){
  let rot=s===1?0:pi
- sign(''+(index+1),signX-1.426*s,2.964,z+.039*s,.58,.58,'#ee700f','white',rot,'bold',.656)
- sign(title,signX+.29*s,2.964,z+.039*s,2.84,.571,'#393735','white',rot,'normal',.486)
  let top=fruit?2:drinks?4:5
  for(let j=0;j<4;j++){
  let X=x+(j-1.5)*1.594
@@ -214,13 +204,13 @@ for(let [index,[x,z,title,first]] of aisles.entries()){
  }
  for(let half=0;half<2;half++){
  let id=first+(j+(row===2||fruit?0:Math.floor(row/2)+half+(s===-1?2:0)))%4
+ if(index===6&&row!==0&&j!==3)id=19
  if(index===1&&row===2)id=[50,51,2,52][j]
  if(index===7)id=50+(row*2+j+half+(s<0?3:0))%7
  if(index===2&&row!==0)id=40+(row*2+j+(s<0?1:0))%6
  if(index===4&&row>=2)id=46+(row+j)%4
  const mid=X+(half-.5)*.785
- const promo=(row+j+half)%6===1
- ticket(id,mid,Y,z+s*.698,rot,promo)
+ ticket(id,mid,Y,z+s*.698,rot)
  if(id>=40){
  const tea=id>=46&&id<50
  const [w,h,d]=dimensions(id,tea?.148:id<46?(id===42?.232:.286):.288)
@@ -298,17 +288,19 @@ for(let [index,[x,z,title,first]] of aisles.entries()){
  lower=unit
  }
  }
- ticket(item,u+.296*side,Y,z,rot,true)
+ ticket(item,u+.296*side,Y,z,rot)
  continue
  }
  for(let j=0;j<6;j++){
- let a=id+(j<3?0:1),milk=a===2
+ let a=index===6?19:id+(j<3?0:1),milk=a===2
  place(a,u+side*.15,Y+.016,z+(j-2.5)*.202,rot,.157,milk?.297:.279,.139,{type:milk?'bottle':drinks?'carton':'bag'})
  }
- for(let k of [-1,1])ticket(id+(k===1?1:0),u+.296*side,Y,z+.33*k,rot,true)
+ for(let k of [-1,1])ticket(index===6?19:id+(k===1?1:0),u+.296*side,Y,z+.33*k,rot)
  }
  solid(u+.135*side,z,.301,1.303)
- sign(fruit?'Fresh for less':index%3===2?'Low prices':'Nectar Prices',u+side*.066,h+.041,z,1.26,.291,index%3===2?'#b41f20':navy,'white',rot,'bold',.603)
+ const endTitle=['Fresh veg','Juice & milk','Cereals','Rice & grains','Tea bags','Crackers & wafers','Milk chocolate','Fruit drinks'][index]
+ box(u+side*.161,h+.078,z,.246,.296,1.311,coal)
+ sign(endTitle,u+side*.29,h+.078,z,1.291,.278,fruit?'#17534a':'#373534','white',rot,'bold',.51)
  }
 }
 return (p,dt)=>{

@@ -86,7 +86,7 @@ export function stock(api,images){
  const [name,price,c]=products[id],sin=Math.sin(rot),cos=Math.cos(rot),y=base+h*.5
  const front=(g,dx,dy,dz,width,height,depth,m,ry=0)=>form(g,x+cos*dx+sin*dz,y+dy,z+cos*dz-sin*dx,width,height,depth,m,rot+ry)
  const shadow=options.back?null:contact(x,base+.002,z,w*1.55,d*1.6)
- const obj={parts:[],shadow,packWidth:id>=40?w:0,name,price,pos:new T.Vector3(x,y,z),angle:rot,fruit:id>=36&&id<40,taken:false,normal:new T.Vector3(sin,0,cos),cabinet:options.cabinet}
+ const obj={id,parts:[],shadow,packWidth:id>=40?w:0,name,price,pos:new T.Vector3(x,y,z),angle:rot,fruit:id>=36&&id<40,taken:false,normal:new T.Vector3(sin,0,cos),cabinet:options.cabinet}
  begin(obj)
  const type=options.type
  if(id>=40){
