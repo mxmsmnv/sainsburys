@@ -72,11 +72,8 @@ export function displays({box,form,plane,texture,sign,light,images}){
  for(const edge of [-1,1])box(x+.866*edge,1.99,.114,.025,3.59,.019,0x20282c)
  for(let i=0;i<9;i++)form(plane,x+.185*(i-4),1.239,.157,.077,.052,1,frost)
  }
- box(1.688*s,1.54,.186,.094,3.08,.15,steel)
  box(s*5.405,.948,.195,7.326,.035,.081,steel)
  }
- box(0,3.068,.24,3.44,.124,.257,steel)
- sign('Automatic doors',0,3.065,.373,1.03,.101,'#313d40','#ffffff',0,'bold',.68)
  const strip=light(0xffead0)
  for(const s of [-1,1])box(5.44*s,3.111,.204,7.32,.036,.057,strip)
 }

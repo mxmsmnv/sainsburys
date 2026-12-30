@@ -23,7 +23,7 @@ export function drivable(x,z,angle){
  }
  return true
 }
-export function district({contact,windows,plane,form,plant,box,solid,sign,cyl,orb,light,scene}){
+export function district({furniture,contact,windows,plane,form,plant,box,solid,sign,cyl,orb,light,scene}){
  const white=0xfff9e8,stone=0xcac5bc,iron=0x30343a,glass=0x3f525d
  box(-6,-.17,45,116,.18,46,0x777976)
  box(-7.5,-.052,47,65,.1,10,0x55565a)
@@ -70,7 +70,7 @@ export function district({contact,windows,plane,form,plant,box,solid,sign,cyl,or
  for(const k of [-1.5,-.5,.5,1.5])box(x-s*.13,1.54,35.34+2.54*k,.088,2.8,.083,iron)
  for(const y of [.18,2.72,2.94])box(x-s*.13,y,35.34,.094,.072,7.68,iron)
  }
- blocks({contact,box,orb,cyl,plant,scene,sign,light,form,plane,windows})
+ blocks({furniture,contact,box,orb,cyl,plant,scene,sign,light,form,plane,windows})
  for(let i=-5;i<=5;i++){
  const x=-7+i*6
  if(i>=-3&&i<=3){
@@ -95,8 +95,8 @@ export function district({contact,windows,plane,form,plant,box,solid,sign,cyl,or
  plant(scene,x,z,x===1?0:z<50?1:2,.704+(x%3)*.053,.1)
  }
  for(let x of [-40.6,25.7])for(let z of [27,37,48]){
- cyl(x,2.72,z,.12,5.44,iron);box(x,5.4,z,1.2,.19,.45,iron);box(x,5.29,z,1.1,.04,.39,light(0xfff1b7))
- solid(x,z,.16,.16)
+ furniture.lamp(x,z,x<0?1:-1)
+      solid(x,z,.16,.16)
  }
  // Delineate the two closed ends of the high street.
  for(const x of [-41.5,29.45]){

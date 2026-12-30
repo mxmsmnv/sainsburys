@@ -7,5 +7,13 @@
   },
   "devDependencies": {
     "jpeg-js": "0.4.4"
+  },
+  "scripts": {
+    "build": "node build.cjs",
+    "test": "node collisiontest.cjs && node --test cleanup.test.cjs entrance.test.mjs",
+    "test:play": "node tools/run.cjs --play",
+    "clean": "node tools/scratch.cjs",
+    "scratch": "node tools/run.cjs",
+    "posttest": "npm run clean"
   }
 }

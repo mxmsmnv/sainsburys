@@ -1,7 +1,7 @@
 import * as T from 'three'
 import {SVGLoader} from 'three/addons/loaders/SVGLoader.js'
 import brand from './s-logo.svg'
-export function frontage({scene,box,sign,cyl,solid,light,orb,contact,plant}){
+export function frontage({furniture,scene,box,sign,cyl,solid,light,orb,contact,plant}){
  const white=0xecebe6,graphite=0x292c2e,metal=0x848a89,brick=0xae6849
  const logo=new SVGLoader().parse(brand)
  const shapes=logo.paths.flatMap(path=>SVGLoader.createShapes(path))
@@ -25,7 +25,6 @@ export function frontage({scene,box,sign,cyl,solid,light,orb,contact,plant}){
  cyl(n*1.445+.46,3.633,1.03+j*1.324,.124,.016,light(0xfff7dc))
  }
  }
- sign('Welcome to Sainsbury’s',0,3.355,.186,3.24,.502,'#f06c00','white',0,'normal',.56)
  for(const s of [-1,1]){
  const x=s*10.64
  box(x,3.18,.02,3.08,6.34,.63,brick)
@@ -50,13 +49,8 @@ export function frontage({scene,box,sign,cyl,solid,light,orb,contact,plant}){
  box(s*11.49,3.31,.52,.123,.265,.052,light(0xffefd1))
  // Timber benches, steel hoops and planted edges leave the trolley path open.
  const bx=s*7.41
- for(let j=0;j<6;j++)box(bx,.48,5.36+j*.087,2.08,.078,.076,0xb97a49)
- for(let j=0;j<3;j++)box(bx,.679+j*.112,5.29,2.08,.097,.07,0xb97a49)
- for(let u of [-.81,.81]){
- box(bx+u,.262,5.56,.067,.49,.423,graphite)
- box(bx+u,.62,5.265,.063,.694,.066,graphite)
- }
- contact(bx,.008,5.52,3,1.62);solid(bx,5.54,2.12,.61,1)
+    furniture.bench(bx,0,5.56,1,2.08)
+    solid(bx,5.54,2.12,.61,1)
  for(let j=0;j<4;j++){
  const u=s*(11.55+j*.57)
  for(const z of [2.06,3.35])cyl(u,.449,z,.057,.9,metal)
@@ -67,12 +61,8 @@ export function frontage({scene,box,sign,cyl,solid,light,orb,contact,plant}){
  box(tx,.234,6.69,3.16,.485,2.24,0xcac4b9)
  box(tx,.481,6.69,2.975,.037,2.062,0x443424)
  solid(tx,6.69,3.16,2.24,.6)
- for(let k=0;k<94;k++){
- const u=tx+Math.sin(k*31)*1.37,v=6.69+Math.sin(k*47)*.91
- orb(u,.564,v,.246,.196+.19*Math.sin(k*.77)**2,.235,[0x415622,0x5c7530,0x789042,0x304525][k%4])
- if(k%4===0)orb(u,.717,v,.091,.088,.087,k%8===0?0xffbf44:0xfdf1c4)
- }
- plant(scene,tx,6.69,s<0?0:2,1.05,.49)
+ furniture.bed(tx,.5,6.69,2.78,1.8,148)
+    plant(scene,tx,6.69,s<0?0:2,1.05,.49)
  contact(tx,.009,6.69,5.35,4.62)
  for(let j=0;j<5;j++){
   const offset=14.65+j%2

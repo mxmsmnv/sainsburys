@@ -1,11 +1,11 @@
 Sainsbury’s | Interactive Three.js shop
-Open Sainsburys.html in a browser with WebGL 2. No server or network connection is required.
+Open docs/index.html from the project root in a browser with WebGL 2. No server or network connection is required.
 WASD to walk, Shift to move faster, drag to look, E or click to pick up, B to inspect the basket, R to return to the entrance. Touch devices can use the virtual stick and tap a product.
 During the 2.46 second pickup the view stays fixed until your hand releases the item.
 The 3D basket displays the latest six products. Its list tracks every purchase.
 Use the minus button to return an item to the shelf. Checkout is simulated. Shop again resets the shelves after driving away.
 
-To rebuild, run npm ci and node build.cjs inside work. The HTML is written to ../outputs.
+For a fresh installation run npm ci inside work, then npm run build. The main output is ../docs/index.html. See ../CONTRIBUTING.md for details.
 Three.js (MIT). Hand mesh adapted from the WebXR Input Profiles generic-hand right.glb, MIT, copyright 2019 Amazon. See HandLicense.
 https://github.com/immersive-web/webxr-input-profiles/tree/main/packages/assets/profiles/generic-hand
 The fictional layout, illustrations and sample prices are for this interactive demonstration only.

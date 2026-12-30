@@ -17,7 +17,7 @@ async function test(){
   window.requestAnimationFrame=f=>cb=f
   window.advance=n=>{while(n--)cb(time+=50)}
  })
- await page.goto(process.env.SITE||pathToFileURL(resolve(__dirname,'../outputs/Sainsburys.html')).href)
+ await page.goto(process.env.SITE||pathToFileURL(resolve(__dirname,'../docs/index.html')).href)
  await page.waitForSelector('canvas',{timeout:15000})
  await page.evaluate(()=>window.advance(1))
  await page.waitForSelector('#startShop:enabled')
@@ -39,6 +39,7 @@ async function test(){
  async function shot(name){if(process.env.SHOTS)await page.screenshot({path:name+'.jpg',quality:94})}
  await go(1);await go(201,'w')
  assert(await page.locator('#storeMap').isVisible())
+ assert(await page.locator('#dot').isHidden(), 'No fixed centre dot in the aisle')
  await shot('AisleView')
  await page.mouse.click(512,465);await go(2)
  await check('#mapAction',/Stop/)

@@ -52,8 +52,15 @@ void main(){
    if(night>.001){
     float entry=(1.-smoothstep(3.3,9.,w.z))*(1.-smoothstep(7.8,11.,abs(w.x)));
     float lit=step(.5,w.y)*smoothstep(.56,.99,max(c.r,max(c.g,c.b)));
-    vec2 road=vec2(min(abs(w.x+40.6),abs(w.x-25.7)),mod(w.z+2.,14.)-7.);
-    float pool=exp(-.066*dot(road,road))*smoothstep(18.,26.,w.z);
+    // Match the actual lamp positions on both pavements and the car park.
+    float poleX=min(abs(w.x+39.42),abs(w.x-24.52));
+    float poleZ=min(abs(w.z-27.),min(abs(w.z-37.),abs(w.z-48.)));
+    float farZ=min(min(abs(w.z-54.),abs(w.z-69.)),min(abs(w.z-83.),min(abs(w.z-99.),abs(w.z-110.))));
+    float parkX=min(abs(w.x-clamp(5.*floor(w.x/5.+.5),-30.,-10.)),min(abs(w.x+40.),abs(w.x+45.)));
+    float parkZ=min(abs(w.z-19.51),abs(w.z-27.87));
+    float pool=exp(-.069*poleX*poleX-.103*pow(min(poleZ,farZ),2.));
+    pool+=exp(-.29*parkX*parkX-.23*parkZ*parkZ);
+    pool*=1.-smoothstep(2.2,5.2,w.y);
     float shops=smoothstep(28.,30.,w.z)*(1.-smoothstep(30.,34.,w.z));
     float lamp=entry*.78+pool*.69+shops*.37;
     vec2 rel=w.xz-beams.xy;

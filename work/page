@@ -42,12 +42,29 @@ body.atcar #stick{display:none}
 /*ICONS*/
 /*TILL*/
 /*LUNA*/
-</style><dialog id="opening" aria-labelledby="gameTitle">
+</style><dialog id="opening" aria-labelledby="gameTitle" aria-busy="true" data-state="loading">
 <section tabindex="-1" autofocus>
-<div class="welcome"><header><span class="wordmark"><!--MARK--></span><span>West Ealing · London</span></header>
-<h1 id="gameTitle">Grocery <em>Run</em></h1>
-<nav><button id="startShop" disabled><span>Loading</span><kbd>↵</kbd></button><button id="startDrive" disabled>Free drive</button></nav></div>
+<header>
+<span class="wordmark"><!--MARK--></span>
+<div class="menuTools">
+<button id="menuSound" aria-pressed="true" aria-label="Sound" title="Mute sound"></button>
 <button id="aboutButton" aria-haspopup="dialog">About</button>
+</div>
+</header>
+<div class="welcome">
+<div class="location">West Ealing, London</div>
+<h1 id="gameTitle">Grocery <em>Run</em></h1>
+<div id="loadPanel">
+<div class="loadLine"><span id="loadStatus" role="status">Preparing the game</span><span id="loadPercent">0%</span></div>
+<progress id="loadMeter" max="100" value="0" aria-label="Game preparation"></progress>
+<button id="retryLoad" hidden>Try again</button>
+</div>
+<nav id="modes" aria-label="Game modes" hidden>
+<button id="startShop" disabled><span>Start shopping</span><kbd aria-hidden="true">↵</kbd></button>
+<button id="startDrive" disabled>Free drive</button>
+</nav>
+</div>
+<footer><button id="menuHelp" aria-haspopup="dialog" disabled>How to play</button></footer>
 </section></dialog>
 <dialog id="about" aria-labelledby="aboutTitle">
 <form id="aboutForm" method="dialog">
@@ -62,27 +79,7 @@ body.atcar #stick{display:none}
 <footer>An independent game inspired by Sainsbury’s. The layout and prices are illustrative. All payments are simulated.</footer>
 <button id="aboutDone" type="submit">Done</button>
 </article></form>
-</dialog><script>
-{
- const byId=id=>document.getElementById(id),info=byId('about')
- byId('opening').showModal()
- byId('aboutButton').onclick=()=>info.showModal()
- function dismiss(){
-  if(info.open)info.close()
- }
- info.addEventListener('close',()=>{
-  info.scrollTop=0
-  if(byId('opening'))byId('opening').querySelector('section').focus({preventScroll:true})
-  else byId('aboutLink').blur()
- })
- info.addEventListener('click',e=>{
-  if(e.target===info||e.target.closest('button[type=submit]')){e.preventDefault();dismiss()}
- })
- info.addEventListener('keydown',e=>{
-  if(e.key==='Escape'){e.preventDefault();e.stopPropagation();dismiss()}
- })
-}
-</script>
+</dialog><script>/*STARTUP*/</script>
 <button id="roam" hidden>Free drive <kbd>F</kbd></button><div id="task" hidden></div><div id="shortcuts" aria-label="Walking controls">
 <span><kbd>WASD</kbd> Move</span><span class="look">Drag to look</span><span><kbd>Shift</kbd> Run</span>
 <button id="mapShortcut"><kbd>M</kbd> Map</button><button id="bagShortcut"><kbd>B</kbd> Items</button>
@@ -91,7 +88,7 @@ body.atcar #stick{display:none}
 <form method="dialog"><header><h2 id="helpTitle">Controls</h2><button id="helpClose" aria-label="Close controls" autofocus></button></header>
 <div id="bindings"></div><button id="resume">Resume game</button></form></dialog>
 <div id="hud"><div class="pill"><button class="icon" id="aboutLink" aria-label="About Grocery Run" aria-haspopup="dialog" title="About Grocery Run"><span class="initial" aria-hidden="true"></span></button><span id="place">Entrance</span></div><button class="pill" id="bag" title="View items · B"><span id="sum">£0.00</span><span id="count">0</span></button></div>
-<div id="dot"></div><span hidden id="bagKey">Shopping</span>
+<div id="dot" hidden></div><span hidden id="bagKey">Shopping</span>
 <div id="stick"><div id="knob"></div></div><button hidden id="hint"></button><div hidden id="toast" role="status"></div>
 <aside hidden id="panel"><button style="float:right" id="closeBag" title="Close" aria-label="Close"></button><h2 id="bagTitle">Shopping</h2><div id="list"></div><output id="bagSummary" hidden></output><button id="pay">Pay</button></aside>
 <dialog id="timePanel" aria-labelledby="timeTitle">

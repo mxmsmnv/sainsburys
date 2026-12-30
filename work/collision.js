@@ -4,7 +4,7 @@ export const radius=.29
 export function touches(p,x,z,r){
  return (p.x-x)**2+(p.z-z)**2<(r+radius)**2
 }
-export function walkingSpace(walls){
+export function walkingSpace(walls,blocked=()=>false){
  const fixed=[],moving=[]
  function post(x,z,r){fixed.push({x,z,r})}
  function clear(list,x,z){
@@ -17,7 +17,7 @@ export function walkingSpace(walls){
   for(const b of walls)if(Math.abs(x-b.x)<b.w/2+radius&&Math.abs(z-b.z)<b.d/2+radius)return false
   return clear(fixed,x,z)
  }
- function available(x,z){return open(x,z)&&clear(moving,x,z)}
+ function available(x,z){return open(x,z)&&!blocked(x,z)&&clear(moving,x,z)}
  function move(p,dx,dz){
   // Bound the step even when travelling diagonally at a low frame rate.
   const n=Math.ceil(Math.hypot(dx,dz)/.045)

@@ -205,3 +205,34 @@
 
 !/outputs/Talk1.jpg
 !/outputs/Talk2.jpg
+
+# Shared assistant instructions and local task tooling
+!/.github/
+!/.cursor/
+!/.cursor/rules/
+!/AGENTS.md
+!/CLAUDE.md
+!/GEMINI.md
+!/GROK.md
+!/DEEPSEEK.md
+!/.github/copilot-instructions.md
+!/.cursor/rules/project.mdc
+!/work/tools/
+!/work/tools/*.cjs
+!/work/cleanup.test.cjs
+/work/.ai-tmp/
+
+# Project documentation
+!/ARCHITECTURE.md
+!/CHANGELOG.md
+!/CONTRIBUTING.md
+!/CREDITS.md
+!/PLAYING.md
+
+!/work/streetDetails.js
+
+!/work/entrance.js
+
+!/work/entrance.test.mjs
+
+!/work/startup.js

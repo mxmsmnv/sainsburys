@@ -1,3 +1,5 @@
+import { DoorDrive, buildEntrance } from './entrance.js'
+import {streetDetails,roadFace} from './streetDetails.js'
 import {greetings} from './locals.js'
 import {loadCars} from './motors.js'
 import {walkingSpace} from './collision.js'
@@ -33,9 +35,9 @@ import {surfaces,ambientPass} from './materials.js'
 const intro=document.getElementById('opening')
 document.querySelector('.initial').append(intro.querySelector('.wordmark svg').cloneNode(true))
 intro.oncancel=e=>e.preventDefault()
-Promise.all([loadPrints(),surfaces(),woodland(),loadWalker(),panoramas(),shopFonts(),loadSky(),loadCars()]).then(buildStore).catch(error=>{
+intro.prepare([loadPrints,surfaces,woodland,loadWalker,panoramas,shopFonts,loadSky,loadCars]).then(buildStore).catch(error=>{
  console.error(error)
- document.querySelector('#startShop span').textContent='Could not load · Check WebGL'
+ intro.failed()
 })
 function buildStore([images,finish,{plant:addTree,clock},avatar,windows]){
 const $=s=>document.getElementById(s), scene=new T.Scene(),cam=new T.PerspectiveCamera(60,1,.035,110),r=new T.WebGLRenderer({antialias:true})
@@ -49,13 +51,14 @@ Object.assign(sun.shadow.camera,{left:-23,right:23,top:22,bottom:-23,near:.5,far
 let fill=new T.DirectionalLight(0xecf4ff,.74);fill.position.set(3,8,-4);scene.add(fill)
 const aisleLight=new T.DirectionalLight(0xfffcf7,1.19)
 aisleLight.position.set(-3,6,5);scene.add(aisleLight)
-const cube=new T.BoxGeometry(),ball=new T.IcosahedronGeometry(.5,1),tube=new T.CylinderGeometry(.5,.5,1,12),plane=new T.PlaneGeometry(),groups=new Map(),dummy=new T.Object3D(),mats=new Map(),walls=[],goods=[],doors=[]
+const cube=new T.BoxGeometry(),ball=new T.IcosahedronGeometry(.5,1),tube=new T.CylinderGeometry(.5,.5,1,12),plane=new T.PlaneGeometry(),groups=new Map(),dummy=new T.Object3D(),mats=new Map(),walls=[],goods=[],doorDrive = new DoorDrive()
 const dark=0x343535,orange=0xf36b06,white=0xfffcf1,metal=0x909698,wood=0xb97a49
 let owner=null,seed=72
 function rand(){seed=(seed*16807)%2147483647;return seed/2147483647}
 function mat(c){if(c.isMaterial)return c;if(!mats.has(c))mats.set(c,new T.MeshLambertMaterial({color:c}));return mats.get(c)}
 const light=c=>new T.MeshBasicMaterial({color:c}),lit=light(0xfffdf0),glass=new T.MeshBasicMaterial({color:0x91bfce,transparent:true,opacity:.082,depthWrite:false})
 function form(g,x,y,z,w,h,d,c,ry=0,rz=0,rx=0){
+    if (z>8 && y>=0 && y<.036 && h<.03 && [0xfff9e8,0xf9f2df,0xebe5d7,0xfffcf1,0xe8b747].includes(c)) c=c===0xe8b747?0xe5b335:0xe6e3d8
 const surface=!owner&&finish.lookup.get(c)
 let m=mat(c),key=g.id+'-'+(c.isMaterial?m.id:surface?.id||'color')+'-'+!!owner
 if(!groups.has(key))groups.set(key,{g,m:c.isMaterial?m:surface||mat(0xffffff),a:[]})
@@ -64,7 +67,7 @@ dummy.updateMatrix()
 let o={matrix:dummy.matrix.clone(),color:c.isMaterial?null:m.color}
 groups.get(key).a.push(o);if(owner)owner.parts.push(o);return o}
 const box=(...v)=>form(cube,...v),orb=(...v)=>form(ball,...v),cyl=(x,y,z,w,h,c,a=0)=>form(tube,x,y,z,w,h,w,c,0,a)
-const space=walkingSpace(walls),ok=space.open
+const space=walkingSpace(walls, doorDrive.blocks),ok=space.open
 function plant(scene,x,z,variant,scale,y,wallClearance){
  const tree=addTree(scene,x,z,variant,scale,y,wallClearance)
  // Include the lower trunk and root flare, ignoring the canopy.
@@ -75,10 +78,11 @@ function texture(w,h,draw){let a=document.createElement('canvas');a.width=w;a.he
 let signs=new Map()
 function sign(t,x,y,z,w,h,bg='#343535',fg='white',rot=0,font='bold',size=.65){
 let k=[t,w,h,bg,fg,font,size].join('|')
-if(!signs.has(k))signs.set(k,texture(Math.min(2048,Math.ceil(180*w/h)),180,(p,W,H)=>{if(bg){p.fillStyle=bg;p.fillRect(0,0,W,H)}p.fillStyle=fg;if(t==='Sainsbury’s'){wordmark(p,.075*W,(H-.85*W*58/306)/2,.85*W,fg);return}
+if(!signs.has(k))signs.set(k,texture(Math.min(2048,Math.ceil(180*w/h)),180,(p,W,H)=>{ if(roadFace(p,W,H,t,bg))return;if(bg){p.fillStyle=bg;p.fillRect(0,0,W,H)}p.fillStyle=fg;if(t==='Sainsbury’s'){wordmark(p,.075*W,(H-.85*W*58/306)/2,.85*W,fg);return}
 p.font=(font==='bold'?800:600)+' '+H*size+'px MaryAnn,"Mary Ann",Nunito,Arial';p.textAlign='center';p.textBaseline='middle';p.fillText(t,W/2,H*.53,W*.94)}))
 form(plane,x,y,z,w,h,1,signs.get(k),rot)}
-// Street
+const furniture=streetDetails({scene,box,orb,cyl,form,contact,texture,solid,finish})
+  // Street
 box(0,-.13,0,120,.19,110,0x777976)
 for(let i=-19;i<=19;i++)for(let j=0;j<7;j++)box(i*1.5+(j%2)*.75,-.048,.65+j*1.3,1.5,.096,1.3,0xb8ae9f)
 box(0,-.07,16,75,.135,13.8,0x55565a)
@@ -104,21 +108,8 @@ const reflection=windows.reflection
 for(let s of [-1,1])for(let i=0;i<4;i++)form(plane,s*(2.64+1.84*i),1.99,.064,1.75,3.6,1,reflection)
 box(0,3.8,1.45,18.5,.23,3.3,white);box(0,3.85,3.11,18.55,.17,.06,0x464c55)
 for(let j=-5;j<=5;j++)box(j*1.445-.26,3.659,1.5,.047,.018,2.61,lit)
-box(0,3.36,.08,3.4,.66,.18,white)
-for(let s of [-1,1]){
-let g=new T.Group();scene.add(g);doors.push({g,s})
-function part(y,w,h,c,z=0,x=0){let a=new T.Mesh(cube,mat(c));a.scale.set(w,h,.05);a.position.set(x,y,z);g.add(a)}
-let logo=new T.Mesh(new T.CircleGeometry(.124,36),light(0x2277a9));logo.position.set(0,1.44,.046);g.add(logo)
-part(1.44,.15,.025,lit,.056);part(1.48,.035,.04,lit,.056,s*.054);part(1.40,.035,.04,lit,.056,s*.054)
-part(1.52,1.7,3.04,glass)
-const sheet=new T.Mesh(new T.PlaneGeometry(1.68,2.99),reflection)
-sheet.receiveShadow=true;sheet.position.set(0,1.52,.031);g.add(sheet)
-part(1.042,1.7,.094,metal,.035);part(.1,1.7,.16,metal);part(1.52,.058,3,0x354347,.03,-s*.82)
-}
-box(0,.012,-.5,3.7,.025,2.9,0x323332)
-for(let i=0;i<47;i++)box(0,.026,.9-i*.061,3.68,.005,.019,0x212123)
-box(0,3.02,.23,.57,.095,.15,0x191a1b)
-displays({box,form,plane,texture,sign,light,images})
+const doors = buildEntrance({scene,box,form,plane,texture,wordmark,reflection,light,drive:doorDrive})
+  displays({box,form,plane,texture,sign,light,images})
 // Outdoor plants
 for(let j=0;j<3;j++){let x=-8+j*1.62;box(x,.34,1.23,1.55,.68,1.36,0x49463e);solid(x,1.23,1.55,1.36)
 for(let a=0;a<5;a++)box(x,.085+a*.132,1.93,1.54,.108,.055,wood)
@@ -161,15 +152,16 @@ const tills=[-3,0,3].map((x,i)=>{
  solid(x,-21.85,1.84,1.02,1.75)
  const till=makeTill(x,i+1);scene.add(till.root);return till
 })
-sign('Exit  ↑',0,2.76,-.24,2.25,.48,'#187053','white',Math.PI)
 box(0,3.21,-20.98,6.02,.62,.14,0x333438)
 for(let x of [-2.66,2.66])cyl(x,3.76,-20.98,.021,.49,metal)
 sign('Self checkout',0,3.21,-20.901,5.94,.56,'#f06c00','white',0,'bold',.8)
 for(let x of [-2,2])cyl(x,4,-22.18,.022,1.45,dark)
 const bay=equipmentBay({scene,box,sign,solid,contact,basket})
-frontage({scene,box,sign,cyl,solid,light,orb,contact,plant})
-parking({scene,plant,box,orb,cyl,solid,sign,contact,light})
-const goal=district({contact,windows,plane,form,plant,box,orb,cyl,solid,sign,light,scene})
+
+  frontage({furniture,scene,box,sign,cyl,solid,light,orb,contact,plant})
+parking({furniture,scene,plant,box,orb,cyl,solid,sign,contact,light})
+const goal=district({furniture,contact,windows,plane,form,plant,box,orb,cyl,solid,sign,light,scene})
+furniture.glow()
 const crowd=crowdSystem(scene,avatar,space.moving)
 const street=streetView(scene,walls,avatar),nav=navigatorUI()
 let third=true,insideView=false,streetCam=null,orbit=0,zoom=3.46,zoomGoal=3.46
@@ -178,7 +170,7 @@ for(let {g,m,a} of groups.values()){
 let mesh=new T.InstancedMesh(g,m,a.length);a.forEach((o,i)=>{mesh.setMatrixAt(i,o.matrix);if(o.color)mesh.setColorAt(i,o.color);o.mesh=mesh;o.i=i})
 mesh.receiveShadow=true;mesh.castShadow=!m.transparent&&!m.isMeshBasicMaterial&&a.length<13000;scene.add(mesh)}
 windows.capture(r,scene)
-let p=cam.position,yaw=.14,pitch=.064,keys={},drag,joy=[0,0],target,focus,open=0,last=0,toastTimer,bag=[],ray=new T.Raycaster(),zero=new T.Matrix4().makeScale(0,0,0)
+let p=cam.position,yaw=.14,pitch=.064,keys={},drag,joy=[0,0],target,focus,last=0,toastTimer,bag=[],ray=new T.Raycaster(),zero=new T.Matrix4().makeScale(0,0,0)
 p.set(2.2,1.61,15)
 const renderShop=ambientPass(r,cam)
 let revision=0,previous=""
@@ -303,7 +295,7 @@ function offer(){
  $('cancelBin').hidden=!waiting
 }
 let guide=false
-let carried=[],outside=false,walkPhase=Math.PI*.5,run=0,effort=0,stride=0,lastStep=0,auto=false,doorWasOpen=false
+let carried=[],outside=false,walkPhase=Math.PI*.5,run=0,effort=0,stride=0,lastStep=0,auto=false
 function toggleBill(){
  const receipt=$('receipt')
  if(receipt.hidden){
@@ -363,8 +355,6 @@ function onFoot(distance,dt){
    if(carried.length&&lastStep%3===0)foley('brush')
   }
  }
- const crossing=Math.abs(p.x)<3&&Math.abs(p.z)<3.6
- if(crossing!==doorWasOpen){doorWasOpen=crossing;foley('door')}
  if(!carried.length)return
  if(!outside&&p.z>1.25){
  outside=true;auto=false;target=null;keys={};$('route').textContent='Shop again'
@@ -450,7 +440,7 @@ window.onkeydown=e=>{
  if(!intro.open&&!$('about').open&&!e.repeat&&(e.code==='KeyH'||e.key==='?')){
   e.preventDefault();$('helpButton').click();return
  }
- if($('about').open||((e.key==='Enter'||e.code==='Space')&&(e.target===$('aboutButton')||e.target===$('aboutLink'))))return
+ if($('about').open||((e.key==='Enter'||e.code==='Space')&&(intro.contains(e.target) && e.target.closest('button')||e.target===$('aboutLink'))))return
  if(intro.open){
  if(e.key==='Enter'&&e.target!==$('startDrive')){e.preventDefault();$('startShop').click()}
  return
@@ -594,6 +584,7 @@ if(desk.open||journey.active||register.active)hello.update(cam,p,false)
 staff(dt,p,desk.open)
 if(desk.open){renderShop(scene,desk.view());return requestAnimationFrame(tick)}
 crowd(dt,p)
+if (doors(dt,p,rig.kind==='trolley',space.moving)) foley('door')
 if(journey.active){street(dt,p,yaw,pitch,0,0,0,null);if(!journey.driving)nav(p,yaw,'hidden');if(journey.frame(dt)||weather.value.x+weather.value.y>0){journey.mirror(r);renderShop(scene)};requestAnimationFrame(tick);return}
 if(register.active){nav(p,yaw,'hidden');if(register.frame(dt)){renderShop(scene);register.overlay()}requestAnimationFrame(tick);return}
 const pushing=rig.kind==='trolley'
@@ -676,12 +667,10 @@ streetCam=street(dt,p,yaw,pitch,p.x-ox,p.z-oz,carried.length,chase()?{zoom,orbit
 revision++ // Animated shoppers remain visible in first person.
 p.y=1.61+stride*(.012+.012*run)*Math.sin(2*walkPhase-.82)
 cam.rotation.set(pitch,yaw,0,'YXZ');cam.updateMatrixWorld()
-open=T.MathUtils.damp(open,Math.abs(p.x)<3&&Math.abs(p.z)<3.6?1:0,8,dt)
-if(open<.001)open=0;if(open>.999)open=1
 if(animateCases(p,dt))revision++
 windows.update(p,space.moving)
 roll(pushing?travel/Math.max(dt,.001):0,p.z>.2)
-let state=[p.x,p.z,yaw,pitch,open,revision].join(',')
+let state=[p.x,p.z,yaw,pitch, revision].join(',')
 $('roam').hidden=p.z<=2.32||!!bag.length||!!carried.length||!$('panel').hidden
 nav(p,yaw,p.z>1.25?(carried.length?'boot':'street'):'hidden')
 const indoors=p.z<=1.25&&$('panel').hidden&&$('receipt').hidden
@@ -690,7 +679,6 @@ floorMap.update(indoors,p,yaw,target)
 if(previous===state)return requestAnimationFrame(tick)
 offer()
 previous=state
-for(let {g,s} of doors)g.position.set(s*(.85+1.64*open),0,.015)
 $('place').textContent=p.z>19?'West Ealing':p.z>0?'Entrance':p.z< -20?'Checkouts':'Shop floor'
 if(guide&&bag.length){let ang=Math.atan2(-p.x,p.z+20.54)+yaw;$('place').textContent=['↑','↗','→','↘','↓','↙','←','↖'][(Math.round(ang*4/Math.PI)%8+8)%8]+' Checkout · '+Math.round(Math.hypot(p.x,p.z+20.54))+' m'}
 if(carried.length){
@@ -710,7 +698,7 @@ if(streetCam&&focus){
   dot.style.top=(1-screen.y)*50+'%'
  }
 }
-dot.hidden=!!streetCam&&(!focus||waiting!==null||!!near())
+dot.hidden = !streetCam || !focus || waiting !== null || !!near()
 if(!streetCam){dot.style.left='';dot.style.top=''}
 $('hint').hidden=!focus;$('hint').classList.toggle('service',atDesk());$('hint').classList.toggle('atTill',!!near())
 if(waiting)$('hint').hidden=true
@@ -747,8 +735,7 @@ renderShop(scene,$('panel').hidden&&streetCam||cam);r.shadowMap.autoUpdate=false
 hello.update(streetCam||cam,p,!intro.open&&!carried.length&&!waiting&&!rig.busy&&$('panel').hidden&&!$('storeMap').classList.contains('expanded'))
 if(intro.open){
  const start=$('startShop'),drive=$('startDrive')
- start.firstChild.textContent='Start shopping'
- start.disabled=drive.disabled=false
+ intro.ready()
  function launch(driving){
   intro.close();intro.remove();fx('ok')
   if(driving)freeDrive()
@@ -763,6 +750,7 @@ if(streetCam&&$('panel').hidden)return requestAnimationFrame(tick)
 if(carried.length)rig.carry(carried,walkPhase,!$('receipt').hidden?.6:0)
 else if(rig.kind||stride>.01)rig.draw(dt,bag,true,rig.busy?0:stride,!$("panel").hidden,walkPhase,effort)
 requestAnimationFrame(tick)}
+intro.rendering()
 requestAnimationFrame(tick)
 
 }

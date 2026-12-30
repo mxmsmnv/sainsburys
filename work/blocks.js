@@ -20,7 +20,7 @@ export function routeHome(p){
  }
  return row?[[p.x,row],[side,row],[side,47]]:[[side,p.z],[side,47]]
 }
-export function blocks({contact,box,orb,cyl,plant,scene,sign,light,form,plane,windows}){
+export function blocks({furniture,contact,box,orb,cyl,plant,scene,sign,light,form,plane,windows}){
  const white=0xfff9e8,stone=0xcac5bc,iron=0x30343a,asphalt=0x55565a,glass=0x405363
  const pi=Math.PI,lit=light(0xfff3cc)
  box(-7.5,-.23,95,118,.25,62,0x777976)
@@ -91,10 +91,8 @@ export function blocks({contact,box,orb,cyl,plant,scene,sign,light,form,plane,wi
  }
  for(const x of [-27.7,12.7])for(const z of [87,97])box(x,.55,z,.76,.79,5.7,0x375e35)
  for(const x of [-20,5])for(const z of [90,94]){
-  contact(x,.176,z,3.4,1.28)
-  box(x,.57,z,2.38,.13,.51,0xb97a49)
-  for(const a of [-1,1])box(x+a*.91,.34,z,.11,.4,.45,iron)
-  box(x,.86,z+Math.sign(z-92)*.26,2.38,.38,.093,0xb97a49)
+  furniture.bench(x,.166,z,Math.sign(92-z),2.38)
+      furniture.bed(x,.168,z+Math.sign(z-92)*.69,2.22,.43,32)
  }
  // Octagonal bandstand with a stepped base, slender columns and a peaked roof.
  contact(-7.5,.204,92,12,11)
@@ -109,9 +107,7 @@ export function blocks({contact,box,orb,cyl,plant,scene,sign,light,form,plane,wi
  for(const s of [-1,1]){
   const x=s<0?-41.12:26.12
   for(const z of [54,69,83,99,110]){
-   cyl(x,2.72,z,.145,5.39,iron)
-   box(x-s*.63,5.38,z,1.42,.106,.22,iron)
-   box(x-s*1.18,5.29,z,.52,.081,.26,lit)
+   furniture.lamp(x,z,-s)
   }
   for(let i=0;i<10;i++){
    const z=57+i*6,h=6.6+3*((i+(s>0?1:0))%3)

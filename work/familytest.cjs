@@ -17,7 +17,7 @@ async function test(){
   window.requestAnimationFrame=f=>cb=f
   window.advance=n=>{while(n--)cb(time+=50)}
  })
- await page.goto(process.env.SITE||pathToFileURL(resolve(__dirname,'../outputs/Sainsburys.html')).href)
+ await page.goto(process.env.SITE||pathToFileURL(resolve(__dirname,'../docs/index.html')).href)
  await page.waitForSelector('canvas',{timeout:15000})
  await page.evaluate(()=>window.advance(1))
  await page.waitForSelector('#startShop:enabled')

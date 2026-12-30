@@ -8,13 +8,13 @@ import {car,V,pi} from './vehicle.js'
 import {foley,motor,rpm} from './sound.js'
 import * as T from 'three'
 const $=id=>document.getElementById(id),ease=t=>(t=Math.min(1,Math.max(0,t)),t*t*(3-2*t))
-export function parking({scene,plant,box,orb,cyl,solid,sign,contact,light}){
+export function parking({furniture,scene,plant,box,orb,cyl,solid,sign,contact,light}){
  const chalk=0xf9f2df,grey=0x313639
  box(-7,-.056,23.6,84,.101,10.4,0x55565a)
  for(let j=0;j<17;j++){
  let x=9-j*3.4
  box(x,.002,24.25,1.65,.01,.093,chalk)
- for(let z of [19.23,28.22]){if(Math.abs(x)<2.3||z<20&&x< -1&&x> -10||z>20&&x> -42&&x< -28)continue;box(x,.041,z,3.39,.115,.26,0xb3ad9f);box(x,.175,z+(z>20?.56:-.56),3.39,.29,.83,0x4c763d);solid(x,z+(z>20?.56:-.56),3.39,.83,.36)}
+ for(let z of [19.23,28.22]){if(Math.abs(x)<2.3||z<20&&x< -1&&x> -10||z>20&&x> -42&&x< -28)continue;box(x,.041,z,3.39,.115,.26,0xb3ad9f);furniture.hedge(x,z+(z>20?.56:-.56));solid(x,z+(z>20?.56:-.56),3.39,.83,.36)}
  }
  for(let i of [-4,-3,-2])box(i*3.4,.007,19.23,3.45,.04,.33,0x55565a)
  for(let x of [-12,-28,-39]){
@@ -25,11 +25,11 @@ export function parking({scene,plant,box,orb,cyl,solid,sign,contact,light}){
  let x=-10-i*5
  if(x===-35)continue
  for(let z of [18.99,28.39]){
- cyl(x,1.88,z,.089,3.76,grey);box(x,3.737,z,.761,.13,.309,grey);box(x,3.66,z,.707,.021,.281,light(0xfffaf0))
- if(i%2===0&&z>22)plant(scene,x,29.73,i%3,.87)
+ if(x!==-15||z>22)furniture.lamp(x,z,z<22?1:-1,true)
+      if(i%2===0&&z>22)plant(scene,x,29.73,i%3,.87)
  }
  }
- for(let x of [-15,-21]){
+ for(let x of [-15]){
  box(x,3.51,22, .16,1.23,4.8,grey)
  box(x,2.03,19.66,.116,4.07,.116,grey)
  sign('Way out   ↑',x+.089,3.51,22,4.68,1.1,'#19624c','white',pi/2,'bold',.64)
