@@ -5,6 +5,8 @@ import { neighbours } from './motors.js'
 import { drivable, home } from './district.js'
 const clamp = T.MathUtils.clamp
 import { car, V, pi } from './vehicle.js'
+import { driver } from './driver.js'
+import { BAG, dropStraps } from './carriers.js'
 import { foley, motor, rpm } from './sound.js'
 import * as T from 'three'
 const $ = (id) => document.getElementById(id),
@@ -84,7 +86,8 @@ export function parking({ furniture, scene, plant, box, orb, cyl, solid, sign, c
 }
 export function trip(scene, cam, rig, getBags, ok, nav, goal, reset) {
   const model = car(scene),
-    { root, hatch, door, wheel, wheels } = model
+    { root, hatch, door, wheel, wheels, starter } = model
+  const sitter = driver(root)
   let delayed = 0,
     backView = 0,
     pullback = 0
@@ -131,6 +134,7 @@ export function trip(scene, cam, rig, getBags, ok, nav, goal, reset) {
     pad.firstChild.style.transform = 'translate(' + x * k + 'px,' + -y * k + 'px)'
   }
   function resetWheels() {
+    sitter.visible = false
     beams.value.set(0, 0, 0, 0)
     release()
     backView = pullback = 0
@@ -179,8 +183,7 @@ export function trip(scene, cam, rig, getBags, ok, nav, goal, reset) {
     held = {}
   const button = $('route'),
     label = $('place'),
-    leftShoulder = V(-0.53, 0.84, 3.66),
-    rightShoulder = V(0.53, 0.84, 3.66)
+    { hands } = rig
   function near() {
     return cam.position.distanceTo(V(-5.4, 1.61, 12.74)) < 1.58 && cam.position.z < 13.54
   }
@@ -196,10 +199,6 @@ export function trip(scene, cam, rig, getBags, ok, nav, goal, reset) {
     cam.position.copy(root.localToWorld(pos))
     cam.lookAt(root.localToWorld(target))
     cam.updateMatrixWorld()
-  }
-  function closeHands() {
-    rig.left(V(-0.46, 0.48, 3.28), leftShoulder, 0.48, 1)
-    rig.right(V(0.46, 0.48, 3.28), rightShoulder, 0.48, 1)
   }
   function hud() {
     if (phase !== 'walk') return
@@ -277,7 +276,6 @@ export function trip(scene, cam, rig, getBags, ok, nav, goal, reset) {
     cam.updateMatrixWorld()
     root.add(rig.arms)
     rig.bin.visible = false
-    rig.stretch(true)
     view.hidden = false
     document.body.classList.add('atcar', 'paid')
     $('journey').hidden = false
@@ -290,7 +288,6 @@ export function trip(scene, cam, rig, getBags, ok, nav, goal, reset) {
   }
   function leaveFree() {
     hideView()
-    rig.stretch(false)
     rig.detach()
     rpm(-1)
     free = false
@@ -334,7 +331,6 @@ export function trip(scene, cam, rig, getBags, ok, nav, goal, reset) {
       from = cam.position.clone()
       look = cam.quaternion.clone()
       document.body.classList.add('atcar')
-      rig.stretch(true)
       root.add(rig.arms)
       rig.bin.visible = false
       set('open', 'Opening boot…', true)
@@ -369,7 +365,6 @@ export function trip(scene, cam, rig, getBags, ok, nav, goal, reset) {
     } else if (phase === 'finish') {
       goal.visible = false
       rpm(-1)
-      rig.stretch(false)
       rig.detach()
       root.position.set(-5.4, 0, 16)
       rig.arms.visible = true
@@ -388,25 +383,40 @@ export function trip(scene, cam, rig, getBags, ok, nav, goal, reset) {
       set('walk', 'Walk to exit')
     }
   }
+  // Fist around both straps, knuckles up.
+  function strap(b) {
+    return {
+      at: V(...BAG.grip).multiplyScalar(b.scale.x).applyQuaternion(b.quaternion).add(b.position),
+      axis: V(1, 0, 0).applyQuaternion(b.quaternion),
+      palm: V(0.1, -0.97, -0.12),
+      radius: 0.011,
+      tilt: 0.1,
+    }
+  }
   function waiting() {
     let b = getBags()[loaded]
     for (let i = loaded; i < getBags().length; i++) {
       let a = getBags()[i]
       a.visible = i < loaded + 2
-      a.position.set(i === loaded ? -0.345 : -0.667, i === loaded ? 0.61 : 0.572, 2.68)
+      a.position.set(...(i === loaded ? [-0.35, 0.55, 2.72] : [-0.68, 0, 2.86]))
       a.rotation.set(0.04, 0.14, 0.06)
       a.scale.setScalar(0.94)
     }
-    if (b) rig.left(V(-0.432, 0.952, 2.693), leftShoulder, 1, 1, -0.09)
+    return b && strap(b)
   }
   function bagAction() {
     const bags = getBags(),
       t = clock
     let lean = phase === 'loading' ? ease(clock / 0.88) * (1 - ease((clock - 1.58) / 0.57)) : 0
     let high = phase === 'closing' || phase === 'open' ? Math.sin(Math.min(1, clock / 2.25) * pi) : 0
-    face(V(0, 1.55 - 0.071 * lean, 3.59 - 0.536 * lean), V(0, 1.08 + 0.26 * high - 0.129 * lean, 1.94))
-    closeHands()
-    waiting()
+    // Stand at the bumper and bend from the waist to reach into the boot.
+    face(
+      V(0, 1.55 - 0.08 * lean, 3.2 - 0.74 * lean),
+      V(0, 1.02 + 0.36 * high - 0.18 * lean, 1.94 - 0.2 * lean),
+    )
+    hands.set('right')
+    const held = waiting()
+    hands.set('left', held)
     if (phase === 'open' || phase === 'closing') {
       const up = phase === 'open'
       if (up) {
@@ -418,12 +428,23 @@ export function trip(scene, cam, rig, getBags, ok, nav, goal, reset) {
         move = ease((t - (up ? 0.81 : 0.5)) / 1.05),
         away = ease((t - (up ? 1.73 : 1.52)) / 0.48)
       hatch.rotation.x = -1.875 * (up ? move : 1 - move)
-      let reach = V(0.09, -0.797, up ? 0.447 : 0.223)
-        .applyQuaternion(hatch.quaternion)
-        .add(hatch.position)
-      reach.add(V(0.047, -0.013, 0.129))
-      let hand = V(0.43, 0.541, 3.22).lerp(reach, grab * (1 - away))
-      rig.right(hand, rightShoulder, 0.8 * grab * (1 - away), 1.2)
+      // Fingers under the tailgate lip. The struts finish the lift once it leaves reach.
+      const lip = V(0.13, -0.792, up ? 0.43 : 0.3).applyQuaternion(hatch.quaternion).add(hatch.position)
+      const fold = hatch.rotation.x
+      const tilted = (x, y, z) => V(x, y, z).applyAxisAngle(V(1, 0, 0), fold * 0.5)
+      const edge = {
+        at: lip.add(V(0, -0.045, 0.075)),
+        point: up ? tilted(-0.1, 0.35, -0.93) : V(-0.08, 0.62 - 0.5 * move, -0.78),
+        palm: up ? tilted(0, 0.94, 0.34) : V(-0.1, -0.5, -0.85),
+        curl: up ? [0.34, 0.36, 0.38, 0.42] : 0.3,
+      }
+      // Never stretch. Touch the tailgate only while it passes within an arm's length.
+      const shoulder = V(0.185, 1.29, 3.23),
+        gap = edge.at.distanceTo(shoulder),
+        near = 1 - ease((gap - 0.6) / 0.2)
+      if (gap > 0.57) edge.at.sub(shoulder).setLength(0.57).add(shoulder)
+      const free = near * (up ? 1 - ease((move - 0.34) / 0.34) : 1 - away)
+      hands.set('right', null, edge, grab * free)
       if (!once && t > (up ? 0.75 : 1.47)) {
         motor(up ? 'open' : 'close')
         once = true
@@ -444,29 +465,18 @@ export function trip(scene, cam, rig, getBags, ok, nav, goal, reset) {
         z = 1.34 + 0.31 * Math.floor((loaded % 9) / 3)
       if (bags.length === 2) x = loaded ? 0.245 : -0.245
       if (bags.length <= 3) z = 1.772
-      const pos = V(-0.345, 0.61, 2.68)
-        .lerp(V(-0.18, 0.978, 2.49), lift)
-        .lerp(V(x, 0.946, z), push)
+      const pos = V(-0.345, 0.54, 2.68)
+        .lerp(V(-0.2, 0.8, 2.46), lift)
+        .lerp(V(x, 0.8, z), push)
         .lerp(V(x, 0.705, z), drop)
       b.position.copy(pos)
       b.rotation.set(0, 0.14 * (1 - push), 0.043 * Math.sin(t * 5) * (1 - drop))
-      rig.left(
-        pos
-          .clone()
-          .add(V(-0.083, 0.332, 0.023))
-          .lerp(V(-0.473, 0.48, 3.27), back),
-        leftShoulder,
-        1 - back,
-        1,
-        -0.078,
-      )
-      let support = ease(t / 0.34) * (1 - back)
-      rig.right(
-        V(0.44, 0.53, 3.28).lerp(pos.clone().add(V(0.221, 0.096, 0.096)), support),
-        rightShoulder,
-        0.58 * support,
-        1,
-      )
+      hands.set('left', strap(b), hands.idle('left'), back)
+      dropStraps(b, back)
+      // The other hand steadies the side of the bag.
+      const support = ease((t - 0.12) / 0.4) * (1 - back)
+      const side = pos.clone().add(V(0.02, 0.17, 0.04))
+      hands.set('right', null, hands.beside('right', side, 0.195, { down: 0.2 }), support)
       if (t > 1.59 && !once) {
         once = true
         foley('drop')
@@ -490,7 +500,6 @@ export function trip(scene, cam, rig, getBags, ok, nav, goal, reset) {
         1.326 + 1.7 * Math.tan(lookY - 0.245),
         0.226 - 1.7 * Math.cos(lookX),
       )
-    let seated = V(0.425, 1.31, 0.15)
     if (car) {
       let a = ease(t / 1.07),
         side = ease((t - 1.01) / 1.04),
@@ -498,7 +507,7 @@ export function trip(scene, cam, rig, getBags, ok, nav, goal, reset) {
         open = ease((t - 2.46) / 0.7),
         enter = ease((t - 3.17) / 1.12),
         close = ease((t - 4.39) / 0.66)
-      let pos = V(0, 1.55, 3.59)
+      let pos = V(0, 1.55, 3.2)
         .lerp(V(1.501, 1.57, 2.71), a)
         .lerp(V(1.534, 1.45, 0.714), side)
         .lerp(eye, enter)
@@ -507,20 +516,24 @@ export function trip(scene, cam, rig, getBags, ok, nav, goal, reset) {
         .lerp(aim, enter)
       face(pos, target)
       door.rotation.y = 1.008 * (open - close)
-      closeHands()
-      let grab = V(0.035, 0.037, 1.212).applyQuaternion(door.quaternion).add(door.position)
-      let wrist = grab.add(V(0.137, 0, 0.088)).lerp(V(1.75, 0.63, 1.115), 1 - reach)
-      if (t < 3.4) rig.right(wrist, V(1.99, 0.82, 1.336), 0.9 * reach, 1.06)
-      else
-        rig.right(
-          V(-0.126, -0.056, 0.994)
-            .applyQuaternion(door.quaternion)
-            .add(door.position)
-            .add(V(-0.055, 0.04, 0.11)),
-          V(0.65, 0.714, 0.42),
-          0.82,
-          1,
-        )
+      hands.hide()
+      if (t > 1.7 && t < 3.3) {
+        // Hook the fingers behind the exterior handle, pull, then let the door swing.
+        const handle = V(0.048, 0.034, 1.195).applyQuaternion(door.quaternion).add(door.position)
+        const pull = {
+          at: handle,
+          axis: V(0, 0, 1).applyQuaternion(door.quaternion),
+          palm: V(-0.8, -0.6, 0).applyQuaternion(door.quaternion),
+          radius: 0.012,
+          tilt: 0.1,
+          loose: 0.55 * (1 - ease((t - 2.3) / 0.16)),
+        }
+        hands.set('right', null, pull, reach * (1 - ease((t - 2.8) / 0.4)))
+      } else if (t > 3.95) {
+        seat()
+        hands.set('right', null, doorPull(), ease((t - 3.95) / 0.45))
+        hands.set('left', null, wheelGrip(-1), ease((t - 4.4) / 0.6))
+      }
       if (!once && t > 2.39) {
         motor('handle')
         once = true
@@ -536,13 +549,23 @@ export function trip(scene, cam, rig, getBags, ok, nav, goal, reset) {
       return
     }
     face(eye, aim)
-    let turn = wheel.rotation.z
-    const grip = (x) => V(x, 0.028, 0).applyQuaternion(wheel.quaternion).add(wheel.position)
-    const l = grip(-0.175).add(V(-0.074, 0.03, 0.06)),
-      rr = grip(0.175).add(V(0.074, 0.03, 0.06))
+    seat()
+    let left = wheelGrip(-1)
+    let target = null,
+      press = 0
     if (phase === 'starting') {
-      let press = ease(t / 0.42) * (1 - ease((t - 0.68) / 0.52))
-      l.lerp(V(0.133, 0.83, -0.415), press)
+      press = ease(t / 0.42) * (1 - ease((t - 0.68) / 0.52))
+      const point = V(-0.1, 0.06, -1).normalize()
+      target = {
+        at: starter.position
+          .clone()
+          .addScaledVector(point, -0.172)
+          .add(V(0.004, 0.014, 0)),
+        point,
+        palm: V(0.25, -0.95, 0),
+        curl: [0.06, 0.62, 0.74, 0.8],
+        thumb: [0.35, 0.55, 0.5, 0.9],
+      }
       if (t > 1.08 && !once) {
         once = true
         model.speed('D    0 mph')
@@ -553,8 +576,38 @@ export function trip(scene, cam, rig, getBags, ok, nav, goal, reset) {
         label.textContent = 'Exit lane · Drive'
       }
     }
-    rig.left(l, V(0.144, 0.611, 0.293), 0.96, 1.04, -0.21)
-    rig.gripRight(rr, V(0.769, 0.611, 0.293))
+    hands.set('left', left, target, press)
+    // Carry on from the door pull to the wheel after the door has shut.
+    if (phase === 'start') hands.set('right', doorPull(), wheelGrip(1), ease(clock / 0.5))
+    else hands.set('right', wheelGrip(1))
+  }
+  // The seat fixes the shoulders. Looking around the cabin leaves the hands on the wheel.
+  function seat() {
+    hands.brace(V(0.418, 1.235, 0.205))
+    sitter.visible = true
+  }
+  function doorPull() {
+    const turn = (x, y, z) => V(x, y, z).applyQuaternion(door.quaternion)
+    return {
+      at: turn(-0.15, -0.125, 0.79).add(door.position),
+      point: V(0.32, 0.02, -0.95),
+      palm: turn(0.55, -0.83, 0.1),
+      curl: 0.38,
+    }
+  }
+  // Quarter to three with the thumbs along the rim. The grip follows the wheel.
+  function wheelGrip(s) {
+    const a = 0.25,
+      out = V(s * Math.cos(a), Math.sin(a), 0)
+    const turn = (v) => v.applyQuaternion(wheel.quaternion)
+    return {
+      at: turn(out.clone().multiplyScalar(0.181)).add(wheel.position),
+      axis: turn(V(-s * Math.sin(a), Math.cos(a), 0)),
+      palm: turn(out.clone().multiplyScalar(-0.86).add(V(0, 0, -0.5))),
+      radius: 0.0185,
+      tilt: 0.3,
+      thumb: [0.16, 0.24, 0.2, 0.5],
+    }
   }
   function drive(dt) {
     const gas = held.KeyW || held.ArrowUp,
@@ -645,6 +698,7 @@ export function trip(scene, cam, rig, getBags, ok, nav, goal, reset) {
       !stale &&
       id === size &&
       !button.disabled &&
+      !(phase === 'start' && clock < 0.6) &&
       (phase !== 'drive' || (!throttle && speed === 0 && !held.KeyW && !held.ArrowUp))
     ) {
       if (phase === 'ready' && clock < 12) {
@@ -671,7 +725,7 @@ export function trip(scene, cam, rig, getBags, ok, nav, goal, reset) {
     if (['open', 'load', 'loading', 'close', 'closing', 'enter'].includes(phase)) bagAction()
     else if (phase === 'drive' || phase === 'finish') {
       if (phase === 'drive') drive(dt)
-      rig.arms.visible = inside
+      rig.arms.visible = sitter.visible = inside
       nav(root.position, root.rotation.y, free ? 'free' : phase)
       if (inside) {
         cabin()

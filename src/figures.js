@@ -1,4 +1,5 @@
 import * as T from 'three'
+import { unzip } from './unzip.js'
 import packed from '../assets/people/crowd.gz'
 
 // Eighteen Microsoft Rocketbox characters rebound to the walker's skeleton. Bone names and rest
@@ -19,8 +20,7 @@ async function texture(bytes, color) {
 }
 
 export async function loadFigures(asset) {
-  const stream = new Blob([packed]).stream().pipeThrough(new DecompressionStream('gzip'))
-  const data = await new Response(stream).arrayBuffer()
+  const data = await unzip(packed)
   let offset = 0
   function read(Type, count) {
     const values = new Type(data, offset, count)

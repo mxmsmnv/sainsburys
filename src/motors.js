@@ -1,4 +1,5 @@
 import * as T from 'three'
+import { unzip } from './unzip.js'
 import { mergeGeometries, mergeVertices, toCreasedNormals } from 'three/addons/utils/BufferGeometryUtils.js'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import packed from '../assets/fleet/cars.glb.gz'
@@ -57,8 +58,7 @@ const models = new Map()
 export async function loadCars() {
   await Promise.all(
     [packed, street].map(async (bytes) => {
-      const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'))
-      const { scene } = await new GLTFLoader().parseAsync(await new Response(stream).arrayBuffer(), '')
+      const { scene } = await new GLTFLoader().parseAsync(await unzip(bytes), '')
       scene.traverse((o) => {
         if (!o.isMesh) return
         const [model, part, style] = o.name.split('_')

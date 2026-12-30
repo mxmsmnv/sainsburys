@@ -8,7 +8,7 @@
 
 [Game](src/main.js) loads assets and hands them to [buildStore](src/shop.js). [StoreScene](src/StoreScene.js) owns the renderer, camera and lights. [buildWorld](src/world.js) assembles the shop and streets. [GameLoop](src/GameLoop.js) schedules frames and waits at the title screen until a mode is selected.
 
-[Startup](src/startup.js) opens the menu before the game bundle runs. The progress bar counts completed loading stages, including asset preparation and the first rendered frame. The two play buttons stay unavailable until the scene is ready.
+[Startup](src/startup.js) opens the menu before the game bundle runs. From disk, the progress bar counts completed loading stages, including asset preparation and the first rendered frame. On the published site it first follows the download of the asset packs, which [site.cjs](tools/site.cjs) writes as raw bytes. The two play buttons stay unavailable until the scene is ready.
 
 ## Where to make changes
 
@@ -16,13 +16,16 @@
 | --- | --- | --- |
 | Runtime | [shop.js](src/shop.js) | Input, interaction priority, camera and frame updates |
 | Shop floor | [hall.js](src/hall.js), [stock.js](src/stock.js), [signage.js](src/signage.js) | Aisles, stock and price tickets |
-| Equipment | [hands.js](src/hands.js), [equipment.js](src/equipment.js) | Reaching, carrying and pushing |
+| Equipment | [hands.js](src/hands.js), [equipment.js](src/equipment.js), [basket.js](src/basket.js) | Reaching, carrying and pushing |
+| First-person body | [arms.js](src/arms.js), [driver.js](src/driver.js) | Arm bending, finger grip and the seated driver |
+| Modelling helpers | [forms.js](src/forms.js) | Shared finishes, rounded boxes, tubes and merged parts |
 | Wayfinding | [storemap.js](src/storemap.js), [collision.js](src/collision.js) | Route planning and collision checks |
 | People | [people.js](src/people.js), [locals.js](src/locals.js), [service.js](src/service.js) | Pedestrians, greetings and the service desk |
 | Characters | [figures.js](src/figures.js), [avatar.js](src/avatar.js) | Unpacking the crowd, walking clips and arm poses |
 | Checkout | [till.js](src/till.js), [checkoutDisplay.js](src/checkoutDisplay.js), [carriers.js](src/carriers.js) | Scanning, payment, receipt and bagging |
 | Driving | [parking.js](src/parking.js), [vehicle.js](src/vehicle.js), [district.js](src/district.js) | Loading the car, driving and returning home |
 | Car models | [motors.js](src/motors.js), [cabin.js](src/cabin.js), [upholstery.js](src/upholstery.js) | Parked cars, paint and plates, X5 interior and its materials |
+| Store front | [outside.js](src/outside.js), [displays.js](src/displays.js) | Sign, canopy, brickwork and posters |
 | Automatic entrance | [entrance.js](src/entrance.js) | Sliding glass, safety sensors and passable door width |
 | Street details | [streetDetails.js](src/streetDetails.js) | Road surfaces, signs, benches, plants and lighting |
 | Atmosphere | [sky.js](src/sky.js), [seasons.js](src/seasons.js), [windows.js](src/windows.js) | Lighting, precipitation and glass |

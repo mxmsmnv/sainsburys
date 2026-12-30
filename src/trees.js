@@ -1,12 +1,12 @@
 import * as T from 'three'
+import { unzip } from './unzip.js'
 import { climate } from './seasons.js'
 import packed from '../assets/trees.gz'
 
 // Read the six compact mesh buffers baked by TreeGen. Keep alpha-cutout foliage
 // in the depth pass so the sun shines through gaps between individual leaves.
 export async function woodland() {
-  const stream = new Blob([packed]).stream().pipeThrough(new DecompressionStream('gzip'))
-  const bytes = await new Response(stream).arrayBuffer()
+  const bytes = await unzip(packed)
   let cursor = 0
   function take(type, n) {
     const end = cursor + type.BYTES_PER_ELEMENT * n

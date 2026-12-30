@@ -2,8 +2,7 @@ import * as T from 'three'
 import { SVGLoader } from 'three/addons/loaders/SVGLoader.js'
 import brand from '../assets/s-logo.svg'
 export function frontage({ furniture, scene, box, sign, cyl, solid, light, orb, contact, plant }) {
-  const white = 0xecebe6,
-    graphite = 0x292c2e,
+  const graphite = 0x292c2e,
     metal = 0x848a89,
     brick = 0xae6849
   const logo = new SVGLoader().parse(brand)
@@ -21,33 +20,67 @@ export function frontage({ furniture, scene, box, sign, cyl, solid, light, orb, 
     new T.MeshStandardMaterial({ color: 0xf86b09, emissive: 0x9e2901, emissiveIntensity: 0.52 }),
     new T.MeshStandardMaterial({ color: 0xb34106 }),
   ])
-  letters.scale.set(0.033, -0.033, 0.043)
-  letters.position.set(-1.36, 5.23, 0.565)
+  letters.scale.set(0.0325, -0.0325, 0.043)
+  letters.position.set(0, 5.39, 1.06)
   letters.castShadow = true
   scene.add(letters)
-  for (let i = -4; i <= 4; i++) {
-    box(i * 2.036, 5.17, 0.36, 2.036, 2.466, 0.071, 0x945336)
-    box(i * 2.036, 4.02, 0.419, 2.027, 0.034, 0.064, metal)
+  const clad = 0xe9e6df,
+    joint = 0xa9a7a1,
+    glow = light(0xffb066),
+    amber = light(0xff7a12)
+  // Pale rainscreen panels either side of the sign, with open joints.
+  for (const s of [-1, 1]) {
+    for (let i = 0; i < 3; i++)
+      for (let j = 0; j < 2; j++)
+        box(s * (6.45 + i * 1.09), 4.6 + j * 1.13, 0.375, 1.072, 1.112, 0.07, clad)
+    box(s * 7.54, 5.16, 0.34, 3.3, 2.4, 0.04, joint)
+    box(s * 7.6, 6.36, 0.3, 3.24, 0.09, 0.42, graphite)
   }
-  box(0, 6.46, 0.12, 24.42, 0.13, 0.98, graphite)
-  box(0, 6.361, 0.46, 24.28, 0.069, 0.33, metal)
-  box(0, 3.895, 3.117, 18.68, 0.227, 0.14, graphite)
-  box(0, 3.872, 3.194, 18.56, 0.046, 0.012, light(0xffa64a))
-  for (let n = -6; n <= 6; n++) {
-    box(n * 1.445, 3.652, 1.66, 0.058, 0.083, 2.966, metal)
+  // Projecting entrance portal carries the illuminated name.
+  box(0, 5.38, 0.52, 11.52, 2.62, 0.8, graphite)
+  for (let i = -5; i <= 5; i++) box(i * 1.04, 5.38, 0.925, 0.012, 2.3, 0.008, 0x1b1e20)
+  box(0, 5.38, 0.924, 11.3, 0.012, 0.008, 0x1b1e20)
+  for (const s of [-1, 1]) {
+    box(s * 5.8, 5.38, 0.6, 0.13, 2.76, 1.0, 0xf06c00)
+    box(s * 5.725, 5.38, 0.99, 0.02, 2.5, 0.03, glow)
+  }
+  box(0, 6.72, 0.6, 11.73, 0.13, 1.0, 0xf06c00)
+  box(0, 6.643, 0.99, 11.42, 0.02, 0.03, glow)
+  box(0, 4.09, 0.62, 11.52, 0.05, 0.94, graphite)
+  // Opening hours on the left, balanced by the Argos panel on the right.
+  sign('West Ealing', -7.66, 5.62, 0.415, 2.6, 0.5, null, '#33383b', 0, 'bold', 0.82)
+  sign('Open 7am – 11pm', -7.66, 4.96, 0.415, 2.5, 0.3, null, '#c95500', 0, 'bold', 0.8)
+  box(0, 6.46, -0.1, 24.42, 0.13, 0.62, graphite)
+  // Glass canopy edge, slatted timber soffit and recessed downlights.
+  box(0, 3.89, 3.13, 18.9, 0.25, 0.1, graphite)
+  box(0, 3.8, 3.186, 18.86, 0.022, 0.014, amber)
+  for (const s of [-1, 1]) box(s * 9.4, 3.89, 1.6, 0.1, 0.25, 3.14, graphite)
+  for (let j = 0; j < 19; j++) box(0, 3.668, 0.36 + j * 0.146, 18.5, 0.024, 0.118, j % 2 ? 0xb17244 : 0xb97a49)
+  for (let n = -6; n <= 6; n++)
     for (let j = 0; j < 2; j++) {
-      cyl(n * 1.445 + 0.46, 3.661, 1.03 + j * 1.324, 0.164, 0.038, graphite)
-      cyl(n * 1.445 + 0.46, 3.633, 1.03 + j * 1.324, 0.124, 0.016, light(0xfff7dc))
+      cyl(n * 1.445, 3.655, 0.98 + j * 1.36, 0.17, 0.024, graphite)
+      cyl(n * 1.445, 3.645, 0.98 + j * 1.36, 0.128, 0.014, light(0xfff4d6))
     }
-  }
   for (const s of [-1, 1]) {
     const x = s * 10.64
     box(x, 3.18, 0.02, 3.08, 6.34, 0.63, brick)
-    box(x, 0.195, 0.319, 3.15, 0.39, 0.124, graphite)
-    for (let j = 0; j < 4; j++) {
-      const u = s * (9.21 + 0.129 * j)
-      box(u, 3.32, 0.394, 0.086, 5.94, 0.193, 0xb17244)
+    // Brick wing: stone plinth, soldier course, coping and a tall display window.
+    box(x, 0.26, 0.335, 3.14, 0.52, 0.09, 0xcac4b9)
+    box(x, 0.535, 0.35, 3.18, 0.045, 0.13, 0xb9b4aa)
+    box(x, 4.06, 0.352, 3.1, 0.07, 0.07, 0xcac4b9)
+    box(x, 6.32, 0.13, 3.3, 0.17, 0.98, 0xcac4b9)
+    for (let j = 0; j < 14; j++) box(x + (j - 6.5) * 0.222, 6.08, 0.345, 0.17, 0.27, 0.05, 0x945336)
+    box(x, 2.3, 0.342, 1.72, 2.86, 0.08, graphite)
+    for (const k of [-1, 1]) {
+      box(x + k * 0.41, 2.3, 0.386, 0.74, 2.66, 0.018, 0x31454e)
+      box(x + k * 0.41, 2.98, 0.397, 0.7, 1.24, 0.004, 0x5b7681)
     }
+    box(x, 2.3, 0.4, 0.045, 2.66, 0.026, metal)
+    box(x, 1.55, 0.4, 1.58, 0.036, 0.026, metal)
+    box(x, 0.84, 0.39, 1.84, 0.055, 0.18, 0xcac4b9)
+    box(x, 5.06, 0.345, 1.72, 0.94, 0.05, graphite)
+    for (let j = 0; j < 9; j++) box(x + (j - 4) * 0.18, 5.06, 0.39, 0.075, 0.86, 0.06, 0xb17244)
+    box(s * 9.17, 3.2, 0.34, 0.09, 6.2, 0.2, graphite)
     box(s * 12.14, 3.21, -11.9, 0.25, 6.39, 24.59, brick)
     box(s * 12.14, 6.413, -11.94, 0.39, 0.148, 24.74, graphite)
     for (let k = 0; k < 5; k++) {
@@ -56,12 +89,15 @@ export function frontage({ furniture, scene, box, sign, cyl, solid, light, orb, 
       box(u, 0.17, 0.18, 0.114, 0.34, 0.11, graphite)
     }
     for (const z of [0.55, 2.72]) {
-      box(s * 3.18, 0.38, z, 0.258, 0.76, 0.252, metal)
-      box(s * 3.18, 3.56, z, 0.315, 0.19, 0.328, graphite)
+      box(s * 3.18, 0.05, z, 0.3, 0.1, 0.3, metal)
+      box(s * 3.18, 0.62, z, 0.215, 0.07, 0.225, 0xf06c00)
+      box(s * 3.18, 3.6, z, 0.34, 0.08, 0.36, graphite)
     }
     box(s * 5.4, 0.201, 0.25, 7.38, 0.19, 0.312, metal)
-    box(s * 11.49, 3.3, 0.42, 0.18, 0.458, 0.183, graphite)
-    box(s * 11.49, 3.31, 0.52, 0.123, 0.265, 0.052, light(0xffefd1))
+    for (const k of [-1, 1]) {
+      box(x + k * 1.21, 3.3, 0.42, 0.13, 0.46, 0.17, graphite)
+      for (const e of [-1, 1]) box(x + k * 1.21, 3.3 + e * 0.236, 0.43, 0.09, 0.012, 0.11, light(0xffe3b0))
+    }
     // Timber benches, steel hoops and planted edges leave the trolley path open.
     const bx = s * 7.41
     furniture.bench(bx, 0, 5.56, 1, 2.08)

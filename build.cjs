@@ -8,44 +8,59 @@ const packs = { models: {}, images: {}, audio: {} }
 const assets = {
   name: 'offline-assets',
   setup(build) {
-    build.onLoad({ filter: /\.(glb|gz|hdr|mp3|jpg|png)$/ }, ({ path: file }) => {
+    build.onLoad({ filter: /\.(glb|gz|hdr|mp3|jpg|png)$/ }, ({ path: original }) => {
+      // Ship the smaller WebP copy when one sits beside the original picture.
+      const compact = original.replace(/\.(jpg|png)$/, '.webp')
+      const file = fs.existsSync(compact) ? compact : original
       const key = path.relative(__dirname, file).split(path.sep).join('/')
       const ext = path.extname(file).slice(1)
-      const image = ['jpg', 'png'].includes(ext)
-      const group = image ? 'images' : ext === 'mp3' ? 'audio' : 'models'
-      packs[group][key] = fs.readFileSync(file, 'base64')
-      const get = 'globalThis.gameAssets[' + JSON.stringify(key) + ']'
-      const value = image
-        ? JSON.stringify('data:image/' + (ext === 'jpg' ? 'jpeg' : 'png') + ';base64,') + '+' + get
-        : 'decodeAsset(' + get + ')'
-      return { contents: 'module.exports = ' + value + '; delete ' + get }
+      const type = { jpg: 'image/jpeg', png: 'image/png', webp: 'image/webp' }[ext]
+      const group = type ? 'images' : ext === 'mp3' ? 'audio' : 'models'
+      packs[group][key] = fs.readFileSync(file)
+      // An ES export keeps esbuild from copying every byte of a typed array as a property.
+      const args = [key, type].filter(Boolean).map((v) => JSON.stringify(v))
+      return { contents: 'export default takeAsset(' + args + ')', loader: 'js' }
     })
   },
 }
+// Offline packs hold base64 text. The published site supplies raw bytes instead.
+function takeAsset(key, type) {
+  const data = globalThis.gameAssets[key]
+  delete globalThis.gameAssets[key]
+  if (typeof data !== 'string') return type ? URL.createObjectURL(new Blob([data], { type })) : data
+  if (type) return 'data:' + type + ';base64,' + data
+  if (Uint8Array.fromBase64) return Uint8Array.fromBase64(data)
+  return Uint8Array.from(atob(data), (c) => c.charCodeAt(0))
+}
 async function build() {
   const output = await esbuild.build({
+    absWorkingDir: __dirname,
     entryPoints: ['src/main.js'],
     bundle: true,
     format: 'iife',
     write: false,
     define: { ERIC_PLAYER: String(eric) },
     loader: { '.svg': 'text', '.glsl': 'text' },
-    banner: {
-      js: '(() => {function decodeAsset(text){if(Uint8Array.fromBase64)return Uint8Array.fromBase64(text);const raw=atob(text),bytes=new Uint8Array(raw.length);for(let i=0;i<raw.length;i++)bytes[i]=raw.charCodeAt(i);return bytes;}',
-    },
+    banner: { js: '(() => {' + takeAsset },
     footer: { js: '})();' },
     plugins: [assets],
     legalComments: 'none',
     minify: true,
   })
+  return { packs, game: output.outputFiles[0].text }
+}
+function offline({ packs, game }) {
   const files = {}
   for (const [group, data] of Object.entries(packs)) {
-    files[group + '.js'] = 'Object.assign(globalThis.gameAssets ??= {},' + JSON.stringify(data, Object.keys(data).sort()) + ');\n'
+    const text = Object.fromEntries(Object.keys(data).sort().map((key) => [key, data[key].toString('base64')]))
+    files[group + '.js'] = 'Object.assign(globalThis.gameAssets ??= {},' + JSON.stringify(text) + ');\n'
   }
-  files['game.js'] = output.outputFiles[0].text
+  files['game.js'] = game
   require('./tools/publish.cjs')('dist', files)
 }
-build().catch((error) => {
-  console.error(error.message)
-  process.exitCode = 1
-})
+module.exports = { build }
+if (require.main === module)
+  build().then(offline).catch((error) => {
+    console.error(error.message)
+    process.exitCode = 1
+  })

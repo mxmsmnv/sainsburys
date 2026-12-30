@@ -25,8 +25,8 @@ export function displays({ box, form, plane, texture, sign, light, images }) {
       c.restore()
     }
   })
-  box(6.61, 5.22, 0.524, 2.38, 1.63, 0.208, 0xbb291b)
-  form(plane, 6.61, 5.22, 0.63, 2.37, 1.624, 1, badge)
+  box(7.6, 5.2, 0.5, 2.38, 1.63, 0.208, 0xbb291b)
+  form(plane, 7.6, 5.2, 0.606, 2.37, 1.624, 1, badge)
   const photo = (c, id, x, y, height, angle) => {
     const [, , , , l, t, r, b] = real[id - 40],
       img = images[id - 38],

@@ -1,19 +1,16 @@
 import { screenArt, glyph } from './checkoutDisplay.js'
 import { wordmark } from './branding.js'
-import { carrier, bagSlot } from './carriers.js'
+import { carrier, bagSlot, dropStraps, BAG } from './carriers.js'
 import { foley } from './sound.js'
 import * as T from 'three'
-import { rounded } from './hands.js'
+import { BASKET_GRIP } from './basket.js'
+import { Kit, box, disc, finish, finishes } from './forms.js'
+import { halfWidth } from './arms.js'
 import { say, fx, quiet } from './sound.js'
 const $ = (id) => document.getElementById(id),
   V = (...a) => new T.Vector3(...a),
   pi = Math.PI
-const mat = (c) => new T.MeshStandardMaterial({ color: c }),
-  lit = (c) => new T.MeshBasicMaterial({ color: c }),
-  coal = mat(0x26272a),
-  steel = mat(0xbcc3c5),
-  dark = mat(0x464748),
-  orange = mat(0xeb6402),
+const lit = (c) => new T.MeshBasicMaterial({ color: c }),
   paper = lit(0xfffef5)
 const price = (v) => '£' + (v / 100).toFixed(2),
   total = (a) => a.reduce((n, o) => n + o.price, 0)
@@ -45,6 +42,7 @@ function display(parent, w, h, x, y, z, width, rx = 0) {
     map.needsUpdate = true
   }
   update.canvas = canvas
+  update.panel = panel
   return update
 }
 function word(p, s, x, y, px, color = '#2c2623', align = 'left', weight = 'bold', maxWidth = 4096) {
@@ -67,175 +65,341 @@ function waves(p, x, y, c) {
     p.stroke()
   }
 }
-export function makeTill(x, n) {
-  let root = new T.Group()
-  root.position.set(x, 0.98, -21.86)
-  const B = (...v) => rounded(root, ...v)
-  const silver = new T.MeshStandardMaterial({ color: 0x9fa7aa, metalness: 0.3, roughness: 0.37 })
-  const keys = mat(0x424349),
-    trim = mat(0x111318),
-    beacon = lit(0x4ce7a4),
-    reader = lit(0x566266),
-    printer = lit(0x8c9a94)
-  const pads = []
-  const clickBounds = new T.Box3().setFromCenterAndSize(V(x, 1, -21.86), V(1.88, 1.64, 0.94))
-  B(0, -0.901, 0.405, 1.6, 0.11, 0.07, trim)
-  for (let s of [-1, 1]) {
-    B(s * 0.6, -0.52, 0.417, 0.012, 0.66, 0.013, trim)
-    for (let i = 0; i < 6; i++) B(s * 0.39, -0.53 - i * 0.03, 0.416, 0.22, 0.012, 0.012, trim)
+// Counter surfaces: brushed steel for arriving items, ribbed rubber for bagging.
+let decks
+function deckMaterials() {
+  if (decks) return decks
+  const paint = (rubber) => {
+    const c = document.createElement('canvas')
+    c.width = 1024
+    c.height = 1216
+    const p = c.getContext('2d')
+    p.fillStyle = rubber ? '#3b3f42' : '#b4b9bb'
+    p.fillRect(0, 0, 1024, 1216)
+    if (rubber)
+      for (let y = 0; y < 1216; y += 32) {
+        rect(p, 0, y, 1024, 5, '#54595c')
+        rect(p, 0, y + 5, 1024, 5, '#2c2f31')
+      }
+    else
+      for (let i = 0; i < 2600; i++) {
+        const x = (i * 397) % 1024,
+          y = (i * 733) % 1216
+        rect(p, x, y, 90 + ((i * 53) % 260), 1.4, i % 2 ? 'rgba(255,255,255,.17)' : 'rgba(80,88,92,.13)')
+      }
+    const ink = rubber ? '#ffffff' : '#2e363b'
+    if (rubber) rect(p, 188, 1016, 648, 134, '#3b3f42')
+    glyph(p, rubber ? 'bag' : 'cart', 262, 1083, 92, ink)
+    word(p, rubber ? 'Bagging area' : 'Your items', 338, 1106, 69, ink, 'left', 'bold', 480)
+    const map = new T.CanvasTexture(c)
+    map.colorSpace = T.SRGBColorSpace
+    map.anisotropy = 8
+    const m = rubber ? finish(0xffffff, 0.9, 0, 0.12) : finish(0xffffff, 0.34, 0.42, 0.7)
+    m.map = map
+    return m
   }
-  const front = display(root, 0.43, 0.133, 0, -0.341, 0.411, 600)
+  return (decks = [paint(false), paint(true)])
+}
+// Debit card, 85.6 by 54 mm, with the art drawn on the front face.
+function debitCard(parent) {
+  const w = 0.0856,
+    h = 0.054,
+    r = 0.0032,
+    shape = new T.Shape()
+  const x = w / 2,
+    y = h / 2
+  shape.moveTo(-x + r, -y)
+  shape.lineTo(x - r, -y).quadraticCurveTo(x, -y, x, -y + r)
+  shape.lineTo(x, y - r).quadraticCurveTo(x, y, x - r, y)
+  shape.lineTo(-x + r, y).quadraticCurveTo(-x, y, -x, y - r)
+  shape.lineTo(-x, -y + r).quadraticCurveTo(-x, -y, -x + r, -y)
+  const c = document.createElement('canvas')
+  c.width = 1024
+  c.height = 646
+  const p = c.getContext('2d')
+  const field = p.createLinearGradient(0, 0, 1024, 646)
+  field.addColorStop(0, '#0b2d3d')
+  field.addColorStop(0.55, '#0d5561')
+  field.addColorStop(1, '#0f8580')
+  rect(p, 0, 0, 1024, 646, field)
+  // Fine contour lines, as printed on real cards.
+  p.lineWidth = 1.6
+  for (let i = 0; i < 34; i++) {
+    p.strokeStyle = 'rgba(190,255,240,' + (0.05 + 0.0025 * i) + ')'
+    p.beginPath()
+    for (let u = 0; u <= 1024; u += 16) {
+      const v = 720 - i * 24 + 92 * Math.sin(u * 0.0052 + i * 0.075) + 30 * Math.sin(u * 0.013 - i * 0.05)
+      u ? p.lineTo(u, v) : p.moveTo(u, v)
+    }
+    p.stroke()
+  }
+  word(p, 'debit', 928, 108, 62, '#f3fffb', 'right')
+  word(p, 'contactless', 70, 98, 35, 'rgba(243,255,251,.82)', 'left', '600')
+  // Contact chip.
+  const metal = p.createLinearGradient(80, 210, 230, 340)
+  metal.addColorStop(0, '#f3dfa9')
+  metal.addColorStop(0.5, '#cba65a')
+  metal.addColorStop(1, '#ecd598')
+  p.fillStyle = metal
+  p.beginPath()
+  p.roundRect(78, 212, 148, 116, 20)
+  p.fill()
+  p.strokeStyle = '#8c6c2f'
+  p.lineWidth = 3
+  p.beginPath()
+  p.roundRect(126, 240, 52, 60, 12)
+  for (const yy of [250, 290]) {
+    p.moveTo(78, yy)
+    p.lineTo(126, yy)
+    p.moveTo(178, yy)
+    p.lineTo(226, yy)
+  }
+  p.moveTo(152, 212)
+  p.lineTo(152, 240)
+  p.moveTo(152, 300)
+  p.lineTo(152, 328)
+  p.stroke()
+  p.save()
+  p.scale(1.25, 1.25)
+  waves(p, 222, 216, '#f3fffb')
+  p.restore()
+  word(p, '••••   ••••   ••••   0348', 76, 446, 52, '#f3fffb', 'left', '600')
+  word(p, 'VALID THRU  09/29', 76, 520, 27, 'rgba(243,255,251,.8)', 'left', '600')
+  word(p, 'WEST EALING SHOPPER', 76, 582, 35, '#f3fffb', 'left', '600')
+  for (let i = 0; i < 2; i++) {
+    p.globalAlpha = i ? 0.86 : 1
+    p.fillStyle = i ? '#ffb03a' : '#f6673c'
+    p.beginPath()
+    p.arc(842 + i * 66, 546, 53, 0, 2 * pi)
+    p.fill()
+  }
+  p.globalAlpha = 1
+  const map = new T.CanvasTexture(c)
+  map.colorSpace = T.SRGBColorSpace
+  map.anisotropy = 8
+  const art = finish(0xffffff, 0.3, 0, 0.35)
+  art.map = map
+  const front = new T.ShapeGeometry(shape, 8),
+    at = front.attributes.position
+  front.setAttribute(
+    'uv',
+    new T.Float32BufferAttribute(
+      Array.from({ length: at.count }, (_, i) => [at.getX(i) / w + 0.5, at.getY(i) / h + 0.5]).flat(),
+      2,
+    ),
+  )
+  const body = new T.ExtrudeGeometry(shape, { depth: 0.0009, bevelEnabled: false, curveSegments: 8 })
+  const card = group(parent)
+  card.add(new T.Mesh(body, finish(0xd8e6e4, 0.4)))
+  const face = new T.Mesh(front, art)
+  face.position.z = 0.00105
+  card.add(face)
+  card.visible = false
+  return card
+}
+export function makeTill(x, n) {
+  const root = new T.Group()
+  root.position.set(x, 0.98, -21.86)
+  const { chrome, steel, orange, charcoal, black, grey, pale, rubber } = finishes()
+  const beacon = lit(0x4ce7a4),
+    reader = lit(0x566266),
+    printer = lit(0x8c9a94),
+    laser = lit(0xf03736),
+    ember = finish(0x2a0d10, 0.12, 0, 0.9),
+    glass = finish(0x0b1115, 0.08, 0, 0.9)
+  const clickBounds = new T.Box3().setFromCenterAndSize(V(x, 1, -21.86), V(1.88, 1.64, 0.94))
+  const kit = new Kit()
+
+  // Cabinet: pale doors on a dark carcass with a recessed plinth.
+  kit.block(charcoal, 0, -0.5, -0.01, 1.68, 0.88, 0.76, 0.03)
+  kit.block(black, 0, -0.93, 0.0, 1.56, 0.1, 0.68, 0.006)
+  for (const s of [-1, 1]) {
+    kit.block(pale, s * 0.418, -0.5, 0.369, 0.79, 0.72, 0.03, 0.012)
+    kit.add(disc(0.011, 0.008, 20), chrome, [s * 0.075, -0.32, 0.387], [pi / 2, 0, 0])
+    kit.block(black, s * 0.075, -0.32, 0.3915, 0.002, 0.009, 0.001, 0.0004)
+    for (let i = 0; i < 7; i++)
+      kit.block(grey, s * 0.6, -0.7 - i * 0.016, 0.3845, 0.24, 0.006, 0.003, 0.0014)
+  }
+  kit.block(orange, 0, -0.105, 0.378, 1.66, 0.052, 0.026, 0.009)
+  const front = display(root, 0.42, 0.105, -0.418, -0.29, 0.3852, 600)
   front((p, w, h) => {
-    rect(p, 0, 0, w, h, '#252729')
-    wordmark(p, 44, 42, 512)
+    rect(p, 0, 0, w, h, '#e4e5e3')
+    wordmark(p, 46, 25, 500, '#ec6500')
   })
 
-  B(0, -0.51, 0, 1.66, 0.94, 0.78, dark, 0.048)
-  B(0, -0.51, 0.393, 1.56, 0.81, 0.022, coal)
-  B(0, -0.12, 0.413, 1.57, 0.041, 0.025, orange)
-  B(0, -0.046, 0, 1.79, 0.085, 0.87, steel, 0.021)
-  for (let s of [-1, 1]) {
-    B(s * 0.538, 0.001, 0, 0.656, 0.019, 0.782, coal)
-    B(s * 0.538, 0.011, 0, 0.64, 0.012, 0.777, silver)
-    for (let j = 0; j < 12; j++)
-      B(s * 0.538, 0.018, 0.348 - j * 0.063, 0.612, 0.008, 0.026, steel, 0.003)
+  // Worktop with a soft front edge and raised end guards.
+  kit.block(pale, 0, -0.037, 0.0, 1.79, 0.062, 0.88, 0.022)
+  const pads = [],
+    [arrive, bagging] = deckMaterials()
+  for (const s of [-1, 1]) {
+    kit.block(s < 0 ? steel : charcoal, s * 0.541, 0.003, 0, 0.662, 0.026, 0.79, 0.011)
+    const deck = new T.Mesh(new T.PlaneGeometry(0.632, 0.75), s < 0 ? arrive : bagging)
+    deck.rotation.x = -pi / 2
+    deck.position.set(s * 0.541, 0.0172, 0)
+    deck.receiveShadow = true
+    root.add(deck)
     const rail = lit(0x6b7379)
     pads.push(rail)
-    B(s * 0.536, 0.019, 0.386, 0.603, 0.009, 0.009, rail)
-    const pad = display(root, 0.32, 0.069, s * 0.539, 0.024, -0.056, 520, -pi / 2)
-    pad((p, w, h) => {
-      rect(p, 0, 0, w, h, '#929a9c')
-      glyph(p, s < 0 ? 'cart' : 'bag', 57, 56, 67, '#323c42')
-      word(p, s < 0 ? 'Your items' : 'Bagging area', 109, 74, 51, '#28343b', 'left', 'bold', 392)
-    })
-    B(s * 0.876, 0.04, 0, 0.026, 0.114, 0.84, dark)
+    kit.block(rail, s * 0.541, 0.0125, 0.3935, 0.56, 0.006, 0.006, 0.002)
+    kit.block(charcoal, s * 0.882, 0.026, 0, 0.018, 0.092, 0.8, 0.009)
+    kit.block(chrome, s * 0.882, 0.0735, 0, 0.02, 0.007, 0.8, 0.003)
   }
-  B(0, 0.016, 0, 0.425, 0.044, 0.783, dark, 0.014)
-  B(0, 0.043, 0.103, 0.336, 0.023, 0.406, coal)
-  B(0, 0.056, 0.103, 0.276, 0.007, 0.337, mat(0x14252e))
-  const pane = display(root, 0.27, 0.331, 0, 0.06, 0.103, 460, -pi / 2)
+  // Scanner scale: flush glass in a dark bezel with a second window upright behind it.
+  kit.block(charcoal, 0, 0.014, 0.0, 0.416, 0.052, 0.8, 0.014)
+  kit.block(steel, 0, 0.0405, 0.1, 0.352, 0.006, 0.43, 0.003)
+  kit.block(glass, 0, 0.0425, 0.1, 0.324, 0.006, 0.402, 0.003)
+  const pane = display(root, 0.3, 0.375, 0, 0.0459, 0.1, 480, -pi / 2)
   pane((p, w, h) => {
     const shine = p.createLinearGradient(0, 0, w, h)
-    for (let [n, c] of [
-      [0, '#121d24'],
-      [0.26, '#364650'],
-      [0.28, '#24333c'],
-      [0.62, '#10191e'],
-      [0.63, '#26323c'],
-      [1, '#10191e'],
+    for (const [at, c] of [
+      [0, '#10181d'],
+      [0.3, '#1d2a32'],
+      [0.32, '#141e24'],
+      [0.7, '#0c1316'],
+      [1, '#131c21'],
     ])
-      shine.addColorStop(n, c)
+      shine.addColorStop(at, c)
     rect(p, 0, 0, w, h, shine)
+    p.strokeStyle = '#c9d1d4'
+    p.lineWidth = 5
+    p.lineCap = 'round'
     for (const s of [-1, 1])
       for (const f of [-1, 1]) {
-        const x = s < 0 ? 17 : w - 17,
-          y = f < 0 ? 17 : h - 17
-        rect(p, x, y, -s * 82, -f * 7, '#d2d7d9')
-        rect(p, x, y, -s * 7, -f * 82, '#d2d7d9')
+        const cx = s < 0 ? 26 : w - 26,
+          cy = f < 0 ? 26 : h - 26
+        p.beginPath()
+        p.moveTo(cx - s * 46, cy)
+        p.lineTo(cx, cy)
+        p.lineTo(cx, cy - f * 46)
+        p.stroke()
       }
   })
-  const sensor = display(root, 0.248, 0.055, 0, 0.042, 0.346, 520, -pi / 2)
+  const sensor = display(root, 0.24, 0.05, 0, 0.0405, 0.356, 520, -pi / 2)
   sensor((p, w, h) => {
-    rect(p, 0, 0, w, h, '#303136')
-    glyph(p, 'scan', 70, 56, 74)
-    word(p, 'Scan here', 131, 79, 64, 'white')
+    rect(p, 0, 0, w, h, '#26292c')
+    glyph(p, 'scan', 104, 54, 70)
+    word(p, 'Scan here', 160, 76, 60, 'white')
   })
-  for (let s of [-1, 1]) B(s * 0.19, 0.041, 0.109, 0.007, 0.006, 0.54, silver)
+  for (const j of [-1, 0, 1])
+    kit.block(laser, 0, 0.0468, 0.098 + j * 0.031, 0.236, 0.0012, 0.0022, 0.0005, [0, j * 0.24, 0])
+  const tilt = [-0.1, 0, 0]
+  kit.block(charcoal, 0, 0.133, -0.215, 0.404, 0.232, 0.142, 0.034, tilt)
+  kit.block(black, 0, 0.142, -0.1465, 0.318, 0.138, 0.012, 0.0058, tilt)
+  kit.block(ember, 0, 0.142, -0.1415, 0.286, 0.108, 0.008, 0.0038, tilt)
+  kit.block(laser, 0, 0.142, -0.1366, 0.244, 0.0026, 0.0012, 0.0005, tilt)
+  for (const s of [-1, 1]) kit.block(laser, s * 0.122, 0.142, -0.1366, 0.004, 0.058, 0.0012, 0.0005, tilt)
 
-  let laser = lit(0xf03736)
-  for (let j = -1; j <= 1; j++)
-    B(0, 0.061, 0.098 + j * 0.029, 0.249, 0.002, 0.003, laser).rotation.y = j * 0.24
-  B(0, 0.127, -0.21, 0.399, 0.235, 0.16, coal, 0.027)
-  B(0, 0.14, -0.125, 0.27, 0.102, 0.014, mat(0x351417))
-  B(0, 0.14, -0.115, 0.255, 0.004, 0.007, laser)
-  for (let s of [-1, 1]) {
-    B(s * 0.159, 0.142, -0.126, 0.014, 0.071, 0.01, laser)
-    B(s * 0.157, 0.048, 0.1, 0.005, 0.007, 0.32, silver)
-  }
-  B(0, 0.343, -0.309, 0.127, 0.687, 0.107, coal)
-  let kiosk = group(root, 0, 0.471, -0.246, -0.2)
-  rounded(kiosk, 0, 0, 0, 0.685, 0.427, 0.059, coal, 0.025)
-  let screen = display(kiosk, 0.63, 0.378, 0, 0, 0.031, 1000)
-  B(0.453, 0.172, -0.254, 0.083, 0.33, 0.113, coal)
-  let pin = group(root, 0.464, 0.296, -0.176, -0.55)
-  rounded(pin, 0, 0, 0, 0.201, 0.297, 0.068, coal, 0.022)
-  const pinScreen = display(pin, 0.17, 0.133, 0, 0.058, 0.036, 320)
-  for (let i = -1; i <= 1; i++) rounded(pin, i * 0.031, 0.135, 0.036, 0.022, 0.005, 0.004, reader)
-  for (let s of [-1, 1]) rounded(pin, s * 0.091, -0.067, 0.047, 0.013, 0.145, 0.049, trim)
+  // Slim touchscreen on a steel neck.
+  kit.rod(steel, V(0, 0.02, -0.318), V(0, 0.44, -0.318), 0.024, 24)
+  kit.add(disc(0.062, 0.014, 32), charcoal, [0, 0.022, -0.318])
+  const kiosk = group(root, 0, 0.471, -0.246, -0.2)
+  const monitor = new Kit()
+  monitor.block(black, 0, 0, 0.006, 0.682, 0.43, 0.026, 0.0125)
+  monitor.block(steel, 0, 0, -0.012, 0.664, 0.412, 0.018, 0.0085)
+  monitor.block(charcoal, 0, -0.03, -0.036, 0.24, 0.2, 0.034, 0.014)
+  monitor.add(disc(0.0032, 0.001, 12), glass, [0, 0.2025, 0.0195], [pi / 2, 0, 0])
+  monitor.finish(kiosk)
+  const screen = display(kiosk, 0.644, 0.3864, 0, -0.0035, 0.0196, 1000)
+
+  // Payment terminal: a tapered handset on an adjustable arm.
+  kit.rod(steel, V(0.464, 0.01, -0.262), V(0.464, 0.226, -0.23), 0.016, 20)
+  kit.add(disc(0.05, 0.012, 28), charcoal, [0.464, 0.022, -0.262])
+  kit.add(new T.SphereGeometry(0.026, 20, 14), charcoal, [0.464, 0.246, -0.222])
+  const pin = group(root, 0.464, 0.296, -0.176, -0.55)
+  const handset = new T.Shape(),
+    mid = 0.02
+  handset.moveTo(-0.054, -0.15)
+  handset.lineTo(0.054, -0.15)
+  handset.quadraticCurveTo(0.074, -0.15, 0.076, -0.128)
+  handset.lineTo(0.0815, mid)
+  handset.lineTo(0.0915, 0.055)
+  handset.lineTo(0.0915, 0.128)
+  handset.quadraticCurveTo(0.0915, 0.15, 0.07, 0.15)
+  handset.lineTo(-0.07, 0.15)
+  handset.quadraticCurveTo(-0.0915, 0.15, -0.0915, 0.128)
+  handset.lineTo(-0.0915, 0.055)
+  handset.lineTo(-0.0815, mid)
+  handset.lineTo(-0.076, -0.128)
+  handset.quadraticCurveTo(-0.074, -0.15, -0.054, -0.15)
+  const pad = new Kit()
+  pad.add(
+    new T.ExtrudeGeometry(handset, {
+      depth: 0.034,
+      bevelSize: 0.005,
+      bevelThickness: 0.007,
+      bevelSegments: 4,
+      curveSegments: 10,
+    }),
+    charcoal,
+    [0, 0, -0.02],
+  )
+  pad.block(black, 0, 0.078, 0.0205, 0.17, 0.128, 0.004, 0.0018)
+  // Contactless lights, key bed and the chip slot at the lower edge.
+  for (let i = 0; i < 4; i++) pad.block(reader, (i - 1.5) * 0.025, 0.1405, 0.0222, 0.013, 0.0034, 0.0022, 0.001)
+  pad.block(black, 0, -0.069, 0.02, 0.136, 0.127, 0.0035, 0.0016)
+  pad.block(black, 0, -0.1495, 0.006, 0.1, 0.012, 0.007, 0.002)
+  pad.block(grey, 0, -0.1435, 0.0205, 0.094, 0.0055, 0.003, 0.001)
+  // Low side wings hide the number keys.
+  for (const s of [-1, 1]) pad.block(rubber, s * 0.0795, -0.062, 0.024, 0.006, 0.13, 0.036, 0.0028, [0, 0, -s * 0.033])
+  const tones = [finish(0xc2392b, 0.5), finish(0xf0b323, 0.5), finish(0x2f9e63, 0.5)]
+  const keyAt = (i, j) => [(i - 1) * 0.0435, -0.024 - j * 0.0295]
   for (let j = 0; j < 4; j++)
     for (let i = 0; i < 3; i++) {
-      const x = (i - 1) * 0.052,
-        y = -0.032 - j * 0.029
-      rounded(
-        pin,
-        x,
-        y,
-        0.037,
-        0.044,
-        0.023,
-        0.01,
-        j === 3 ? mat([0xc33e29, 0xfacc3e, 0x42b369][i]) : keys,
-      )
-      const digit = display(pin, 0.035, 0.018, x, y, 0.0425, 96)
-      digit((p, w, h) => {
-        rect(p, 0, 0, w, h, j === 3 ? ['#c33e29', '#facc3e', '#42b369'][i] : '#49494b')
-        word(
-          p,
-          j === 3 ? ['×', '‹', '✓'][i] : String(j * 3 + i + 1),
-          48,
-          42,
-          46,
-          j === 3 && i === 1 ? 'black' : 'white',
-          'center',
-        )
-      })
+      const [kx, ky] = keyAt(i, j)
+      pad.block(grey, kx, ky, 0.0245, 0.0375, 0.0225, 0.008, 0.0038)
     }
-  rounded(pin, 0, -0.147, 0.015, 0.133, 0.009, 0.01, trim)
-
-  B(-0.461, 0.217, -0.271, 0.217, 0.426, 0.18, coal, 0.016)
-  B(-0.461, 0.432, -0.27, 0.183, 0.009, 0.017, dark)
-  B(-0.461, 0.393, -0.177, 0.166, 0.008, 0.006, printer)
-  const label = display(root, 0.197, 0.112, -0.461, 0.3, -0.178, 360)
-  label((p, w, h) => {
-    rect(p, 0, 0, w, h, '#27282a')
-    glyph(p, 'receipt', 180, 72, 94)
-    word(p, 'Receipt', 180, 177, 52, '#ffffff', 'center')
+  // Function keys sit below the number block.
+  tones.forEach((tone, i) => pad.block(tone, (i - 1) * 0.0435, -0.1335, 0.0245, 0.0375, 0.0125, 0.008, 0.0036))
+  pad.finish(pin)
+  const digits = display(pin, 0.13, 0.13, 0, -0.0745, 0.0288, 640)
+  digits((p, w) => {
+    const k = w / 0.13
+    for (let j = 0; j < 4; j++)
+      for (let i = 0; i < 3; i++) {
+        const [kx, ky] = keyAt(i, j)
+        const label = j < 3 ? String(j * 3 + i + 1) : ['*', '0', '#'][i]
+        word(p, label, (kx + 0.065) * k, (-0.0745 + 0.065 - ky) * k + 27, 74, '#ffffff', 'center')
+      }
+    for (const [i, label] of ['×', '‹', '✓'].entries())
+      word(p, label, ((i - 1) * 0.0435 + 0.065) * k, (-0.0745 + 0.065 + 0.1335) * k + 17, 50, i === 1 ? '#222' : '#fff', 'center')
   })
-  for (let i = 0; i < 4; i++) B(-0.461, 0.105 + i * 0.017, -0.18, 0.129, 0.007, 0.008, trim)
-  let slip = group(root, -0.461, 0.433, -0.27, -0.16)
-  rounded(slip, 0, 0.108, 0, 0.151, 0.217, 0.002, paper)
-  let print = display(slip, 0.148, 0.215, 0, 0.108, 0.002, 320)
+  digits.panel.material.transparent = true
+  digits.panel.material.depthWrite = false
+  const pinScreen = display(pin, 0.16, 0.116, 0, 0.0765, 0.0229, 320)
+
+  // Receipt printer with a paper slot in the lid.
+  kit.block(charcoal, -0.461, 0.217, -0.271, 0.214, 0.41, 0.176, 0.024)
+  kit.block(black, -0.461, 0.236, -0.1845, 0.178, 0.3, 0.007, 0.0034)
+  kit.block(grey, -0.461, 0.4215, -0.262, 0.186, 0.012, 0.09, 0.005)
+  kit.block(black, -0.461, 0.4275, -0.27, 0.164, 0.004, 0.012, 0.0015)
+  kit.block(printer, -0.461, 0.366, -0.1802, 0.13, 0.005, 0.003, 0.0014)
+  for (let i = 0; i < 5; i++) kit.block(charcoal, -0.461, 0.112 + i * 0.013, -0.1805, 0.12, 0.005, 0.003, 0.0014)
+  const label = display(root, 0.15, 0.1, -0.461, 0.275, -0.1805, 360)
+  label((p, w, h) => {
+    rect(p, 0, 0, w, h, '#131518')
+    glyph(p, 'receipt', 180, 84, 104)
+    word(p, 'Receipt', 180, 203, 58, '#ffffff', 'center')
+  })
+  const slip = group(root, -0.461, 0.433, -0.27, -0.16)
+  slip.add(new T.Mesh(box(0.151, 0.217, 0.0009, 0.0003, 1).translate(0, 0.108, 0), paper))
+  const print = display(slip, 0.148, 0.215, 0, 0.108, 0.0008, 320)
   slip.visible = false
-  B(0.768, 0.799, -0.35, 0.031, 1.59, 0.031, steel)
-  B(0.768, 1.577, -0.35, 0.092, 0.212, 0.092, beacon, 0.032)
-  B(0.767, 1.36, -0.346, 0.48, 0.18, 0.046, trim, 0.01)
-  let marker = display(root, 0.455, 0.154, 0.767, 1.36, -0.319, 480)
+
+  // Round status mast with a ring light.
+  kit.rod(steel, V(0.768, 0.0, -0.35), V(0.768, 1.5, -0.35), 0.0145, 18)
+  kit.add(disc(0.046, 0.016, 28), charcoal, [0.768, 0.02, -0.35])
+  kit.add(disc(0.038, 0.012, 28), charcoal, [0.768, 1.503, -0.35])
+  kit.add(disc(0.036, 0.13, 28), beacon, [0.768, 1.572, -0.35])
+  kit.add(disc(0.039, 0.014, 28, 0.034), charcoal, [0.768, 1.643, -0.35])
+  kit.block(charcoal, 0.767, 1.36, -0.342, 0.48, 0.18, 0.026, 0.012)
+  const marker = display(root, 0.455, 0.154, 0.767, 1.36, -0.3285, 480)
   marker((p, w, h) => {
-    rect(p, 0, 0, w, h, '#343336')
+    rect(p, 0, 0, w, h, '#26292c')
     word(p, 'Card only', 20, 102, 63, 'white')
     word(p, '0' + n, w - 18, 102, 63, '#ff892f', 'right')
   })
-  let card = group(root)
-  card.visible = false
-  rounded(card, 0, 0, 0, 0.161, 0.102, 0.004, mat(0x123746))
-  let bank = display(card, 0.157, 0.097, 0, 0, 0.0025, 480)
-  bank((p, w, h) => {
-    let grad = p.createLinearGradient(0, 0, w, h)
-    grad.addColorStop(0, '#0c3142')
-    grad.addColorStop(1, '#11747b')
-    rect(p, 0, 0, w, h, grad)
-    word(p, 'DEBIT', 26, 53, 29, '#f8f8ed')
-    waves(p, 371, 51, 'white')
-    rect(p, 32, 101, 75, 56, '#dfc07f')
-    for (let i = 1; i < 3; i++) rect(p, 32, 100 + i * 19, 75, 2, '#9e864e')
-    word(p, '••••  0348', 28, 252, 33, 'white')
-    for (let i = 0; i < 2; i++) {
-      p.fillStyle = i ? '#ff9f26' : '#fb5739'
-      p.beginPath()
-      p.arc(376 + i * 43, 231, 36, 0, 2 * pi)
-      p.fill()
-    }
-  })
+  kit.finish(root)
+  const card = debitCard(root)
   function refresh(items = [], all = 0, phase = 'idle', next = null, packed = 0) {
     const paid = ['paid', 'open', 'pack', 'receipt', 'collect'].includes(phase),
       sum = price(total(items)),
@@ -307,9 +471,8 @@ export function checkout(rig, cam, getBag, done) {
     before,
     paid,
     hit = false
-  const { arms, bin, left, right, stored } = rig
-  const handHome = V(0.45, -0.43, 0.993),
-    elbow = V(0.545, -0.22, 1.3)
+  const { arms, hands, bin, stored } = rig
+  let half = 0.03
   const startBin = V(-0.32, 0.41, 0.64),
     endBin = V(-0.55, 0.226, 0.055)
   const scannedTotal = () => price(total(scanned))
@@ -401,6 +564,8 @@ export function checkout(rig, cam, getBag, done) {
     activeBag = null
     oldBag = null
     till = k
+    lean.set(0, 0, 0)
+    folded = 0
     scanned = []
     paid = false
     before = cam.position.clone()
@@ -414,30 +579,24 @@ export function checkout(rig, cam, getBag, done) {
     bin.visible = true
     const cart = rig.kind === 'trolley'
     bin.scale.setScalar(1)
-    rig.stretch(true)
     if (cart) {
       startBin.copy(bin.position).sub(till.root.position)
       startBin.y = -0.014
       endBin.set(-1.202, -0.014, -0.115)
     } else {
-      startBin.set(-0.32, 0.41, 0.64)
-      endBin.set(-0.55, 0.226, 0.055)
+      startBin.set(-0.27, 0.3, 0.5)
+      endBin.set(-0.55, 0.226, 0.02)
     }
     change('entry', cart ? 'Parking trolley…' : 'Setting down basket…', true)
     till.refresh([], getBag().length, 'scan', getBag().at(-1))
     say(0)
   }
-  function pose() {
+  // Keep drawing until the basket handles have come to rest.
+  const settled = () => rig.kind === 'trolley' || stage === 'entry' || folded >= 1
+  const lean = V()
+  let folded = 0
+  function pose(step) {
     const parked = rig.kind === 'trolley'
-    // Keep the end of the sleeve behind the lower edge of wide-angle views.
-    leftElbow.set(-0.64, -0.17, parked ? 1.28 : 1.16)
-    if (cam.aspect < 0.8) {
-      handHome.set(0.48, -0.63, 1.44)
-      elbow.set(0.54, -0.31, 1.72)
-    } else {
-      handHome.set(0.45, -0.43, 0.993)
-      elbow.set(0.545, -0.22, 1.3)
-    }
     // Frame the parked trolley until the last item moves across the scanner.
     const scanning = stage === 'entry' || stage === 'scan' || stage === 'moving'
     const shift =
@@ -452,6 +611,17 @@ export function checkout(rig, cam, getBag, done) {
     const orient = new T.Quaternion().setFromEuler(
       new T.Euler(parked ? -0.53 : -0.49, parked ? -0.11 + 0.104 * shift : 0, 0, 'YXZ'),
     )
+    // The shoulders follow the hand across the counter.
+    const busy = stage === 'moving' ? piece : stage === 'packing' ? piece : null
+    const wish = busy
+      ? V(T.MathUtils.clamp(busy.position.x * 0.42, -0.4, 0.16), -0.05, -0.14)
+      : stage === 'pulling' && t < 1.1
+        ? V(-0.2, 0, -0.16)
+        : stage === 'paying' && t < 1.9
+          ? V(0.12, -0.02, -0.12)
+          : V()
+    lean.lerp(wish, 1 - Math.exp(-5.5 * step))
+    pos.add(lean)
     let a = stage === 'entry' ? ease(t / 0.64) : 1
     cam.position.lerpVectors(before, pos, a)
     cam.quaternion.copy(origin).slerp(orient, a)
@@ -481,6 +651,7 @@ export function checkout(rig, cam, getBag, done) {
       selected = rem.includes(o) ? o : rem.findLast((item) => stored.get(item).visible)
       piece = stored.get(selected)
       arms.attach(piece)
+      half = halfWidth(piece, selected.angle)
       from = piece.position.clone()
       rot = piece.quaternion.clone()
       change('moving', 'Taking ' + selected.name + '…', true)
@@ -497,7 +668,6 @@ export function checkout(rig, cam, getBag, done) {
     if (!till || (paid && finished !== true) || (!paid && $('back').disabled)) return
     mini.hidden = touch.hidden = true
     mini.replaceChildren()
-    rig.stretch(false)
     if (!paid) quiet()
     document.body.classList.remove('checkout')
     $('controls').hidden = true
@@ -570,12 +740,10 @@ export function checkout(rig, cam, getBag, done) {
     piece.rotateX(-0.13 * lift - 0.17 * across + 0.3 * move)
     piece.rotateZ(-0.18 * across + 0.18 * move)
     let grip = grab * (1 - release)
-    let wrist = a.clone().add(V((selected.fruit ? 0.056 : 0.074) + 0.03 * (1 - grip), 0.017, 0.078))
-    wrist.lerp(handHome, 1 - reach)
-    wrist.y += 0.29 * Math.sin(reach * pi)
-    wrist.lerp(handHome, withdraw)
-    wrist.y += 0.29 * Math.sin(withdraw * pi)
-    right(wrist, elbow, grip, 1.05, -0.09 * grip)
+    // Follow the pack with a palm on its side. The free hand rests out of the way.
+    const grasp = hands.beside('right', a, half, { down: 0.55 - 0.4 * across + 0.25 * lower, open: 1 - grip })
+    grasp.at.y += 0.05 * Math.sin(reach * pi) + 0.07 * Math.sin(withdraw * pi)
+    hands.set('right', null, grasp, withdraw > 0 ? 1 - withdraw : reach)
     if (t >= 0.46 && t < 2.46 && !piece.userData.lifted) {
       piece.userData.lifted = true
       fx('lift')
@@ -617,12 +785,13 @@ export function checkout(rig, cam, getBag, done) {
       tap = ease((t - 0.55) / 0.58),
       away = ease((t - 1.66) / 0.83)
     let pos = V(0.25, -0.14, 0.75)
-      .lerp(V(0.145, 0.351, 0.44), up)
-      .lerp(V(0.455, 0.379, -0.109), tap)
+      .lerp(V(0.16, 0.345, 0.42), up)
+      .lerp(V(0.456, 0.377, -0.146), tap)
       .lerp(V(0.435, -0.14, 0.76), away)
     card.position.copy(pos)
     card.rotation.set(-0.14 - 0.41 * tap, -0.22 * (1 - tap), 0.09 * (1 - tap))
-    right(pos.clone().add(V(0.081, -0.009, 0.073)), elbow, 0.885, 1.035, -0.18)
+    const edge = V(0.034, -0.014, 0.001).applyQuaternion(card.quaternion).add(pos)
+    hands.set('right', null, hands.pinch('right', edge), ease(t / 0.3) * (1 - ease((t - 2.1) / 0.4)))
     if (t >= 1.13 && !hit) {
       hit = true
       fx('tap')
@@ -652,8 +821,15 @@ export function checkout(rig, cam, getBag, done) {
     slipStart,
     slipRot,
     oldBag
-  const bagPos = V(-0.274, 0.067, 0.201),
-    leftElbow = V(-0.64, -0.17, 0.93)
+  const bagPos = V(-0.274, 0.067, 0.201)
+  // Fingers inside the rim, thumb outside.
+  const rim = (side, b) =>
+    hands.beside(
+      side,
+      b.position.clone().add(V(0, BAG.height * 0.9 * b.scale.y, 0.03 * b.scale.z)),
+      (BAG.width / 2 + 0.003) * b.scale.x,
+      { down: 0.35 },
+    )
   const unpacked = () => scanned.filter((o) => !packed.includes(o) && stored.get(o).visible)
   function nextStage() {
     let rem = unpacked()
@@ -675,6 +851,7 @@ export function checkout(rig, cam, getBag, done) {
     activeBag = carrier(arms)
     bags.push(activeBag)
     activeBag.scale.set(0.86, 0.04, 0.08)
+    dropStraps(activeBag, 1)
     activeBag.position.copy(bagPos)
     change('opening', 'Opening bag…', true)
     foley('open')
@@ -686,6 +863,7 @@ export function checkout(rig, cam, getBag, done) {
       selected = rem.includes(o) ? o : rem[0]
       piece = stored.get(selected)
       from = piece.position.clone()
+      half = halfWidth(piece, selected.angle)
       change('packing', 'Packing ' + selected.name + '…', true)
     } else if (stage === 'takeReceipt') {
       slipStart = till.slip.position.clone()
@@ -706,8 +884,8 @@ export function checkout(rig, cam, getBag, done) {
     if (!bags.length) return
     bin.visible = false
     let b = activeBag
-    let hold = V(-0.477, 0.274, 0.28)
-    left(hold, leftElbow, 0.86, 1, -0.32)
+    const settled = ['open', 'pack', 'packing'].includes(stage)
+    if (settled) hands.set('left', rim('left', b))
     if (stage === 'opening') {
       let open = ease((t - 0.19) / 0.89),
         lift = ease(t / 0.52),
@@ -735,11 +913,8 @@ export function checkout(rig, cam, getBag, done) {
       b.position.copy(bagPos)
       b.position.y += 0.15 * (lift - drop)
       b.scale.set(0.74 + 0.26 * open, 0.05 + 0.95 * open, 0.08 + 0.92 * open)
-      let wrist = V(-0.065, b.position.y + 0.038 + 0.18 * open, 0.24 + 0.1 * open)
-      wrist.lerp(handHome, 1 - ease(t / 0.29))
-      wrist.lerp(handHome, ease((t - 1.09) / 0.48))
-      right(wrist, elbow, 0.76, 1, -0.25)
-      left(V(-0.71, 0.365, 0.128).lerp(hold, ease(t / 0.81)), leftElbow, 0.85, 1, -0.24)
+      hands.set('right', null, rim('right', b), ease(t / 0.29) * (1 - ease((t - 1.09) / 0.48)))
+      hands.set('left', null, rim('left', b), ease(t / 0.29))
       if (t > 1.62) nextStage()
     } else if (stage === 'packing') {
       let a = ease(t / 0.41),
@@ -750,17 +925,18 @@ export function checkout(rig, cam, getBag, done) {
       let dest = bagSlot(b.userData.goods.length, selected.fruit).add(bagPos)
       let pt = from
         .clone()
-        .lerp(from.clone().setY(0.423), up)
-        .lerp(dest.clone().setY(0.473), cross)
+        .lerp(from.clone().setY(0.46), up)
+        .lerp(dest.clone().setY(0.49), cross)
         .lerp(dest, down)
       pt.y += 0.04 * Math.sin(cross * pi)
       piece.position.copy(pt)
       piece.rotation.z = -0.13 * Math.sin(pi * cross)
-      let wrist = pt.clone().add(V(selected.fruit ? 0.062 : 0.075, 0.032, 0.079))
-      wrist.lerp(handHome, 1 - a)
-      wrist.lerp(handHome, back)
-      wrist.y += 0.29 * Math.sin(a * pi) + 0.38 * Math.sin(back * pi)
-      right(wrist, elbow, ease((t - 0.23) / 0.2) * (1 - ease((t - 1.66) / 0.23)), 1.04, -0.08)
+      const grasp = hands.beside('right', pt, half, {
+        down: 0.35 + 0.4 * cross,
+        open: 1 - ease((t - 0.23) / 0.2) * (1 - ease((t - 1.66) / 0.23)),
+      })
+      grasp.at.y += 0.09 * Math.sin(back * pi)
+      hands.set('right', null, grasp, back > 0 ? 1 - back : a)
       if (t >= 0.4 && !piece.userData.lifted) {
         piece.userData.lifted = true
         fx('lift')
@@ -793,10 +969,9 @@ export function checkout(rig, cam, getBag, done) {
       slip.position.y += pull * 0.101
       slip.position.lerp(V(0.062, 0.223, 0.5), read).lerp(V(0.266, -0.31, 0.602), pocket)
       slip.rotation.set(-0.16 - 0.36 * read, -0.08 * read, 0.14 * pull - 0.23 * read)
-      let grip = V(0.077, 0.144, 0.014).applyQuaternion(slip.quaternion).add(slip.position)
-      let wrist = grip.add(V(0.069, 0.005, 0.064)).lerp(handHome, 1 - a)
-      wrist.y += 0.145 * Math.sin(pi * a)
-      right(wrist, elbow, ease((t - 0.36) / 0.24), 1.05, -0.12)
+      const grip = V(0.06, 0.13, 0.002).applyQuaternion(slip.quaternion).add(slip.position)
+      hands.set('right', null, hands.pinch('right', grip), a * (1 - ease((t - 2.5) / 0.34)))
+      hands.set('left', rim('left', b), hands.idle('left'), ease(t / 0.6))
       if (t > 0.58 && !hit) {
         foley('tear')
         hit = true
@@ -827,21 +1002,28 @@ export function checkout(rig, cam, getBag, done) {
       for (let i = 0; i < Math.min(3, bags.length); i++) {
         const g = bags[i],
           s = i === 1 ? 1 : -1
-        g.position.lerpVectors(positions[i], V(s * 0.31, 0.164, i === 2 ? 0.018 : 0.309), up)
+        g.position.lerpVectors(positions[i], V(s * 0.31, 0.1, i === 2 ? 0.018 : 0.309), up)
         g.position.y += 0.064 * Math.sin(pi * up)
         g.scale.setScalar(i !== 1 && bags.length > 1 ? 0.83 + 0.17 * up : 1)
         g.rotation.y = paired && i !== 1 ? 0 : -s * 0.12 * up
         // Bring both left handles together before lifting the bags.
         if (paired && i !== 1) g.rotation.x = (i === 2 ? 1 : -1) * 0.465 * a
+        dropStraps(g, 1 - ease(t / 0.42))
         if (i === 2) continue
-        let handle = g.localToWorld(V(0, 0.322, 0))
+        let handle = g.localToWorld(V(...BAG.grip))
         arms.worldToLocal(handle)
-        if (i === 0)
-          left(hold.clone().lerp(handle.add(V(-0.088, 0.032, 0.018)), a), leftElbow, 0.9, 1, -0.12)
-        else rig.gripRight(handHome.clone().lerp(handle.add(V(0.088, 0.032, 0.018)), a), elbow)
+        const side = i === 0 ? 'left' : 'right',
+          sign = i === 0 ? 1 : -1
+        const strap = {
+          at: handle,
+          axis: V(sign, 0, 0).applyQuaternion(g.quaternion),
+          palm: hands.way(0.1 * sign, -0.97, -0.12),
+          radius: 0.011,
+          tilt: 0.1,
+        }
+        hands.set(side, null, strap, a)
       }
       if (t > 1.06) {
-        rig.stretch(false)
         rig.detach()
         cam.fov = T.MathUtils.lerp(cam.fov, cam.aspect < 1 ? 81 : 60, turn)
         cam.updateProjectionMatrix()
@@ -859,11 +1041,11 @@ export function checkout(rig, cam, getBag, done) {
 
   function frame(dt) {
     let size = cam.aspect + ':' + innerHeight + ':' + cam.fov
-    if (!dirty && !$('step').disabled && size === lastSize) return false
+    if (!dirty && !$('step').disabled && size === lastSize && lean.length() < 0.002 && settled()) return false
     lastSize = size
     dirty = false
     t += dt
-    pose()
+    pose(dt)
     let a = stage === 'entry' ? ease((t - 0.18) / 0.78) : 1
     if (rig.kind === 'trolley') {
       bin.position.lerpVectors(startBin, endBin, a)
@@ -871,14 +1053,19 @@ export function checkout(rig, cam, getBag, done) {
       bin.rotation.set(0, 0, 0)
     } else {
       bin.position.lerpVectors(startBin, endBin, a)
-      bin.rotation.set(0.3 * (1 - a), -0.1 * (1 - a), 0)
+      bin.rotation.set(0.1 * (1 - a), 0, 0)
+      rig.fold(stage === 'entry' ? 0 : ease((folded += dt * 2.4)))
     }
-    const wrist = bin.position
-      .clone()
-      .add(rig.kind === 'trolley' ? V(0.088, 0.077, 0.517) : V(-0.25, 0.148, 0.02))
-    wrist.lerp(cam.aspect < 0.8 ? V(-0.47, -0.6, 1.48) : V(-0.46, -0.43, 1), ease((a - 0.68) / 0.32))
-    left(wrist, V(-0.7, -0.24, cam.aspect < 0.8 ? 1.7 : 1.39), 1, 1, -0.09)
-    right(handHome, elbow, 0.28, 1)
+    const handle = rig.kind === 'trolley' ? V(-0.165, 0.046, 0.495) : V(...BASKET_GRIP)
+    const bar = {
+      at: handle.applyQuaternion(bin.quaternion).add(bin.position),
+      axis: hands.way(1, 0, 0),
+      palm: hands.way(0, -0.95, 0.25),
+      radius: rig.kind === 'trolley' ? 0.021 : 0.0135,
+      tilt: 0.12,
+    }
+    hands.set('left', bar, hands.idle('left'), stage === 'entry' ? ease((a - 0.68) / 0.32) : 1)
+    hands.set('right')
     if (stage === 'entry' && t >= 0.98) {
       fx('place')
       ready()

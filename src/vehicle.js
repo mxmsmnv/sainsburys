@@ -2,9 +2,15 @@ import { finish, installX5, mergeParts } from './motors.js'
 import { interior } from './cabin.js'
 import { roundel } from './panel.js'
 import * as T from 'three'
-import { rounded } from './hands.js'
+import { box } from './forms.js'
 export const V = (...a) => new T.Vector3(...a),
   pi = Math.PI
+function rounded(parent, x, y, z, w, h, d, m, r = 0.004) {
+  const o = new T.Mesh(box(w, h, d, r), m)
+  o.position.set(x, y, z)
+  parent.add(o)
+  return o
+}
 const mat = (color, metalness = 0.08, roughness = 0.42) =>
     new T.MeshStandardMaterial({ color, metalness, roughness }),
   lit = (color) => new T.MeshBasicMaterial({ color })

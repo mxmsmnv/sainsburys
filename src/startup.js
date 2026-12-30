@@ -37,11 +37,12 @@
     )
     get('helpButton').click()
   }
-  const fail = () => {
+  const fail = (reason) => {
     if (menu.dataset.state !== 'loading') return
     menu.dataset.state = 'error'
     menu.setAttribute('aria-busy', 'false')
-    status.textContent = 'Unable to start. Check the game files and WebGL 2 support.'
+    status.textContent =
+      typeof reason === 'string' ? reason : 'Unable to start. Check the game files and WebGL 2 support.'
     meter.hidden = true
     get('loadPercent').hidden = true
     get('retryLoad').hidden = false
@@ -56,16 +57,67 @@
     get('loadPercent').textContent = value + '%'
     status.textContent = text
   }
-  // The percentage measures completed startup stages, not bytes transferred.
+  // The published page lists its packs here. Opened from disk, the packs are ordinary scripts.
+  const site = globalThis.gamePacks
+  // Downloading fills most of the bar online. After that it counts completed startup stages.
+  const base = site ? 70 : 5
+  async function fetchPack({ src, size, files }, received) {
+    const response = await fetch(src)
+    if (!response.ok) throw Error(src + ': ' + response.status)
+    const bytes = new Uint8Array(size)
+    const reader = response.body.getReader()
+    let at = 0
+    for (;;) {
+      const { done, value } = await reader.read()
+      if (done) break
+      bytes.set(value, at)
+      at += value.length
+      received(at)
+    }
+    if (at !== size) throw Error(src + ': incomplete download')
+    const assets = (globalThis.gameAssets ??= {})
+    for (const [key, start, length] of files) assets[key] = bytes.slice(start, start + length)
+  }
+  async function download() {
+    const total = site.packs.reduce((sum, pack) => sum + pack.size, 0)
+    const progress = site.packs.map(() => 0)
+    const megabytes = (n) => (n / 1e6).toFixed(1)
+    await Promise.all(
+      site.packs.map(async (pack, i) => {
+        const received = (n) => {
+          // A retried pack starts again from zero, but the bar never moves backwards.
+          progress[i] = Math.max(progress[i], n)
+          const sum = progress.reduce((a, b) => a + b, 0)
+          advance(Math.floor((sum / total) * base), 'Downloading · ' + megabytes(sum) + ' of ' + megabytes(total) + ' MB')
+        }
+        for (let attempt = 1; ; attempt++) {
+          try {
+            return await fetchPack(pack, received)
+          } catch (error) {
+            if (attempt === 3) throw error
+            await new Promise((resolve) => setTimeout(resolve, attempt * 700))
+          }
+        }
+      }),
+    )
+    const game = document.createElement('script')
+    game.src = site.game
+    document.body.append(game)
+  }
+  if (site)
+    download().catch((error) => {
+      console.error(error)
+      fail('Unable to download the game. Check your connection.')
+    })
   menu.prepare = async (tasks) => {
     let completed = 0
-    advance(5, 'Loading West Ealing')
+    advance(base, 'Loading West Ealing')
     const resources = await Promise.all(
       tasks.map(async (load) => {
         const result = await load()
         completed++
         advance(
-          5 + Math.floor((completed * 75) / tasks.length),
+          base + Math.floor((completed * (80 - base)) / tasks.length),
           'Loading game assets · ' + completed + ' / ' + tasks.length,
         )
         return result

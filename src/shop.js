@@ -1213,6 +1213,10 @@ export function buildStore(resources, intro) {
       }
       cam.updateMatrixWorld()
     }
+    // Lean in for items at the back of a deep shelf, then return to the same spot.
+    const lean = rig.step
+    p.add(lean)
+    cam.updateMatrixWorld()
     renderShop(scene, ($('panel').hidden && streetCam) || cam)
     r.shadowMap.autoUpdate = false
     hello.update(
@@ -1251,6 +1255,7 @@ export function buildStore(resources, intro) {
     if (carried.length) rig.carry(carried, walkPhase, !$('receipt').hidden ? 0.6 : 0)
     else if (rig.kind || stride > 0.01)
       rig.draw(dt, bag, true, rig.busy ? 0 : stride, !$('panel').hidden, walkPhase, effort)
+    p.sub(lean)
   }
   return loop
 }

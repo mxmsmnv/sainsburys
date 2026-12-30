@@ -6,7 +6,6 @@ import { displays } from './displays.js'
 import { shelfLabels } from './signage.js'
 import { checkoutZone } from './tillDecor.js'
 import { wordmark } from './branding.js'
-import { basket } from './hands.js'
 import { equipmentBay } from './equipment.js'
 import { frontage } from './outside.js'
 import { district, streetView, navigatorUI } from './district.js'
@@ -169,7 +168,6 @@ export function buildWorld(
     for (let i = 0; i < 4; i++) form(plane, s * (2.64 + 1.84 * i), 1.99, 0.064, 1.75, 3.6, 1, reflection)
   box(0, 3.8, 1.45, 18.5, 0.23, 3.3, white)
   box(0, 3.85, 3.11, 18.55, 0.17, 0.06, 0x464c55)
-  for (let j = -5; j <= 5; j++) box(j * 1.445 - 0.26, 3.659, 1.5, 0.047, 0.018, 2.61, lit)
   const doors = buildEntrance({
     scene,
     box,
@@ -290,7 +288,7 @@ export function buildWorld(
   for (let x of [-2.66, 2.66]) cyl(x, 3.76, -20.98, 0.021, 0.49, metal)
   sign('Self checkout', 0, 3.21, -20.901, 5.94, 0.56, '#f06c00', 'white', 0, 'bold', 0.8)
   for (let x of [-2, 2]) cyl(x, 4, -22.18, 0.022, 1.45, dark)
-  const bay = equipmentBay({ scene, box, sign, solid, contact, basket })
+  const bay = equipmentBay({ scene, box, sign, solid, contact })
 
   frontage({ furniture, scene, box, sign, cyl, solid, light, orb, contact, plant })
   parking({ furniture, scene, plant, box, orb, cyl, solid, sign, contact, light })

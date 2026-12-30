@@ -1,90 +1,126 @@
 import { badge } from './branding.js'
 import * as T from 'three'
+import { Kit, disc, finishes } from './forms.js'
+import { basket, foldHandles } from './basket.js'
 const V = (...v) => new T.Vector3(...v)
-const steel = new T.MeshStandardMaterial({ color: 0xc8cfd3, metalness: 0.32, roughness: 0.28 })
-const charcoal = new T.MeshStandardMaterial({ color: 0x22282c })
-const orange = new T.MeshStandardMaterial({ color: 0xf56409 })
-const red = new T.MeshStandardMaterial({ color: 0xb92b21 })
-const cylinder = new T.CylinderGeometry(1, 1, 1, 12),
-  cube = new T.BoxGeometry()
-const up = V(0, 1, 0)
+const lerp = T.MathUtils.lerp
 let model
+// Nested wire trolley with a bent tube chassis, child seat and swivel castors.
 export function trolley() {
   if (model) return model.clone()
   model = new T.Group()
-  const sets = new Map(),
-    part = new T.Object3D()
-  function add(geo, m) {
-    const key = geo.id + '-' + m.id
-    if (!sets.has(key)) sets.set(key, { geo, m, parts: [] })
-    part.updateMatrix()
-    sets.get(key).parts.push(part.matrix.clone())
+  const { chrome, orange, charcoal, rubber, grey, red, steel } = finishes()
+  const wires = []
+  const wire = (a, b, r = 0.0024) => wires.push([a, b, r])
+  // s: left to right, t: front to rear, h: floor to rim.
+  const at = (s, t, h) =>
+    V(
+      s * lerp(lerp(0.196, 0.232, t), lerp(0.238, 0.284, t), h),
+      lerp(-0.339, lerp(-0.036, 0.004, t), h),
+      lerp(lerp(-0.335, 0.335, t), lerp(-0.402, 0.362, t), h),
+    )
+  const rows = [0, 0.13, 0.27, 0.42, 0.58, 0.76, 1]
+  for (const h of rows) {
+    const heavy = h === 1 ? 0.0052 : h === 0 ? 0.0042 : 0.0026
+    for (const s of [-1, 1]) wire(at(s, 0, h), at(s, 1, h), heavy)
+    wire(at(-1, 0, h), at(1, 0, h), heavy)
+    if (h <= 0.58) wire(at(-1, 1, h), at(1, 1, h), heavy)
   }
-  function bar(a, b, r, m = steel) {
+  for (let i = 0; i <= 24; i++) for (const s of [-1, 1]) wire(at(s, i / 24, 0), at(s, i / 24, 1))
+  for (let i = 1; i < 16; i++) {
+    const s = i / 8 - 1
+    wire(at(s, 0, 0), at(s, 0, 1))
+    wire(at(s, 1, 0), at(s, 1, 0.58))
+    wire(at(s, 0, 0), at(s, 1, 0))
+  }
+  for (let i = 1; i < 9; i++) wire(at(-1, i / 9, 0), at(1, i / 9, 0), 0.0032)
+  // Lower rack for heavy items.
+  const rack = (s, z) => V(s * lerp(0.205, 0.243, (z + 0.33) / 0.66), -0.756, z)
+  for (let i = -6; i <= 6; i++) wire(rack(i / 6.4, -0.32), rack(i / 6.4, 0.3), 0.0026)
+  for (const z of [-0.32, -0.16, 0, 0.16, 0.3]) wire(rack(-1, z), rack(1, z), 0.0034)
+  const geo = new T.CylinderGeometry(1, 1, 1, 7, 1, true),
+    part = new T.Object3D()
+  const mesh = new T.InstancedMesh(geo, chrome, wires.length)
+  wires.forEach(([a, b, r], i) => {
     part.position.lerpVectors(a, b, 0.5)
     part.scale.set(r, a.distanceTo(b), r)
-    part.quaternion.setFromUnitVectors(up, b.clone().sub(a).normalize())
-    add(cylinder, m)
-  }
-  function block(x, y, z, w, h, d, m) {
-    part.position.set(x, y, z)
-    part.scale.set(w, h, d)
-    part.quaternion.identity()
-    add(cube, m)
-  }
-  const side = (s, t, h) =>
-    V(s * (0.225 + 0.026 * t + 0.034 * h), -0.339 + 0.339 * h, (t - 0.5) * (0.69 + 0.095 * h))
-  for (const s of [-1, 1]) {
-    for (let i = 0; i <= 7; i++) {
-      const h = i / 7
-      bar(side(s, 0, h), side(s, 1, h), i % 7 ? 0.0027 : 0.007)
-      const t = s === 1 ? 1 : 0
-      bar(side(-1, t, h), side(1, t, h), i % 7 ? 0.0027 : 0.007)
-    }
-    for (let i = 0; i <= 18; i++) bar(side(s, i / 18, 0), side(s, i / 18, 1), i % 18 ? 0.0028 : 0.006)
-    for (let i = 0; i <= 12; i++) {
-      const x = i / 6 - 1,
-        t = s === 1 ? 1 : 0
-      bar(side(x, t, 0), side(x, t, 1), 0.0026)
-    }
-    bar(V(s * 0.24, -0.77, -0.33), V(s * 0.25, -0.77, 0.37), 0.016)
-    bar(V(s * 0.24, -0.77, -0.32), V(s * 0.265, -0.3, 0.34), 0.015)
-    bar(V(s * 0.25, -0.77, 0.34), V(s * 0.27, 0.04, 0.495), 0.016)
-    block(s * 0.265, 0.042, 0.493, 0.056, 0.057, 0.082, charcoal)
-    block(s * 0.267, 0.052, 0.495, 0.058, 0.018, 0.085, orange)
-    block(s * 0.259, -0.028, -0.392, 0.035, 0.077, 0.038, orange)
-    for (let z of [-0.32, 0.33]) {
-      const x = s * 0.236
-      bar(V(x, -0.77, z), V(x, -0.874, z), 0.019)
-      for (let a of [-1, 1]) bar(V(x + a * 0.024, -0.836, z), V(x + a * 0.024, -0.902, z + 0.029), 0.011)
-      for (let [r, w, m] of [
-        [0.06, 0.022, charcoal],
-        [0.041, 0.024, steel],
-        [0.014, 0.033, charcoal],
-      ])
-        bar(V(x - w, -0.902, z + 0.029), V(x + w, -0.902, z + 0.029), r, m)
-    }
-  }
-  for (let i = -6; i <= 6; i++) bar(side(i / 6, 0, 0), side(i / 6, 1, 0), 0.003)
-  for (let i = 0; i <= 14; i++) bar(side(-1, i / 14, 0), side(1, i / 14, 0), 0.003)
-  for (let z of [-0.32, 0.33]) bar(V(-0.24, -0.77, z), V(0.24, -0.77, z), 0.014)
-  bar(V(-0.273, 0.046, 0.495), V(0.273, 0.046, 0.495), 0.021, orange)
-  block(0.218, 0.049, 0.436, 0.077, 0.062, 0.1, charcoal)
-  block(0.218, 0.082, 0.436, 0.045, 0.006, 0.013, steel)
-  block(0, -0.084, 0.373, 0.36, 0.137, 0.016, red)
-  for (let x of [-0.16, 0, 0.16]) block(x, -0.083, 0.362, 0.017, 0.118, 0.01, charcoal)
-  for (const { geo, m, parts } of sets.values()) {
-    const mesh = new T.InstancedMesh(geo, m, parts.length)
-    parts.forEach((a, i) => mesh.setMatrixAt(i, a))
-    mesh.castShadow = true
-    mesh.receiveShadow = true
-    model.add(mesh)
-  }
-  badge(model, 0, 0.058, 0.514, 0.139, -0.57)
+    part.quaternion.setFromUnitVectors(V(0, 1, 0), b.clone().sub(a).normalize())
+    part.updateMatrix()
+    mesh.setMatrixAt(i, part.matrix)
+  })
+  mesh.castShadow = mesh.receiveShadow = true
+  model.add(mesh)
 
+  const kit = new Kit()
+  for (const s of [-1, 1]) {
+    // One bent tube carries the handle, the basket and the rear castor.
+    kit.pipe(
+      chrome,
+      [
+        V(s * 0.279, 0.034, 0.483),
+        V(s * 0.273, -0.07, 0.424),
+        V(s * 0.262, -0.36, 0.352),
+        V(s * 0.248, -0.77, 0.335),
+        V(s * 0.204, -0.77, -0.335),
+      ],
+      0.0125,
+      { radius: 0.07, sides: 12 },
+    )
+    kit.pipe(chrome, [V(s * 0.212, -0.77, -0.22), V(s * 0.2, -0.56, -0.262), at(s * 0.98, 0.12, 0)], 0.0095, {
+      radius: 0.06,
+    })
+    kit.block(charcoal, s * 0.279, 0.036, 0.482, 0.036, 0.052, 0.062, 0.013)
+    // Bumpers at the front corners and along the rim.
+    const corner = at(s, 0, 1)
+    kit.block(orange, corner.x, corner.y - 0.012, corner.z, 0.026, 0.052, 0.034, 0.011)
+    const waist = at(s, 0.42, 1)
+    kit.block(orange, waist.x + s * 0.003, waist.y, waist.z, 0.015, 0.02, 0.11, 0.007)
+    for (const z of [-0.32, 0.33]) {
+      const x = s * 0.236,
+        hub = [x, -0.902, z + 0.029]
+      kit.add(disc(0.017, 0.03, 18), steel, [x, -0.79, z])
+      kit.add(disc(0.025, 0.012, 20), charcoal, [x, -0.811, z])
+      for (const a of [-1, 1])
+        kit.block(steel, x + a * 0.0185, -0.861, z + 0.015, 0.004, 0.1, 0.034, 0.0018, [-0.29, 0, 0])
+      kit.block(steel, x, -0.818, z + 0.003, 0.041, 0.005, 0.04, 0.002)
+      kit.add(disc(0.06, 0.02, 30), rubber, hub, [0, 0, Math.PI / 2])
+      kit.add(disc(0.045, 0.024, 26), grey, hub, [0, 0, Math.PI / 2])
+      kit.add(disc(0.011, 0.047, 14), steel, hub, [0, 0, Math.PI / 2])
+    }
+  }
+  for (const z of [-0.325, 0.31])
+    kit.rod(chrome, V(-0.204 - (z > 0 ? 0.042 : 0), -0.77, z), V(0.204 + (z > 0 ? 0.042 : 0), -0.77, z), 0.011)
+  // Double top wire with rounded corners.
+  const [a, b, c, d] = [at(-1, 1, 1), at(-1, 0, 1), at(1, 0, 1), at(1, 1, 1)]
+  kit.pipe(chrome, [a, b, c, d].map((v) => v.clone().add(V(0, 0.011, 0))), 0.0058, { radius: 0.035 })
+  // Push bar: a soft orange sleeve between two end grips.
+  kit.rod(steel, V(-0.27, 0.046, 0.495), V(0.27, 0.046, 0.495), 0.012, 14)
+  kit.rod(orange, V(-0.246, 0.046, 0.495), V(0.246, 0.046, 0.495), 0.0195, 24)
+  for (const s of [-1, 1]) {
+    kit.rod(charcoal, V(s * 0.244, 0.046, 0.495), V(s * 0.262, 0.046, 0.495), 0.0215, 24)
+    kit.block(orange, s * 0.078, 0.046, 0.495, 0.004, 0.047, 0.047, 0.002)
+  }
+  // Name plate faces the shopper from the middle of the bar.
+  kit.block(orange, 0, 0.058, 0.499, 0.158, 0.042, 0.03, 0.01, [-0.57, 0, 0])
+  // Pound-coin lock with its key and chain.
+  kit.block(charcoal, 0.206, 0.082, 0.47, 0.064, 0.036, 0.086, 0.011, [0.12, 0, 0])
+  kit.block(orange, 0.206, 0.1005, 0.476, 0.046, 0.003, 0.05, 0.0012, [0.12, 0, 0])
+  kit.block(steel, 0.206, 0.098, 0.437, 0.03, 0.006, 0.004, 0.001, [0.12, 0, 0])
+  kit.block(steel, 0.206, 0.076, 0.42, 0.021, 0.009, 0.03, 0.003)
+  kit.pipe(steel, [V(0.182, 0.066, 0.45), V(0.186, -0.05, 0.43), V(0.215, -0.09, 0.42), V(0.24, -0.03, 0.42)], 0.0028, {
+    radius: 0.06,
+    sides: 6,
+  })
+  // Folded child seat with leg openings and a red flap.
+  kit.block(orange, 0, -0.078, 0.376, 0.42, 0.118, 0.009, 0.0045, [-0.1, 0, 0])
+  for (const s of [-1, 1]) kit.block(charcoal, s * 0.176, -0.076, 0.3825, 0.042, 0.082, 0.004, 0.0018, [-0.1, 0, 0])
+  kit.block(red, 0, -0.152, 0.366, 0.4, 0.016, 0.022, 0.006)
+  kit.pipe(chrome, [at(-1, 1, 1), V(-0.27, 0.02, 0.41), V(0.27, 0.02, 0.41), at(1, 1, 1)], 0.0052, { radius: 0.03 })
+  kit.finish(model)
+  badge(model, 0, 0.0679, 0.5139, 0.139, -0.57)
   return model.clone()
 }
-export function equipmentBay({ scene, box, solid, sign, contact, basket }) {
+export function equipmentBay({ scene, box, solid, sign, contact }) {
   const hits = [],
     stock = []
   function hit(kind, x, y, z, w, h, d) {
@@ -93,7 +129,7 @@ export function equipmentBay({ scene, box, solid, sign, contact, basket }) {
   for (let i = 0; i < 6; i++) {
     const x = 4.65 + i * 0.674,
       cart = trolley()
-    badge(cart, 0, -0.078, 0.388, 0.297)
+    badge(cart, 0, -0.078, 0.3822, 0.27, -0.1)
     cart.position.set(x, 0.966, 1.55)
     scene.add(cart)
     stock.push({ kind: 'trolley', obj: cart })
@@ -107,23 +143,27 @@ export function equipmentBay({ scene, box, solid, sign, contact, basket }) {
     [-2.42, -1.34],
     [3.91, 1.55],
   ]) {
+    // Baskets nest on a low wheeled base with an open guide frame.
     const base = 0x33383c
-    box(x, 0.105, z, 0.57, 0.11, 0.43, base)
-    for (let s of [-1, 1]) box(x + s * 0.21, 0.05, z, 0.06, 0.1, 0.32, base)
-    for (let i = 0; i < 8; i++) {
-      const y = 0.28 + i * 0.077
-      box(x, y, z, 0.443, 0.119, 0.291, 0xee6008)
-      box(x, y + 0.054, z, 0.466, 0.022, 0.316, 0xff781a)
-      box(x, y + 0.069, z, 0.445, 0.012, 0.306, base)
+    box(x, 0.075, z, 0.52, 0.05, 0.37, base)
+    for (let s of [-1, 1]) {
+      box(x + s * 0.2, 0.026, z, 0.05, 0.052, 0.29, 0x1c1f22)
+      box(x + s * 0.252, 0.33, z, 0.014, 0.5, 0.03, base)
     }
-    for (let i = -8; i <= 8; i++) box(x + i * 0.024, 0.509, z + 0.146, 0.009, 0.57, 0.003, 0x84370f)
+    for (let i = 0; i < 8; i++) {
+      const nested = basket()
+      nested.position.set(x, 0.312 + i * 0.066, z)
+      foldHandles(nested, 1)
+      scene.add(nested)
+    }
     const top = basket()
-    top.position.set(x, 0.968, z)
+    top.position.set(x, 0.312 + 8 * 0.066, z)
+    foldHandles(top, 1)
     scene.add(top)
     stock.push({ kind: 'basket', obj: top })
     solid(x, z, 0.59, 0.47, 1.1)
     hit('basket', x, 0.56, z, 0.6, 1.12, 0.5)
-    sign('Baskets', x, 0.515, z + 0.16, 0.43, 0.145, '#30383a')
+    sign('Baskets', x, 0.1, z + 0.19, 0.3, 0.075, '#30383a')
     contact(x, 0.006, z, 0.99, 0.78)
   }
   return {
@@ -149,11 +189,12 @@ export function pushCart(world, bin, clear) {
     reach = 1.13,
     spin = 0
   const wheels = []
-  const stripe = new T.BoxGeometry(0.004, 0.012, 0.075)
+  const { orange } = finishes()
+  const stripe = new T.BoxGeometry(0.003, 0.009, 0.075)
   for (let s of [-1, 1])
     for (let z of [-0.32, 0.33]) {
       const spoke = new T.Mesh(stripe, orange)
-      spoke.position.set(s * 0.262, -0.902, z + 0.029)
+      spoke.position.set(s * 0.2495, -0.902, z + 0.029)
       spoke.visible = false
       wheels.push(spoke)
       bin.add(spoke)
@@ -179,7 +220,7 @@ export function pushCart(world, bin, clear) {
       heading = yaw
       // A moving trolley uses the ground shadow below. Static shadows are baked.
       bin.traverse((o) => {
-        if (o.isInstancedMesh) o.castShadow = false
+        if (o.isMesh) o.castShadow = false
       })
     }
     const steer = travel > 0.0001 || start

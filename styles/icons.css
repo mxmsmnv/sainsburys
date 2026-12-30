@@ -2,8 +2,7 @@
 #mapKey,
 #closeBag,
 #cancelBin,
-.row button,
-#startShop kbd {
+.row button {
   --gap: 0;
 }
 #bag {
@@ -28,13 +27,6 @@
 }
 #opening nav button {
   gap: 0.42em;
-}
-#opening #startShop:disabled::before {
-  display: none;
-}
-#opening #startShop:enabled kbd {
-  font-size: 0.9em;
-  margin-left: 0.7em;
 }
 #equipment kbd {
   margin-right: 6px;
@@ -209,9 +201,6 @@ body #task {
 }
 #task span {
   font-size: 12px;
-}
-#opening #startShop:enabled kbd {
-  display: none;
 }
 #opening nav button {
   --size: 1.4em;
@@ -1428,15 +1417,4 @@ body.cart #bagTitle::before,
 }
 :root {
   --ri-corner-down-left: url('data:image/svg+xml;base64,PHN2ZyB2aWV3Qm94PSIwIDAgMjQgMjQiIGZpbGw9ImN1cnJlbnRDb2xvciIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cGF0aCBkPSJNMTkuMDAwMSAxMy45OTk5TDE5LjAwMDIgNUwxNy4wMDAyIDQuOTk5OTdMMTcuMDAwMSAxMS45OTk5TDYuODI4MyAxMkwxMC43NzggOC4wNTAyNEw5LjM2MzgyIDYuNjM2MDNMMi45OTk4NiAxM0w5LjM2MzgyIDE5LjM2NEwxMC43NzggMTcuOTQ5N0w2LjgyODI2IDE0TDE5LjAwMDEgMTMuOTk5OVoiLz48L3N2Zz4=');
-}
-#startShop:enabled kbd::before {
-  content: '';
-  display: inline-block;
-  flex: none;
-  vertical-align: -0.2em;
-  width: var(--size, 1.22em);
-  height: var(--size, 1.22em);
-  margin-right: var(--gap, 0.38em);
-  background: currentColor;
-  mask: var(--ri-corner-down-left) center/contain no-repeat;
 }

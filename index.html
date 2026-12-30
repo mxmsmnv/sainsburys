@@ -35,17 +35,19 @@
 <div class="welcome">
 <div class="location">West Ealing, London</div>
 <h1 id="gameTitle">Grocery <em>Run</em></h1>
+<p class="tagline">Fill a trolley, scan it through the till and get your shopping home.</p>
 <div id="loadPanel">
 <div class="loadLine"><span id="loadStatus" role="status">Preparing the game</span><span id="loadPercent">0%</span></div>
 <progress id="loadMeter" max="100" value="0" aria-label="Game preparation"></progress>
 <button id="retryLoad" hidden>Try again</button>
 </div>
 <nav id="modes" aria-label="Game modes" hidden>
-<button id="startShop" disabled><span>Start shopping</span><kbd aria-hidden="true">↵</kbd></button>
-<button id="startDrive" disabled>Free drive</button>
+<button id="startShop" disabled><span><b>Start shopping</b> <small>Shop, pay and drive home</small></span></button>
+<button id="startDrive" disabled><span><b>Free drive</b> <small>Take the X5 around town</small></span></button>
 </nav>
 </div>
-<footer><button id="menuHelp" aria-haspopup="dialog" disabled>How to play</button></footer>
+<footer><button id="menuHelp" aria-haspopup="dialog" disabled>How to play</button>
+<ul class="keys" aria-hidden="true"><li><kbd>WASD</kbd> Move</li><li><kbd>E</kbd> Use</li><li><kbd>M</kbd> Store map</li><li><kbd>H</kbd> Help</li></ul></footer>
 </section></dialog>
 <dialog id="about" aria-labelledby="aboutTitle">
       <form id="aboutForm" method="dialog">

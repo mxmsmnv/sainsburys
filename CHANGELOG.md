@@ -6,6 +6,9 @@
 
 ### Added
 
+- First-person arms with bending elbows and fingers that wrap round the steering wheel, trolley bar, basket handle, bag straps, bank card and car doors.
+- A seated driver, visible when you look down in the X5.
+- A new title screen with an evening view of the store, a separate portrait picture for phones and a short description of each mode.
 - Eighteen detailed characters for pedestrians, families, cyclists, customers and shop staff.
 - Compact, hatchback and minivan models in the car park, with UK number plates and glossier paint.
 - Contextual action prompts for nearby products, customer services and self checkout. Shelf markers show which item you can take or inspect.
@@ -24,6 +27,10 @@
 
 ### Changed
 
+- Rebuilt the store front with an illuminated sign over the entrance, a timber canopy with downlights, brick wings and pale panels for the Argos sign and opening hours.
+- Remodelled the basket, trolley, bag for life, self checkout, payment terminal and bank card at real sizes.
+- Startup is several times faster. Pictures ship as WebP and packed assets are read without the per-byte copy.
+- The published site is now a small page that downloads its packs in parallel and shows progress in megabytes. It retries a failed download.
 - Rebuilt the BMW X5 cabin with sculpted leather seats, a curved display, walnut trim, a centre console, door cards and a headliner.
 - Relaxed the arms and hands of standing and walking characters. Service staff rest their palms on the counter and wave with an open hand.
 - Aligned the location, clock, tools, basket, keyboard hints and driving controls. The walking map now keeps the destination and player visible together.
@@ -34,7 +41,7 @@
 - Removed the Mini from the parked cars.
 - Removed the permanent centre dot in first person. The third-person ring still marks a selected product.
 - Replaced the single-folder `work/` source with this modular layout. The earlier source and screenshots remain in the Git history.
-- Pack the published page with `npm run site`.
+- Pack the published site with `npm run site`.
 - Build with the public fallback player when the private character is missing.
 - Stage generated files before replacing the current build. Keep fixed filenames across runs.
 - Run the browser suite in an isolated folder so temporary screenshots disappear after the tests.

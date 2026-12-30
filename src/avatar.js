@@ -1,16 +1,16 @@
 import * as T from 'three'
+import { unzip } from './unzip.js'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js'
 import { clone } from 'three/addons/utils/SkeletonUtils.js'
 import { carrier } from './carriers.js'
-import { basket } from './hands.js'
+import { basket, BASKET_GRIP } from './basket.js'
 import { loadFigures } from './figures.js'
 import bytes from '../assets/shopper.glb'
 const V = (...v) => new T.Vector3(...v),
   Q = () => new T.Quaternion()
 async function playerMesh(packed) {
-  const stream = new Blob([packed]).stream().pipeThrough(new DecompressionStream('gzip'))
-  const data = await new Response(stream).arrayBuffer()
+  const data = await unzip(packed)
   let offset = 0
   function read(Type, count) {
     const values = new Type(data, offset, count)
@@ -54,7 +54,7 @@ export async function loadWalker() {
       .parseAsync(data.buffer.slice(data.byteOffset, data.byteOffset + data.byteLength), '')
   const asset = await parse(bytes)
   asset.figures = await loadFigures(asset)
-  if (ERIC_PLAYER) asset.player = await playerMesh(require('../assets/eric/player.gz'))
+  if (ERIC_PLAYER) asset.player = await playerMesh(require('../assets/eric/player.gz').default)
   return asset
 }
 function point(bone) {
@@ -304,12 +304,12 @@ export function adult(scene, asset, tint = null) {
       const anchor = root.worldToLocal(point(middle))
       if (loaded) {
         bag.position.copy(anchor)
-        bag.position.y -= 0.326
+        bag.position.y -= 0.402
         bag.rotation.set(0.1 * amount * Math.sin(phase) * s, s * 0.92, 0)
       }
       if (holding) {
         bin.rotation.set(0.04 * amount * Math.sin(phase), Math.PI / 2, 0)
-        bin.position.copy(anchor).sub(V(-0.17, 0.119, 0).applyQuaternion(bin.quaternion))
+        bin.position.copy(anchor).sub(V(...BASKET_GRIP).applyQuaternion(bin.quaternion))
       }
     }
   }

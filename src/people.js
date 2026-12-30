@@ -2,7 +2,7 @@ import { neighbours as stories } from './locals.js'
 import { touches } from './collision.js'
 import * as T from 'three'
 import { clone } from 'three/addons/utils/SkeletonUtils.js'
-import { basket } from './hands.js'
+import { basket } from './basket.js'
 import { reach, aim, gripBar, hang, face } from './avatar.js'
 import { bicycle } from './bike.js'
 import { helmet, uniform } from './figures.js'
@@ -100,7 +100,7 @@ export function shopper(actor) {
   return (phase) => {
     const wrist = actor.arm(1, actor.world(0.355, 0.84, 0.044 * Math.sin(phase)))
     const anchor = actor.root.worldToLocal(wrist.getWorldPosition(V()))
-    bin.position.copy(anchor).sub(V(0, 0.206, 0.17))
+    bin.position.copy(anchor).sub(V(0, 0.233, 0))
     bin.rotation.x = 0.064 * Math.sin(phase)
   }
 }
