@@ -231,3 +231,23 @@ body.atcar:has(#pedals:not([hidden])) #journey{left:auto;right:24px;bottom:auto;
  body.atcar:has(#pedals:not([hidden])) #journey{top:130px;right:10px}
  body.atcar #radar{bottom:82px}
 }
+
+body:has(#service[open])>:not(canvas,#service){display:none!important}
+#service{position:fixed;inset:0 5vw 0 auto;margin:auto 0;width:min(40vw,412px);padding:22px;background:#151c24f7;color:white;border:var(--rim);border-radius:21px;max-height:92dvh;box-shadow:var(--lift);touch-action:pan-y}
+#service::backdrop{background:linear-gradient(90deg,transparent 42%,#10131a77)}
+#service header{display:flex;align-items:center;justify-content:space-between;color:#ffa65e;font-size:14px;font-weight:800}
+#service h2{margin:6px 0 17px;font-size:24px;line-height:1.2}
+#service button,#service input{background:#ffffff13;border:1px solid #ffffff19;color:white;font:700 15px var(--font);border-radius:12px;padding:12px 14px;display:flex;align-items:center;min-height:46px;text-align:left;--gap:12px}
+#service button::before{color:var(--accent)}
+#service .exitDesk{--gap:0;padding:12px;justify-content:center}
+#answers,#service .results{display:grid;gap:7px}
+#service input{background:white;color:#222;width:100%;min-width:0}
+#service .results{max-height:34dvh;overflow:auto;touch-action:pan-y}
+#service button:hover{background:#3a4553}
+#service button:focus-visible{outline-color:var(--accent)}
+@media(max-width:759px){
+ #service{inset:auto 10px 10px;width:calc(100% - 20px);max-height:53dvh;padding:14px}
+ #service h2{font-size:21px;margin:0 0 11px}
+ #service .results{max-height:19dvh}
+ #service::backdrop{background:linear-gradient(transparent 36%,#10131a88)}
+}

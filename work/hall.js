@@ -1,3 +1,4 @@
+import {counter} from './service.js'
 import {wordmark} from './branding.js'
 import {dimensions} from './real.js'
 import * as T from 'three'
@@ -62,16 +63,7 @@ for(let i=0;i<6;i++){
 sign('ENTRY  ↑',-.93,.682,-1.311,.526,.161,'#fffcf2','#07633c',0,'bold',.63)
 box(-.926,.68,-1.334,.576,.212,.042,metal)
 // Customer service counter and promotional drinks pallet
-box(-6.98,.51,-2.82,5.56,1.02,1.05,0xdac9ad);box(-6.98,1.041,-2.82,5.66,.081,1.11,white)
-box(-6.98,.088,-2.82,5.58,.168,1.064,metal);solid(-6.98,-2.82,5.66,1.11)
-box(-6.98,1.324,-4.38,5.56,2.65,.45,coal);solid(-6.98,-4.38,5.56,.45)
-for(let j=0;j<5;j++){
- box(-6.98,1+j*.28,-4.112,5.5,.031,.2,white)
- for(let i=0;i<35;i++)box(-9.58+i*.152,1.131+j*.28,-4.113,.141,.236,.139,[0xd1cab1,0xf1ebe0,0x4b6e78,0x272f3e,0x972c29][(i*7+j)%5])
-}
-box(-6.98,2.584,-4.18,5.6,.556,.45,white)
-sign('Customer services',-6.98,2.596,-3.944,5.49,.52,'#f0eeea','#383636',0,'normal',.57)
-for(let x of [-5.29,-8.46]){box(x,1.285,-2.77,.102,.394,.1,black);box(x,1.47,-2.77,.63,.384,.066,black);sign('Sainsbury’s',x,1.47,-2.728,.583,.327,'#f36516','white',0,'bold',.289)}
+counter(api)
 const cola=texture(384,232,(p,w,h)=>{
  p.fillStyle='#dadbdc';p.fillRect(0,0,w,h);p.fillStyle='#ab2429';p.font='italic 39px Georgia';p.fillText('Diet',29,52);p.font='italic bold 153px Georgia';p.fillText('Cola',9,177,356)
  p.font='bold 20px MaryAnn,"Mary Ann",Nunito,Arial';p.fillText('24  ×  330ml',231,218)

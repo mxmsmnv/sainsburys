@@ -8,7 +8,7 @@ const V=(...v)=>new T.Vector3(...v),pi=Math.PI
 const smooth=t=>T.MathUtils.smoothstep(t,0,1)
 const disc=new T.CircleGeometry(1,24).rotateX(-pi/2)
 const shade=new T.MeshBasicMaterial({color:0x24170e,opacity:.25,transparent:true,depthWrite:false})
-function person(scene,asset,scale,tint,child=false){
+export function person(scene,asset,scale,tint,child=false){
  const root=new T.Group(),model=clone(asset.scene),shadow=new T.Mesh(disc,shade)
  scene.add(root);root.add(shadow,model);root.scale.setScalar(scale)
  shadow.scale.set(.27,1,.21);shadow.position.y=.02
@@ -81,7 +81,7 @@ function person(scene,asset,scale,tint,child=false){
  }
  return {root,bones,legs,model,world,dir,pose,arm,shadow,hands,hold}
 }
-function shopper(actor){
+export function shopper(actor){
  const bin=basket();actor.root.add(bin);bin.rotation.y=pi/2
  return phase=>{
  const wrist=actor.arm(1,actor.world(.355,.84,.044*Math.sin(phase)))

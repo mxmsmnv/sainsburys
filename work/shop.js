@@ -1,3 +1,4 @@
+import {team,helpDesk} from './service.js'
 import {loadWalker} from './avatar.js'
 import {checkoutZone} from './tillDecor.js'
 import {controls,controlGuide} from './ui.js'
@@ -162,6 +163,22 @@ p.set(2.2,1.61,15)
 const renderShop=ambientPass(r,cam)
 let revision=0,previous=""
 const floorMap=shopMap(walkTo)
+const staff=team(scene,avatar,texture)
+function putBack(o){
+ const index=bag.indexOf(o)
+ if(index<0)return
+ show(o,true);bag.splice(index,1);update()
+}
+const desk=helpDesk({goods,bag:()=>bag,remove:putBack,walkTo,money})
+function atDesk(){
+ return !carried.length&&!rig.busy&&p.x> -9.98&&p.x< -4.02&&p.z<-.45&&p.z> -2.21
+}
+function speak(){
+ if(!atDesk())return
+ keys={};joy=[0,0];target=null;endDrag();floorMap.close();roll()
+ streetCam=null;street(0,p,yaw,pitch,0,0,0,null)
+ $('toast').hidden=true;revision++;desk.show()
+}
 controls()
 function walkTo(dest){
  if(rig.busy||register.active||journey.active)return
@@ -179,7 +196,7 @@ function walkTo(dest){
  if(item.taken||item.normal.x*sin+item.normal.z*cos<.94)continue
  const dx=here.x-item.pos.x,dz=here.z-item.pos.z,along=dx*sin+dz*cos,across=dx*cos-dz*sin
  if(along<.35||along>1.9||Math.abs(across)>.58)continue
- const rank=Math.abs(across)+.76*Math.abs(item.pos.y-1.34)+.35*along
+ const rank=(item===dest.product?-10:0)+Math.abs(across)+.76*Math.abs(item.pos.y-1.34)+.35*along
  if(rank>=score)continue
  score=rank;target.face=Math.atan2(dx,dz)
  target.pitch=Math.atan2(item.pos.y-p.y,Math.hypot(dx,dz))
@@ -199,7 +216,7 @@ function update(){rig.sync(bag);revision++;
 let total=bag.reduce((a,b)=>a+b.price,0);$('sum').textContent=money(total);$('count').textContent=bag.length
 $('list').innerHTML=bag.length?'':'Walk up to a shelf and click a product.'
 for(let name of new Set(bag.map(o=>o.name))){let items=bag.filter(o=>o.name===name),o=items[items.length-1],row=document.createElement('div');row.className='row';row.innerHTML='<span>'+name+' × '+items.length+'</span>'+money(o.price*items.length)+'<button aria-label="Return to shelf" title="Return to shelf"></button>'
-row.lastChild.onclick=()=>{show(o,true);bag.splice(bag.indexOf(o),1);update()};$('list').append(row)}
+row.lastChild.onclick=()=>putBack(o);$('list').append(row)}
 $('pay').hidden=!bag.length;$('pay').textContent='Find self checkout →'}
 function toggle(){if(waiting)return;if(carried.length)return toggleBill();if(register.active||rig.busy)return;revision++;target=null;endDrag();keys={};joy=[0,0]
  $('panel').hidden=!$('panel').hidden
@@ -323,7 +340,7 @@ function pick(x=0,y=0,camera=cam){
  const item=ray.intersectObjects(nearby,false)[0]?.object.userData.item
  return item?.above&&!item.above.taken?item.above:item
 }
-$('hint').onclick=()=>near()?enter():take(focus)
+$('hint').onclick=()=>atDesk()?speak():near()?enter():take(focus)
 $('aboutLink').onclick=()=>{
  keys={};drag=null;target=null;joy=[0,0];roll();journey.blur();$('about').showModal()
 }
@@ -334,6 +351,7 @@ $('helpButton').onclick=()=>{
 $('mapShortcut').onclick=()=>floorMap.toggle()
 $('bagShortcut').onclick=()=>toggle()
 window.onkeydown=e=>{
+ if(desk.open)return
  if($('help').open){
   if(e.code==='KeyH'&&!e.repeat)$('help').close()
   return
@@ -362,7 +380,7 @@ if(carried.length){
 if(k==='KeyB'||k==='Escape'&&!$('panel').hidden)return toggle()
 if(!$('panel').hidden)return
 keys[k]=true;target=null
-if(k==='KeyE')near()?enter():focus?take(focus):note('Aim at a nearby item')
+if(k==='KeyE')atDesk()?speak():near()?enter():focus?take(focus):note('Aim at a nearby item')
 if(k==='KeyR'){
  p.set(2.2,1.61,15);yaw=.14;pitch=rig.kind==='trolley'?-.38:.064
  orbit=0;zoom=3.46;keys={};endDrag();joy=[0,0];rolling.clear();roll()
@@ -405,6 +423,10 @@ yaw=drag.yaw-dx*.004;pitch=T.MathUtils.clamp(drag.pitch-dy*.004,-1.32,1.26)
 }
 el.onpointerup=e=>{if(drag?.id!==e.pointerId)return;let click=!drag.moved&&drag.orbit===undefined;endDrag();if(!click)return
 let o=pick(2*e.clientX/innerWidth-1,1-2*e.clientY/innerHeight,streetCam||cam)
+if(!carried.length&&p.z<=1.25&&p.z> -2.24&&desk.hit(ray.ray)){
+ if(atDesk())return speak()
+ return walkTo({x:-6.49,z:-1.44,face:0,name:'Services'})
+}
 if(near()&&ray.ray.direction.y>-.55)return enter()
 if(carried.length)o=null
 if(streetCam&&p.z>2.32)o=null
@@ -434,6 +456,8 @@ if(!rig.busy&&!register.active&&!journey.active&&!target&&!journey.walking&&!aut
  requestAnimationFrame(tick);return
 }
 let dt=Math.min(.05,(now-last)/1000);last=now;clock.value=now*.001
+staff(dt,p,desk.open)
+if(desk.open){renderShop(scene,desk.view());return requestAnimationFrame(tick)}
 if(journey.active){street(dt,p,yaw,pitch,0,0,0,null);if(!journey.driving)nav(p,yaw,'hidden');if(journey.frame(dt)){journey.mirror(r);renderShop(scene)};requestAnimationFrame(tick);return}
 if(register.active){nav(p,yaw,'hidden');if(register.frame(dt)){renderShop(scene);register.overlay()}requestAnimationFrame(tick);return}
 const pushing=rig.kind==='trolley'
@@ -522,7 +546,7 @@ if(carried.length){
  $('place').textContent=outside?'Outside · '+carried.length+(carried.length===1?' bag':' bags'):'Exit · '+Math.ceil(Math.hypot(p.x,p.z-1.25))+' m'
 }
 if(outside)journey.hud()
-focus=!rig.busy&&!carried.length&&p.z< -1?pick():null;if(focus&&p.distanceTo(focus.pos)>2.15)focus=null
+focus=!atDesk()&&!rig.busy&&!carried.length&&p.z< -1?pick():null;if(focus&&p.distanceTo(focus.pos)>2.15)focus=null
 // In chase view mark the actual shelf selection, not Eric's back.
 const dot=$('dot')
 document.body.classList.toggle('chaseView',!!streetCam)
@@ -537,10 +561,10 @@ if(streetCam&&focus){
 }
 dot.hidden=!!streetCam&&(!focus||waiting!==null||!!near())
 if(!streetCam){dot.style.left='';dot.style.top=''}
-$('hint').hidden=!focus;$('hint').classList.toggle('atTill',!!near())
+$('hint').hidden=!focus;$('hint').classList.toggle('service',atDesk());$('hint').classList.toggle('atTill',!!near())
 if(waiting)$('hint').hidden=true
-else if(near()||focus){
- const till=!!near(),label=till?'Self checkout':focus.name,price=till?'':money(focus.price)
+else if(atDesk()||near()||focus){
+ const till=!!near(),service=atDesk(),label=service?'Customer services':till?'Self checkout':focus.name,price=till||service?'':money(focus.price)
  const hint=$('hint'),key=label+price
  hint.hidden=false
  if(hint.dataset.item!==key){
@@ -548,7 +572,7 @@ else if(near()||focus){
   const title=document.createElement('strong'),detail=document.createElement('span'),button=document.createElement('b')
   title.textContent=label
   detail.textContent=price
-  button.textContent=till?'Start':'Take'
+  button.textContent=service?'Talk':till?'Start':'Take'
   hint.replaceChildren(title,detail,button)
  }
 }

@@ -24,6 +24,12 @@ The [West Ealing store walk-through](https://www.youtube.com/watch?v=7-gR8LvsU3w
 
 Choose **About** on the title screen or the **S** icon during play. The [About panel](outputs/About.jpg) links to the creator [Maxim Semenov](https://github.com/mxmsmnv), the source code and the [West Ealing Superstore](https://stores.sainsburys.co.uk/0040/west-ealing) on Melbourne Avenue, London W13 9BZ, United Kingdom.
 
+## Customer services
+
+Turn left just inside the entrance or select **Services** on the store map. Press **E** or tap **Talk** at the desk. Maya can guide you to an in-stock product, put an unpaid item back or show you the self checkouts. Close the conversation with **Esc** or the cross. The [collection point](outputs/WideDesk.jpg) beside Maya shows Sam checking a parcel for a waiting customer.
+
+![Talking to Maya](outputs/ServiceHelp.jpg)
+
 ## Self checkout
 
 ![Scanning at the self checkout](outputs/TillGear.jpg)
