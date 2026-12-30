@@ -10,6 +10,8 @@ An unofficial supermarket game set in a compact fictional neighbourhood. Explore
 
 Choose **Start shopping** or press Enter for the grocery run. **Free drive** starts you in the X5. [Mobile title screen](outputs/Mobile.jpg)
 
+In **Free drive**, leave bay 04 and take Broadway to either side of the shops. Continue past Melbourne Road and [Grove Road](outputs/GroveCrossing.jpg), then turn onto [Park Lane](outputs/ParkLane.jpg) for a full circuit of all three blocks. Use either cross street for a shorter loop. These streets form a fictional driving layout inspired by West Ealing.
+
 Walk through [Melbourne Avenue](outputs/Passage.jpg) to reach the [Broadway shops](outputs/Block.jpg) and bus stop. The [library](outputs/Library.jpg) and multi-storey car park flank the shop. Their exteriors and the distances are fictionalised to fit the driving loop. The locations draw on the [store listing](https://stores.sainsburys.co.uk/0040/west-ealing), [Ealing Council site plan](https://ealing.moderngov.co.uk/documents/s12021/LocalPlanReg19Chapter4EalingTownPlansandDevelopmentSites.pdf#page=48) and [Broadway planning report](https://ealing.moderngov.co.uk/Data/Planning%20Committee/201408131900/Agenda/06%20-%2067-75%20Broadway%20West%20Ealing%20W13%209BP.pdf#page=13).
 
 The [West Ealing store walk-through](https://www.youtube.com/watch?v=7-gR8LvsU3w) informed the entrance gates, customer service counter, fresh produce displays, ceiling lights, price rails and refrigerated cases. The floor plan is approximate. There are 57 product types. The front panels of 17 real products use catalogue photographs from British Essentials. The remaining range includes 36 generated designs and four types of loose fruit. See the [photograph credits and original URLs](work/packs/sources.json). The photographs and trademarks belong to their respective owners. The artwork on the sides and backs is simulated. Small print, promotions and prices are illustrative. The shelf price is the amount charged in the simulation.
@@ -136,7 +138,7 @@ node build.cjs
 
 The build writes the offline HTML and the matching GitHub Pages entry in docs/index.html. It embeds the scripts, graphics, hand mesh and sound into a single HTML file. For the end-to-end test, install Google Chrome and run `node smoke.cjs` in `work`. Set `CHROME_PATH` for a custom executable. See [project notes and credits](work/README.txt).
 
-Run `node collisiontest.cjs` to check pedestrian movement against trees, cars, pedestrians and bicycles. Run `node gaittest.cjs` to check footstep timing.
+Run `node blocktest.cjs` to drive the X5 around one, two and three blocks and return to Broadway. Run `node collisiontest.cjs` to check pedestrian movement against trees, cars, pedestrians and bicycles. Run `node gaittest.cjs` to check footstep timing.
 
 Run `node checkouttest.cjs` to exercise the checkout controls and mobile display. Run `node wheeltest.cjs` to test the trolley controls and wheel audio. The default smoke test follows the west road. Run `RUN_ROUTE=east node smoke.cjs` to test the other route.
 

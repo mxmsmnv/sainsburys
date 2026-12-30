@@ -198,6 +198,9 @@ export function neighbours(scene,asset,moving){
  lane('older',[-5.72,5.53],[-1.4,5.53],2.8,{speed:.78})
  lane('mum',[-25,40.82],[12,40.82],19,{height:.104})
  lane('dad',[-23,53],[12,53],12,{height:.104,tint:0x8d4255})
+ lane('mum',[-29.28,55],[-29.28,70],5,{height:.104,tint:0x7a3245})
+ lane('dad',[-22,83],[6,83],13,{height:.104,tint:0x687e92})
+ lane('older',[26.24,107],[26.24,60],21,{height:.104,bag:true})
  function cycle(x0,x1,z,radius,v,start,color){
  const rider=person(scene,asset.rider,1,color),pedal=ride(rider,color)
  const straight=x1-x0,half=straight+pi*radius

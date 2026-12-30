@@ -81,7 +81,7 @@ box(0,-.07,16,75,.135,13.8,0x55565a)
 for(let i=-4;i<=4;i++)box(0,0,9.55+i*.99+4,4.4,.012,.54,0xf7f4df)
 for(let s of [-1,1])for(let i=0;i<7;i++)box(s*(4+i*2.8),0,16,.11,.012,5,white)
 for(let i=-7;i<=7;i++){let h=5+rand()*9
-for(let z of [-32,63]){box(i*6,h/2,z,5.95,h,6,[0xb08570,0xc59071,0xe1c49d][Math.floor(rand()*3)])
+for(let z of [-32,121]){box(i*6,h/2,z,5.95,h,6,[0xb08570,0xc59071,0xe1c49d][Math.floor(rand()*3)])
 for(let a=-1;a<=1;a++)for(let y=2;y<h-1;y+=3)box(i*6+a*1.6,y,z-Math.sign(z)*3,1,1.6,.12,0x516875)}}
 for(let s of [-1,1]){
 for(let i=0;i<4;i++){let x=s*(2.9+i*1.82);cyl(x,.49,8.65,.19,.98,dark);cyl(x,.88,8.65,.195,.084,orange);cyl(x,.99,8.65,.19,.025,metal);solid(x,8.65,.22,.22,1)}}
@@ -165,7 +165,7 @@ for(let x of [-2,2])cyl(x,4,-22.18,.022,1.45,dark)
 const bay=equipmentBay({scene,box,sign,solid,contact,basket})
 frontage({scene,box,sign,cyl,solid,light,orb,contact,plant})
 parking({scene,plant,box,orb,cyl,solid,sign,contact,light})
-const goal=district({windows,plane,form,plant,box,orb,cyl,solid,sign,light,scene})
+const goal=district({contact,windows,plane,form,plant,box,orb,cyl,solid,sign,light,scene})
 const crowd=crowdSystem(scene,avatar,space.moving)
 const street=streetView(scene,walls,avatar),nav=navigatorUI()
 let third=true,insideView=false,streetCam=null,orbit=0,zoom=3.46

@@ -1,3 +1,4 @@
+import {streetName} from './blocks.js'
 import {neighbourhood} from "./neighbourhood.js"
 import {neighbours} from './motors.js'
 import {drivable,home} from './district.js'
@@ -271,7 +272,7 @@ export function trip(scene,cam,rig,getBags,ok,nav,goal,reset){
  const mph=Math.round(Math.abs(speed)*2.237)
  if(mph!==prev){prev=mph;model.speed((speed<0?'R':'D')+'    '+mph+' mph')}
  const distance=Math.hypot(root.position.x-home[0],root.position.z-home[1])
- label.textContent=(!free&&distance<3?'Brake here':speed<0?'Reverse':'West Ealing')+' · '+mph+' mph'
+ label.textContent=(!free&&distance<3?'Brake here':speed<0?'Reverse':streetName(root.position))+' · '+mph+' mph'
  if(throttle)rpm(Math.abs(speed));else rpm(-1)
  if(!free&&distance<3&&Math.abs(speed)<.35){
  speed=0;model.speed('P    0 mph');rpm(-1);$('pedals').hidden=true

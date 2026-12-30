@@ -1,8 +1,8 @@
+import {blocks,roads,routeHome,streets,west,east} from './blocks.js'
 import * as T from 'three'
 import {adult} from './avatar.js'
 const pi=Math.PI,clamp=T.MathUtils.clamp,V=(...p)=>new T.Vector3(...p)
 const $=id=>document.getElementById(id)
-const roads=[[-41.2,29.1,18.9,28.6],[-40,-30,20,52],[15,25,20,52],[-40,25,42,52],[-7.32,-3.56,10,23]]
 export const home=[-7,48.5]
 export function drivable(x,z,angle){
  for(const f of [-2,-1,0,1,2])for(const s of [-.98,.98]){
@@ -11,7 +11,7 @@ export function drivable(x,z,angle){
  }
  return true
 }
-export function district({windows,plane,form,plant,box,solid,sign,cyl,orb,light,scene}){
+export function district({contact,windows,plane,form,plant,box,solid,sign,cyl,orb,light,scene}){
  const white=0xfff9e8,stone=0xcac5bc,iron=0x30343a,glass=0x3f525d
  box(-6,-.17,45,116,.18,46,0x777976)
  box(-7.5,-.052,47,65,.1,10,0x55565a)
@@ -22,7 +22,7 @@ export function district({windows,plane,form,plant,box,solid,sign,cyl,orb,light,
  for(let z of [29.63,40.99])box(-7.5,.045,z,45,.11,1.95,stone)
  for(let x of [-29,14])box(x,.046,35.3,1.95,.112,10.9,stone)
  for(let x of [-41.1,26.1])box(x,.046,37,2.12,.112,30,stone)
- box(-7.5,.045,53.4,70,.11,2.74,stone)
+
  for(let x of [-35,20])for(let i=-4;i<=4;i++)box(x+i,.012,39,.52,.01,1.9,white)
  const shops=['BLOOM','NORTH END','BAKERY','MORROW','RECORDS','POST','CAFÉ']
  for(let j=0;j<7;j++){
@@ -58,8 +58,10 @@ export function district({windows,plane,form,plant,box,solid,sign,cyl,orb,light,
  for(const k of [-1.5,-.5,.5,1.5])box(x-s*.13,1.54,35.34+2.54*k,.088,2.8,.083,iron)
  for(const y of [.18,2.72,2.94])box(x-s*.13,y,35.34,.094,.072,7.68,iron)
  }
+ blocks({contact,box,orb,cyl,plant,scene,sign,light,form,plane,windows})
  for(let i=-5;i<=5;i++){
  const x=-7+i*6
+ if(i>=-3&&i<=3){
  box(x,3.12,58,5.96,6.26,6.64,[0x9e624b,0xb37450,0xbb8974,0xbd9b78][(i+5)%4])
  box(x,6.24,58,6.15,.25,7.09,iron)
  box(x+1.25,1.17,54.59,1.24,2.36,.23,i?0x26463e:0xf48126)
@@ -69,13 +71,15 @@ export function district({windows,plane,form,plant,box,solid,sign,cyl,orb,light,
  box(x+a,y,54.61,1.84,1.81,.21,white);box(x+a,y,54.49,1.69,1.65,.087,glass)
  box(x+a,y,54.43,.075,1.65,.066,white);box(x+a,y+.33,54.43,1.7,.07,.078,white)
  }
+ }
  for(let side of [-1,1]){
- if(side>0&&i< -3)continue;const u=side<0?-45:30
+ if(x+38>51||side>0&&i< -3)continue;const u=side<0?-45:30
  box(u,4.14,x+38,6,8.28,5.98,i%2?0xbb8466:0xb7afa1)
  for(let y of [1.8,4.4,6.9])for(let a of [-1.5,0,1.5])box(u-side*3,y,x+38+a,.14,1.58,1.04,glass)
  }
  }
  for(let x of [-28,-18,-10,1,12,26])for(let z of [40.7,53.4]){
+ if(z>52&&x===26)continue
  plant(scene,x,z,x===1?0:z<50?1:2,.704+(x%3)*.053,.1)
  }
  for(let x of [-40.6,25.7])for(let z of [27,37,48]){
@@ -181,30 +185,40 @@ export function navigatorUI(){
  }
  ctx.setTransform(1,0,0,1,0,0);rect(0,0,440,288,'#20292f')
  const wide=driving||done||free||p.z>31||Math.abs(p.x)>14
- const scale=wide?4.55:6.55
- ctx.setTransform(scale,0,0,scale,220+scale*(wide?7:0),144-scale*(wide?28:14))
+ const drivingMap=free||driving||done
+ const scale=drivingMap?2.44:wide?4.55:6.55
+ ctx.setTransform(scale,0,0,scale,(drivingMap?167:220)+scale*(wide?7:0),144-scale*(drivingMap?60:wide?28:14))
  for(const [l,r,t,b] of roads)rect(l,t,r-l,b-t,'#57636c')
  rect(-13,9,26,10,'#57636c')
  rect(-12,-24,24,24,'#a76235');rect(-28.5,31,24,8.4,"#86939b");rect(1.5,31,12,8.4,"#86939b");rect(-4.5,29,6,13,"#697970")
  rect(-27.5,.4,14,12.8,"#4c8688");rect(16,-12,16,24,"#526e88")
  ctx.fillStyle="white";ctx.font="bold 2.1px Arial";ctx.fillText("Library",-24,8);ctx.fillText("P",20,9)
  rect(-5.1,0,10.2,9,'#85918d')
- for(let i=-5;i<6;i++)rect(i*6-9.7,54.5,5.4,5,'#a5a69a')
+ for(let i=-3;i<=3;i++)rect(i*6-9.7,54.5,5.4,15,'#a5a69a')
+ rect(-28,84,41,16,'#49765d')
+ rect(-8.3,84,1.6,16,'#99b19d');rect(-28,91,41,1.6,'#99b19d')
  ctx.strokeStyle='#a7b3b5';ctx.lineWidth=.17;ctx.setLineDash([1,1])
- ctx.strokeRect(-35,24,55,23)
+ ctx.strokeRect(west,24,east-west,83)
+ for(const z of streets.slice(1,-1)){ctx.beginPath();ctx.moveTo(west,z);ctx.lineTo(east,z);ctx.stroke()}
  ctx.setLineDash([])
  ctx.fillStyle='#f7f7f2';ctx.font='bold 2.4px Arial';ctx.fillText('S',-1,-3)
+ if(drivingMap){
+  ctx.font='800 8.2px Nunito,Arial'
+  for(const [z,text] of [[16,'Sainsbury’s'],[35.5,'Broadway'],[62,'Grove'],[92,'Park']]){
+   ctx.fillStyle=z===16?'#ffab57':z===92?'#a5d6ac':'#f5f2e9'
+   ctx.fillText(text,33,z+2.7)
+  }
+  ctx.fillStyle='#ff982e';ctx.fillRect(-13,4,15,4)
+ }
  if(driving){
- ctx.strokeStyle='#ffc546';ctx.lineWidth=.74;ctx.beginPath()
- let side=p.x>7||p.x> -6&&p.z<30?20:-35
+ ctx.strokeStyle='#ffc546';ctx.lineWidth=1.24;ctx.beginPath()
  ctx.moveTo(p.x,p.z)
- if(p.z<30){ctx.lineTo(p.x,23.7);ctx.lineTo(side,23.7)}
- if(p.z<42)ctx.lineTo(side,47)
+ for(const [u,v] of routeHome(p))ctx.lineTo(u,v)
  ctx.lineTo(x,z);ctx.stroke()
  }
  if(!free){ctx.fillStyle='#ffca3a';ctx.beginPath();ctx.arc(x,z,1.45,0,2*pi);ctx.fill()
  ctx.strokeStyle='#3e3022';ctx.lineWidth=.33;ctx.stroke()}
- ctx.save();ctx.translate(p.x,p.z);ctx.rotate(-yaw)
+ ctx.save();ctx.translate(p.x,p.z);ctx.rotate(-yaw);if(drivingMap)ctx.scale(1.92,1.92)
  ctx.beginPath();ctx.moveTo(0,-2.13);ctx.lineTo(1.56,1.55);ctx.lineTo(0,.94);ctx.lineTo(-1.56,1.55);ctx.closePath()
  ctx.fillStyle='#fff';ctx.fill();ctx.strokeStyle='#101416';ctx.stroke();ctx.restore()
  ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle='#fff';ctx.font='bold 20px Arial';ctx.fillText('N ↑',16,30)

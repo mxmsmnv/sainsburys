@@ -167,3 +167,9 @@
 
 !/work/collision.js
 !/work/collisiontest.cjs
+
+!/work/blocks.js
+!/work/blocktest.cjs
+
+!/outputs/GroveCrossing.jpg
+!/outputs/ParkLane.jpg
