@@ -62,8 +62,8 @@ export function rim(parent,s,r=.383,premium=false){
  if(!premium)hub.scale.setScalar(.88)
  return hub
 }
+export const lineup=[[-11,0x335374,0],[-8.56,0xdddcd4,1],[-2.49,0x953130,0],[5.4,0x32475a,2],[8.2,0x9da5ad,1],[11,0x244c45,2]]
 export function neighbours(scene,solid,contact,sign){
- const lineup=[[-11,0x335374,0],[-8.56,0xdddcd4,1],[-2.49,0x953130,0],[5.4,0x32475a,2],[8.2,0x9da5ad,1],[11,0x244c45,2]]
  for(const [x,color,style] of lineup){
  const car=new T.Group(),paint=finish(color,.35,.21,.27)
  car.position.set(x,0,16);scene.add(car)

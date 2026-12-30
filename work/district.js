@@ -1,3 +1,4 @@
+import {lineup} from './motors.js'
 import {blocks,roads,routeHome,streets,west,east} from './blocks.js'
 import * as T from 'three'
 import {adult} from './avatar.js'
@@ -5,9 +6,20 @@ const pi=Math.PI,clamp=T.MathUtils.clamp,V=(...p)=>new T.Vector3(...p)
 const $=id=>document.getElementById(id)
 export const home=[-7,48.5]
 export function drivable(x,z,angle){
- for(const f of [-2,-1,0,1,2])for(const s of [-.98,.98]){
- const u=x+f*Math.sin(angle)+s*Math.cos(angle),v=z+f*Math.cos(angle)-s*Math.sin(angle)
- if(!roads.some(([l,r,t,b])=>u>l&&u<r&&v>t&&v<b)||u> -4.31&&u< -3.55&&v>15.12&&v<15.99||u> -3.5&&u< -2.81&&v>13.3&&v<14.2)return false
+ const sin=Math.sin(angle),cos=Math.cos(angle)
+ if(z<21){
+  // Separate an oriented X5 footprint from parked cars and bay signs.
+  const intersects=(px,pz,w,d)=>{
+   const dx=px-x,dz=pz-z,a=Math.abs(sin),b=Math.abs(cos)
+   return Math.abs(dx)<w+1.02*b+2.48*a && Math.abs(dz)<d+1.02*a+2.48*b &&
+    Math.abs(dx*cos-dz*sin)<1.02+w*b+d*a && Math.abs(dx*sin+dz*cos)<2.48+w*a+d*b
+  }
+  if(lineup.some(([px])=>intersects(px,16,1.02,2.15))||
+    intersects(-4.03,17.31,.07,.07)||intersects(-9.84,13.52,.07,.07)||intersects(4.02,13.52,.07,.07))return false
+ }
+ for(const f of [-2.43,-1,0,1,2.43])for(const s of [-1,1]){
+ const u=x+f*sin+s*cos,v=z+f*cos-s*sin
+ if(!roads.some(([l,r,t,b])=>u>l&&u<r&&v>t&&v<b))return false
  }
  return true
 }

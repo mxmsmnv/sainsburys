@@ -43,7 +43,7 @@ export function controlGuide(){
  ['Basket or trolley','1 / 2','Tap choice'],['Open store map','M','Tap map'],['Take an item','E','Tap item'],['Read shelf price','L','Tap label'],
  ['View items or receipt','B','Basket / receipt'],['Scan, pay and pack','E','Orange button'],['Cancel / close','Esc','Close button']]],
  ['drive','Driving',[
- ['Load bags and get in','E','Orange button'],['Accelerate / reverse','W / S','Pedals'],['Steer','A / D','Arrows'],
+ ['Load bags and get in','E','Orange button'],['Accelerate / reverse','W / S','Pedals'],['Steer','A / D','Arrows'],['Drive in chase view','Drag','Drag'],
  ['Brake','Space','Stop button'],['Switch camera','V','Camera'],['Free drive outside','F','Free drive']]]
  ]
  const dialog=document.getElementById('help')

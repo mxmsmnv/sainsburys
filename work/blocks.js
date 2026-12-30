@@ -1,7 +1,7 @@
 // The two side streets link four cross streets. Keep driving, map and street
 // geometry in the same coordinates, including the driveway into bay 04.
 export const west=-35,east=20,streets=[24,47,77,107]
-export const roads=[[-41.2,29.1,18.9,28.6],[-7.32,-3.56,10,23],
+export const roads=[[-41.2,29.1,18.9,28.6],[-7.32,-3.56,10,23],[-13.4,13.5,9.5,13.8],[-1.42,3.84,13,23],
  ...[west,east].map(x=>[x-5,x+5,20,112]),
  ...streets.slice(1).map(z=>[west-5,east+5,z-5,z+5])]
 export function streetName({x,z}){
@@ -14,7 +14,10 @@ export function routeHome(p){
  const row=streets.find(z=>Math.abs(z-p.z)<=5)
  if(row===47)return [[p.x,47]]
  const side=p.x< -7?west:east
- if(p.z<19)return [[-5.4,24],[east,24],[east,47]]
+ if(p.z<19){
+  const lane=p.x< -2.5?-5.4:1.2
+  return [...(p.z<13.8?[[lane,p.z]]:[]),[lane,24],[east,24],[east,47]]
+ }
  return row?[[p.x,row],[side,row],[side,47]]:[[side,p.z],[side,47]]
 }
 export function blocks({contact,box,orb,cyl,plant,scene,sign,light,form,plane,windows}){

@@ -448,20 +448,20 @@ function endDrag(){
  drag=null
  el.style.cursor=''
 }
-el.onlostpointercapture=e=>{if(drag?.id===e.pointerId)endDrag()}
+el.onlostpointercapture=e=>{journey.release(e);if(drag?.id===e.pointerId)endDrag()}
 el.onpointerdown=e=>{if(waiting)return
 if(e.button===2&&chase()&&!register.active&&!journey.active&&!rig.busy&&!drag){
  el.setPointerCapture(e.pointerId);drag={id:e.pointerId,x:e.clientX,y:e.clientY,orbit,pitch};return
 }
-if(e.button!==0||drag)return;if(journey.active){el.setPointerCapture(e.pointerId);if(!$('receipt').hidden)toggleBill();return}if(register.active){register.click(e);return}stopAuto();if(carried.length&&!$('receipt').hidden){toggleBill();return}if(rig.busy)return;if(!$('panel').hidden)return toggle();el.setPointerCapture(e.pointerId);drag={id:e.pointerId,x:e.clientX,y:e.clientY,yaw,pitch};target=null}
-el.onpointermove=e=>{if(journey.active&&e.buttons){journey.lookAround(e.movementX,e.movementY);return}if(drag?.id!==e.pointerId)return;let dx=e.clientX-drag.x,dy=e.clientY-drag.y
+if(e.button!==0||drag)return;if(journey.active){el.setPointerCapture(e.pointerId);journey.press(e);if(!$('receipt').hidden)toggleBill();return}if(register.active){register.click(e);return}stopAuto();if(carried.length&&!$('receipt').hidden){toggleBill();return}if(rig.busy)return;if(!$('panel').hidden)return toggle();el.setPointerCapture(e.pointerId);drag={id:e.pointerId,x:e.clientX,y:e.clientY,yaw,pitch};target=null}
+el.onpointermove=e=>{if(journey.active&&e.buttons){journey.drag(e);return}if(drag?.id!==e.pointerId)return;let dx=e.clientX-drag.x,dy=e.clientY-drag.y
 if(!drag.moved&&Math.hypot(dx,dy)<=5)return
 drag.moved=true;el.style.cursor='grabbing'
 if(drag.orbit!==undefined){orbit=drag.orbit-dx*.008;pitch=T.MathUtils.clamp(drag.pitch-dy*.004,-.77,.36);revision++;return}
 orbit=0;turnFollow=.34
 yaw=drag.yaw-dx*.004;pitch=T.MathUtils.clamp(drag.pitch-dy*.004,-1.32,1.26)
 }
-el.onpointerup=e=>{if(drag?.id!==e.pointerId)return;let click=!drag.moved&&drag.orbit===undefined;endDrag();if(!click)return
+el.onpointerup=e=>{journey.release(e);if(drag?.id!==e.pointerId)return;let click=!drag.moved&&drag.orbit===undefined;endDrag();if(!click)return
 let o=pick(2*e.clientX/innerWidth-1,1-2*e.clientY/innerHeight,streetCam||cam)
 if(!carried.length&&p.z<=1.25&&p.z> -2.24&&desk.hit(ray.ray)){
  if(atDesk())return speak()
@@ -486,7 +486,7 @@ if(o&&p.distanceTo(o.pos)<2.15)return take(o)
 if(o)walkTo({x:o.pos.x+o.normal.x*1.26,z:o.pos.z+o.normal.z*1.26,face:o.angle,name:o.name})
 else if(ray.ray.direction.y<-.035){let a=ray.ray.at(-ray.ray.origin.y/ray.ray.direction.y,new T.Vector3());walkTo(p.z>1.25?{x:a.x,z:a.z}:{x:T.MathUtils.clamp(a.x,-10.2,10.2),z:T.MathUtils.clamp(a.z,-22.7,1.75)})}
 else if(p.z>0&&ray.ray.direction.z<0)target={x:0,z:-2}}
-el.onpointercancel=endDrag
+el.onpointercancel=e=>{journey.release(e);endDrag()}
 let stick=$('stick')
 function joystick(e){let b=stick.getBoundingClientRect(),x=e.clientX-b.left-b.width/2,y=e.clientY-b.top-b.height/2,d=Math.max(34,Math.hypot(x,y));joy=[x/d,y/d];$('knob').style.transform='translate('+joy[0]*32+'px,'+joy[1]*32+'px)'}
 stick.onpointerdown=e=>{stopAuto();target=null;stick.setPointerCapture(e.pointerId);joystick(e)}

@@ -74,12 +74,44 @@ export function parking({scene,plant,box,orb,cyl,solid,sign,contact,light}){
 }
 export function trip(scene,cam,rig,getBags,ok,nav,goal,reset){
  const model=car(scene),{root,hatch,door,wheel,wheels}=model
- let delayed=0
+ let delayed=0,backView=0
+ let pointer=null,stickX=0,stickY=0
+ const pad=document.createElement('div')
+ pad.id='drivePad';pad.hidden=true;pad.setAttribute('aria-hidden','true')
+ pad.append(document.createElement('span'));document.body.append(pad)
+ function release(e){
+  if(e&&e.pointerId!==pointer?.id)return
+  pad.hidden=true;pointer=null;stickX=stickY=0
+ }
+ function press(e){
+  if(pointer||phase!=='drive'||(!inside&&!throttle))return
+  pointer={id:e.pointerId,x:e.clientX,y:e.clientY}
+ }
+ function drag(e){
+  if(pointer?.id!==e.pointerId)return
+  if(inside){
+   lookX=clamp(lookX-(e.clientX-pointer.x)*.006,-1.53,1.53)
+   lookY=clamp(lookY-(e.clientY-pointer.y)*.005,-.77,.54)
+   pointer.x=e.clientX;pointer.y=e.clientY;stale=true;return
+  }
+  const x=e.clientX-pointer.x,y=pointer.y-e.clientY
+  const length=Math.hypot(x,y)
+  if(length<8&&pad.hidden)return
+  const axis=v=>Math.sign(v)*clamp((Math.abs(v)-8)/62,0,1)
+  stickX=axis(x);stickY=axis(y)
+  pad.hidden=false;pad.style.left=pointer.x+'px';pad.style.top=pointer.y+'px'
+  const k=33/Math.max(70,length)
+  pad.firstChild.style.transform='translate('+x*k+'px,'+(-y*k)+'px)'
+ }
+ function resetWheels(){
+  release();backView=0;wheel.rotation.z=0
+  for(const hub of wheels)hub.rotation.set(0,0,0,'YXZ')
+ }
  let inside=false,lookX=0,lookY=0
  const view=$('carView')
  function flipView(){
  if(phase!=='drive')return
- inside=!inside;lookX=lookY=0;stale=true
+ release();inside=!inside;lookX=lookY=0;stale=true
  view.textContent=inside?'Chase · V':'Cockpit · V'
  }
  view.onclick=flipView
@@ -139,7 +171,7 @@ export function trip(scene,cam,rig,getBags,ok,nav,goal,reset){
  }
  function leaveFree(){
  hideView();rig.stretch(false);rig.detach();rpm(-1);free=false;speed=steer=0;held={};throttle=false
- root.position.set(-5.4,0,16);root.rotation.y=pi;wheel.rotation.z=0
+ root.position.set(-5.4,0,16);root.rotation.y=pi;resetWheels()
  rig.arms.visible=true;model.speed('P    0 mph')
  $('pedals').hidden=true;document.body.classList.remove('atcar')
  cam.position.set(2.2,1.61,15);cam.fov=cam.aspect<1?81:60;cam.updateProjectionMatrix()
@@ -161,9 +193,9 @@ export function trip(scene,cam,rig,getBags,ok,nav,goal,reset){
  else if(phase==='enter'){set('boarding','Getting in…',true);label.textContent='Driver’s door'}
  else if(phase==='start'){set('starting','Starting engine…',true);motor('start')}
  else if(phase==='ready'){set('drive','Pause · E');view.hidden=false;goal.visible=true;throttle=true;motor('road');$('pedals').hidden=false}
- else if(phase==='drive'){throttle=!throttle;if(!throttle){speed=0;rpm(-1)}stale=true;button.textContent=throttle?'Pause · E':'Resume · E'}
+ else if(phase==='drive'){release();throttle=!throttle;if(!throttle){speed=0;rpm(-1)}stale=true;button.textContent=throttle?'Pause · E':'Resume · E'}
  else if(phase==='finish'){
- goal.visible=false;rpm(-1);rig.stretch(false);rig.detach();root.position.set(-5.4,0,16);rig.arms.visible=true;root.rotation.y=pi;wheel.rotation.z=0;model.speed('P    0 mph')
+ goal.visible=false;rpm(-1);rig.stretch(false);rig.detach();root.position.set(-5.4,0,16);rig.arms.visible=true;root.rotation.y=pi;resetWheels();model.speed('P    0 mph')
  document.body.classList.remove('atcar');cam.position.set(2.2,1.61,15);cam.fov=cam.aspect<1?81:60
  cam.updateProjectionMatrix();reset();loaded=0;speed=steer=0;held={};throttle=false;set('walk','Walk to exit')
  }
@@ -253,21 +285,31 @@ export function trip(scene,cam,rig,getBags,ok,nav,goal,reset){
  const gas=held.KeyW||held.ArrowUp,reverse=held.KeyS||held.ArrowDown
  const brake=held.Space
  if(throttle){
- const torque=gas?1:reverse?-1:0
+ const torque=gas?1:reverse?-1:stickY
  if(brake||!torque||torque*speed<0){
  const loss=(brake?14:torque?9:3.2)*dt
  speed=Math.sign(speed)*Math.max(0,Math.abs(speed)-loss)
  }else speed=clamp(speed+torque*dt*5,-4,10)
- const axis=Number(!!(held.KeyD||held.ArrowRight))-Number(!!(held.KeyA||held.ArrowLeft))
- steer=T.MathUtils.damp(steer,axis,9,dt)
+ const axis=Number(!!(held.KeyD||held.ArrowRight))-Number(!!(held.KeyA||held.ArrowLeft))||stickX
+ // Let a held turn take effect as the front of the X5 clears bay 04.
+ const pos=root.position
+ const inBay=Math.abs(pos.x+5.4)<.17&&pos.z>13.7&&pos.z<18.31&&Math.cos(root.rotation.y)<-.995
+ steer=T.MathUtils.damp(steer,inBay?0:axis,9,dt)
  const turn=steer*speed*dt/4.2
- const angle=root.rotation.y-turn
- const x=root.position.x-Math.sin(angle)*speed*dt,z=root.position.z-Math.cos(angle)*speed*dt
- if(drivable(x,z,angle)){
- root.position.set(x,0,z);root.rotation.y=angle
- }else speed=0
+ let moved=false
+ for(const fraction of [1,.65,.3,0]){
+  const angle=root.rotation.y-turn*fraction
+  const x=pos.x-Math.sin(angle)*speed*dt,z=pos.z-Math.cos(angle)*speed*dt
+  if(!drivable(x,z,angle))continue
+  pos.set(x,0,z);root.rotation.y=angle;moved=true;break
+ }
+ if(!moved)speed=0
  wheel.rotation.z=-steer*.93
- for(const o of wheels)o.rotation.x-=speed*dt/.36
+ for(const hub of wheels){
+  hub.rotation.order='YXZ'
+  if(hub.position.z<0)hub.rotation.y=-Math.atan2(steer*2.99,4.2-steer*hub.position.x)
+  hub.rotation.x-=speed*dt/.36
+ }
  }
  const mph=Math.round(Math.abs(speed)*2.237)
  if(mph!==prev){prev=mph;model.speed((speed<0?'R':'D')+'    '+mph+' mph')}
@@ -276,13 +318,13 @@ export function trip(scene,cam,rig,getBags,ok,nav,goal,reset){
  if(throttle)rpm(Math.abs(speed));else rpm(-1)
  if(!free&&distance<3&&Math.abs(speed)<.35){
  speed=0;model.speed('P    0 mph');rpm(-1);$('pedals').hidden=true
- hideView();set('finish','Shop again');label.textContent='Journey complete'
+ release();hideView();set('finish','Shop again');label.textContent='Journey complete'
  $('toast').textContent='Grocery Run complete  ·  No. 18';$('toast').hidden=false
  }
  }
  document.addEventListener('visibilitychange',()=>{
  if(document.hidden){
- held={};if(free){speed=0;rpm(-1)}else if(phase==='drive'&&throttle)action()
+ release();held={};if(free){speed=0;rpm(-1)}else if(phase==='drive'&&throttle)action()
  if(phase==='ready')rpm(-1)
  }
  })
@@ -306,7 +348,8 @@ export function trip(scene,cam,rig,getBags,ok,nav,goal,reset){
  cam.fov=cam.aspect<1?91:75;cam.updateProjectionMatrix()
  return true
  }
- face(V(0,3.29,6.85),V(0,.79,-2.15))
+ backView=T.MathUtils.damp(backView,speed<-.08?1:0,6,dt)
+ face(V(0,3.29+3.85*backView,6.85+1.5*backView),V(0,.79,-2.15+3.45*backView))
  cam.fov=cam.aspect<1?79:58;cam.updateProjectionMatrix()
  }else{cabin()
  }
@@ -317,9 +360,9 @@ export function trip(scene,cam,rig,getBags,ok,nav,goal,reset){
  b.onpointerdown=e=>{b.setPointerCapture(e.pointerId);held[key]=true;b.classList.add('held')}
  b.onlostpointercapture=()=>{held[key]=false;b.classList.remove('held')}
  }
- return {mirror(renderer){if(inside||phase==='start'||phase==='starting'||phase==='ready')model.reflect(renderer)},roam,action,cancel,frame,hud,walk,checkProgress,get driving(){return phase==='drive'||phase==='finish'},get walking(){return guide},get active(){return phase!=='walk'},lookAround(dx,dy){if(inside){lookX=clamp(lookX-dx*.006,-1.53,1.53);lookY=clamp(lookY-dy*.005,-.77,.54);stale=true}},key(k,down){if(k==='KeyV'&&down)return flipView();if((free?k==='KeyF':k==='KeyE')&&down)action();else{
+ return {press,drag,release,mirror(renderer){if(inside||phase==='start'||phase==='starting'||phase==='ready')model.reflect(renderer)},roam,action,cancel,frame,hud,walk,checkProgress,get driving(){return phase==='drive'||phase==='finish'},get walking(){return guide},get active(){return phase!=='walk'},key(k,down){if(k==='KeyV'&&down)return flipView();if((free?k==='KeyF':k==='KeyE')&&down)action();else{
  held[k]=down
  const id={KeyW:'gas',KeyS:'reverse',KeyA:'left',KeyD:'right',Space:'brake'}[k]
  if(id)$(id).classList.toggle('held',down)
- }},blur(){held={};$('pedals').querySelectorAll('.held').forEach(b=>b.classList.remove('held'))}}
+ }},blur(){release();held={};$('pedals').querySelectorAll('.held').forEach(b=>b.classList.remove('held'))}}
 }

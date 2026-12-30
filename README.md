@@ -78,7 +78,7 @@ The interface follows the [Luna guidelines](https://dev.luna.js-devops.co.uk/gui
 
 ![Black X5 and neighbouring cars](outputs/X5.jpg)
 
-Press F outside with an empty basket and then V for the driver's seat. Drag to look around the cabin. Press V again for the chase camera. Touch controls offer the same views. The central mirror renders the scene behind the car. Gear and speed are live, while the dashboard navigation artwork is illustrative. Use the HUD map for directions.
+Press F outside with an empty basket. In chase view, drag up to accelerate or down to reverse. Move left or right during the same drag to steer. Release to coast, or press Space to brake. The X5 stays straight while clearing bay 04. Press V for the driver's seat. Drag to look around the cabin. Press V again for the chase camera. Touch controls offer the same views. The central mirror renders the scene behind the car. Gear and speed are live, while the dashboard navigation artwork is illustrative. Use the HUD map for directions.
 
 [Driver’s seat](outputs/Cabin.jpg) · [Passenger side](outputs/Leather.jpg) · [Tailgate](outputs/Tailgate.jpg)
 
@@ -138,7 +138,7 @@ node build.cjs
 
 The build writes the offline HTML and the matching GitHub Pages entry in docs/index.html. It embeds the scripts, graphics, hand mesh and sound into a single HTML file. For the end-to-end test, install Google Chrome and run `node smoke.cjs` in `work`. Set `CHROME_PATH` for a custom executable. See [project notes and credits](work/README.txt).
 
-Run `node blocktest.cjs` to drive the X5 around one, two and three blocks and return to Broadway. Run `node collisiontest.cjs` to check pedestrian movement against trees, cars, pedestrians and bicycles. Run `node gaittest.cjs` to check footstep timing.
+Run `node steeringtest.cjs` to check turns, reverse and pointer controls. Run `node blocktest.cjs` to drive the X5 around one, two and three blocks and return to Broadway. Run `node collisiontest.cjs` to check pedestrian movement against trees, cars, pedestrians and bicycles. Run `node gaittest.cjs` to check footstep timing.
 
 Run `node checkouttest.cjs` to exercise the checkout controls and mobile display. Run `node wheeltest.cjs` to test the trolley controls and wheel audio. The default smoke test follows the west road. Run `RUN_ROUTE=east node smoke.cjs` to test the other route.
 

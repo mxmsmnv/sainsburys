@@ -39,3 +39,5 @@ body:has(#equipment:not([hidden])) #keys{display:none}
 body.equipped #keys{display:none}
 
 body.street.equipped:not(.paid) #streetKeys{display:none}
+#drivePad{position:fixed;pointer-events:none;z-index:9;width:100px;height:100px;transform:translate(-50%,-50%);border-radius:50%;background:#141a22a6;border:2px solid #fff9;box-shadow:0 4px 16px #0004}
+#drivePad span{position:absolute;top:50%;left:50%;width:34px;height:34px;margin:-17px;border:3px solid white;border-radius:50%;background:#ff8216;box-shadow:0 2px 6px #0005}
