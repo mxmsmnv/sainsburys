@@ -71,6 +71,7 @@ export function controlGuide() {
         ['Move', 'WASD', 'Left stick'],
         ['Walk to a spot', 'Esc + click', 'Tap floor'],
         ['Look around', 'Move mouse', 'Swipe right side'],
+        ...(touch ? [['Motion controls', null, 'Phone icon'], ['Look with motion', null, 'Turn phone']] : []),
         ['Release / lock cursor', 'Esc / Q', null],
         ['Run', 'Shift + move', 'Push stick fully'],
         ['Switch view', 'V / Wheel', 'Camera'],
@@ -100,7 +101,7 @@ export function controlGuide() {
       [
         ['Load bags and get in', 'E', 'Orange button'],
         ['Accelerate / reverse', 'W / S', 'Pedals'],
-        ['Steer', 'A / D', 'Arrows'],
+        ['Steer', 'A / D', 'Arrows or tilt'],
         ['Drive in chase view', 'Drag', 'Drag'],
         ['Brake', 'Space', 'Stop button'],
         ['Switch camera', 'V / Wheel', 'Camera'],

@@ -14,6 +14,14 @@ Use **How to play** on the title screen to review controls. The speaker toggles 
 6. Follow the centre aisle to the exit. Find the black X5 in bay **04**. Stand behind it and follow the **E** prompts to open the boot, load each bag, close the boot and start the car.
 7. Follow the gold marker to No. 18. Stop inside the circle beside the orange door. Select **Shop again** for another trip.
 
+## A coffee break
+
+Choose **Café** on the store map or follow the chocolate aisle to the back left. At the counter, press **E** or tap the prompt. Pick a coffee and an optional pastry. The café takes a separate in-game card payment so your grocery basket stays unchanged. Once seated, choose **Drink coffee** and then **Back to shopping**.
+
+## Motion controls
+
+On a supported phone, open the game over HTTPS. Tap the phone icon and choose **Enable motion**. Allow sensor access if prompted and hold the phone still in a comfortable position. Turn the phone to look around on foot. In the car, tilt left or right to steer and use the pedals for speed. Choose **Recenter** after changing your grip or **Turn off** to return to touch alone.
+
 ## Controls
 
 | Action | Keyboard or mouse |
@@ -47,7 +55,7 @@ Choose **Free drive** on the title screen to explore without shopping. During a 
 | Look around the cabin | V for the driver’s seat, then drag |
 | Pause or resume the delivery | E. Opening the receipt also pauses the car |
 
-Try a full circuit via Broadway, Melbourne Road, Grove Road and Park Lane. Cross streets give you shorter routes. Use the map on the screen for directions. The dashboard artwork is illustrative.
+Try a full circuit via Brompton Road, Hans Crescent, Hans Place and Pont Street. Cross streets give you shorter routes. Use the map on the screen for directions. The dashboard artwork is illustrative.
 
 ## Things to try
 

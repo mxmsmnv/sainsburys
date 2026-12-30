@@ -103,7 +103,7 @@ export function displays({ box, form, plane, texture, sign, light, images }) {
     wordmark(c, 52, 39, 376, '#ff872c')
     c.fillStyle = '#fff'
     c.font = '800 45px ' + font
-    c.fillText('West Ealing', 45, 186)
+    c.fillText('Knightsbridge', 45, 186)
     c.fillRect(45, 217, 390, 2)
     c.font = '800 31px ' + font
     c.fillText('Welcome', 45, 274)

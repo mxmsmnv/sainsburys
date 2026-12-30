@@ -1,0 +1,804 @@
+{
+  "source": "British Essentials grocery catalogue. Product imagery and trademarks belong to the respective owners.",
+  "restore": "Check the downloaded JPEG against sha256, then use cwebp -q 86 -crop <crop> -resize <size> input.jpg -o <file>. A zero dimension preserves aspect ratio.",
+  "products": [
+    {
+      "image": "https://cdn.shopify.com/s/files/1/0943/7472/products/May072230.jpg?v=1651904570",
+      "title": "Barilla Pasta Fusilli 500g",
+      "url": "https://britishessentials.com/products/barilla-pasta-fusilli-500g",
+      "sha256": "4792c40db4bdc1d0b233b09c29e3baae500ec8ecdf3fa3e3fbfe599ba8f329d6",
+      "date": "2026-12-30",
+      "crop": [
+        260,
+        142,
+        761,
+        1095
+      ],
+      "size": [
+        0,
+        384
+      ],
+      "file": "barilla7.webp",
+      "webpSha256": "b37dd9b9907e6c81de861b6ba9b116a25137536dbe7593968bfdd750f1a252fd"
+    },
+    {
+      "image": "https://cdn.shopify.com/s/files/1/0943/7472/products/May072232.jpg?v=1651906212",
+      "title": "Barilla Pasta Penne Rigate 500g",
+      "url": "https://britishessentials.com/products/barilla-pasta-penne-rigate-500g",
+      "sha256": "8b2622c7570c0a95985131cb7b9ffc04c45266362a858a5cff066d6767df2684",
+      "date": "2026-12-30",
+      "crop": [
+        260,
+        142,
+        761,
+        1095
+      ],
+      "size": [
+        0,
+        384
+      ],
+      "file": "barilla8.webp",
+      "webpSha256": "f173b66f2305ab306a1e022eb117f33287036ec6a07493155691645dcc0e1ffb"
+    },
+    {
+      "image": "https://cdn.shopify.com/s/files/1/0943/7472/products/May072226.jpg?v=1651902206",
+      "title": "Barilla Gluten Free Pasta Tortiglioni 400g",
+      "url": "https://britishessentials.com/products/barilla-gluten-free-pasta-tortiglioni-400g",
+      "sha256": "974b959c5e9e8d4ee7295c4628d495c19fd3e2873549b2927045f30b8f412aea",
+      "date": "2026-12-30",
+      "crop": [
+        218,
+        46,
+        843,
+        1185
+      ],
+      "size": [
+        0,
+        384
+      ],
+      "file": "barilla4.webp",
+      "webpSha256": "93e5a04a706a2a876b8aad2ac9a458fdc2400ac572f209c75bb687e2ecdcfcc9"
+    },
+    {
+      "image": "https://cdn.shopify.com/s/files/1/0943/7472/products/May072229.jpg?v=1651904075",
+      "title": "Barilla Pasta Cannelloni 250g",
+      "url": "https://britishessentials.com/products/barilla-pasta-cannelloni-250g",
+      "sha256": "486b9a7f165b58851a5b1f880bfd4769c7dfb567993e10064f7799e6427abe13",
+      "date": "2026-12-30",
+      "crop": [
+        46,
+        350,
+        1186,
+        579
+      ],
+      "size": [
+        384,
+        0
+      ],
+      "file": "barilla6.webp",
+      "webpSha256": "5b15f165d5369df949653a4ed0babb2d094ecdc5d859f6d6ee952dd60e4640f6"
+    },
+    {
+      "image": "https://cdn.shopify.com/s/files/1/0943/7472/products/snapshotimagehandler_1324877305.jpg?v=1618241672",
+      "title": "Tilda Microwave Pure Basmati Rice 250g",
+      "url": "https://britishessentials.com/products/tilda-steamed-basmati-pure-250g",
+      "sha256": "060ca6ee339abb429fabb56e11ce47bb6069d79b3d52557c608127375370db3c",
+      "date": "2026-12-30",
+      "crop": [
+        110,
+        28,
+        320,
+        478
+      ],
+      "size": [
+        0,
+        384
+      ],
+      "file": "tilda2.webp",
+      "webpSha256": "3107c84ee82bbbfd3305d6f9f13c3f8d3cbfe8b2ac23f159722791ba3bf176a2"
+    },
+    {
+      "image": "https://cdn.shopify.com/s/files/1/0943/7472/products/May252217.jpg?v=1653452238",
+      "title": "Tilda Microwave Fragrant Jasmine Rice 250g",
+      "url": "https://britishessentials.com/products/tilda-microwave-fragrant-jasmine-rice-250g",
+      "sha256": "34be272e8112536dd473de49d021ab5e2443b011fd0c3dec5018ce82d80153c9",
+      "date": "2026-12-30",
+      "crop": [
+        250,
+        62,
+        784,
+        1124
+      ],
+      "size": [
+        0,
+        384
+      ],
+      "file": "tilda4.webp",
+      "webpSha256": "4476003376ef9dcb3c966485d74fdb55ae787e21f048abbedd6ff6b754dc57a0"
+    },
+    {
+      "image": "https://cdn.shopify.com/s/files/1/0943/7472/products/12096011_0_640x640_f130d966-11ec-405d-abc9-e0240c67bb88.jpg?v=1619795750",
+      "title": "Dolmio Bolognese Original Pasta Sauce 500g",
+      "url": "https://britishessentials.com/products/dolmio-bolognese-smooth-500g",
+      "sha256": "ebe4577ec9167b3f5f9e06c302ff99e7548e8de4a00751c4b35586c224afd207",
+      "date": "2026-12-30",
+      "crop": [
+        174,
+        146,
+        293,
+        325
+      ],
+      "size": [
+        0,
+        384
+      ],
+      "file": "dolmio6.webp",
+      "webpSha256": "62d521f781d171196c0e1788e829f12b5d18e8a66c22641649fb3df35bfae5c5"
+    },
+    {
+      "image": "https://cdn.shopify.com/s/files/1/0943/7472/products/snapshotimagehandler_1210062444.jpg?v=1620216015",
+      "title": "Dolmio Tomato & Cheese Pasta Bake 500g",
+      "url": "https://britishessentials.com/products/dolmio-tomato-cheese-pasta-bake-500g",
+      "sha256": "6fda520534c2dc398944cf8d9aa32ed893bbebec2a47259949f890f9a5ab2c1d",
+      "date": "2026-12-30",
+      "crop": [
+        148,
+        132,
+        241,
+        261
+      ],
+      "size": [
+        0,
+        384
+      ],
+      "file": "dolmio8.webp",
+      "webpSha256": "cf7d1e1308b9cf92c59783559caf347254799b8867828da79ad4b46ad8b27d1a"
+    },
+    {
+      "image": "https://cdn.shopify.com/s/files/1/0943/7472/products/July032211.jpg?v=1656814229",
+      "title": "Heinz Cream of Tomato Soup 400g",
+      "url": "https://britishessentials.com/products/heinz-cream-of-tomato-soup-400g-1",
+      "sha256": "2492a85b0a4d04d1984e66aabefc969f8e714f88edce8ee58c5f26fca25b0108",
+      "date": "2026-12-30",
+      "crop": [
+        280,
+        88,
+        718,
+        1102
+      ],
+      "size": [
+        0,
+        384
+      ],
+      "file": "heinz9.webp",
+      "webpSha256": "723a0c1959ee5ff42972b82917d1a02fef09c536f6b30ca7d881d2a8f6ae6548"
+    },
+    {
+      "image": "https://cdn.shopify.com/s/files/1/0943/7472/products/June051056.jpg?v=1622906857",
+      "title": "Heinz Cream of Chicken Soup 400g",
+      "url": "https://britishessentials.com/products/heinz-cream-of-chicken-with-aromatic-thai-spices-400g",
+      "sha256": "4712cd9c893643a5b329fe396f0d7f2c97f31155d3c57bbadf0419ba2ea73b04",
+      "date": "2026-12-30",
+      "crop": [
+        280,
+        88,
+        718,
+        1102
+      ],
+      "size": [
+        0,
+        384
+      ],
+      "file": "heinz2.webp",
+      "webpSha256": "3ada3cd1e75190e05eb9dfd75df9da3f44dbde02b0c2d2fd1a3704498848dcf2"
+    },
+    {
+      "image": "https://cdn.shopify.com/s/files/1/0943/7472/products/July042236.jpg?v=1656919051",
+      "title": "Heinz Vegetable Soup 400g",
+      "url": "https://britishessentials.com/products/heinz-vegetable-soup-400g",
+      "sha256": "9e5c2d1a5e5f382d2e92436a2ac826ce3684f1c16620efd72f844033f2ea4445",
+      "date": "2026-12-30",
+      "crop": [
+        278,
+        86,
+        718,
+        1105
+      ],
+      "size": [
+        0,
+        384
+      ],
+      "file": "heinz3.webp",
+      "webpSha256": "2b627556b42ec500422e8d01ae81115e755456aebed0d8d6553aab60e855a642"
+    },
+    {
+      "image": "https://cdn.shopify.com/s/files/1/0943/7472/products/June051057.jpg?v=1622907078",
+      "title": "Heinz Cream of Mushroom Soup 400g",
+      "url": "https://britishessentials.com/products/heinz-cream-of-wild-porcini-mushroom-soup-400g",
+      "sha256": "e914553e4a9de17f97b8a3d73145af86dac2804e8a4e0234b0c4ea94ae93b0b9",
+      "date": "2026-12-30",
+      "crop": [
+        280,
+        86,
+        718,
+        1103
+      ],
+      "size": [
+        0,
+        384
+      ],
+      "file": "heinz8.webp",
+      "webpSha256": "6c8ebf3e6225923a8984d341f7f94cb4e6f78c294a800b1fb84af90bf3a6a443"
+    },
+    {
+      "image": "https://cdn.shopify.com/s/files/1/0943/7472/products/June0532.jpg?v=1622861479",
+      "title": "Branston Baked Beans 410g",
+      "url": "https://britishessentials.com/products/branston-beans-in-tomato-sauce-410g",
+      "sha256": "514e078516d08e0b0fe573f94bda44305531b867894514043b38aeba15d87b4e",
+      "date": "2026-12-30",
+      "crop": [
+        266,
+        86,
+        744,
+        1103
+      ],
+      "size": [
+        0,
+        384
+      ],
+      "file": "tomato2.webp",
+      "webpSha256": "17e0170639d0d7d2ef5fb49451119906d90cfe7a84a0e04156239296345a118b"
+    },
+    {
+      "image": "https://cdn.shopify.com/s/files/1/0943/7472/products/July032214.jpg?v=1656816456",
+      "title": "Heinz Five Beanz In Tomato Sauce 415g",
+      "url": "https://britishessentials.com/products/heinz-five-beanz-in-tomato-sauce-415g",
+      "sha256": "fe10d9846cd358a6428f7d37b47cfe410004b4b36be1309505919542d3698dbc",
+      "date": "2026-12-30",
+      "crop": [
+        290,
+        114,
+        682,
+        1054
+      ],
+      "size": [
+        0,
+        384
+      ],
+      "file": "tomato9.webp",
+      "webpSha256": "4b6101bb1545a7fe31737e719fab89b7afe6fcb3b292512aabc954cd0135cad1"
+    },
+    {
+      "image": "https://cdn.shopify.com/s/files/1/0943/7472/files/481759011_0_640x640_6aaec314-af2b-4d23-ba93-ab3a862ebc0c.jpg?v=1739363496",
+      "title": "Border Biscuits Dark Chocolate Gingers 150g",
+      "url": "https://britishessentials.com/products/border-biscuits-dark-chocolate-gingers-150g",
+      "sha256": "fb798f28f388ff673ae62b3a628580d43b1031f6881c2bc2be9573c7d1988dd9",
+      "date": "2026-12-30",
+      "crop": [
+        22,
+        220,
+        593,
+        197
+      ],
+      "size": [
+        384,
+        0
+      ],
+      "file": "border1.webp",
+      "webpSha256": "64b57475e79ade33f6231a58e07ddc8e00d5df8e79fdff153a277b59f2c38825"
+    },
+    {
+      "image": "https://cdn.shopify.com/s/files/1/0943/7472/files/481756011_0_640x640_e30d3a04-8c8f-42f4-bbb9-a55e666c0e78.jpg?v=1730381751",
+      "title": "Border Biscuits Lemon Drizzle Melts 150g",
+      "url": "https://britishessentials.com/products/border-biscuits-lemon-drizzle-melts-150g",
+      "sha256": "538c3178d721ddd9987b21a4ec37edb9a45cd470fbfef83019ea3dcff1ee0152",
+      "date": "2026-12-30",
+      "crop": [
+        22,
+        218,
+        594,
+        191
+      ],
+      "size": [
+        384,
+        0
+      ],
+      "file": "border2.webp",
+      "webpSha256": "53655a64e27cf14ffe7b493e9c89d0e1e305ad9a26b81e8d2992f5f96ba63371"
+    },
+    {
+      "image": "https://cdn.shopify.com/s/files/1/0943/7472/files/282917011_0_640x640_db5981dc-40b6-43f8-8854-96e2d0544fda.jpg?v=1741179802",
+      "title": "Walkers Pure Butter Shortbread Fingers 160g",
+      "url": "https://britishessentials.com/products/walkers-pure-butter-shortbread-fingers-160g",
+      "sha256": "9555626b05bb0af7bfbe8bd0c2430f0b6d5dd689e5cc54f0c0f2cf51f37c71c5",
+      "date": "2026-12-30",
+      "crop": [
+        162,
+        22,
+        315,
+        593
+      ],
+      "size": [
+        0,
+        384
+      ],
+      "file": "border5.webp",
+      "webpSha256": "64d4d82b0416fb6cde25cd8e335753337e641eea912ba2f1e2d95d352dd7eace"
+    },
+    {
+      "image": "https://cdn.shopify.com/s/files/1/0943/7472/files/10229011_0_640x640_da58cce2-38a0-4d27-a924-f8600ccee95a.jpg?v=1726058152",
+      "title": "Walkers Chocolate Chip Shortbread 150g",
+      "url": "https://britishessentials.com/products/walkers-chocolate-chip-shortbread-175g",
+      "sha256": "469f468f5ce6fbb4c238f75cc5beeb1173a79463da69b4a2c951a65d2975b171",
+      "date": "2026-12-30",
+      "crop": [
+        182,
+        22,
+        273,
+        593
+      ],
+      "size": [
+        0,
+        384
+      ],
+      "file": "border9.webp",
+      "webpSha256": "7657bdd866aaf8c4e0b56e3171aaba6e323495d119c9554ab47d60132a3f0152"
+    },
+    {
+      "image": "https://cdn.shopify.com/s/files/1/0943/7472/files/10288011_0_640x640_bdf5f34f-4d5d-4570-9bcf-2e6074e13ef9.jpg?v=1741178229",
+      "title": "Tunnock's Teacakes Milk Chocolate 6 per pack",
+      "url": "https://britishessentials.com/products/tunnocks-teacakes-milk-chocolate-6-per-pack",
+      "sha256": "67d8c378007e1de4ebfc83c6c969701daa75ef4e7b0c8c28e82a7f2805e252bf",
+      "date": "2026-12-30",
+      "crop": [
+        22,
+        118,
+        593,
+        401
+      ],
+      "size": [
+        384,
+        0
+      ],
+      "file": "border3.webp",
+      "webpSha256": "6f3ed5717f193f72c7a1f59e206822e7703fde2fe38b1df19bbcfbdf8567674a"
+    },
+    {
+      "image": "https://cdn.shopify.com/s/files/1/0943/7472/products/May2746.jpg?v=1622103057",
+      "title": "Lindt Excellence 70% Cocoa Dark Chocolate 100g",
+      "url": "https://britishessentials.com/products/lindt-excellence-70-cocoa-dark-chocolate-100g",
+      "sha256": "231b3d679b186c701b0d833ae0aa0f7504ed9e0ce03bda6069348ce77a384ed9",
+      "date": "2026-12-30",
+      "crop": [
+        368,
+        46,
+        543,
+        1185
+      ],
+      "size": [
+        0,
+        384
+      ],
+      "file": "lindt0.webp",
+      "webpSha256": "66b57b835d989eb071f1e22dc44df2422ead8e9b344424d991a46592fc15aa03"
+    },
+    {
+      "image": "https://cdn.shopify.com/s/files/1/0943/7472/products/50641011_0_640x640_8b84545e-897e-4413-bd09-a31c8e93622a.jpg?v=1614097561",
+      "title": "Lindt Excellence Intense Dark Mint Chocolate 100g",
+      "url": "https://britishessentials.com/products/lindt-excellence-mint-intense-100g",
+      "sha256": "d1873c07a6a36b666a9c98142d561f94e95c788542129fe8dd179eddf13f358e",
+      "date": "2026-12-30",
+      "crop": [
+        196,
+        22,
+        259,
+        594
+      ],
+      "size": [
+        0,
+        384
+      ],
+      "file": "lindt1.webp",
+      "webpSha256": "5367750f58ea4809929086bf4e8823af5b2648cbc897108dc6acb769ae8e1a6c"
+    },
+    {
+      "image": "https://cdn.shopify.com/s/files/1/0943/7472/products/May2755.jpg?v=1622106938",
+      "title": "Lindt Excellence Intense Orange 100g",
+      "url": "https://britishessentials.com/products/lindt-excellence-dark-chocolate-orange-intense-bar-100g",
+      "sha256": "6be1ff4d34ad2d7067b4fcaedd6e423abbd1050b83d1c04f4fa01f487acc26f5",
+      "date": "2026-12-30",
+      "crop": [
+        388,
+        46,
+        508,
+        1185
+      ],
+      "size": [
+        0,
+        384
+      ],
+      "file": "lindt3.webp",
+      "webpSha256": "ecaa818e2bccd1cb0209917f89a734ee8cacda473f13adfec3fae50d366470a0"
+    },
+    {
+      "image": "https://cdn.shopify.com/s/files/1/0943/7472/products/12540011_0_640x640_b3b5eedd-b502-4b22-8fb4-70c040c4798b.jpg?v=1614184159",
+      "title": "Lindt Excellence 85% Cocoa Dark Chocolate 100g",
+      "url": "https://britishessentials.com/products/lindt-excellence-85-cocoa-dark-chocolate-100g",
+      "sha256": "cb2f1ae81aae1ddbf15532303dbcb140fdba94c741a8d7b2f611b6f8c3b616a4",
+      "date": "2026-12-30",
+      "crop": [
+        196,
+        22,
+        260,
+        593
+      ],
+      "size": [
+        0,
+        384
+      ],
+      "file": "lindt5.webp",
+      "webpSha256": "f6e2fcd22e340944f62347d5405acc19711f30ef98fe28d96d5460dbfd9080b3"
+    },
+    {
+      "image": "https://cdn.shopify.com/s/files/1/0943/7472/products/May2617.jpg?v=1622004437",
+      "title": "Cadbury Dairy Milk Chocolate Bar 180g",
+      "url": "https://britishessentials.com/products/cadbury-dairy-milk-bar-200g",
+      "sha256": "820f87145b2b501a9d33488a1aa3142c4e96497b25fe96d2a943f170d3d9c458",
+      "date": "2026-12-30",
+      "crop": [
+        46,
+        398,
+        1184,
+        483
+      ],
+      "size": [
+        384,
+        0
+      ],
+      "file": "cadbury0.webp",
+      "webpSha256": "a9100e0e80b1ca02208846dcf452d6f41b133430e9866c39c538763b109c43cd"
+    },
+    {
+      "image": "https://cdn.shopify.com/s/files/1/0943/7472/products/May2625.jpg?v=1622008224",
+      "title": "Cadbury Dairy Milk Fruit & Nut Chocolate Bar 180g",
+      "url": "https://britishessentials.com/products/cadbury-dairy-milk-fruit-nut-bar-200g",
+      "sha256": "d5b9692a772b01e22b05c91288c81e2420f76402484f835fe9d5cc98804006b4",
+      "date": "2026-12-30",
+      "crop": [
+        46,
+        398,
+        1184,
+        483
+      ],
+      "size": [
+        384,
+        0
+      ],
+      "file": "cadbury4.webp",
+      "webpSha256": "90a6b003b15c678474ef9c094a42fbefefb20c5a4821be5e3f9f1a1b899b9223"
+    },
+    {
+      "image": "https://cdn.shopify.com/s/files/1/0943/7472/products/May2622.jpg?v=1622007260",
+      "title": "Cadbury Dairy Milk Crunchie Chocolate Bar 180g",
+      "url": "https://britishessentials.com/products/cadbury-dairy-milk-crunchie-200g",
+      "sha256": "e4d87a3e9725abb15902c4684e4547a4487fb9e562e14106aa23d2920360a525",
+      "date": "2026-12-30",
+      "crop": [
+        46,
+        398,
+        1184,
+        483
+      ],
+      "size": [
+        384,
+        0
+      ],
+      "file": "cadbury6.webp",
+      "webpSha256": "3d0ae52b60a07f1639ecfaed8e0cc8b3b2859c8f96d1340b897b38202dce14f6"
+    },
+    {
+      "image": "https://cdn.shopify.com/s/files/1/0943/7472/files/461535011_0_640x640_6fe46a4d-7292-4f7e-8117-5f6714d1ead9.jpg?v=1738841949",
+      "title": "Nescafe Gold Blend Instant Coffee 95g",
+      "url": "https://britishessentials.com/products/nescafe-gold-blend-instant-coffee-100g",
+      "sha256": "303f61588bd227903323cf2b398ce3c7cba1b41b19101b34b0c606840303b2f1",
+      "date": "2026-12-30",
+      "crop": [
+        200,
+        140,
+        236,
+        431
+      ],
+      "size": [
+        0,
+        384
+      ],
+      "file": "nescafe0.webp",
+      "webpSha256": "9034dd4979c801a225271ac5766cacf84e64e75cd856c16e00f257b0eb8e5697"
+    },
+    {
+      "image": "https://cdn.shopify.com/s/files/1/0943/7472/files/12018011_0_640x640_968642ea-5d1a-4e36-88c1-6a9dd886b1b4.jpg?v=1738841739",
+      "title": "Nescafe Gold Blend Decaff Instant Coffee 95g",
+      "url": "https://britishessentials.com/products/nescafe-gold-blend-decaffinated-instant-coffee-100g-x-6",
+      "sha256": "9eda18fbb463c0cb616995f8b9b7bc18368d1258b7a0c03f51f9ea45e42c1bfe",
+      "date": "2026-12-30",
+      "crop": [
+        198,
+        140,
+        245,
+        431
+      ],
+      "size": [
+        0,
+        384
+      ],
+      "file": "nescafe7.webp",
+      "webpSha256": "649affc678d15b77aed9cd768925aa2e6a07cd2178e90873c7fa9dbced973645"
+    },
+    {
+      "image": "https://cdn.shopify.com/s/files/1/0943/7472/files/42384011_1_640x640_5dce64ba-b11a-46f8-92aa-7147b0574704.jpg?v=1738840404",
+      "title": "Nescafe Double Choc Mocha Instant Coffee 7 per pack",
+      "url": "https://britishessentials.com/products/nescafe-caf-menu-double-mocha-chocha-8s-184g",
+      "sha256": "e78d6d40158d5ba80b724886a2551d93155f9ea7b4fd161ae18e8f446fc74c9a",
+      "date": "2026-12-30",
+      "crop": [
+        132,
+        70,
+        373,
+        550
+      ],
+      "size": [
+        0,
+        384
+      ],
+      "file": "nescafe8.webp",
+      "webpSha256": "06e5b70f1f693c1e307dbb7bfc9adad6845b60444f45918c21eee4b8028281f5"
+    },
+    {
+      "image": "https://cdn.shopify.com/s/files/1/0943/7472/products/19270011_0_640x640_26462f40-fc0e-4fab-a0b4-fb0d66f3d79f.jpg?v=1621004355",
+      "title": "Quaker Oat So Simple Original Porridge 10 x 27g",
+      "url": "https://britishessentials.com/products/quaker-oats-oat-so-simple-original-porridge-12-x-27g",
+      "sha256": "df430a8c3bb276662dec694974f50e4ebc990cc97dfd8c597f48471dff2f0622",
+      "date": "2026-12-30",
+      "crop": [
+        126,
+        56,
+        311,
+        491
+      ],
+      "size": [
+        0,
+        384
+      ],
+      "file": "quaker1.webp",
+      "webpSha256": "2281d6828cbeab4d1be56796a8dd2e81dbd72bb89e280d597e3172d2ed179475"
+    },
+    {
+      "image": "https://cdn.shopify.com/s/files/1/0943/7472/products/October102227.jpg?v=1665387931",
+      "title": "Quaker Oat So Simple Variety Pack Porridge 9 x 33g",
+      "url": "https://britishessentials.com/products/uaker-oat-so-simple-variety-pack-porridge-9-x-33g",
+      "sha256": "4fd59b6729810cdaed92bdf656349b82bdab1920ec9d9523eecadabc8681cc7a",
+      "date": "2026-12-30",
+      "crop": [
+        132,
+        88,
+        591,
+        1041
+      ],
+      "size": [
+        0,
+        384
+      ],
+      "file": "quaker3.webp",
+      "webpSha256": "27454fe5338833abe6299e6cffe3296f4a9fca927bdc74a1c029fd887bc6d05c"
+    },
+    {
+      "image": "https://cdn.shopify.com/s/files/1/0943/7472/products/October102209.jpg?v=1665369384",
+      "title": "Quaker Oat So Simple Banana Porridge Sachets 10 x 35g",
+      "url": "https://britishessentials.com/products/quaker-oat-so-simple-banana-porridge-sachets-10-x-35g",
+      "sha256": "c4906cb188f2715cc52127f7c2e66577002ade49b72024d0a3207a8475081312",
+      "date": "2026-12-30",
+      "crop": [
+        268,
+        86,
+        569,
+        1058
+      ],
+      "size": [
+        0,
+        384
+      ],
+      "file": "quaker8.webp",
+      "webpSha256": "a995e7febeb388fc8421683243a99aea96665a91b2fbfb9b34f59a4d450709b3"
+    },
+    {
+      "image": "https://cdn.shopify.com/s/files/1/0943/7472/products/April1904.jpg?v=1618827892",
+      "title": "San Pellegrino Limonata 330ml",
+      "url": "https://britishessentials.com/products/san-pellegrino-limonata-sparkling-lemon-juice-24-x-330ml",
+      "sha256": "695de99be292ffb5a336b598a3cd031b8befea400bdda8b68f0e94301ec43f2b",
+      "date": "2026-12-30",
+      "crop": [
+        146,
+        64,
+        247,
+        409
+      ],
+      "size": [
+        0,
+        384
+      ],
+      "file": "san2.webp",
+      "webpSha256": "9a88ddf3eadab02acf62a890456834d7b7bf6bd485ee56749d741bf94d34ffc4"
+    },
+    {
+      "image": "https://cdn.shopify.com/s/files/1/0943/7472/products/May2543.jpg?v=1621945344",
+      "title": "After Eight Mint Chocolate Thins Box 300g",
+      "url": "https://britishessentials.com/products/after-eight-mints-original-300g-box",
+      "sha256": "5e2efb977b12ea6cb0d155313fbaadba86ff2680bd539d8b958340f12078a62d",
+      "date": "2026-12-30",
+      "crop": [
+        54,
+        490,
+        1165,
+        347
+      ],
+      "size": [
+        384,
+        0
+      ],
+      "file": "after0.webp",
+      "webpSha256": "4acac039014e4dc0d5f79aadb19eb509786723122ccfff363e72d36d2fc9b2d3"
+    },
+    {
+      "image": "https://cdn.shopify.com/s/files/1/0943/7472/products/June1207.jpg?v=1623466769",
+      "title": "Kettle Chips Sea Salt & Balsamic Vinegar of Modena Multipack Crisps 5 x 30g",
+      "url": "https://britishessentials.com/products/kettle-chips-sea-salt-balsamic-vinegar-5x30g",
+      "sha256": "cb89134c6b13ba3952ec5aa873c16394a79b1ff71855b2e7dd92dad86863f00f",
+      "date": "2026-12-30",
+      "crop": [
+        242,
+        64,
+        537,
+        1134
+      ],
+      "size": [
+        0,
+        384
+      ],
+      "file": "kettle0.webp",
+      "webpSha256": "b754bacc9fb93516a5aef032fefc2a2aa19d0062d0db9e67f93530c55f138dd6"
+    },
+    {
+      "image": "https://cdn.shopify.com/s/files/1/0943/7472/files/591110011_1_640x640_1.jpg?v=1726743956",
+      "title": "Kettle Chips Sweet Chilli & Sour Cream 130g",
+      "url": "https://britishessentials.com/products/kettle-chips-sweet-chilli-sour-cream-150g",
+      "sha256": "6db002ddcbaa4b79e3c619a2c31775122aae0e5ec775532abccfa283cd2c104c",
+      "date": "2026-12-30",
+      "crop": [
+        134,
+        44,
+        378,
+        545
+      ],
+      "size": [
+        0,
+        384
+      ],
+      "file": "kettle1.webp",
+      "webpSha256": "b4a18ec0a4e4d264ef56eac9f1306bb762e1b49ad621fa1d4b5dcb7f5569e658"
+    },
+    {
+      "image": "https://cdn.shopify.com/s/files/1/0943/7472/products/April2945.jpg?v=1619679551",
+      "title": "Kettle Chips Mature Cheddar & Red Onion 150g",
+      "url": "https://britishessentials.com/products/kettle-chips-cheddar-red-onion-150g",
+      "sha256": "a860eaada7a3d3b30e91823c7e9e3d1080d9ffcfed8c810dbf2b40f1d4554233",
+      "date": "2026-12-30",
+      "crop": [
+        296,
+        80,
+        685,
+        1122
+      ],
+      "size": [
+        0,
+        384
+      ],
+      "file": "kettle2.webp",
+      "webpSha256": "121e796fda3292d442ae505bf35987bedc080aa44fee1cc1d026b17f9c1e085d"
+    },
+    {
+      "image": "https://cdn.shopify.com/s/files/1/0943/7472/products/November032222.jpg?v=1667463775",
+      "title": "Kettle Lightly Salted 130g",
+      "url": "https://britishessentials.com/products/kettle-lightly-salted-130g",
+      "sha256": "f07c23e562dd70880d2399f5a4815e3f4c327c297294589a9c19a5f40a356248",
+      "date": "2026-12-30",
+      "crop": [
+        276,
+        172,
+        722,
+        955
+      ],
+      "size": [
+        0,
+        384
+      ],
+      "file": "kettle6.webp",
+      "webpSha256": "c7294fd5740aafebd0502ab9c8b5e263789a3dfc5661f68f9965380879828fe0"
+    },
+    {
+      "image": "https://cdn.shopify.com/s/files/1/0943/7472/products/44465011_0_640x640_96e3a8f6-81f4-4397-a7c1-15eff73ee551.jpg?v=1602233380",
+      "title": "Doritos Chilli Heatwave Tortilla Chips 180g",
+      "url": "https://britishessentials.com/products/doritos-chilli-heatwave-225g",
+      "sha256": "07f804301c06a769e84ed3e5ee450e1c2eaf2966a07763c116305a745191557a",
+      "date": "2026-12-30",
+      "crop": [
+        148,
+        38,
+        354,
+        560
+      ],
+      "size": [
+        0,
+        384
+      ],
+      "file": "doritos1.webp",
+      "webpSha256": "0f0fc8d2646fafe3267ba0ef0facfe8628d673473fbaff0335925fe044060a69"
+    },
+    {
+      "image": "https://cdn.shopify.com/s/files/1/0943/7472/products/June1301.jpg?v=1623576566",
+      "title": "Doritos Cool Original Tortilla Chips 180g",
+      "url": "https://britishessentials.com/products/doritos-cool-original-200g",
+      "sha256": "ce66c3b834af7342b377f113a1feb56ca7c04fabc33b2af309c892acc474c3e9",
+      "date": "2026-12-30",
+      "crop": [
+        290,
+        72,
+        703,
+        1118
+      ],
+      "size": [
+        0,
+        384
+      ],
+      "file": "doritos2.webp",
+      "webpSha256": "8793f270cb3dd529be9a0f4daf4555f765ac28b6af90e5e1ed608a1d9463b22c"
+    },
+    {
+      "image": "https://cdn.shopify.com/s/files/1/0943/7472/files/70ceef64-e225-46f9-b2d2-77e693756161.jpg?v=1780929994",
+      "title": "Walkers Ready Salted Sharing Crisps 150g",
+      "url": "https://britishessentials.com/products/walkers-ready-salted-sharing-crisps-150",
+      "sha256": "6d46bdca6d341542fbb228c0a736baa4f806c072400b70de8d6539bcd4b36481",
+      "date": "2026-12-30",
+      "crop": [
+        276,
+        64,
+        450,
+        892
+      ],
+      "size": [
+        0,
+        384
+      ],
+      "file": "ready2.webp",
+      "webpSha256": "4c49bc04371d2befc3b40f84d322c9152ed973bf5550e99979a6851f93c81b26"
+    },
+    {
+      "image": "https://cdn.shopify.com/s/files/1/0943/7472/products/October242201.jpg?v=1666571021",
+      "title": "Butterkist Crunchy Toffee Popcorn 170g",
+      "url": "https://britishessentials.com/products/butterkist-crunchy-toffee-popcorn-170g",
+      "sha256": "d6f782b92ab1baceb6eba404db1ff3a5d901c4d4e38566dbd2dda4003e26ab36",
+      "date": "2026-12-30",
+      "crop": [
+        258,
+        162,
+        745,
+        954
+      ],
+      "size": [
+        0,
+        384
+      ],
+      "file": "toffee2.webp",
+      "webpSha256": "2155e4c467a16b79f13d924e57e207e67405909a2d947ed102a3db3e0ae043d9"
+    }
+  ]
+}

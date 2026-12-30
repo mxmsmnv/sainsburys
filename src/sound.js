@@ -59,6 +59,17 @@ function friction(d, vol, freq, delay = 0) {
 }
 export function fx(id) {
   if (!ctx || !enabled) return
+  if (id === 'espresso') {
+    tone(98, 1.43, 0.026, 0, 121, 'triangle')
+    friction(1.55, 0.095, 2250)
+    friction(0.86, 0.07, 5400, 0.64)
+    for (let i = 0; i < 12; i++) tone(530+i*23, .048, .008, .18+i*.1, 385+i*25)
+  }
+  if (id === 'sip') {
+    friction(.51, .047, 1600)
+    friction(.36, .059, 680, .14)
+    tone(169, .12, .017, .46, 85)
+  }
   if (id === 'cart') {
     friction(0.28, 0.044, 1300)
     tone(880, 0.09, 0.038)

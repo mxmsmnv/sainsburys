@@ -111,7 +111,7 @@
     })
   menu.prepare = async (tasks) => {
     let completed = 0
-    advance(base, 'Loading West Ealing')
+    advance(base, 'Loading Knightsbridge')
     const resources = await Promise.all(
       tasks.map(async (load) => {
         const result = await load()

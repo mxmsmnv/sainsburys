@@ -1,3 +1,4 @@
+import { knightsbridge, busBay } from './knightsbridge.js'
 import { lineup, lengths } from './motors.js'
 import { blocks, roads, routeHome, streets, west, east } from './blocks.js'
 import * as T from 'three'
@@ -10,7 +11,7 @@ export const home = [-7, 48.5]
 export function drivable(x, z, angle) {
   const sin = Math.sin(angle),
     cos = Math.cos(angle)
-  if (z < 21) {
+  if (z < 21 || Math.abs(z - busBay.z) < 5) {
     // Separate an oriented X5 footprint from parked cars and bay signs.
     const intersects = (px, pz, w, d) => {
       const dx = px - x,
@@ -25,6 +26,7 @@ export function drivable(x, z, angle) {
       )
     }
     if (
+      intersects(busBay.x, busBay.z, busBay.length / 2, busBay.width / 2) ||
       lineup.some(([px, , model]) => intersects(px, 16, 1.02, lengths[model] / 2)) ||
       intersects(-4.03, 17.31, 0.07, 0.07) ||
       intersects(-9.84, 13.52, 0.07, 0.07) ||
@@ -70,7 +72,7 @@ export function district({
   for (let x of [-41.1, 26.1]) box(x, 0.046, 37, 2.12, 0.112, 30, stone)
 
   for (let x of [-35, 20]) for (let i = -4; i <= 4; i++) box(x + i, 0.012, 39, 0.52, 0.01, 1.9, white)
-  const shops = ['BLOOM', 'NORTH END', 'BAKERY', 'MORROW', 'RECORDS', 'POST', 'CAFÉ']
+  const shops = ['FLEUR', 'BROMPTON & CO.', 'BOULANGERIE', 'MAISON', '', 'THE WATCH ROOM', 'CAFFÈ']
   for (let j = 0; j < 7; j++) {
     if (j === 4) continue
     const x = -25.5 + 6 * j,
@@ -104,11 +106,6 @@ export function district({
       for (let i = -2; i <= 2; i++) box(x + i, 1.44, z + s * 0.13, 0.075, 2.44, 0.105, c)
       box(x, 3.09, z + s * 0.18, 5.95, 0.87, 0.41, c)
       sign(shops[j], x, 3.08, z + s * 0.397, 5.25, 0.728, null, 'white', s > 0 ? 0 : pi, 'bold', 0.6)
-      for (let i = -1; i <= 1; i++) {
-        box(x + i * 1.77, 5.29, z, 1.27, 2, 0.126, white)
-        box(x + i * 1.77, 5.29, z + s * 0.079, 1.13, 1.84, 0.049, glass)
-        box(x + i * 1.77, 5.64, z + s * 0.12, 1.14, 0.059, 0.05, white)
-      }
     }
   }
   // Continuous corner glazing along the pedestrian lane.
@@ -133,18 +130,10 @@ export function district({
   for (let i = -5; i <= 5; i++) {
     const x = -7 + i * 6
     if (i >= -3 && i <= 3) {
-      box(x, 3.12, 58, 5.96, 6.26, 6.64, [0x9e624b, 0xb37450, 0xbb8974, 0xbd9b78][(i + 5) % 4])
+      box(x, 3.12, 58, 5.96, 6.26, 6.64, 0x945336)
       box(x, 6.24, 58, 6.15, 0.25, 7.09, iron)
       box(x + 1.25, 1.17, 54.59, 1.24, 2.36, 0.23, i ? 0x26463e : 0xf48126)
       sign(String(18 + i * 2), x + 1.25, 1.77, 54.459, 0.49, 0.33, null, 'white', pi)
-      for (let y of [1.66, 4.58])
-        for (let a of [-1.16, 1.23]) {
-          if (y < 2 && a > 0) continue
-          box(x + a, y, 54.61, 1.84, 1.81, 0.21, white)
-          box(x + a, y, 54.49, 1.69, 1.65, 0.087, glass)
-          box(x + a, y, 54.43, 0.075, 1.65, 0.066, white)
-          box(x + a, y + 0.33, 54.43, 1.7, 0.07, 0.078, white)
-        }
     }
     for (let side of [-1, 1]) {
       if (x + 38 > 51 || (side > 0 && i < -3)) continue
@@ -176,6 +165,7 @@ export function district({
     }
     solid(x, 23.75, 0.32, 9.7, 0.91)
   }
+  knightsbridge({ scene, box, cyl, form, plane, orb, solid, sign, contact, light, windows, furniture })
   const goal = new T.Group()
   scene.add(goal)
   goal.position.set(home[0], 0.026, home[1])
@@ -363,7 +353,7 @@ export function navigatorUI() {
       ctx.fillStyle = '#ffffff'
       ctx.textAlign = 'center'
       ctx.font = '700 2.75px Arial'
-      ctx.fillText('Library', -20.5, 8, 12.5)
+      ctx.fillText('Books', -20.5, 8, 12.5)
       ctx.font = '800 3.6px Arial'
       ctx.fillText('P', 24, 4)
       ctx.restore()
@@ -391,9 +381,9 @@ export function navigatorUI() {
       ctx.font = '800 8.2px Arial'
       for (const [z, text] of [
         [16, 'Sainsbury’s'],
-        [35.5, 'Broadway'],
-        [62, 'Grove'],
-        [92, 'Park'],
+        [35.5, 'Hans Cres.'],
+        [62, 'Hans Pl.'],
+        [92, 'Pont St.'],
       ]) {
         ctx.fillStyle = z === 92 ? '#1f5a23' : '#404040'
         ctx.fillText(text, 33, z + 2.7)

@@ -609,7 +609,7 @@ export function trip(scene, cam, rig, getBags, ok, nav, goal, reset) {
       thumb: [0.16, 0.24, 0.2, 0.5],
     }
   }
-  function drive(dt) {
+  function drive(dt, tilt) {
     const gas = held.KeyW || held.ArrowUp,
       reverse = held.KeyS || held.ArrowDown
     const brake = held.Space
@@ -620,7 +620,7 @@ export function trip(scene, cam, rig, getBags, ok, nav, goal, reset) {
         speed = Math.sign(speed) * Math.max(0, Math.abs(speed) - loss)
       } else speed = clamp(speed + torque * dt * 5, -4, 10)
       const axis =
-        Number(!!(held.KeyD || held.ArrowRight)) - Number(!!(held.KeyA || held.ArrowLeft)) || stickX
+        Number(!!(held.KeyD || held.ArrowRight)) - Number(!!(held.KeyA || held.ArrowLeft)) || stickX || tilt
       // Let a held turn take effect as the front of the X5 clears bay 04.
       const pos = root.position
       const inBay =
@@ -692,7 +692,7 @@ export function trip(scene, cam, rig, getBags, ok, nav, goal, reset) {
     }
   })
   let prev = -1
-  function frame(dt) {
+  function frame(dt, tilt = 0) {
     let id = cam.aspect + '-' + innerWidth
     if (
       !stale &&
@@ -724,7 +724,7 @@ export function trip(scene, cam, rig, getBags, ok, nav, goal, reset) {
     cam.updateProjectionMatrix()
     if (['open', 'load', 'loading', 'close', 'closing', 'enter'].includes(phase)) bagAction()
     else if (phase === 'drive' || phase === 'finish') {
-      if (phase === 'drive') drive(dt)
+      if (phase === 'drive') drive(dt, tilt)
       rig.arms.visible = sitter.visible = inside
       nav(root.position, root.rotation.y, free ? 'free' : phase)
       if (inside) {

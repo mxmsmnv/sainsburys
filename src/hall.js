@@ -1,3 +1,4 @@
+import { facing } from './planogram.js'
 import { aisleBoard } from './signage.js'
 import { counter } from './service.js'
 import { wordmark } from './branding.js'
@@ -338,6 +339,40 @@ export function buildHall(api, images) {
       }
     }
   }
+  // Upright cartons, stacked tins and deep chocolate trays share the same
+  // pickable item path, including the second and third rows behind the front.
+  function brandedRun(id, mid, y, z, side, rot, span, seed) {
+    const [, , colour, , shape, width, height, depth] = products[id]
+    const w = width / 1000, h = height / 1000, d = depth / 1000
+    const count = Math.floor(span / (w + 0.009))
+    const stacks = h <= 0.165 || shape === 'can' ? 2 : 1
+    const layers = shape === 'bar' || shape === 'box' ? 3 : 2
+    if (shape === 'bar' || shape === 'pouch') {
+      box(mid, y + 0.054, z + side * 0.636, span - 0.006, 0.063, 0.01, colour)
+      for (const dir of [-1, 1])
+        box(mid + dir * (span / 2 - 0.006), y + 0.075, z + side * 0.408, 0.009, 0.106, 0.462, 0xac8459)
+    }
+    for (let a = 0; a < count; a++) {
+      const xx = mid + (a - (count - 1) / 2) * (w + 0.009)
+      const key = seed + a * 11
+      const front = 0.622 - (key % 5) * 0.004 - (key % 17 === 0 ? 0.048 : 0)
+      for (let layer = 0; layer < layers; layer++) {
+        if (layer === 0 && key % 23 === 0) continue
+        let lower
+        for (let stack = 0; stack < stacks; stack++) {
+          if (layer === 0 && stack && key % 7 === 1) continue
+          const unit = place(
+            id, xx, y + 0.023 + stack * (h + 0.002),
+            z + side * (front - d / 2 - layer * (d + 0.016)),
+            rot + ((key + layer) % 5 - 2) * 0.009, w, h, d,
+            { back: layer > 0 },
+          )
+          if (lower) lower.above = unit
+          lower = unit
+        }
+      }
+    }
+  }
   // Double-sided gondolas. Each shelf has distinct facings, depths and price rails.
   for (let [index, [x, z, title, first]] of aisles.entries()) {
     let fruit = first === 36,
@@ -358,7 +393,8 @@ export function buildHall(api, images) {
       box(u, h / 2, z, 0.064, h, 1.361, rail)
       box(u, h + 0.014, z, 0.089, 0.049, 1.38, metal)
     }
-    aisleBoard(api, index, x + (x > 0 ? -1.51 : 1.51), z, title)
+    const heading = index === 5 ? 'Biscuits & crisps' : title
+    aisleBoard(api, index, x + (x > 0 ? -1.51 : 1.51), z, heading)
     for (let s of [-1, 1]) {
       let rot = s === 1 ? 0 : pi
       let top = fruit ? 2 : drinks ? 4 : 5
@@ -382,13 +418,16 @@ export function buildHall(api, images) {
             let id =
               first +
               ((j + (row === 2 || fruit ? 0 : Math.floor(row / 2) + half + (s === -1 ? 2 : 0))) % 4)
-            if (index === 6 && row !== 0 && j !== 3) id = 19
             if (index === 1 && row === 2) id = [50, 51, 2, 52][j]
             if (index === 7) id = 50 + ((row * 2 + j + half + (s < 0 ? 3 : 0)) % 7)
             if (index === 2 && row !== 0) id = 40 + ((row * 2 + j + (s < 0 ? 1 : 0)) % 6)
-            if (index === 4 && row >= 2) id = 46 + ((row + j) % 4)
+            id = facing(index, s, row, j, half, id)
             const mid = X + (half - 0.5) * 0.785
             ticket(id, mid, Y, z + s * 0.698, rot)
+            if (id >= 57) {
+              brandedRun(id, mid, Y, z, s, rot, 0.766, j * 13 + row * 7 + half * 17 + index)
+              continue
+            }
             if (id >= 40) {
               const tea = id >= 46 && id < 50
               const [w, h, d] = dimensions(
@@ -510,6 +549,25 @@ export function buildHall(api, images) {
         let Y = 0.2 + 0.371 * row
         box(u + side * 0.145, Y, z, 0.264, 0.031, 1.283, rail)
         box(u + side * 0.278, Y, z, 0.026, 0.099, 1.29, 0x452170)
+        if (index === 3 || index === 5 || index === 6) {
+          const selection = index === 3 ? [57, 58, 63, 64, 59]
+            : index === 5 ? [97, 95, 96, 92, 94] : [80, 81, 82, 76, 79]
+          const item = selection[row]
+          const [, , , , , width, height, depth] = products[item]
+          const w = width / 1000, ph = height / 1000, d = depth / 1000
+          const count = Math.floor(1.225 / (w + 0.008))
+          for (let j = 0; j < count; j++) {
+            let lower
+            for (let stack = 0; stack < (ph < 0.14 ? 2 : 1); stack++) {
+              const unit = place(item, u + side * (0.238 - d / 2), Y + 0.017 + stack * (ph + 0.002),
+                z + (j - (count - 1) / 2) * (w + 0.008), rot, w, ph, d)
+              if (lower) lower.above = unit
+              lower = unit
+            }
+          }
+          ticket(item, u + 0.296 * side, Y, z, rot)
+          continue
+        }
         if (index === 2 || index === 7 || index === 4) {
           const item = index === 2 ? 40 + row : index === 7 ? 54 + (row % 3) : 46 + (row % 4)
           const tea = index === 4
@@ -558,10 +616,10 @@ export function buildHall(api, images) {
         'Fresh veg',
         'Juice & milk',
         'Cereals',
-        'Rice & grains',
+        'Pasta & sauces',
         'Tea bags',
-        'Crackers & wafers',
-        'Milk chocolate',
+        'Sharing crisps',
+        'Chocolate bars',
         'Fruit drinks',
       ][index]
       box(u + side * 0.161, h + 0.078, z, 0.246, 0.296, 1.311, coal)
@@ -599,7 +657,7 @@ export const aisles = [
   [-4.86, -6.42, 'Fresh fruit', 36],
   [4.91, -5, 'Juice & milk', 0],
   [-4.86, -10.31, 'Breakfast', 4],
-  [4.91, -9.17, 'Pasta & rice', 8],
+  [4.91, -9.17, 'Pasta & tins', 8],
   [-4.86, -14.16, 'Tea & coffee', 12],
   [4.91, -13.45, 'Biscuits', 16],
   [-4.86, -18.1, 'Chocolate', 16],

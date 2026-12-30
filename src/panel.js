@@ -111,7 +111,7 @@ export function dashboard(parent) {
     card(32, 28, 226, 76, 'rgba(8,14,20,.86)')
     glyph(p, 'turn', 66, 66, 44)
     text('120 yd', 98, 62, 27, '#fff', 'left', 700)
-    text('The Broadway', 98, 90, 19, '#a9bccb', 'left')
+    text('Brompton Road', 98, 90, 19, '#a9bccb', 'left')
     card(32, 286, 236, 36, 'rgba(8,14,20,.86)')
     text('No. 18  ·  4 min', 48, 311, 21, '#dbe8f1', 'left')
   }
@@ -159,7 +159,7 @@ export function dashboard(parent) {
       p.lineTo(674 + i * 12, 92 + h / 2)
       p.stroke()
     }
-    text('West Ealing FM', 788, 66, 23, '#fff', 'left', 700)
+    text('Knightsbridge FM', 788, 66, 23, '#fff', 'left', 700)
     text('Driving home', 788, 94, 19, '#93a7b7', 'left')
     p.fillStyle = '#2b3a47'
     p.fillRect(788, 122, 156, 5)

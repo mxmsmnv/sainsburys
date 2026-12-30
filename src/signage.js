@@ -6,13 +6,15 @@ const font = 'MaryAnn,"Mary Ann",Nunito,Arial'
 const ink = '#222025',
   plum = '#472079',
   orange = '#ed6500'
-const offers = new Set([1, 6, 9, 12, 17, 20, 25, 29, 33, 37, 41, 44, 47, 51, 54])
+const offers = new Set([1, 6, 9, 12, 17, 20, 25, 29, 33, 37, 41, 44, 47, 51, 54, 58, 61, 65, 70, 71, 75, 79, 81, 83, 87, 91, 95])
 const pounds = (p) => (p < 100 ? p + 'p' : '£' + (p / 100).toFixed(2))
 function unit(name, pence, id) {
-  const m = name.match(/(\d+)\s*(g|L)$/i)
+  const m = name.match(/(?:(\d+)\s*x\s*)?(\d+)\s*(g|ml|L)$/i)
   if (!m) return id >= 36 && id <= 39 ? 'Each' : 'Per pack'
-  const weight = m[2].toLowerCase() === 'g'
-  const amount = weight ? (pence * 100) / +m[1] : pence / +m[1]
+  const unit = m[3].toLowerCase()
+  const weight = unit === 'g'
+  const quantity = Number(m[1] || 1) * Number(m[2])
+  const amount = pence * (weight ? 100 : unit === 'ml' ? 1000 : 1) / quantity
   return (
     (amount >= 100 ? '£' + (amount / 100).toFixed(2) : Number(amount.toFixed(1)) + 'p') +
     (weight ? ' / 100g' : ' / litre')
@@ -105,11 +107,11 @@ const contents = [
   'Apples   •   Citrus   •   Peaches',
   'Fruit juices   •   Milk',
   'Cereals   •   Muesli   •   Oats',
-  'Penne   •   Rice   •   Couscous',
+  'Pasta   •   Rice   •   Soup   •   Beans',
   'Tea bags   •   Coffee   •   Cocoa',
-  'Cookies   •   Crackers   •   Wafers',
-  'Milk chocolate   •   Biscuits',
-  'Fruit drinks   •   Juice cartons',
+  'Cookies   •   Crisps   •   Popcorn',
+  'Milk   •   Dark   •   Mint',
+  'Juices   •   Sparkling drinks',
 ]
 export function aisleBoard(api, index, x, z, title) {
   const { box, texture, form, plane } = api

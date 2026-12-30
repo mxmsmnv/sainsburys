@@ -1,4 +1,5 @@
 import * as T from 'three'
+import { range } from './range.js'
 import { real } from './real.js'
 import groceries from '../assets/grocery.webp'
 import chilled from '../assets/fresh.webp'
@@ -6,7 +7,7 @@ import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.j
 
 export async function loadPrints() {
   return Promise.all(
-    [groceries, chilled, ...real.map((a) => a[3])].map(async (src) => {
+    [groceries, chilled, ...real.map((a) => a[3]), ...range.map((a) => a[3])].map(async (src) => {
       const image = new Image()
       image.src = src
       await image.decode()
@@ -56,6 +57,7 @@ export const products = [
   ['Lime', 35, '#83b106'],
   ['Peach', 60, '#ee9951'],
   ...real,
+  ...range,
 ]
 const smooth = new RoundedBoxGeometry(1, 1, 1, 1, 0.058)
 const foil = new T.PlaneGeometry(1, 1, 12, 12)
@@ -81,8 +83,13 @@ export function stock(api, images) {
         n = id < 20 ? id : id - 20,
         img = images[id < 20 ? 0 : 1]
       const photo = real[id - 40]
-      const label = texture(photo && !side ? 512 : 256, photo && !side ? 768 : 320, (p, w, h) => {
-        if (photo && !side) {
+      const extra = id >= 57 && !side ? images[id - 38] : null
+      const width = extra ? extra.width : photo && !side ? 512 : 256
+      const height = extra ? extra.height : photo && !side ? 768 : 320
+      const label = texture(width, height, (p, w, h) => {
+        if (extra) {
+          p.drawImage(extra, 0, 0)
+        } else if (photo && !side) {
           const [, , , , l, t, r, b] = photo,
             source = images[id - 38],
             u = source.width / 1000
@@ -115,7 +122,7 @@ export function stock(api, images) {
           p.font = 'bold 22px Arial'
           p.fillText(name, 23, 51, 201)
           p.font = 'bold 13px Arial'
-          p.fillText(id >= 50 ? 'Nutrition per 100ml' : 'Nutrition per 100g', 23, 79)
+          p.fillText((id >= 50 && id < 57) || id === 89 ? 'Nutrition per 100ml' : 'Nutrition per 100g', 23, 79)
           for (let j = 0; j < 9; j++) {
             p.fillRect(24, 90 + j * 13, 205, 1)
             for (let f = 0; f < 5; f++) p.fillRect(24 + f * 43, 95 + j * 13, 12 + Math.sin(j * f) * 8, 3)
@@ -216,7 +223,35 @@ export function stock(api, images) {
     }
     begin(obj)
     const type = options.type
-    if (id >= 40) {
+    if (id >= 57) {
+      const shape = products[id][4]
+      if (shape === 'tin' || shape === 'can') {
+        const silver = 0xbac1c5
+        cyl(x, y, z, w, h * 0.97, c)
+        front(wrap, 0, 0, 0, w * 1.012, h * 0.948, w * 1.012, label(id))
+        for (const sign of [-1, 1]) cyl(x, y + sign * (h / 2 - 0.003), z, w * 1.025, 0.006, silver)
+        cyl(x, y + h / 2, z, w * 0.88, 0.001, 0x899395)
+        front(smooth, 0, h / 2 + 0.002, w * 0.19, w * 0.17, 0.002, w * 0.29, silver)
+      } else if (shape === 'coffee' || shape === 'sauce') {
+        const coffee = shape === 'coffee', lid = coffee ? 0xd3aa63 : 0x13753e
+        const body = coffee ? 0.80 : 0.84
+        cyl(x, base + h * body / 2, z, w, h * body, c)
+        orb(x, base + h * body, z, w, h * 0.19, w, c)
+        cyl(x, base + h * 0.89, z, w * 0.84, h * 0.13, c)
+        cyl(x, base + h * (coffee ? 0.91 : 0.964), z, w * 0.96, h * (coffee ? 0.18 : 0.072), lid)
+        front(wrap, 0, coffee ? -h * 0.08 : 0, 0, w * 1.012, h * (coffee ? 0.71 : 0.56), w * 1.012, label(id))
+      } else {
+        const pouch = shape === 'pouch'
+        front(smooth, 0, 0, 0, w, h, d, c)
+        front(pouch ? foil : plane, 0, 0, d * 0.504, w * 0.99, h * 0.99, pouch ? 0.24 : 1, label(id))
+        if (pouch) {
+          for (const edge of [-1, 1]) front(smooth, 0, edge*h*0.486, 0, w*1.025, 0.009, d*1.02, c)
+        } else {
+          front(plane, 0, 0, -d * 0.51, w * 0.95, h * 0.96, 1, label(id, true), Math.PI)
+          front(smooth, 0, h / 2, 0, w * 0.95, 0.002, d * 0.045, 0x917e68)
+        }
+      }
+    } else if (id >= 40) {
       const carton = id >= 50,
         tea = id >= 46 && !carton
       front(smooth, 0, 0, 0, w, h, d, c)

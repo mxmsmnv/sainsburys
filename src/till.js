@@ -166,7 +166,7 @@ function debitCard(parent) {
   p.restore()
   word(p, '••••   ••••   ••••   0348', 76, 446, 52, '#f3fffb', 'left', '600')
   word(p, 'VALID THRU  09/29', 76, 520, 27, 'rgba(243,255,251,.8)', 'left', '600')
-  word(p, 'WEST EALING SHOPPER', 76, 582, 35, '#f3fffb', 'left', '600')
+  word(p, 'KNIGHTSBRIDGE', 76, 582, 35, '#f3fffb', 'left', '600')
   for (let i = 0; i < 2; i++) {
     p.globalAlpha = i ? 0.86 : 1
     p.fillStyle = i ? '#ffb03a' : '#f6673c'

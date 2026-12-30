@@ -1,10 +1,12 @@
-# Grocery Run · West Ealing
+# Grocery Run · Knightsbridge
 
 **[Play online](https://mxmsmnv.github.io/sainsburys/)** · [Controls and walkthrough](PLAYING.md) · [Changelog](CHANGELOG.md) · [Contributing](CONTRIBUTING.md)
 
-Take a trolley through a West Ealing supermarket, scan every item at the self checkout and drive your shopping home. Grocery Run is a single-player Three.js game for desktop and touch browsers.
+Take a trolley through a Knightsbridge supermarket, scan every item at the self checkout and drive your shopping home. Grocery Run is a single-player Three.js game for desktop and touch browsers.
 
-[![West Ealing supermarket in Grocery Run](assets/arrival.webp)](https://mxmsmnv.github.io/sainsburys/)
+[![Knightsbridge supermarket in Grocery Run](assets/arrival.webp)](https://mxmsmnv.github.io/sainsburys/)
+
+The modular edition imagines a full-size supermarket in Knightsbridge. Explore three connected blocks, shop for 99 different products or stop for coffee and a pastry. The online link opens the last published version, which may differ from your local build.
 
 ## Choose a trip
 
@@ -43,4 +45,4 @@ The build writes four scripts to `dist/`. Reload `index.html` after rebuilding. 
 
 ---
 
-Created by [Maxim Semenov](https://github.com/mxmsmnv). An unofficial simulation inspired by [Sainsbury’s West Ealing](https://stores.sainsburys.co.uk/0040/west-ealing). The layout and prices are illustrative. Card payments are simulated and require no payment information.
+Created by [Maxim Semenov](https://github.com/mxmsmnv). An unofficial game set in a condensed version of Knightsbridge, London. The superstore is fictional. Prices and payments are simulated.

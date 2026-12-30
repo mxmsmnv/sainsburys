@@ -45,7 +45,8 @@ export function interactions(targets, hint, dot, money, inspect) {
     camera.updateMatrixWorld()
     let point, item, count = 0
     if (desk || till) {
-      if (desk) anchor.set(-6.49, 1.43, -3.4)
+      if (desk === 'cafe') anchor.set(-8.14,1.26,-21.86)
+      else if (desk) anchor.set(-6.49, 1.43, -3.4)
       else anchor.set(till.root.position.x, 1.46, -22.05)
       point = project(anchor, camera)
     } else {
@@ -94,13 +95,14 @@ export function interactions(targets, hint, dot, money, inspect) {
     dots.forEach((el,i) => { el.hidden = i >= count })
     dot.hidden = !point
     if (point) position(dot,point.x,point.y)
-    const title = desk ? 'Customer services' : till ? 'Self checkout' : item.name
+    const title = desk === 'cafe' ? 'Café & Bakery' : desk ? 'Customer services' : till ? 'Self checkout' : item.name
     const detail = item ? money(item.price) : ''
-    const action = desk ? 'Talk' : till ? 'Start' : 'Take'
+    const action = desk === 'cafe' ? 'Order' : desk ? 'Talk' : till ? 'Start' : 'Take'
     const key = title + detail
     if (key !== hint.dataset.item) {
       hint.dataset.item = key
-      hint.classList.toggle('service',desk)
+      hint.classList.toggle('service',desk === true)
+      hint.classList.toggle('cafe',desk === 'cafe')
       hint.classList.toggle('atTill',!!till)
       const name = document.createElement('strong'), amount = document.createElement('span'), button = document.createElement('b')
       name.textContent = title

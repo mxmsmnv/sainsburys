@@ -12,10 +12,10 @@ export const roads = [
   ...streets.slice(1).map((z) => [west - 5, east + 5, z - 5, z + 5]),
 ]
 export function streetName({ x, z }) {
-  if (z < 19) return 'West Ealing'
+  if (z < 19) return 'Knightsbridge'
   const near = streets.findIndex((c) => Math.abs(z - c) <= 5)
-  if (near >= 0) return ['Broadway', 'Melbourne Road', 'Grove Road', 'Park Lane'][near]
-  return x < 0 ? 'West Avenue' : 'East Avenue'
+  if (near >= 0) return ['Brompton Road', 'Hans Crescent', 'Hans Place', 'Pont Street'][near]
+  return x < 0 ? 'Hans Road' : 'Sloane Street'
 }
 export function routeHome(p) {
   const row = streets.find((z) => Math.abs(z - p.z) <= 5)
@@ -86,23 +86,18 @@ export function blocks({
   box(-7.5, 0.122, 62.1, 40.7, 0.11, 1.76, 0x517043)
   for (let i = -3; i <= 3; i++) {
     const x = -7 + i * 6,
-      brick = [0xb37450, 0x9e624b, 0xbb9375, 0xb7977a][(i + 3) % 4]
+      brick = 0x945336
     box(x, 3.22, 65.98, 5.97, 6.24, 7.09, brick)
-    for (const s of [-1, 1]) box(x, 7.14, 65.98 + s * 1.81, 6.02, 0.21, 4.02, iron, 0, 0, s * 0.43)
-    box(x + 2.38, 7.58, 66, 0.7, 1.76, 0.73, brick)
-    for (const s of [-1, 1]) cyl(x + 2.38, 8.68, 66 + s * 0.2, 0.23, 0.5, 0xb36636)
     box(x + 1.55, 1.32, 69.57, 1.24, 2.47, 0.186, i % 2 ? 0x1e5052 : 0x842735)
     box(x + 1.55, 2.69, 69.81, 1.69, 0.13, 0.8, white)
-    for (const y of [1.55, 4.62])
-      for (const a of [-1.48, 0.04, 1.56]) {
-        if (y < 2 && a > 1) continue
-        box(x + a, y, 69.57, 1.26, 1.92, 0.19, white)
-        box(x + a, y, 69.68, 1.095, 1.75, 0.058, glass)
-        box(x + a, y + 0.23, 69.725, 1.13, 0.07, 0.04, white)
-        box(x + a, y - 0.94, 69.72, 1.37, 0.09, 0.29, stone)
-      }
     contact(x, 0.109, 69.73, 8.9, 2.25)
-    box(x - 1, 0.37, 70.45, 3.7, 0.51, 0.82, 0x3d673c)
+    box(x - 1, 0.29, 70.45, 3.61, 0.35, 0.69, 0x876047)
+    for (let k = -6; k <= 6; k++) {
+      const u = x - 1 + k * 0.271
+      const y = 0.54 + 0.038 * Math.cos(k * 3 + i)
+      orb(u, y, 70.45, 0.56, 0.48, 0.76, k % 2 ? 0x345535 : 0x45663a)
+      if ((k + i) % 3) orb(u, y + 0.14, 70.74, 0.11, 0.09, 0.12, i % 2 ? 0xffe0ce : 0xce6182)
+    }
   }
   // Railings and gates surrounding the garden square.
   box(-7.5, 0.043, 92, 45, 0.114, 20, stone)
@@ -202,14 +197,14 @@ export function blocks({
     if ((x + 37) % 12 === 0) plant(scene, x, 116.34, Math.abs(x) % 3, 0.91)
   }
   for (const [x, z, name] of [
-    [-28.9, 70.9, 'GROVE ROAD'],
-    [13.85, 70.9, 'GROVE ROAD'],
-    [-28.9, 100.93, 'PARK LANE'],
-    [13.85, 100.93, 'PARK LANE'],
+    [-28.9, 70.9, 'HANS PLACE'],
+    [13.85, 70.9, 'HANS PLACE'],
+    [-28.9, 100.93, 'PONT STREET'],
+    [13.85, 100.93, 'PONT STREET'],
   ]) {
     cyl(x, 1.46, z, 0.091, 2.91, iron)
     box(x, 2.58, z, 2.15, 0.42, 0.088, iron)
     for (const s of [-1, 1])
-      sign(name + '   W13', x, 2.58, z + s * 0.053, 2.07, 0.35, '#fffaf1', '#232526', s < 0 ? pi : 0)
+      sign(name + '   SW1X', x, 2.58, z + s * 0.053, 2.07, 0.35, '#fffaf1', '#232526', s < 0 ? pi : 0)
   }
 }

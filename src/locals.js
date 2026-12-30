@@ -11,7 +11,7 @@ export const neighbours = {
   samuel: [
     'Samuel',
     'Hiya!',
-    'I’m British. I grew up here in Ealing, and now I bring my daughter to the same shops.',
+    'I’m British. I grew up here in Knightsbridge, and now I bring my daughter to the same shops.',
     'She loves finding the little price labels. Tap one to see how much you’re paying per pack.',
   ],
   ines: [
@@ -41,7 +41,7 @@ export const neighbours = {
   amina: [
     'Amina',
     'Salaam!',
-    'I’m British and Pakistani. My daughter and I just moved to Ealing from Leeds.',
+    'I’m British and Pakistani. My daughter and I just moved to Knightsbridge from Leeds.',
     'We found the trolleys to the right of the entrance. They’re much easier for the weekly shop.',
   ],
   adam: [
@@ -83,7 +83,7 @@ export const neighbours = {
   maeve: [
     'Maeve',
     'Hello!',
-    'I’m Irish, from Cork. I’ve been walking this way to the library for years.',
+    'I’m Irish, from Cork. I’ve been walking this way to the bookshop for years.',
     'Follow the orange sign back to the shop. The customer service desk is on the left as you go in.',
   ],
 }

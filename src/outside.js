@@ -48,7 +48,7 @@ export function frontage({ furniture, scene, box, sign, cyl, solid, light, orb, 
   box(0, 6.643, 0.99, 11.42, 0.02, 0.03, glow)
   box(0, 4.09, 0.62, 11.52, 0.05, 0.94, graphite)
   // Opening hours on the left, balanced by the Argos panel on the right.
-  sign('West Ealing', -7.66, 5.62, 0.415, 2.6, 0.5, null, '#33383b', 0, 'bold', 0.82)
+  sign('Knightsbridge', -7.66, 5.62, 0.415, 2.6, 0.5, null, '#33383b', 0, 'bold', 0.82)
   sign('Open 7am – 11pm', -7.66, 4.96, 0.415, 2.5, 0.3, null, '#c95500', 0, 'bold', 0.8)
   box(0, 6.46, -0.1, 24.42, 0.13, 0.62, graphite)
   // Glass canopy edge, slatted timber soffit and recessed downlights.

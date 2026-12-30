@@ -68,6 +68,48 @@ async function test() {
         await lock(false)
       }
       if (mobile) {
+        // Simulate the permission flow and screen-relative orientation without a real device.
+        await page.evaluate(() => {
+          window.allowMotion = false
+          window.DeviceOrientationEvent = class extends Event {
+            static async requestPermission() {
+              return window.allowMotion ? 'granted' : 'denied'
+            }
+          }
+          window.rotatePhone = alpha => {
+            const event = new Event('deviceorientation')
+            const angle = screen.orientation?.angle || 0
+            event.alpha = alpha
+            event.beta = angle === 0 ? 90 : 0
+            event.gamma = angle === 90 ? -90 : angle === 0 ? 0 : 90
+            dispatchEvent(event)
+          }
+        })
+        await page.tap('#motionButton')
+        await page.tap('#motionEnable')
+        assert.match(await page.locator('#motionPanel [role=status]').innerText(), /blocked/)
+        await page.evaluate(() => { window.allowMotion = true })
+        await page.tap('#motionEnable')
+        await page.evaluate(() => window.rotatePhone(0))
+        await go(3)
+        const facing = await marker()
+        assert.equal(await page.locator('#motionButton').getAttribute('aria-pressed'), 'true')
+        await page.evaluate(() => {
+          window.rotatePhone(0)
+          window.rotatePhone(10)
+          window.advance(4)
+        })
+        assert.notEqual((await marker()).split('rotate')[1], facing.split('rotate')[1], 'Motion did not turn camera')
+        await page.tap('#motionButton')
+        await page.tap('#motionEnable')
+        await page.evaluate(() => { window.rotatePhone(170); window.advance(2) })
+        const centred = await marker()
+        await page.tap('#motionButton')
+        await page.tap('#motionOff')
+        await page.evaluate(() => { window.rotatePhone(178); window.advance(2) })
+        assert.equal(await marker(), centred)
+        assert.equal(await page.locator('#motionButton').getAttribute('aria-pressed'), 'false')
+        console.log('Simulated phone permission, camera turn, recenter and disable passed')
         // Hold two pedals like a driver would. A long press must not select text or open a menu.
         await page.reload()
         await page.waitForSelector('canvas')

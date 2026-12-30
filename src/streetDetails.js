@@ -84,7 +84,7 @@ function roadMaterial(grit, photo, paint) {
 
 // Rolled rim and a lightly stippled reflective face. Text stays sharp at oblique angles.
 export function roadFace(ctx, w, h, text, bg) {
-  const plate = text.endsWith('W13')
+  const plate = text.endsWith('SW1X')
   const exit = text.startsWith('Way out')
   const parking = text === 'P' || text === '04'
   if (!plate && !exit && !parking) return false
@@ -109,9 +109,9 @@ export function roadFace(ctx, w, h, text, bg) {
   ctx.font =
     'bold ' + h * (plate ? 0.54 : exit ? 0.6 : text === 'P' ? 0.81 : 0.72) + 'px Arial, sans-serif'
   if (plate) {
-    ctx.fillText(text.slice(0, -3).trim(), w * 0.415, h * 0.54, w * 0.715)
+    ctx.fillText(text.slice(0, -4).trim(), w * 0.415, h * 0.54, w * 0.715)
     ctx.fillStyle = '#a42532'
-    ctx.fillText('W13', w * 0.868, h * 0.54, w * 0.173)
+    ctx.fillText('SW1X', w * 0.868, h * 0.54, w * 0.173)
   } else if (exit) {
     ctx.fillText('Way out', w * 0.419, h * 0.53, w * 0.64)
     ctx.translate(0.847 * w, 0.5 * h)

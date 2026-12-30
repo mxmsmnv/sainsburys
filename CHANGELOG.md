@@ -6,6 +6,11 @@
 
 ### Added
 
+- A fictional Knightsbridge district with a stone-fronted supermarket, mansion blocks, a garden square, a station sign and a double-decker bus.
+- 42 more products with pack photography and shelf tickets, bringing the grocery range to 99.
+- A map destination for Café & Bakery, with a barista, a choice of coffee and pastries, card payment and a seat at the table.
+- Optional motion controls for looking around and steering on supported phones.
+
 - First-person arms with bending elbows and fingers that wrap round the steering wheel, trolley bar, basket handle, bag straps, bank card and car doors.
 - A seated driver, visible when you look down in the X5.
 - A new title screen with an evening view of the store, a separate portrait picture for phones.

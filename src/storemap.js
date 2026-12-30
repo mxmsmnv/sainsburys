@@ -87,6 +87,7 @@ export function shopMap(go) {
   area('Dairy', 10.91, -10.19, 1.56, 6.38, '#004c78', -Math.PI / 2)
   area('Veg', 10.91, -3.61, 1.56, 6.21, '#2e7d32', -Math.PI / 2)
   area('Exit', 0, -0.46, 4.5, 1.55, '#2e7d32', Math.PI)
+  area('Café', -7.56, -22.39, 5.33, 2.24, '#153d36', 0)
   const X = (x) => 120 + x * 10,
     Z = (z) => 240 + z * 10
   panel.innerHTML = `<button id="mapSize" aria-expanded="false"><span>Store map</span><span id="mapKey">M</span></button>
@@ -133,6 +134,7 @@ export function shopMap(go) {
     if (!zone) return { x, z, name: 'Destination' }
     const { name, face } = zone
     if (name === 'Exit') return { x: 0, z: 1.65, name, face }
+    if (name === 'Café') return { x: -8.14, z: -20.44, name, face }
     if (name === 'Checkout') return { x: 0, z: -20.42, name, face }
     if (name === 'Services') return { x: -6.9, z: -1.44, name, face }
     if (name === 'Produce') return { x: 5.8, z: -3.64, name, face: Math.PI }

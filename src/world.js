@@ -1,3 +1,4 @@
+import { cafe } from './cafe.js'
 import { DoorDrive, buildEntrance } from './entrance.js'
 import { streetDetails, roadFace } from './streetDetails.js'
 import { WalkingSpace } from './collision.js'
@@ -283,6 +284,7 @@ export function buildWorld(
   )
   labels.finish()
   checkoutZone({ box, sign, cyl, solid, light, contact })
+  const coffeeBar = cafe({ scene, avatar, box, orb, cyl, form, plane, texture, sign, solid, light, contact })
   // Checkout
   const tills = [-3, 0, 3].map((x, i) => {
     solid(x, -21.85, 1.84, 1.02, 1.75)
@@ -343,6 +345,7 @@ export function buildWorld(
     goods,
     labels,
     animateCases,
+    coffeeBar,
     tills,
     bay,
     goal,

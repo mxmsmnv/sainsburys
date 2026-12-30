@@ -1,5 +1,6 @@
 import { interactions } from './interactions.js'
 import { mouseLook } from './mouseLook.js'
+import { motionControls } from './motion.js'
 import { touchGuard } from './touch.js'
 import { greetings } from './locals.js'
 import { seasons, weather } from './seasons.js'
@@ -36,6 +37,7 @@ export function buildStore(resources, intro) {
     goods,
     labels,
     animateCases,
+    coffeeBar,
     tills,
     bay,
     goal,
@@ -83,8 +85,11 @@ export function buildStore(resources, intro) {
   function atDesk() {
     return !carried.length && !rig.busy && p.x > -9.98 && p.x < -4.02 && p.z < -0.45 && p.z > -2.21
   }
+  function atCafe() {
+    return !carried.length && !rig.busy && !waiting && coffeeBar.nearby(p)
+  }
   function speak() {
-    if (!atDesk()) return
+    if (!atDesk() && !atCafe()) return
     keys = {}
     joy = [0, 0]
     target = null
@@ -95,7 +100,8 @@ export function buildStore(resources, intro) {
     street(0, p, yaw, pitch, 0, 0, 0, null)
     $('toast').hidden = true
     revision++
-    desk.show()
+    if (atCafe()) coffeeBar.show(rig)
+    else desk.show()
   }
   controls()
   function walkTo(dest) {
@@ -489,7 +495,7 @@ export function buildStore(resources, intro) {
     return shelf.pick(p, camera, x, y)
   }
   const prompts = interactions(targets, $('hint'), $('dot'), money, readPrice)
-  $('hint').onclick = () => (atDesk() ? speak() : near() ? enter() : take(focus))
+  $('hint').onclick = () => (atDesk() || atCafe() ? speak() : near() ? enter() : take(focus))
   $('aboutLink').onclick = () => {
     keys = {}
     drag = null
@@ -548,11 +554,13 @@ export function buildStore(resources, intro) {
     labels.inspect(id)
   }
   window.onkeydown = (e) => {
+    if (motion?.dialog.open) return
     if (e.code === 'KeyQ' && !e.repeat && !e.metaKey && !e.ctrlKey && !e.altKey && canLook()) {
       e.preventDefault()
       look.toggle()
       return
     }
+    if (coffeeBar.open) return
     if (hello.dialog.open) {
       if (e.code === 'KeyG' && !e.repeat) hello.dialog.close()
       return
@@ -669,7 +677,7 @@ export function buildStore(resources, intro) {
     target = null
     if (k === 'KeyL' && focus) return readPrice(focus.id)
     if (k === 'KeyE')
-      atDesk() ? speak() : near() ? enter() : focus ? take(focus) : note('Aim at a nearby item')
+      atDesk() || atCafe() ? speak() : near() ? enter() : focus ? take(focus) : note('Aim at a nearby item')
     if (k === 'KeyR') {
       p.set(2.2, 1.61, 15)
       yaw = 0.14
@@ -705,6 +713,20 @@ export function buildStore(resources, intro) {
       !document.querySelector('dialog[open]')
   }
   touchGuard(el)
+  const motion = motionControls(note, () => {
+    roll()
+    journey.blur()
+    endDrag()
+    keys = {}
+    joy = [0, 0]
+  })
+  function turnPhone(horizontal, vertical) {
+    orbit = 0
+    turnFollow = 0.34
+    yaw += horizontal
+    pitch = T.MathUtils.clamp(pitch + vertical, -1.32, 1.26)
+    revision++
+  }
   const look = mouseLook(el, canLook, (dx, dy, buttons) => {
     if (rig.busy || (!dx && !dy)) return
     if ((buttons & 2) && chase()) {
@@ -862,6 +884,10 @@ export function buildStore(resources, intro) {
       if (atDesk()) return speak()
       return walkTo({ x: -6.49, z: -1.44, face: 0, name: 'Services' })
     }
+    if (!carried.length && p.z < -18.83 && coffeeBar.hit(ray.ray)) {
+      if (atCafe()) return speak()
+      return walkTo({ x: -8.14, z: -20.44, face: 0, name: 'Café' })
+    }
     // A click beside a till still belongs to the floor or the product under the cursor.
     const nearbyTill = near()
     if (nearbyTill && ray.ray.intersectsBox(nearbyTill.clickBounds)) return enter()
@@ -935,6 +961,11 @@ export function buildStore(resources, intro) {
   const loop = new GameLoop(tick)
   function tick(now) {
     if (look.locked() && !canLook()) look.release()
+    if (motion?.active && document.querySelector('dialog[open]')) motion.frame(null)
+    if (motion?.dialog.open) {
+      last = now
+      return
+    }
     if (timePanel.open) {
       last = now
       if (previewTime) {
@@ -973,6 +1004,12 @@ export function buildStore(resources, intro) {
     const elapsed = Math.min(0.5, Math.max(0, (now - last) / 1000))
     let dt = Math.min(0.05, elapsed)
     last = now
+    let tilt = 0
+    if (motion?.active) {
+      const walking = !drag && !rig.busy && !auto && !target && !journey.walking && canLook()
+      const driving = journey.driving && $('receipt').hidden && !document.querySelector('dialog[open]')
+      tilt = motion.frame(driving ? 'drive' : walking ? 'walk' : null, dt, turnPhone)
+    }
     clock.value = now * 0.001
     if (!intro.open) advanceTime(elapsed)
     const underRoof = Math.abs(p.x) < 9.4 && p.z < 3.3 && p.z > 0
@@ -986,6 +1023,11 @@ export function buildStore(resources, intro) {
             ? 0.55
             : 0,
     )
+    coffeeBar.animate(dt, p)
+    if (coffeeBar.open) {
+      renderShop(scene, coffeeBar.view)
+      return
+    }
     if (desk.open || journey.active || register.active) hello.update(cam, p, false)
     staff(dt, p, desk.open)
     if (desk.open) {
@@ -997,7 +1039,7 @@ export function buildStore(resources, intro) {
     if (journey.active) {
       street(dt, p, yaw, pitch, 0, 0, 0, null)
       if (!journey.driving) nav(p, yaw, 'hidden')
-      if (journey.frame(dt) || weather.value.x + weather.value.y > 0) {
+      if (journey.frame(dt, tilt) || weather.value.x + weather.value.y > 0) {
         journey.mirror(r)
         renderShop(scene)
       }
@@ -1179,7 +1221,7 @@ export function buildStore(resources, intro) {
       previous = state
       delete $('place').dataset.heading
       $('place').textContent =
-        p.z > 19 ? 'West Ealing' : p.z > 0 ? 'Entrance' : p.z < -20 ? 'Checkouts' : 'Shop floor'
+        p.z > 19 ? 'Knightsbridge' : p.z > 0 ? 'Entrance' : p.z < -20 ? 'Checkouts' : 'Shop floor'
       if (guide && bag.length) {
         const ang = Math.atan2(-p.x, p.z + 20.54) + yaw
         $('place').dataset.heading = ''
@@ -1196,7 +1238,7 @@ export function buildStore(resources, intro) {
       }
       if (outside) journey.hud()
     document.body.classList.toggle('chaseView', !!streetCam)
-    const deskNearby = atDesk(), tillNearby = near()
+    const deskNearby = atCafe() ? "cafe" : atDesk(), tillNearby = near()
     const browsing = !rig.busy && !carried.length && !waiting && p.z < -1
     focus = deskNearby || tillNearby || browsing
       ? prompts.update(p, streetCam || cam, deskNearby || tillNearby ? null : pick(), deskNearby, tillNearby)

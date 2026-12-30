@@ -3,6 +3,7 @@ import { unzip } from './unzip.js'
 import { mergeGeometries, mergeVertices, toCreasedNormals } from 'three/addons/utils/BufferGeometryUtils.js'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import packed from '../assets/fleet/cars.glb.gz'
+import busData from '../assets/fleet/routemaster.glb.gz'
 import street from '../assets/fleet/street.glb.gz'
 import { roadSky } from './materials.js'
 import { fabrics, project } from './upholstery.js'
@@ -55,10 +56,18 @@ export const lacquer = (color, map = null) =>
   })
 
 const models = new Map()
+let bus
+export function routemaster() {
+  return bus.clone()
+}
 export async function loadCars() {
   await Promise.all(
-    [packed, street].map(async (bytes) => {
+    [packed, street, busData].map(async (bytes) => {
       const { scene } = await new GLTFLoader().parseAsync(await unzip(bytes), '')
+      if (bytes === busData) {
+        bus = scene
+        return
+      }
       scene.traverse((o) => {
         if (!o.isMesh) return
         const [model, part, style] = o.name.split('_')

@@ -1,4 +1,4 @@
-// A compact interpretation of the streets off West Ealing Broadway.
+// A compact interpretation of the streets off Knightsbridge Brompton Road.
 export function neighbourhood({ box, sign, cyl, solid, orb, plant, scene }) {
   const pi = Math.PI,
     cream = 0xebe5d7,
@@ -12,7 +12,7 @@ export function neighbourhood({ box, sign, cyl, solid, orb, plant, scene }) {
     box(x, y, z + s * 0.13, 0.046, 1.62, 0.05, cream)
     box(x, y - 0.91, z + s * 0.1, 1.5, 0.11, 0.34, cream)
   }
-  // Library, with a glazed reading room and bookcases behind the mullions.
+  // Bookshop, with a glazed reading room and bookcases behind the mullions.
   box(-20.5, 4, 6.8, 14, 8, 12.8, 0xbb8466)
   solid(-20.5, 6.8, 14, 12.8, 8)
   box(-20.5, 8.12, 6.8, 14.42, 0.28, 13.2, slate)
@@ -38,7 +38,7 @@ export function neighbourhood({ box, sign, cyl, solid, orb, plant, scene }) {
     box(x - 0.94, 1.9, 13.4, 0.09, 3.8, 0.13, slate)
   }
   box(-20.5, 3.91, 13.48, 14, 0.83, 0.65, 0x184751)
-  sign('WEST EALING   |   LIBRARY', -20.5, 3.9, 13.82, 9, 0.68, null)
+  sign('H A N S    B O O K S', -20.5, 3.9, 13.82, 9, 0.68, null)
   box(-20.5, 3.13, 14.1, 4.1, 0.13, 1.76, slate)
   for (const s of [-1, 1]) {
     box(-20.5 + s * 0.46, 1.44, 13.41, 0.86, 2.82, 0.08, glass)
@@ -83,24 +83,16 @@ export function neighbourhood({ box, sign, cyl, solid, orb, plant, scene }) {
       }
     }
   }
-  // Broadway shopfronts, painted awnings, parapets and clay chimney pots.
-  for (const j of [0, 1, 2, 3, 5, 6]) {
-    const x = -25.5 + j * 6,
-      h = 9.97 + (j % 3) * 0.28
-    box(x, (h + 7.2) / 2, 35.34, 5.99, h - 7.2, 8.38, [0xbb8466, 0xb7977a, brick][j % 3])
-    box(x, h, 35.34, 6.07, 0.23, 8.72, cream)
-    box(x + 2.34, h + 0.49, 35.34, 0.94, 1.19, 1.1, brick)
-    for (let s of [-1, 1]) {
-      cyl(x + 2.34, h + 1.29, 35.34 + s * 0.27, 0.29, 0.49, 0xa65438)
+  // Canvas awnings on the two faces of the retail arcade.
+  for (const j of [0, 2, 5, 6]) {
+    const x = -25.5 + j * 6
+    for (const s of [-1, 1]) {
       const z = 35.34 + s * 4.22
-      for (let k = -1; k <= 1; k++) sash(x + k * 1.76, 8.58, z, s)
-      for (let k of [-1, 1]) box(x + 2.86 * k, 5.51, z, 0.23, 4, 0.26, cream)
-      if (j % 2 === 0 || j === 5)
-        for (let k = -8; k <= 8; k++) {
-          const c = k % 2 ? cream : [0x23574c, 0xaa4635, 0xb26835][j % 3]
-          box(x + k * 0.32, 2.58, z + s * 0.71, 0.322, 0.07, 1.28, c, 0, 0, s * 0.3)
-          box(x + k * 0.32, 2.28, z + s * 1.3, 0.322, 0.25, 0.06, c)
-        }
+      for (let k = -8; k <= 8; k++) {
+        const c = k % 2 ? cream : [0x23574c, 0x70372d, 0x263439][j % 3]
+        box(x + k * .32, 2.58, z + s * .71, .322, .07, 1.28, c, 0, 0, s * .3)
+        box(x + k * .32, 2.28, z + s * 1.3, .322, .25, .06, c)
+      }
     }
   }
   // Pedestrian lane through the retail block with a zebra at each end.
@@ -115,7 +107,7 @@ export function neighbourhood({ box, sign, cyl, solid, orb, plant, scene }) {
     }
     box(x, 3.38, 35.34, 0.26, 0.7, 8.48, slate)
     sign(
-      'MELBOURNE AVENUE   W13',
+      'HANS CRESCENT   SW1X',
       x - s * 0.14,
       3.37,
       35.34,
@@ -164,7 +156,7 @@ export function neighbourhood({ box, sign, cyl, solid, orb, plant, scene }) {
   box(7, 0.54, 53.51, 3.7, 0.12, 0.45, 0xbe202d)
   box(7, 1.5, 53.81, 3.97, 0.07, 0.08, slate)
   box(8.55, 1.46, 53.77, 0.81, 1.54, 0.09, cream)
-  sign('BROADWAY', 7, 2.18, 53.73, 3.84, 0.4, '#1b2532', 'white', pi)
+  sign('HANS CRESCENT', 7, 2.18, 53.73, 3.84, 0.4, '#1b2532', 'white', pi)
   cyl(10, 1.66, 52.73, 0.094, 3.32, slate)
   box(10, 2.97, 52.73, 0.93, 1.09, 0.1, cream)
   orb(10, 3.12, 52.66, 0.71, 0.71, 0.06, 0xcf1f30)

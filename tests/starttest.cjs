@@ -63,7 +63,7 @@ async function test() {
       if (process.env.SHOTS) await page.screenshot({ path: name + '.jpg', quality: 92 })
       await page.locator('#aboutButton').tap()
       assert.match(await page.locator('#about').innerText(), /Maxim Semenov/)
-      assert.match(await page.locator('#about').innerText(), /W13 9BZ/)
+      assert.match(await page.locator('#about').innerText(), /SW1X/)
       if (process.env.SHOTS) await page.screenshot({ path: name + 'About.jpg', quality: 92 })
       if (width === 390) await page.locator('#aboutDone').tap()
       else if (width === 667) {
