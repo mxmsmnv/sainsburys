@@ -1,3 +1,4 @@
+import { mobileMap } from './mobile.js'
 import * as T from 'three'
 import { climate, skyLight, weather } from './seasons.js'
 import skyDay from '../assets/surfaces/kloppenheim_03_puresky.webp'
@@ -12,7 +13,7 @@ export async function loadSky() {
   const loader = new T.TextureLoader()
   await Promise.all(
     Object.entries({ skyDay, skyGrey, skyRise, skySet, skyNight }).map(async ([key, url]) => {
-      const map = await loader.loadAsync(url)
+      const map = mobileMap(await loader.loadAsync(url), 1024)
       map.colorSpace = T.SRGBColorSpace
       map.wrapS = T.RepeatWrapping
       skyUniforms[key] = { value: map }

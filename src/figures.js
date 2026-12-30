@@ -1,3 +1,4 @@
+import { mobileMap } from './mobile.js'
 import * as T from 'three'
 import { unzip } from './unzip.js'
 import packed from '../assets/people/crowd.gz'
@@ -10,6 +11,7 @@ async function texture(bytes, color) {
   const url = URL.createObjectURL(new Blob([bytes], { type: 'image/webp' }))
   try {
     const map = await new T.TextureLoader().loadAsync(url)
+    mobileMap(map, 256)
     if (color) map.colorSpace = T.SRGBColorSpace
     map.wrapS = map.wrapT = T.RepeatWrapping
     map.anisotropy = 4

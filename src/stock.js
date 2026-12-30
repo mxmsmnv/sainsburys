@@ -1,3 +1,4 @@
+import { compactImage, mobile } from './mobile.js'
 import { original, printCola, softDrinks } from './cola.js'
 import * as T from 'three'
 import { range } from './range.js'
@@ -7,14 +8,22 @@ import chilled from '../assets/fresh.webp'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
 
 export async function loadPrints() {
-  return Promise.all(
-    [groceries, chilled, ...real.map((a) => a[3]), ...range.map((a) => a[3])].map(async (src) => {
-      const image = new Image()
-      image.src = src
-      await image.decode()
-      return image
-    }),
-  )
+  const sources = [groceries, chilled, ...real.map((a) => a[3]), ...range.map((a) => a[3])]
+  const output = []
+  const batch = mobile ? 4 : sources.length
+  for (let start = 0; start < sources.length; start += batch) {
+    const group = await Promise.all(
+      sources.slice(start, start + batch).map(async (src, i) => {
+        const image = new Image()
+        image.src = src
+        await image.decode()
+        // The first two sheets have fixed pixel crops. Individual packs use relative coordinates.
+        return start + i < 2 ? image : compactImage(image, 512)
+      }),
+    )
+    output.push(...group)
+  }
+  return output
 }
 export const products = [
   ['Orange juice', 185, '#e67819'],

@@ -1,12 +1,12 @@
+import { mobile } from './mobile.js'
 import * as T from 'three'
 import { daylight } from './sky.js'
 export class StoreScene {
   scene = new T.Scene()
   cam = new T.PerspectiveCamera(60, 1, 0.035, 110)
-  r = new T.WebGLRenderer({ antialias: true })
+  r = new T.WebGLRenderer({ antialias: !mobile })
   constructor() {
     const { scene, r } = this
-    document.body.append(r.domElement)
     r.shadowMap.enabled = true
     r.shadowMap.type = T.PCFSoftShadowMap
     scene.background = new T.Color(0xa2c6df)
@@ -18,7 +18,7 @@ export class StoreScene {
     scene.add(sun)
     sun.castShadow = true
     Object.assign(sun.shadow.camera, { left: -23, right: 23, top: 22, bottom: -23, near: 0.5, far: 60 })
-    sun.shadow.mapSize.set(2048, 2048)
+    sun.shadow.mapSize.setScalar(mobile ? 1024 : 2048)
     sun.shadow.normalBias = 0.018
     sun.shadow.bias = -0.00015
     let fill = new T.DirectionalLight(0xecf4ff, 0.74)
@@ -35,7 +35,13 @@ export class StoreScene {
     cam.aspect = innerWidth / innerHeight
     cam.fov = cam.aspect < 1 ? 81 : 60
     cam.updateProjectionMatrix()
-    r.setPixelRatio(Math.min(devicePixelRatio, 1.6, Math.sqrt(3600000 / (innerWidth * innerHeight))))
+    r.setPixelRatio(
+      Math.min(
+        devicePixelRatio,
+        mobile ? 1.25 : 1.6,
+        Math.sqrt((mobile ? 780000 : 3600000) / (innerWidth * innerHeight)),
+      ),
+    )
     r.setSize(innerWidth, innerHeight)
   }
 }

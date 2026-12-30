@@ -1,3 +1,4 @@
+import { mobileMap, mobile } from './mobile.js'
 import * as T from 'three'
 import { skyShader, skyUniforms } from './sky.js'
 import street from '../assets/surfaces/urban_street_03.webp'
@@ -9,7 +10,7 @@ export async function panoramas() {
   const loader = new T.TextureLoader()
   const [london, ...rooms] = await Promise.all(
     [street, cafe, decor, stores].map(async (url) => {
-      const t = await loader.loadAsync(url)
+      const t = mobileMap(await loader.loadAsync(url), 768)
       t.colorSpace = T.SRGBColorSpace
       t.wrapS = T.RepeatWrapping
       t.anisotropy = 4
@@ -79,7 +80,7 @@ export async function panoramas() {
       ...T.UniformsUtils.clone(T.UniformsLib.lights),
       ...skyUniforms,
       london: { value: london },
-      hall: { value: null },
+      hall: { value: mobile ? rooms[1] : null },
       people: { value: people },
       personCount: count,
     },
@@ -89,7 +90,7 @@ export async function panoramas() {
   #include <common>
   #include <packing>
   #include <shadowmap_pars_fragment>
-  uniform samplerCube hall;
+  uniform ${mobile ? 'sampler2D' : 'samplerCube'} hall;
   uniform vec3 people[5];
   uniform int personCount;
   float sunShade(){
@@ -148,7 +149,8 @@ export async function panoramas() {
    vec3 light;
    if(inside){
     vec3 local=vec3(world.x,world.y-1.65,world.z+11.);
-    light=textureCube(hall,normalize(local+r*(refrigerator?13.:22.))).rgb;
+    vec3 reflected=normalize(local+r*(refrigerator?13.:22.));
+    light=${mobile ? 'texture2D(hall,sphere(reflected,.11))' : 'textureCube(hall,reflected)'}.rgb;
    }else{
     vec3 projected=world-vec3(0.,1.7,0.)+r*20.;
     light=texture2D(london,sphere(projected,.195)).rgb;
@@ -208,6 +210,9 @@ export async function panoramas() {
     return window
   }
   function capture(renderer, scene) {
+    // Use the already decoded shop panorama on phones. A cube capture
+    // would compile and upload the entire interior before the first frame.
+    if (mobile) return
     const target = new T.WebGLCubeRenderTarget(384, {
       generateMipmaps: true,
       minFilter: T.LinearMipmapLinearFilter,

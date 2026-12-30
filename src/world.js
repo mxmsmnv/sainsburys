@@ -1,3 +1,4 @@
+import { canvasSize } from './mobile.js'
 import { cafe } from './cafe.js'
 import { DoorDrive, buildEntrance } from './entrance.js'
 import { streetDetails, roadFace } from './streetDetails.js'
@@ -18,9 +19,10 @@ import floorShader from '../assets/floor.glsl'
 import * as T from 'three'
 import { roadTraffic, streetFixtures, gazanias } from './streetLife.js'
 import { stopSigns, transit } from './transit.js'
-export function buildWorld(
+export async function buildWorld(
   { scene, r },
   { images, finish, trees: { plant: addTree, clock }, avatar, windows },
+  phase,
 ) {
   const cube = new T.BoxGeometry(),
     ball = new T.IcosahedronGeometry(0.5, 1),
@@ -93,9 +95,13 @@ export function buildWorld(
   }
   function texture(w, h, draw) {
     let a = document.createElement('canvas')
-    a.width = w
-    a.height = h
-    draw(a.getContext('2d'), w, h)
+    const [width, height] = canvasSize(w, h)
+    a.width = width
+    a.height = height
+    const ctx = a.getContext('2d')
+    if (!ctx) throw Error('Insufficient canvas memory')
+    ctx.scale(width / w, height / h)
+    draw(ctx, w, h)
     let map = new T.CanvasTexture(a)
     map.colorSpace = T.SRGBColorSpace
     map.anisotropy = 4
@@ -240,6 +246,7 @@ export function buildWorld(
   floor.rotation.x = -Math.PI / 2
   floor.position.set(0, 0, -12)
   scene.add(floor)
+  await phase(83, 'Stocking shelves')
   const labels = shelfLabels({ scene, box, texture })
   const animateCases = buildHall(
     {
@@ -285,6 +292,9 @@ export function buildWorld(
     images,
   )
   labels.finish()
+  // The printed faces and displays have been painted. Drop the source photos.
+  images.length = 0
+  await phase(86, 'Preparing checkout and café')
   checkoutZone({ box, sign, cyl, solid, light, contact })
   const coffeeBar = cafe({ scene, avatar, box, orb, cyl, form, plane, texture, sign, solid, light, contact })
   // Checkout
@@ -300,6 +310,7 @@ export function buildWorld(
   for (let x of [-2, 2]) cyl(x, 4, -22.18, 0.022, 1.45, dark)
   const bay = equipmentBay({ scene, box, sign, solid, contact })
 
+  await phase(89, 'Building Knightsbridge')
   frontage({ furniture, scene, box, sign, cyl, solid, light, orb, contact, plant })
   parking({ furniture, scene, plant, box, orb, cyl, solid, sign, contact, light })
   const goal = district({
@@ -339,6 +350,8 @@ export function buildWorld(
     mesh.castShadow = !m.transparent && !m.isMeshBasicMaterial && a.length < 13000
     scene.add(mesh)
   }
+  groups.clear()
+  await phase(92, 'Preparing lighting')
   windows.capture(r, scene)
   return {
     clock,

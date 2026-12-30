@@ -1,3 +1,4 @@
+import { mobileMap, mobile } from './mobile.js'
 import red from '../assets/surfaces/red_brick_03.webp'
 import path from '../assets/surfaces/rectangular_paving.webp'
 import * as T from 'three'
@@ -16,7 +17,7 @@ export async function surfaces() {
   const loader = new T.TextureLoader()
   const [stone, grain, wall, wood, concrete, asphalt, masonry, facade, slabs] = await Promise.all(
     [tiles, rough, plaster, timber, paving, road, brick, red, path].map(async (src) => {
-      const map = await loader.loadAsync(src)
+      const map = mobileMap(await loader.loadAsync(src), 512)
       map.wrapS = map.wrapT = T.RepeatWrapping
       map.anisotropy = 4
       return map
@@ -72,7 +73,7 @@ export async function surfaces() {
 // Screen-space contact shadows using the depth already rendered by the shop camera.
 export function ambientPass(renderer, camera) {
   const size = new T.Vector2()
-  const target = new T.WebGLRenderTarget(1, 1, { samples: 2, depthTexture: new T.DepthTexture(1, 1) })
+  const target = new T.WebGLRenderTarget(1, 1, { samples: mobile ? 0 : 2, depthTexture: new T.DepthTexture(1, 1) })
   const uniforms = {
     climate,
     beams,

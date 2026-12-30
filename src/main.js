@@ -29,8 +29,7 @@ class Game {
       loadCars,
       loadFlowers,
     ])
-    this.loop = buildStore({ images, finish, trees, avatar, windows }, this.intro)
-    this.intro.rendering()
+    this.loop = await buildStore({ images, finish, trees, avatar, windows }, this.intro)
     this.loop.start()
   }
 }

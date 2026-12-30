@@ -109,6 +109,11 @@
       console.error(error)
       fail('Unable to download the game. Check your connection.')
     })
+  // Let Safari present each phase before the next synchronous geometry batch.
+  menu.phase = async (percent, label) => {
+    advance(percent, label)
+    await new Promise((resolve) => setTimeout(resolve, 34))
+  }
   menu.prepare = async (tasks) => {
     let completed = 0
     advance(base, 'Loading Knightsbridge')
@@ -123,11 +128,10 @@
         return result
       }),
     )
-    advance(85, 'Building the neighbourhood')
-    await new Promise((resolve) => setTimeout(resolve, 0))
+    await menu.phase(81, 'Building the entrance')
     return resources
   }
-  menu.rendering = () => advance(95, 'Rendering the first frame')
+  menu.rendering = () => menu.phase(95, 'Rendering the first frame')
   menu.failed = fail
   menu.ready = () => {
     if (menu.dataset.state !== 'loading') return

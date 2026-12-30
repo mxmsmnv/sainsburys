@@ -8,7 +8,8 @@ async function test() {
     for (const mobile of [false, true]) {
       const page = await browser.newPage({
         viewport: mobile ? {width:844,height:390} : {width:1280,height:720},
-        hasTouch:mobile, isMobile:mobile
+        hasTouch:mobile, isMobile:mobile,
+        ...(mobile ? { userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 Mobile/15E148 Safari/604.1', deviceScaleFactor: 3 } : {})
       })
       page.setDefaultTimeout(18000)
       const errors = []
@@ -25,7 +26,15 @@ async function test() {
       await page.waitForSelector('canvas')
       await go(1)
       await page.waitForSelector('#startShop:enabled')
-      if (mobile) await page.tap('#startShop')
+      if (mobile) {
+        const startup = await page.evaluate(() => {
+          const canvas = document.querySelector('body > canvas')
+          return [document.getElementById('loadMeter').value, canvas.width * canvas.height]
+        })
+        assert.equal(startup[0], 100)
+        assert(startup[1] > 0 && startup[1] <= 780000)
+        await page.tap('#startShop')
+      }
       else await page.click('#startShop')
       await go(1)
       await lock(!mobile)

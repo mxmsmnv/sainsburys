@@ -1,3 +1,4 @@
+import { mobile } from './mobile.js'
 import { screenArt } from './checkoutDisplay.js'
 import { glyph } from './glyphs.js'
 import { wordmark } from './branding.js'
@@ -26,8 +27,10 @@ function group(parent, x = 0, y = 0, z = 0, rx = 0) {
 }
 function display(parent, w, h, x, y, z, width, rx = 0) {
   let canvas = document.createElement('canvas')
-  canvas.width = width
-  canvas.height = Math.round((width * h) / w)
+  const height = Math.round((width * h) / w)
+  const scale = mobile && width > 400 ? .625 : 1
+  canvas.width = Math.round(width * scale)
+  canvas.height = Math.round(height * scale)
   let ctx = canvas.getContext('2d'),
     map = new T.CanvasTexture(canvas)
   map.colorSpace = T.SRGBColorSpace
@@ -38,7 +41,8 @@ function display(parent, w, h, x, y, z, width, rx = 0) {
   panel.rotation.x = rx
   const update = (fn) => {
     ctx.save()
-    fn(ctx, canvas.width, canvas.height)
+    ctx.scale(canvas.width / width, canvas.height / height)
+    fn(ctx, width, height)
     ctx.restore()
     map.needsUpdate = true
   }
@@ -72,9 +76,10 @@ function deckMaterials() {
   if (decks) return decks
   const paint = (rubber) => {
     const c = document.createElement('canvas')
-    c.width = 1024
-    c.height = 1216
+    c.width = mobile ? 512 : 1024
+    c.height = mobile ? 608 : 1216
     const p = c.getContext('2d')
+    if (mobile) p.scale(.5,.5)
     p.fillStyle = rubber ? '#3b3f42' : '#b4b9bb'
     p.fillRect(0, 0, 1024, 1216)
     if (rubber)
@@ -115,9 +120,10 @@ function debitCard(parent) {
   shape.lineTo(-x + r, y).quadraticCurveTo(-x, y, -x, y - r)
   shape.lineTo(-x, -y + r).quadraticCurveTo(-x, -y, -x + r, -y)
   const c = document.createElement('canvas')
-  c.width = 1024
-  c.height = 646
+  c.width = mobile ? 512 : 1024
+  c.height = mobile ? 323 : 646
   const p = c.getContext('2d')
+  if (mobile) p.scale(.5,.5)
   const field = p.createLinearGradient(0, 0, 1024, 646)
   field.addColorStop(0, '#0b2d3d')
   field.addColorStop(0.55, '#0d5561')

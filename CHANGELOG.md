@@ -41,6 +41,8 @@
 
 ### Changed
 
+- Reduced mobile startup memory by batching product photos, drawing labels into smaller canvases and reusing an indoor panorama for reflections. Loading progress now separates the shelves, checkout, streets, lighting and first frame.
+
 - Larger pedals on touchscreens. Holding a control no longer selects text, opens a menu or zooms the page.
 - Remix Icon arrows replace the text arrows in menus, buttons, signs and the car display.
 - One interface style from the title screen to the shelves, checkout and car, based on Sainsbury’s Luna guidance: white panels, orange for the main action, matching key caps and the same map panel on foot, in store and while driving. The rules live in `styles/theme.css`.

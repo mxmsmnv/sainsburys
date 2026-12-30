@@ -23,10 +23,12 @@ import { CartView } from './CartView.js'
 import { Shelf } from './Shelf.js'
 import { StoreScene } from './StoreScene.js'
 import { buildWorld } from './world.js'
-export function buildStore(resources, intro) {
+export async function buildStore(resources, intro) {
   const $ = (s) => document.getElementById(s)
   const stage = new StoreScene()
   const { scene, cam, r, sun } = stage
+  const lost = () => intro.failed('Graphics memory unavailable. Close other tabs and try again.')
+  r.domElement.addEventListener('webglcontextlost', lost)
   const {
     clock,
     bus,
@@ -48,7 +50,7 @@ export function buildStore(resources, intro) {
     crowd,
     street,
     nav,
-  } = buildWorld(stage, resources)
+  } = await buildWorld(stage, resources, intro.phase)
   let third = true,
     insideView = false,
     streetCam = null,
@@ -1394,6 +1396,11 @@ export function buildStore(resources, intro) {
     if (intro.open) {
       const start = $('startShop'),
         drive = $('startDrive')
+      if (r.getContext().isContextLost()) {
+        lost()
+        return false
+      }
+      r.domElement.removeEventListener('webglcontextlost', lost)
       intro.ready()
       function launch(driving) {
         intro.close()
@@ -1419,5 +1426,7 @@ export function buildStore(resources, intro) {
       rig.draw(dt, bag, true, rig.busy ? 0 : stride, !$('panel').hidden, walkPhase, effort)
     p.sub(lean)
   }
+  await intro.rendering()
+  document.body.prepend(r.domElement)
   return loop
 }
