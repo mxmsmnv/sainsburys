@@ -1,3 +1,4 @@
+import {loadWalker} from './avatar.js'
 import {checkoutZone} from './tillDecor.js'
 import {controls} from './ui.js'
 import {roll} from './sound.js'
@@ -22,11 +23,11 @@ import {surfaces,ambientPass,streetGlass} from './materials.js'
 const intro=document.getElementById('opening')
 document.querySelector('.initial').append(intro.querySelector('.wordmark svg').cloneNode(true))
 intro.oncancel=e=>e.preventDefault()
-Promise.all([loadPrints(),surfaces(),woodland(),shopFonts()]).then(buildStore).catch(error=>{
+Promise.all([loadPrints(),surfaces(),woodland(),loadWalker(),shopFonts()]).then(buildStore).catch(error=>{
  console.error(error)
  document.querySelector('#startShop span').textContent='Could not load · Check WebGL'
 })
-function buildStore([images,finish,{plant,clock}]){
+function buildStore([images,finish,{plant,clock},avatar]){
 const $=s=>document.getElementById(s), scene=new T.Scene(),cam=new T.PerspectiveCamera(60,1,.035,110),r=new T.WebGLRenderer({antialias:true})
 document.body.append(r.domElement)
 r.shadowMap.enabled=true;r.shadowMap.type=T.PCFSoftShadowMap
@@ -59,7 +60,7 @@ let signs=new Map()
 function sign(t,x,y,z,w,h,bg='#343535',fg='white',rot=0,font='bold',size=.65){
 let k=[t,w,h,bg,fg,font,size].join('|')
 if(!signs.has(k))signs.set(k,texture(Math.min(2048,Math.ceil(180*w/h)),180,(p,W,H)=>{if(bg){p.fillStyle=bg;p.fillRect(0,0,W,H)}p.fillStyle=fg;if(t==='Sainsbury’s'){wordmark(p,.075*W,(H-.85*W*58/306)/2,.85*W,fg);return}
-p.font=(font==='bold'?800:600)+' '+H*size+'px "Mary Ann",MaryAnn,Nunito,Arial';p.textAlign='center';p.textBaseline='middle';p.fillText(t,W/2,H*.53,W*.94)}))
+p.font=(font==='bold'?800:600)+' '+H*size+'px MaryAnn,"Mary Ann",Nunito,Arial';p.textAlign='center';p.textBaseline='middle';p.fillText(t,W/2,H*.53,W*.94)}))
 form(plane,x,y,z,w,h,1,signs.get(k),rot)}
 // Street
 box(0,-.13,0,120,.19,110,0x777976)
@@ -150,8 +151,8 @@ const bay=equipmentBay({scene,box,sign,solid,contact,basket})
 frontage({scene,box,sign,cyl,solid,light,orb,contact,plant})
 parking({scene,plant,box,orb,cyl,solid,sign,contact,light})
 const goal=district({plant,box,orb,cyl,solid,sign,light,scene})
-const street=streetView(scene,walls),nav=navigatorUI()
-let third=true,streetCam=null
+const street=streetView(scene,walls,avatar),nav=navigatorUI()
+let third=true,insideView=false,streetCam=null,orbit=0,zoom=3.46
 
 for(let {g,m,a} of groups.values()){
 let mesh=new T.InstancedMesh(g,m,a.length);a.forEach((o,i)=>{mesh.setMatrixAt(i,o.matrix);if(o.color)mesh.setColorAt(i,o.color);o.mesh=mesh;o.i=i})
@@ -215,7 +216,7 @@ function station(){
 }
 function setEquipment(kind,point=p){
  document.body.classList.toggle('equipped',!!kind)
- roll();rolling.clear();cartView=false
+ roll();rolling.clear();cartView=false;orbit=0
  if(kind==='trolley')pitch=-.38
  rig.equip(kind);bay.set(kind,point);revision++;r.shadowMap.needsUpdate=true
  const name=kind==='trolley'?'Trolley':kind?'Basket':'Shopping'
@@ -301,17 +302,17 @@ function enter(){
  if(!bag.length){note('Pick up a product first');return}
  keys={};joy=[0,0];target=null;drag=null;focus=null;guide=false;revision++
  if(rig.kind==='trolley'){roll();rolling.clear();rig.arms.add(rig.bin)}
- $('toast').hidden=true;register.begin(near())
+ streetCam=null;street(0,p,yaw,pitch,0,0,0,null);$('toast').hidden=true;register.begin(near())
 }
 function take(o){
  if(rig.busy||!o||o.taken)return
  if(p.distanceTo(o.pos)>2.15){note('Move closer to the shelf');return}
  keys={};joy=[0,0];target=null;drag=null;focus=null;revision++
  if(!rig.kind){waiting=o;offer();return}
- picker.hidden=true;document.body.classList.add('taking');$('toast').hidden=true;rig.start(o)
+ streetCam=null;street(0,p,yaw,pitch,0,0,0,null);picker.hidden=true;document.body.classList.add('taking');$('toast').hidden=true;rig.start(o)
 }
-function pick(x=0,y=0){
- ray.setFromCamera({x,y},cam)
+function pick(x=0,y=0,camera=cam){
+ ray.setFromCamera({x,y},camera)
  const nearby=targets.filter(h=>{
  const o=h.userData.item
  return !o.taken&&p.distanceToSquared(o.pos)<36&&o.normal.dot(p)>o.normal.dot(o.pos)
@@ -335,9 +336,7 @@ if(waiting){if(k==='Escape'){waiting=null;revision++}return}
 if(k==='KeyM'){floorMap.toggle();return}
 if(k==='Escape'){floorMap.close();target=null;revision++}
 if(k==='KeyF')return freeDrive()
-if(k==='KeyV'&&rig.kind==='trolley'&&p.z>2.32){cartView=!cartView;revision++;return}
-if(k==='KeyV'&&rig.kind)return note(rig.kind==='basket'?'Return basket for third-person view':'Third-person view outside')
-if(k==='KeyV'){third=!third;revision++;return}
+if(k==='KeyV')return changeCamera()
 if(carried.length){
  if(k==='KeyB'||k==='Escape'&&!$('receipt').hidden)return toggleBill()
  if(k==='KeyE'&&outside){keys={};drag=null;target=null;journey.action();revision++;return}
@@ -353,22 +352,42 @@ window.onkeyup=e=>{keys[e.code]=false;journey.key(e.code,false)}
 window.onblur=()=>{roll();journey.blur();keys={};endDrag();joy=[0,0]}
 const el=r.domElement
 let turnFollow=0
+function chase(){return p.z<=2.32?insideView:rig.kind?cartView:third}
+function changeCamera(){
+ if(journey.active||rig.busy||register.active||waiting||!$('panel').hidden)return
+ if(p.z<=2.32)insideView=!insideView
+ else if(rig.kind)cartView=!cartView
+ else third=!third
+ orbit=0;revision++
+}
+$('switchView').onclick=changeCamera
+el.oncontextmenu=e=>{if(chase())e.preventDefault()}
+el.onwheel=e=>{
+ if(!chase()||register.active||journey.active||rig.busy||e.ctrlKey)return
+ e.preventDefault();zoom=T.MathUtils.clamp(zoom+e.deltaY*.003,1.4,4.8);revision++
+}
 function endDrag(){
  drag=null
  el.style.cursor=''
 }
 el.onlostpointercapture=e=>{if(drag?.id===e.pointerId)endDrag()}
-el.onpointerdown=e=>{if(waiting)return;if(e.button!==0||drag)return;if(journey.active){el.setPointerCapture(e.pointerId);if(!$('receipt').hidden)toggleBill();return}if(register.active){register.click(e);return}stopAuto();if(carried.length&&!$('receipt').hidden){toggleBill();return}if(rig.busy)return;if(!$('panel').hidden)return toggle();el.setPointerCapture(e.pointerId);drag={id:e.pointerId,x:e.clientX,y:e.clientY,yaw,pitch};target=null}
+el.onpointerdown=e=>{if(waiting)return
+if(e.button===2&&chase()&&!register.active&&!journey.active&&!rig.busy&&!drag){
+ el.setPointerCapture(e.pointerId);drag={id:e.pointerId,x:e.clientX,y:e.clientY,orbit,pitch};return
+}
+if(e.button!==0||drag)return;if(journey.active){el.setPointerCapture(e.pointerId);if(!$('receipt').hidden)toggleBill();return}if(register.active){register.click(e);return}stopAuto();if(carried.length&&!$('receipt').hidden){toggleBill();return}if(rig.busy)return;if(!$('panel').hidden)return toggle();el.setPointerCapture(e.pointerId);drag={id:e.pointerId,x:e.clientX,y:e.clientY,yaw,pitch};target=null}
 el.onpointermove=e=>{if(journey.active&&e.buttons){journey.lookAround(e.movementX,e.movementY);return}if(drag?.id!==e.pointerId)return;let dx=e.clientX-drag.x,dy=e.clientY-drag.y
 if(!drag.moved&&Math.hypot(dx,dy)<=5)return
-drag.moved=true;el.style.cursor='grabbing';turnFollow=.34
+drag.moved=true;el.style.cursor='grabbing'
+if(drag.orbit!==undefined){orbit=drag.orbit-dx*.008;pitch=T.MathUtils.clamp(drag.pitch-dy*.004,-.77,.36);revision++;return}
+orbit=0;turnFollow=.34
 yaw=drag.yaw-dx*.004;pitch=T.MathUtils.clamp(drag.pitch-dy*.004,-1.32,1.26)
 }
-el.onpointerup=e=>{if(drag?.id!==e.pointerId)return;let click=!drag.moved;endDrag();if(!click)return
-let o=pick(2*e.clientX/innerWidth-1,1-2*e.clientY/innerHeight)
+el.onpointerup=e=>{if(drag?.id!==e.pointerId)return;let click=!drag.moved&&drag.orbit===undefined;endDrag();if(!click)return
+let o=pick(2*e.clientX/innerWidth-1,1-2*e.clientY/innerHeight,streetCam||cam)
 if(near()&&ray.ray.direction.y>-.55)return enter()
 if(carried.length)o=null
-if(streetCam){ray.setFromCamera({x:2*e.clientX/innerWidth-1,y:1-2*e.clientY/innerHeight},streetCam);o=null}
+if(streetCam&&p.z>2.32)o=null
 if(!bag.length&&!carried.length){
  const hit=bay.pick(ray.ray,p)
  if(hit){target=null;return choose(hit.kind,hit.point)}
@@ -400,6 +419,7 @@ if(register.active){nav(p,yaw,'hidden');if(register.frame(dt)){renderShop(scene)
 const pushing=rig.kind==='trolley'
 let travel=0
 if(rig.busy||waiting||!$('panel').hidden)roll()
+if(streetCam&&!$('panel').hidden){streetCam=null;street(0,p,yaw,pitch,0,0,0,null)}
 if(rig.arriving)revision++
 if(rig.busy){revision++}else if(!waiting&&$('panel').hidden){
 let a=(keys.KeyD?1:0)-(keys.KeyA?1:0)+joy[0],b=(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0)-joy[1]
@@ -455,10 +475,12 @@ if(target?.path&&p.x===ox&&p.z===oz&&Math.hypot(dx,dz)>.012){target=null;note('C
  }
 travel=Math.hypot(p.x-ox,p.z-oz)
 onFoot(travel)
+if(travel>.001&&drag?.orbit===undefined)orbit=T.MathUtils.damp(Math.atan2(Math.sin(orbit),Math.cos(orbit)),0,8,dt)
+$('switchView').setAttribute('aria-pressed',String(!!chase()))
 if(pushing)rolling.move(p,yaw,dt,travel)
 turnFollow=Math.max(0,turnFollow-dt)
-streetCam=street(dt,p,yaw,pitch,p.x-ox,p.z-oz,carried.length,(pushing?cartView:third&&!rig.kind)&&p.z>2.32?{cart:pushing?rolling.heading:null,aspect:cam.aspect,phase:walkPhase,tracking:!!drag?.moved||turnFollow>0}:null)
-if(p.z>1.25)revision++
+streetCam=street(dt,p,yaw,pitch,p.x-ox,p.z-oz,carried.length,chase()?{zoom,orbit,contents:rig.stored,small:rig.kind==='basket',handle:pushing?rig.bin.localToWorld(new T.Vector3(0,.046,.495)):null,cart:pushing?rolling.heading:null,aspect:cam.aspect,phase:walkPhase,tracking:!!drag?.moved||turnFollow>0}:null)
+if(p.z>1.25||streetCam)revision++
 cam.rotation.set(pitch,yaw,0,'YXZ');cam.updateMatrixWorld()
 open=T.MathUtils.damp(open,Math.abs(p.x)<3&&Math.abs(p.z)<3.6?1:0,8,dt)
 if(open<.001)open=0;if(open>.999)open=1

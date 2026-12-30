@@ -20,7 +20,7 @@ function box(p,x,y,w,h,c,r=0){
  p.fillStyle=c;p.beginPath();p.roundRect(x,y,w,h,r);p.fill()
 }
 function text(p,label,x,y,size,c=ink,weight=800,align='left',width=960){
- p.font=weight+' '+size+'px "Mary Ann",MaryAnn,Nunito,Arial';p.fillStyle=c
+ p.font=weight+' '+size+'px MaryAnn,"Mary Ann",Nunito,Arial';p.fillStyle=c
  p.textAlign=align;p.textBaseline='middle';p.fillText(label,x,y,width)
 }
 const money=n=>'£'+(n/100).toFixed(2)

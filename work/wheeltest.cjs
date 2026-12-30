@@ -49,10 +49,16 @@ async function test(){
 
  async function shot(name){if(process.env.SHOTS)await page.screenshot({path:name+'.jpg',quality:94})}
 
- await go(1);await go(70,'w')
+ await go(1);await go(44,'w')
+ await page.mouse.move(140,300);await page.mouse.down({button:'right'})
+ await page.mouse.move(472,300);await page.mouse.up({button:'right'})
+ await page.mouse.wheel(0,-600);await page.waitForTimeout(120);await go(14)
+ await shot('Portrait')
+ await page.mouse.wheel(0,600);await page.waitForTimeout(110)
+ await go(26,'w')
  assert(await page.evaluate(()=>document.fonts.check('800 24px Nunito')))
  assert(await page.locator('#bigBin').evaluate(el=>getComputedStyle(el,'::before').maskImage!=='none'))
- await click('#bigBin');await go(14)
+ await shot('Shopper');await click('#bigBin');await go(14)
  await shot('AtDoor')
  await pan(0,-298);await shot('LookUp')
  await pan(0,298);await shot('LookBack')
@@ -68,6 +74,8 @@ async function test(){
  assert(off<.001,off)
  await page.keyboard.press('v');await go(2)
  await go(39,'w');await go(4);await shot('InShop')
+ await page.keyboard.press('v');await go(8);await shot('MarketWalk')
+ await page.keyboard.press('v');await go(1)
  await page.keyboard.press('b');await go(2);await shot('InspectCart')
  assert.deepEqual(errors,[])
  console.log('Wheel signal while moving and after stop',on,off)

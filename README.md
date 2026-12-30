@@ -30,6 +30,14 @@ Choose **About** on the title screen or the **S** icon during play. The [About p
 
 Select an item or the orange action marker to scan it. The screen tracks the last three items and running total. Select the card reader to [pay by card](outputs/TapCard.jpg), pack your bags and [collect your receipt](outputs/PrintTill.jpg). On narrow screens the [enlarged display](outputs/PhonePay.jpg) also advances the current action. Press E as a keyboard alternative.
 
+## Shopper
+
+Press **V** or tap the camera to see your [shopper](outputs/Portrait.jpg). In third person, drag with the right mouse button to orbit and use the wheel to zoom. The shopper pushes the trolley or carries the basket. Close interactions switch to first person.
+
+![Pushing a trolley into the supermarket](outputs/MarketWalk.jpg)
+
+The shopper and pedestrians use [Casual Walker v1 by tevy](https://tevy.dev/models/casual-walker) (CC0 1.0). The prepared model is included. To regenerate it, see `work/prepareWalker.cjs`.
+
 ## Baskets and trolleys
 
 ![Trolleys and hand baskets at the entrance](outputs/Bay.jpg)
@@ -40,7 +48,7 @@ Choose at the entrance or when picking your first item. Use the entrance control
 
 [Putting an item in the trolley](outputs/CartDrop.jpg)
 
-The interface follows the [Luna guidelines](https://dev.luna.js-devops.co.uk/guidelines) for Sainsbury’s orange, grey surfaces, rectangular buttons, type hierarchy and focus states. The local theme prefers installed Mary Ann fonts and falls back to [Nunito](https://github.com/google/fonts/tree/main/ofl/nunito) under the SIL Open Font License. The wordmark reuses the storefront vector. Controls use [Remix Icon](https://remixicon.com/) 4.9.1 by Remix Design under the Remix Icon License v1.0, with custom boot and pedal symbols. The game embeds the font, icon artwork and license notices so it works offline. Hover over an action to see its label.
+The interface follows the [Luna guidelines](https://dev.luna.js-devops.co.uk/guidelines) for Sainsbury’s orange, grey surfaces, rectangular buttons, type hierarchy and focus states. The local theme prefers installed Mary Ann fonts ([Luna CSS](https://dev.luna.js-devops.co.uk/4.main.fd1fb97911edf2ed40fa.css), Regular 400, Medium 500, ExtraBold 700) and falls back to [Nunito](https://github.com/google/fonts/tree/main/ofl/nunito) under the SIL Open Font License. The wordmark reuses the storefront vector. Controls use [Remix Icon](https://remixicon.com/) 4.9.1 by Remix Design under the Remix Icon License v1.0, with custom boot and pedal symbols. The game embeds the font, icon artwork and license notices so it works offline. Hover over an action to see its label.
 
 ## BMW X5 · Bay 04
 

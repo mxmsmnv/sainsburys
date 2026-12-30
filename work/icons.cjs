@@ -26,7 +26,7 @@ const names={
  '#audio':'volume-up','#audio.off':'volume-mute','#hint':'hand-heart',
  '#mapSize span:first-child':'map-2','#mapKey':'expand-diagonal',
  '#mapSize[aria-expanded=true] #mapKey':'collapse-diagonal','#mapAction':'map-pin-2',
- '#mapAction.stop':'stop-circle','#bill':'receipt','#carView':'camera-switch',
+ '#mapAction.stop':'stop-circle','#bill':'receipt','#carView,#switchView':'camera-switch',
  '#back':'logout-box-r','#more':'shopping-bag-3','#step':'barcode-box',
  '#step[data-mode=pay]':'bank-card','#step[data-mode=bag]':'shopping-bag-3','#step[data-mode=receipt]':'receipt',
  '#route':'walk','#route[data-mode=boot]':'boot-open','#route[data-mode=bag]':'shopping-bag-3',

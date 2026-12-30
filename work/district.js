@@ -1,5 +1,5 @@
 import * as T from 'three'
-import {rounded} from './hands.js'
+import {adult} from './avatar.js'
 const pi=Math.PI,clamp=T.MathUtils.clamp,V=(...p)=>new T.Vector3(...p)
 const $=id=>document.getElementById(id)
 const roads=[[-41.2,29.1,18.9,28.6],[-40,-30,20,52],[15,25,20,52],[-40,25,42,52],[-7.32,-3.56,10,23]]
@@ -95,89 +95,9 @@ export function district({plant,box,solid,sign,cyl,orb,light,scene}){
  return goal
 }
 
-function person(scene,colour,player=false){
- function joint(parent,x,y,z){
- const node=new T.Group();parent.add(node);node.position.set(x,y,z);return node
- }
- const material=c=>new T.MeshStandardMaterial({color:c,roughness:.86})
- const skin=material(0xb8754b),coat=material(colour),denim=material(0x263041),hair=material(0x261a16),shoe=material(0xf5f2e7),dark=material(0x191d24),trim=material(0xffa136)
- const sphere=new T.SphereGeometry(.5,18,12)
- function oval(parent,x,y,z,w,h,d,m){
- const obj=new T.Mesh(sphere,m);obj.position.set(x,y,z);obj.scale.set(w,h,d);parent.add(obj);return obj
- }
- function block(parent,x,y,z,w,h,d,m,r=.03){return rounded(parent,x,y,z,w,h,d,m,Math.min(r,w*.48,h*.48,d*.48))}
- const root=joint(scene,0,0,0),body=joint(root,0,.89,0),chest=joint(body,0,.03,0)
- block(body,0,.018,0,.355,.195,.235,denim,.077)
- block(chest,0,.306,0,.46,.622,.298,coat,.134)
- block(chest,0,.053,0,.445,.095,.29,coat,.042)
- oval(chest,0,.57,.067,.475,.181,.317,coat)
- oval(chest,0,.635,0,.15,.24,.15,skin)
- const head=joint(chest,0,.74,-.04)
- oval(head,0,0,0,.217,.293,.239,skin)
- oval(head,0,.036,.04,.235,.253,.218,hair)
- oval(head,0,-.017,-.113,.039,.058,.047,skin)
- for(let side of [-1,1]){
- oval(head,.107*side,-.003,-.009,.038,.068,.041,skin)
- oval(head,.043*side,.002,-.109,.019,.012,.012,hair)
- }
- if(player){
- oval(head,0,.098,.002,.258,.151,.276,dark)
- oval(head,0,.061,-.122,.249,.025,.2,dark)
- block(head,0,.078,.135,.089,.022,.012,trim)
- block(chest,0,.275,.196,.349,.449,.189,dark,.082)
- block(chest,0,.211,.291,.3,.211,.074,denim,.036)
- block(chest,0,.398,.294,.084,.049,.012,trim)
- block(chest,0,.254,.333,.256,.008,.007,dark)
- for(let side of [-1,1])block(chest,side*.146,.446,.014,.056,.363,.322,dark,.024)
- }
- const limbs=[]
- for(let s of [-1,1]){
- const thigh=joint(body,.102*s,0,0),knee=joint(thigh,0,-.394,0)
- block(thigh,0,-.176,0,.178,.471,.214,denim,.085)
- block(knee,0,-.18,0,.146,.456,.171,denim,.067)
- block(knee,0,-.395,-.047,.156,.137,.288,shoe,.062)
- block(knee,0,-.441,-.047,.164,.048,.296,dark,.022)
- block(knee,0,-.38,-.148,.147,.027,.044,trim)
- const upper=joint(chest,s*.232,.513,0),elbow=joint(upper,0,-.319,0)
- upper.rotation.z=s*.103
- block(upper,0,-.134,0,.168,.434,.177,coat,.08)
- block(elbow,0,-.133,0,.145,.348,.159,coat,.071)
- block(elbow,0,-.284,0,.125,.052,.127,dark,.024)
- oval(elbow,0,-.354,-.009,.106,.17,.127,skin)
- let carrier
- if(player){
- carrier=joint(elbow,0,-.361,0)
- const bag=material(0xe96d12)
- block(carrier,0,-.276,0,.169,.341,.321,bag)
- for(let k of [-1,1])block(carrier,0,-.07,k*.069,.026,.17,.027,bag).rotation.x=-k*.54
- for(let k=-2;k<=2;k++)block(carrier,0,-.29,k*.052,.172,.238,.007,trim)
- }
- limbs.push({s,thigh,knee,elbow,upper,carrier})
- }
- const shadow=new T.Mesh(new T.CircleGeometry(.35,24),new T.MeshBasicMaterial({color:0x211910,transparent:true,opacity:.29,depthWrite:false}))
- shadow.rotation.x=-pi/2;shadow.scale.y=.66;shadow.position.y=.026;root.add(shadow)
- return {root,pose(t,amount,loads=0,twist=0,look=0,pushing=false){
- body.position.y=.873+.039*Math.abs(Math.sin(t))*amount
- chest.rotation.y=Math.sin(t)*amount*.12+twist*.74
- head.rotation.y=twist*.26
- head.rotation.x=clamp(look*.52,-.35,.31)
- chest.rotation.x=-.072*amount
- for(const {s,thigh,knee,upper,elbow,carrier} of limbs){
- const swing=Math.sin(t)*s,loaded=loads>0&&(s===1||loads>1)
- thigh.rotation.x=(.56*swing+.1)*amount
- knee.rotation.x=-.07-Math.max(0,Math.cos(t)*s)*amount*.88
- upper.rotation.x=-.13-swing*(loaded?.13:.5)*amount
- upper.rotation.z=s*(loaded?.29:.108)
- elbow.rotation.x=loaded?.14:.24+amount*.31
- if(pushing){upper.rotation.x=.64;elbow.rotation.x=.76;upper.rotation.z=-s*.035}
- if(carrier){carrier.visible=loaded;carrier.rotation.x=-upper.rotation.x-elbow.rotation.x;carrier.rotation.z=-upper.rotation.z}
- }
- }}
-}
-
-export function streetView(scene,walls){
- const hero=person(scene,0x197065,true)
- const locals=[0x943c3a,0xd2a553,0x536888,0x734763].map(c=>person(scene,c))
+export function streetView(scene,walls,asset){
+ const hero=adult(scene,asset)
+ const locals=[0x994f45,0xe7b065,0x5e8495,0xb58299].map(c=>adult(scene,asset,c))
  const camera=new T.PerspectiveCamera(55,1,.045,112)
  let heading=.14,gait=0,elapsed=0
  return (dt,p,yaw,pitch,dx,dz,loads,enabled)=>{
@@ -187,7 +107,7 @@ export function streetView(scene,walls){
  const a=(elapsed*1.16+i*9)%(4*distance)
  root.position.set((i===3?0:-7)+distance-Math.abs(a-2*distance),i===3?0:.105,z)
  root.rotation.y=a<2*distance?-pi/2:pi/2
- pose(elapsed*4.63+i,.66)
+ pose(dt,elapsed*4.63+i,1)
  })
  hero.root.visible=!!enabled
  if(!enabled)return null
@@ -201,19 +121,22 @@ export function streetView(scene,walls){
  const pavement=p.z>=28.6&&p.z<42&&p.x> -30&&p.x<15||p.z>52
  hero.root.position.set(p.x,pavement?.104:0,p.z)
  hero.root.rotation.y=enabled.cart??heading
- hero.pose(enabled.phase,gait,loads,enabled.cart!=null?0:clamp(delta(yaw-heading),-.91,.91),pitch,enabled.cart!=null)
- const a=clamp(.17-pitch,-.15,.96)
- let d=3.46
- const viewAngle=yaw+(enabled.cart!=null?.63:0)
+ hero.pose(dt,enabled.phase,gait,loads,enabled.cart!=null?0:clamp(delta(yaw-heading),-.91,.91),pitch,enabled.handle,enabled.small,enabled.contents)
+ const indoors=p.z<=2.32
+ const a=clamp(.17-pitch,-.15,indoors?.46:.96)
+ let d=enabled.zoom
+ const viewAngle=yaw+enabled.orbit+(enabled.cart!=null?.63:0)
  const x=Math.sin(viewAngle),z=Math.cos(viewAngle)
  for(let i=.38;i<d;i+=.12){
  const u=p.x+i*x,v=p.z+i*z
- if(v<.35||walls.some(b=>b.h>1.2&&Math.abs(u-b.x)<b.w/2+.14&&Math.abs(v-b.z)<b.d/2+.14)){d=i-.1;break}
+ if((!indoors&&v<.35)||v< -23.58||walls.some(b=>b.h>1.2&&Math.abs(u-b.x)<b.w/2+.14&&Math.abs(v-b.z)<b.d/2+.14)){d=i-.1;break}
  }
  if(d<1){hero.root.visible=false;return null}
  camera.aspect=enabled.aspect;camera.fov=camera.aspect<1?77:55;camera.updateProjectionMatrix()
- camera.position.set(p.x+d*x,1.37+d*Math.tan(a)+.48,p.z+d*z)
+ camera.position.set(p.x+d*x,Math.min(indoors?3.08:8,1.37+d*Math.tan(a)+.48),p.z+d*z)
  if(enabled.cart!=null)camera.lookAt(p.x-.52*Math.sin(enabled.cart),.95,p.z-.52*Math.cos(enabled.cart))
+ else if(Math.abs(enabled.orbit)>.1||enabled.zoom<3)camera.lookAt(p.x,enabled.zoom<2?1.32:1.03,p.z)
+ else if(indoors)camera.lookAt(p.x-.36*x,1.02,p.z-.36*z)
  else camera.lookAt(p.x-x*1.9,1.31-1.9*Math.tan(a),p.z-z*1.9)
  return camera
  }

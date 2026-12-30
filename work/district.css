@@ -18,8 +18,8 @@ body.atcar #bag{display:none}body.atcar #audio{right:22px}
 #carView{position:absolute;right:24px;top:86px;border-radius:26px;padding:12px 18px;background:#111921eb;color:#fff;font-weight:bold}
 @media(max-width:760px){#carView{top:67px;right:12px;font-size:12px}}
 #storeMap{width:clamp(196px,17vw,248px);border-radius:17px;padding:7px;background:#12212af5;box-shadow:0 6px 26px #08121c50;position:absolute;bottom:18px;left:18px;color:white;z-index:1}
-#storeMap button{width:100%;display:flex;align-items:center;justify-content:space-between;padding:6px 6px 10px;color:white;font:bold 14px "Mary Ann",MaryAnn,Nunito,Arial;background:none}
-#mapKey{font:600 12px "Mary Ann",MaryAnn,Nunito,Arial;color:#ffbd62}
+#storeMap button{width:100%;display:flex;align-items:center;justify-content:space-between;padding:6px 6px 10px;color:white;font:bold 14px MaryAnn,"Mary Ann",Nunito,Arial;background:none}
+#mapKey{font:600 12px MaryAnn,"Mary Ann",Nunito,Arial;color:#ffbd62}
 #storeMap #mapAction{font-size:12px;color:#ffbf6a;justify-content:center;padding:8px 2px 3px}
 #floorPlan{display:block;width:100%;touch-action:none}
 #floorPlan [data-zone]:hover rect{fill:#ee721a}
@@ -31,9 +31,9 @@ body.checkout #storeMap,body.taking #storeMap,body.atcar #storeMap{display:none}
 @media(pointer:coarse),(max-width:720px){#storeMap{left:auto;right:10px;bottom:12px;width:144px}#storeMap button{font-size:12px}#mapKey{font-size:10px}}
 @media(max-height:490px){#storeMap:not(.expanded){width:135px;bottom:8px}#storeMap.expanded{width:min(94vw,68vh)}}
 #equipment:not([hidden]){position:absolute;z-index:6;left:50%;transform:translateX(-50%);top:22%;display:flex;gap:6px;background:#101c21eb;padding:6px;border-radius:17px;box-shadow:0 6px 20px #07101c44}
-#equipment button{white-space:nowrap;padding:13px 16px;border-radius:12px;font:bold 15px "Mary Ann",MaryAnn,Nunito,Arial;background:#fff8ed;color:#152226}
+#equipment button{white-space:nowrap;padding:13px 16px;border-radius:12px;font:bold 15px MaryAnn,"Mary Ann",Nunito,Arial;background:#fff8ed;color:#152226}
 #equipment #bigBin{background:#ff912e}
-#equipment kbd{font:bold 12px "Mary Ann",MaryAnn,Nunito,Arial;padding:3px 6px;border:1px solid #182b3555;border-radius:5px;margin-right:10px}
+#equipment kbd{font:bold 12px MaryAnn,"Mary Ann",Nunito,Arial;padding:3px 6px;border:1px solid #182b3555;border-radius:5px;margin-right:10px}
 body:has(#equipment:not([hidden])) #keys{display:none}
 @media(pointer:coarse),(max-width:800px){#equipment kbd{display:none}#equipment button{font-size:13px;padding:12px}#equipment:not([hidden]){bottom:auto;top:26%}}
 body.equipped #keys{display:none}

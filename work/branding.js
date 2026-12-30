@@ -9,8 +9,14 @@ export function wordmark(ctx,x,y,width,ink='#fff'){
  ctx.translate(x,y);ctx.scale(width/306,width/306)
  ctx.fillStyle=ink;ctx.fill(lettering);ctx.restore()
 }
-export function shopFonts(){
- return Promise.all([400,700,900].map(weight=>document.fonts.load(weight+' 24px Nunito')))
+export async function shopFonts(){
+ // Local equivalents of the 400 / 500 / 700 faces in Luna's stylesheet.
+ const names=[[400,'MaryAnn','Mary Ann Regular'],[500,'MaryAnn-Medium','Mary Ann Medium Regular'],[700,'MaryAnn-ExtraBold','Mary Ann ExtraBold Regular']]
+ await Promise.all(names.map(async ([weight,postscript,full])=>{
+ const font=new FontFace('MaryAnn','local("'+postscript+'"),local("'+full+'")',{weight:String(weight),display:'swap'})
+ try{await font.load();document.fonts.add(font)}catch{/* Optional local face. */}
+ }))
+ await Promise.all([400,700,900].map(weight=>document.fonts.load(weight+' 24px Nunito')))
 }
 let plate
 export function badge(parent,x,y,z,width,angle=0){

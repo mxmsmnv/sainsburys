@@ -2,7 +2,7 @@
 :root{
  --orange:#f06c00;--orange-hover:#e55000;--ink:#404040;--paper:#fff;--surface:#f6f6f6;
  --line:#d8d8d8;--disabled:#8c8c8c;--focus:#004c78;--success:#007550;
- --shadow:0 2px 8px #0002;--font:"Mary Ann",MaryAnn,Nunito,"Trebuchet MS",Arial,sans-serif
+ --shadow:0 2px 8px #0002;--font:MaryAnn,"Mary Ann",Nunito,"Trebuchet MS",Arial,sans-serif
 }
 body{font:500 16px/1.5 var(--font);color:var(--ink)}
 button{border-radius:2px;touch-action:manipulation;transition:box-shadow .2s}
@@ -78,3 +78,7 @@ body #equipment #bigBin:not([hidden])::after{filter:none}
  body #equipment:not([hidden]){gap:4px}
  body #equipment button:not([hidden]){padding:8px 11px}
 }
+#switchView{--size:24px;--gap:0;position:absolute;right:248px;top:24px;width:48px;height:48px;background:white;color:var(--ink);box-shadow:var(--shadow)}
+#switchView[aria-pressed=true]{background:var(--ink);color:#fff}
+body:is(.checkout,.taking,.atcar) #switchView,body:has(#panel:not([hidden]),#receipt:not([hidden])) #switchView{display:none}
+@media(max-width:720px){#switchView{top:68px;right:68px}}

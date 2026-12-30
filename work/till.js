@@ -20,7 +20,7 @@ function display(parent,w,h,x,y,z,width,rx=0){
  return update
 }
 function word(p,s,x,y,px,color='#2c2623',align='left',weight='bold',maxWidth=4096){
- p.fillStyle=color;p.textAlign=align;p.font=weight+' '+px+'px "Mary Ann",MaryAnn,Nunito,Arial';p.fillText(s,x,y,maxWidth)
+ p.fillStyle=color;p.textAlign=align;p.font=weight+' '+px+'px MaryAnn,"Mary Ann",Nunito,Arial';p.fillText(s,x,y,maxWidth)
 }
 function rect(p,x,y,w,h,c){p.fillStyle=c;p.fillRect(x,y,w,h)}
 function waves(p,x,y,c){
