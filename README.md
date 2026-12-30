@@ -44,7 +44,7 @@ Select an item or the orange action marker to scan it. The screen tracks the las
 
 ## Shopper
 
-Press **V** or tap the camera to see your [shopper](outputs/Portrait.jpg). In third person, drag with the right mouse button to orbit and use the wheel to zoom. The shopper pushes the trolley or carries the basket. Close interactions switch to first person.
+Press **V** or tap the camera to see your [shopper](outputs/Portrait.jpg). Scroll up for first person or the cockpit. Scroll down for third person or the chase camera. In third person, drag with the right mouse button to orbit and use Shift + wheel to zoom. The shopper pushes the trolley or carries the basket. Close interactions switch to first person.
 
 ![Pushing a trolley into the supermarket](outputs/MarketWalk.jpg)
 

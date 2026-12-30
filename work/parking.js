@@ -74,7 +74,7 @@ export function parking({scene,plant,box,orb,cyl,solid,sign,contact,light}){
 }
 export function trip(scene,cam,rig,getBags,ok,nav,goal,reset){
  const model=car(scene),{root,hatch,door,wheel,wheels}=model
- let delayed=0,backView=0
+ let delayed=0,backView=0,pullback=0
  let pointer=null,stickX=0,stickY=0
  const pad=document.createElement('div')
  pad.id='drivePad';pad.hidden=true;pad.setAttribute('aria-hidden','true')
@@ -104,7 +104,7 @@ export function trip(scene,cam,rig,getBags,ok,nav,goal,reset){
   pad.firstChild.style.transform='translate('+x*k+'px,'+(-y*k)+'px)'
  }
  function resetWheels(){
-  release();backView=0;wheel.rotation.z=0
+  release();backView=pullback=0;wheel.rotation.z=0
   for(const hub of wheels)hub.rotation.set(0,0,0,'YXZ')
  }
  let inside=false,lookX=0,lookY=0
@@ -113,6 +113,11 @@ export function trip(scene,cam,rig,getBags,ok,nav,goal,reset){
  if(phase!=='drive')return
  release();inside=!inside;lookX=lookY=0;stale=true
  view.textContent=inside?'Chase · V':'Cockpit · V'
+ }
+ function wheelView(external){
+  if(phase!=='drive'||external!==inside)return
+  flipView()
+  pullback=external?1:0
  }
  view.onclick=flipView
  function hideView(){inside=false;view.hidden=true;view.textContent='Cockpit · V';lookX=lookY=0}
@@ -349,7 +354,8 @@ export function trip(scene,cam,rig,getBags,ok,nav,goal,reset){
  return true
  }
  backView=T.MathUtils.damp(backView,speed<-.08?1:0,6,dt)
- face(V(0,3.29+3.85*backView,6.85+1.5*backView),V(0,.79,-2.15+3.45*backView))
+ pullback=T.MathUtils.damp(pullback,0,13,dt)
+ face(V(0,3.29+3.85*backView-.72*pullback,6.85+1.5*backView-2.4*pullback),V(0,.79,-2.15+3.45*backView))
  cam.fov=cam.aspect<1?79:58;cam.updateProjectionMatrix()
  }else{cabin()
  }
@@ -360,7 +366,7 @@ export function trip(scene,cam,rig,getBags,ok,nav,goal,reset){
  b.onpointerdown=e=>{b.setPointerCapture(e.pointerId);held[key]=true;b.classList.add('held')}
  b.onlostpointercapture=()=>{held[key]=false;b.classList.remove('held')}
  }
- return {press,drag,release,mirror(renderer){if(inside||phase==='start'||phase==='starting'||phase==='ready')model.reflect(renderer)},roam,action,cancel,frame,hud,walk,checkProgress,get driving(){return phase==='drive'||phase==='finish'},get walking(){return guide},get active(){return phase!=='walk'},key(k,down){if(k==='KeyV'&&down)return flipView();if((free?k==='KeyF':k==='KeyE')&&down)action();else{
+ return {wheelView,press,drag,release,mirror(renderer){if(inside||phase==='start'||phase==='starting'||phase==='ready')model.reflect(renderer)},roam,action,cancel,frame,hud,walk,checkProgress,get driving(){return phase==='drive'||phase==='finish'},get walking(){return guide},get active(){return phase!=='walk'},key(k,down){if(k==='KeyV'&&down)return flipView();if((free?k==='KeyF':k==='KeyE')&&down)action();else{
  held[k]=down
  const id={KeyW:'gas',KeyS:'reverse',KeyA:'left',KeyD:'right',Space:'brake'}[k]
  if(id)$(id).classList.toggle('held',down)

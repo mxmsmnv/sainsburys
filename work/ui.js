@@ -37,14 +37,14 @@ export function controlGuide(){
  const groups=[
  ['move','On foot',[
  ['Move','WASD','Left stick'],['Walk to a spot','Click floor','Tap floor'],['Look around','Drag','Swipe'],
- ['Run','Shift + move','Push stick fully'],['Switch view','V','Camera'],
- ['Orbit in third person','Right drag',null],['Zoom','Wheel',null],['Return to entrance before paying','R',null]]],
+ ['Run','Shift + move','Push stick fully'],['Switch view','V / Wheel','Camera'],
+ ['Orbit in third person','Right drag',null],['Zoom','Shift + wheel',null],['Return to entrance before paying','R',null]]],
  ['shop','Shopping',[
  ['Basket or trolley','1 / 2','Tap choice'],['Open store map','M','Tap map'],['Take an item','E','Tap item'],['Read shelf price','L','Tap label'],
  ['View items or receipt','B','Basket / receipt'],['Scan, pay and pack','E','Orange button'],['Cancel / close','Esc','Close button']]],
  ['drive','Driving',[
  ['Load bags and get in','E','Orange button'],['Accelerate / reverse','W / S','Pedals'],['Steer','A / D','Arrows'],['Drive in chase view','Drag','Drag'],
- ['Brake','Space','Stop button'],['Switch camera','V','Camera'],['Free drive outside','F','Free drive']]]
+ ['Brake','Space','Stop button'],['Switch camera','V / Wheel','Camera'],['Free drive outside','F','Free drive']]]
  ]
  const dialog=document.getElementById('help')
  const rows=dialog.querySelector('#bindings')

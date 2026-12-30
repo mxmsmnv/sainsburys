@@ -168,7 +168,7 @@ parking({scene,plant,box,orb,cyl,solid,sign,contact,light})
 const goal=district({contact,windows,plane,form,plant,box,orb,cyl,solid,sign,light,scene})
 const crowd=crowdSystem(scene,avatar,space.moving)
 const street=streetView(scene,walls,avatar),nav=navigatorUI()
-let third=true,insideView=false,streetCam=null,orbit=0,zoom=3.46
+let third=true,insideView=false,streetCam=null,orbit=0,zoom=3.46,zoomGoal=3.46
 
 for(let {g,m,a} of groups.values()){
 let mesh=new T.InstancedMesh(g,m,a.length);a.forEach((o,i)=>{mesh.setMatrixAt(i,o.matrix);if(o.color)mesh.setColorAt(i,o.color);o.mesh=mesh;o.i=i})
@@ -423,7 +423,7 @@ if(k==='KeyL'&&focus)return readPrice(focus.id)
 if(k==='KeyE')atDesk()?speak():near()?enter():focus?take(focus):note('Aim at a nearby item')
 if(k==='KeyR'){
  p.set(2.2,1.61,15);yaw=.14;pitch=rig.kind==='trolley'?-.38:.064
- orbit=0;zoom=3.46;run=effort=stride=0;keys={};endDrag();joy=[0,0];rolling.clear();roll()
+ orbit=0;zoom=zoomGoal=3.46;run=effort=stride=0;keys={};endDrag();joy=[0,0];rolling.clear();roll()
  $('toast').hidden=true;floorMap.close();revision++
 }}
 window.onkeyup=e=>{keys[e.code]=false;journey.key(e.code,false)}
@@ -441,8 +441,26 @@ function changeCamera(){
 $('switchView').onclick=changeCamera
 el.oncontextmenu=e=>{if(chase())e.preventDefault()}
 el.onwheel=e=>{
- if(!chase()||register.active||journey.active||rig.busy||e.ctrlKey)return
- e.preventDefault();zoom=T.MathUtils.clamp(zoom+e.deltaY*.003,1.4,4.8);revision++
+ if(e.ctrlKey||e.metaKey||intro.open||desk.open||register.active||rig.busy||waiting||
+    !$('panel').hidden||!$('receipt').hidden||document.querySelector('dialog[open]'))return
+ const zooming=e.shiftKey||!!(e.buttons&2)
+ const delta=e.deltaY||(zooming?e.deltaX:0)
+ if(!delta)return
+ e.preventDefault()
+ if(zooming){
+  if(!journey.active&&chase()){
+   const unit=e.deltaMode===1?32:e.deltaMode===2?400:1
+   zoomGoal=T.MathUtils.clamp(zoomGoal+delta*unit*.003,1.4,4.8);revision++
+  }
+  return
+ }
+ // Set a direction instead of toggling on every event in a trackpad gesture.
+ const external=delta>0
+ if(journey.active){journey.wheelView(external);return}
+ if(external===chase())return
+ endDrag()
+ changeCamera()
+ if(external)zoom=Math.min(zoomGoal,1.8)
 }
 function endDrag(){
  drag=null
@@ -580,6 +598,7 @@ if(travel>.001&&drag?.orbit===undefined)orbit=T.MathUtils.damp(Math.atan2(Math.s
 $('switchView').setAttribute('aria-pressed',String(!!chase()))
 if(pushing)rolling.move(p,yaw,dt,travel)
 turnFollow=Math.max(0,turnFollow-dt)
+zoom=T.MathUtils.damp(zoom,zoomGoal,13,dt)
 streetCam=street(dt,p,yaw,pitch,p.x-ox,p.z-oz,carried.length,chase()?{zoom,orbit,contents:rig.stored,small:rig.kind==='basket',handle:pushing?rig.bin.localToWorld(new T.Vector3(0,.046,.495)):null,cart:pushing?rolling.heading:null,aspect:cam.aspect,phase:walkPhase,stride,effort,tracking:!!drag?.moved||turnFollow>0}:null)
 revision++ // Animated shoppers remain visible in first person.
 p.y=1.61+stride*(.012+.012*run)*Math.sin(2*walkPhase-.82)
