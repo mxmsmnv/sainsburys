@@ -33,3 +33,24 @@
 @media(hover:none){#opening #startShop:enabled kbd{display:none}}
 @media(max-height:460px){#opening button{padding:.82em 1em}}
 @media(prefers-reduced-motion:reduce){#opening::before{animation:none}}
+#opening #aboutButton{position:absolute;top:clamp(16px,3vw,44px);right:clamp(16px,3vw,44px);border-radius:32px;font-size:15px;background:#112325db;padding:.72em 1.14em;gap:0}
+#opening #aboutButton:hover{background:#17393b}
+#about{width:min(480px,92vw);padding:0;border:none;border-radius:24px;overflow:auto;max-height:90dvh;background:#fffdf8;color:#251f26;box-shadow:0 24px 95px #06130fa6;touch-action:pan-y}
+#about::backdrop{background:#0b161bc4;backdrop-filter:blur(7px)}
+#about article{padding:clamp(22px,5vw,33px)}
+#about h2{font-size:clamp(30px,6vw,42px);line-height:1.03;letter-spacing:-.05em;font-weight:1000;margin:7px 0 13px}
+#about h2 span{color:#d85800}
+#about small{font:900 12px Nunito,Arial;letter-spacing:.16em;text-transform:uppercase;color:#835338}
+#about p{line-height:1.48;font-size:16px;margin:0 0 20px}
+#about footer{font:650 13px/1.45 Nunito,Arial;color:#716864;border-top:1px solid #dedbd2;margin-top:14px;padding-top:16px}
+#about a{display:flex;align-items:center;gap:14px;min-height:75px;color:inherit;text-decoration:none;border-radius:14px;padding:11px;background:#f5f1eb;margin:8px 0}
+#about a:hover{background:#ffe8cf}
+#about a b{display:block;font-size:16px;line-height:1.25;font-weight:900}
+#about a span{flex:1;font-size:14px;color:#514b46;line-height:1.4}
+#about a strong{display:grid;place-items:center;background:#223637;color:#fff;width:43px;height:43px;border-radius:50%;font-weight:950;--gap:0;--size:25px}
+#about a:nth-of-type(2) strong{background:#e65d00}
+#about a::after{content:"";width:17px;height:17px;background:#4c4947;mask:var(--ri-arrow-right-up) center/contain no-repeat}
+#about #aboutClose{position:absolute;top:16px;right:16px;width:38px;height:38px;border-radius:50%;background:#f0eae3;--size:22px;--gap:0}
+#about a:focus-visible{outline:3px solid #f47b21}
+#aboutLink{padding:0}
+#opening section:focus{outline:none}

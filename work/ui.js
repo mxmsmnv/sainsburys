@@ -12,7 +12,7 @@ export function controls(){
  }
  return 'walk'
  }
- for(const id of ['startShop','startDrive','audio','smallBin','bigBin','carView','roam','mapAction','route','hint','step','pay','more','back','bill']){
+ for(const id of ['startShop','startDrive','audio','smallBin','bigBin','carView','roam','mapAction','route','hint','pay','more','back','bill']){
  const el=get(id)
  const reflect=()=>{
  const name=el.textContent.replace(/^[12](?=Take|Return)/,'').replace('↵','').trim()

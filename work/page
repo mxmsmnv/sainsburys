@@ -40,18 +40,43 @@ body.atcar #stick{display:none}
 @media(max-width:720px){.initial{transform:scale(.83)}}
 
 /*ICONS*/
+/*TILL*/
 </style><dialog id="opening" aria-labelledby="gameTitle">
-<section>
+<section tabindex="-1" autofocus>
 <header><span class="wordmark"><!--MARK--></span><span>West Ealing · London</span></header>
 <h1 id="gameTitle">Grocery <em>Run</em></h1>
 <nav><button id="startShop" disabled><span>Loading</span><kbd>↵</kbd></button><button id="startDrive" disabled>Free drive</button></nav>
-</section></dialog><script>document.getElementById('opening').showModal()</script>
-<button id="roam" hidden>Free drive &nbsp; F</button><div id="task" hidden></div><div id="streetKeys"><b>WASD</b><b class="run">Shift</b><b class="look"></b><b class="view">V</b></div><div id="hud"><div class="pill"><span class="icon"><span class="initial" aria-hidden="true"></span></span><span id="place">Entrance</span></div><button class="pill" id="bag"><span id="sum">£0.00</span><span id="count">0</span></button></div>
+<button id="aboutButton" aria-haspopup="dialog">About</button>
+</section></dialog>
+<dialog id="about" aria-labelledby="aboutTitle">
+<article>
+<button id="aboutClose" aria-label="Close" autofocus></button>
+<small>About the project</small>
+<h2 id="aboutTitle">Grocery <span>Run</span></h2>
+<p>Explore West Ealing in this 3D shopping game built with Three.js. Pick a basket or trolley, shop the aisles, scan and pack your groceries, then drive home.</p>
+<a href="https://github.com/mxmsmnv" target="_blank" rel="noopener noreferrer"><strong>MS</strong><span><b>Maxim Semenov</b>Creator · Agentic AI Business Solutions Architect</span></a>
+<a href="https://stores.sainsburys.co.uk/0040/west-ealing" target="_blank" rel="noopener noreferrer"><strong id="aboutPin"></strong><span><b>Sainsbury’s West Ealing Superstore</b>Melbourne Avenue, London<br>W13 9BZ, United Kingdom</span></a>
+<a href="https://github.com/mxmsmnv/sainsburys" target="_blank" rel="noopener noreferrer"><strong id="aboutCode"></strong><span><b>Source code</b>mxmsmnv / sainsburys</span></a>
+<footer>An independent game inspired by Sainsbury’s. The layout and prices are illustrative. All payments are simulated.</footer>
+</article>
+</dialog><script>
+{
+ const byId=id=>document.getElementById(id),info=byId('about')
+ byId('opening').showModal()
+ byId('aboutButton').onclick=()=>info.showModal()
+ byId('aboutClose').onclick=()=>info.close()
+ info.onclose=()=>{if(byId('opening'))byId('opening').querySelector('section').focus();else byId('aboutLink').blur()}
+ info.onclick=e=>{if(e.target===info)info.close()}
+}
+</script>
+<button id="roam" hidden>Free drive &nbsp; F</button><div id="task" hidden></div><div id="streetKeys"><b>WASD</b><b class="run">Shift</b><b class="look"></b><b class="view">V</b></div><div id="hud"><div class="pill"><button class="icon" id="aboutLink" aria-label="About Grocery Run" aria-haspopup="dialog" title="About Grocery Run"><span class="initial" aria-hidden="true"></span></button><span id="place">Entrance</span></div><button class="pill" id="bag"><span id="sum">£0.00</span><span id="count">0</span></button></div>
 <div id="dot"></div><div id="keys"><kbd>M</kbd><b class="look"></b><kbd class="grab">E</kbd><kbd class="goods">B</kbd><span hidden id="bagKey">Shopping</span></div>
 <div id="stick"><div id="knob"></div></div><button hidden id="hint"></button><div hidden id="toast"></div>
 <aside hidden id="panel"><button style="float:right" id="closeBag" title="Close" aria-label="Close"></button><h2 id="bagTitle">Shopping</h2><div id="list"></div><button id="pay">Pay</button></aside>
 <button id="audio" aria-label="Toggle sound">Sound on</button>
-<div id="controls" hidden><button id="back">Leave</button><button id="more" hidden>New bag</button><button id="step">Scan item</button></div>
+<div id="checkoutBar" aria-live="polite"><span id="phaseScan"></span><span id="phasePay"></span><span id="phasePack"></span><span id="phaseReceipt"></span><strong id="tillCount"></strong></div>
+<button id="tillMini" hidden></button><button id="tillTouch" hidden></button>
+<div id="controls" hidden><button id="back">Leave</button><button id="more" hidden>New bag</button><button id="step">Scan item</button><kbd id="tillKey">E</kbd></div>
 <aside id="receipt" hidden></aside>
 <button id="carView" hidden>Cockpit · V</button><div id="journey" hidden><button id="bill">Receipt · B</button><button id="route">Walk to exit</button></div><div id="pedals" hidden><button id="left" aria-label="Steer left" title="Steer left">A</button><button id="right" aria-label="Steer right" title="Steer right">D</button><button id="reverse" title="Reverse" aria-label="Reverse">S</button><button id="brake" aria-label="Brake" title="Brake"></button><button id="gas" aria-label="Accelerate" title="Accelerate">W</button></div><div id="equipment" hidden>
 <button id="smallBin"><kbd>1</kbd>Take basket</button>

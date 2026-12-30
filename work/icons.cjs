@@ -10,6 +10,12 @@ const custom={
  'pedal':'M8 3h8l2 18H6L8 3ZM10 7h4m-4 4h4m-5 4h6'
 }
 const names={
+ '#aboutButton':'information','#aboutPin':'map-pin-2','#aboutCode':'github','#aboutClose':'close',
+ '#about .outbound':'arrow-right-up',
+ '#phaseScan,#tillTouch[data-mode=scan]':'barcode-box','#phasePay,#tillTouch[data-mode=pay]':'bank-card',
+ '#phasePack,#tillTouch[data-mode=bag]':'shopping-bag-3','#phaseReceipt,#tillTouch[data-mode=receipt]':'receipt',
+ '#receipt .approved':'checkbox-circle','#tillTouch[data-mode=take]':'hand-heart',
+ '#hint.atTill':'barcode-box',
  '.look':'drag-move-2','.view':'camera-switch','.run':'run','.grab':'hand-heart','.goods':'shopping-basket-2',
  '#step[data-mode=scan]':'barcode-box',
  '#task[data-mode=shop]':'store-2','#task[data-mode=boot]':'boot-open','#task[data-mode=drive]':'home-4','#task[data-mode=free]':'steering-2','#task[data-mode=done]':'checkbox-circle',

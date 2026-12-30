@@ -1,3 +1,4 @@
+import {checkoutZone} from './tillDecor.js'
 import {controls} from './ui.js'
 import {roll} from './sound.js'
 import {wordmark,shopFonts} from './branding.js'
@@ -134,14 +135,16 @@ const animateCases=buildHall({box,orb,cyl,form,plane,texture,sign,solid,light,co
  hit.userData.item=o;targets.push(hit);goods.push(o);owner=null
  }
 },images)
-sign('Good food for all of us',0,3.604,-23.84,7.61,.438,'#e96200')
+checkoutZone({box,sign,cyl,solid,light,contact})
 // Checkout
 const tills=[-3,0,3].map((x,i)=>{
  solid(x,-21.85,1.84,1.02,1.75)
  const till=makeTill(x,i+1);scene.add(till.root);return till
 })
 sign('Exit  ↑',0,2.76,-.24,2.25,.48,'#187053','white',Math.PI)
-sign('Self checkout',0,2.94,-22.15,5.2,.76,'#e96100')
+box(0,3.21,-20.98,6.02,.62,.14,0x333438)
+for(let x of [-2.66,2.66])cyl(x,3.76,-20.98,.021,.49,metal)
+sign('Self checkout',0,3.21,-20.901,5.94,.56,'#e96100','white',0,'bold',.8)
 for(let x of [-2,2])cyl(x,4,-22.18,.022,1.45,dark)
 const bay=equipmentBay({scene,box,sign,solid,contact,basket})
 frontage({scene,box,sign,cyl,solid,light,orb,contact,plant})
@@ -317,7 +320,12 @@ function pick(x=0,y=0){
  return item?.above&&!item.above.taken?item.above:item
 }
 $('hint').onclick=()=>near()?enter():take(focus)
-window.onkeydown=e=>{if(intro.open){
+$('aboutLink').onclick=()=>{
+ keys={};drag=null;target=null;joy=[0,0];roll();journey.blur();$('about').showModal()
+}
+window.onkeydown=e=>{
+ if($('about').open||((e.key==='Enter'||e.code==='Space')&&(e.target===$('aboutButton')||e.target===$('aboutLink'))))return
+ if(intro.open){
  if(e.key==='Enter'&&e.target!==$('startDrive')){e.preventDefault();$('startShop').click()}
  return
 }
@@ -365,6 +373,10 @@ if(!bag.length&&!carried.length){
  const hit=bay.pick(ray.ray,p)
  if(hit){target=null;return choose(hit.kind,hit.point)}
 }
+if(!carried.length&&p.z< -16&&bag.length){
+ const targetTill=tills.find(k=>ray.ray.intersectsBox(k.clickBounds))
+ if(targetTill)return walkTo({x:targetTill.root.position.x,z:-20.42,face:0,name:'Checkout'})
+}
 if(o&&p.distanceTo(o.pos)<2.15)return take(o)
 if(o)walkTo({x:o.pos.x+o.normal.x*1.26,z:o.pos.z+o.normal.z*1.26,face:o.angle,name:o.name})
 else if(ray.ray.direction.y<-.035){let a=ray.ray.at(-ray.ray.origin.y/ray.ray.direction.y,new T.Vector3());walkTo(p.z>1.25?{x:a.x,z:a.z}:{x:T.MathUtils.clamp(a.x,-10.2,10.2),z:T.MathUtils.clamp(a.z,-22.7,1.75)})}
@@ -377,6 +389,7 @@ stick.onpointermove=e=>{if(stick.hasPointerCapture(e.pointerId))joystick(e)}
 stick.onlostpointercapture=()=>{joy=[0,0];$('knob').style.transform=''}
 function ok(x,z){return (z<.42?Math.abs(x)<11.45:z<13.8?x> -13.45&&x<15.7:x> -41.6&&x<26.5)&&z<54.1&&z> -23.5&&!walls.some(b=>Math.abs(x-b.x)<b.w/2+.29&&Math.abs(z-b.z)<b.d/2+.29)}
 function tick(now){
+ if($('about').open){last=now;return requestAnimationFrame(tick)}
 // Limit idle pedestrian animation without slowing movement or interaction.
 if(p.z>1.25&&!journey.active&&!target&&!journey.walking&&!auto&&!drag&&!Object.values(keys).some(Boolean)&&!joy[0]&&!joy[1]&&now-last<32){
  requestAnimationFrame(tick);return
@@ -468,7 +481,7 @@ if(carried.length){
 }
 if(outside)journey.hud()
 focus=!carried.length&&p.z< -1?pick():null;if(focus&&p.distanceTo(focus.pos)>2.15)focus=null
-$('hint').hidden=!focus
+$('hint').hidden=!focus;$('hint').classList.toggle('atTill',!!near())
 if(waiting)$('hint').hidden=true
 else if(near()){$('hint').hidden=false;$('hint').innerHTML='Self checkout <b>E</b>'}
 else if(focus)$('hint').innerHTML=focus.name+' · '+money(focus.price)+' <b><span class="desktop">E</span></b>'

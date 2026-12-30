@@ -12,6 +12,13 @@ async function test(){
  for(const [width,height,name] of [[1366,768,'Splash'],[390,844,'Mobile'],[667,375,'Compact']]){
  await page.setViewportSize({width,height})
  if(process.env.SHOTS)await page.screenshot({path:name+'.jpg',quality:92})
+ await page.locator('#aboutButton').tap()
+ assert.match(await page.locator('#about').innerText(),/Maxim Semenov/)
+ assert.match(await page.locator('#about').innerText(),/W13 9BZ/)
+ if(process.env.SHOTS)await page.screenshot({path:name+'About.jpg',quality:92})
+ if(width===390)await page.locator('#aboutClose').tap()
+ else await page.keyboard.press('Escape')
+ await page.waitForSelector('#about',{state:'hidden'})
  }
  await page.locator('#startDrive').tap()
  await page.waitForSelector('#route')

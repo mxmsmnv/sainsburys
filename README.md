@@ -20,6 +20,16 @@ The [West Ealing store walk-through](https://www.youtube.com/watch?v=7-gR8LvsU3w
 
 [Storefront](outputs/Storefront.jpg) · [Fruit and veg](outputs/Produce.jpg) · [Drinks aisle](outputs/Shelves.jpg) · [Chilled cabinets](outputs/Chilled.jpg)
 
+## About the project
+
+Choose **About** on the title screen or the **S** icon during play. The [About panel](outputs/About.jpg) links to the creator [Maxim Semenov](https://github.com/mxmsmnv), the source code and the [West Ealing Superstore](https://stores.sainsburys.co.uk/0040/west-ealing) on Melbourne Avenue, London W13 9BZ, United Kingdom.
+
+## Self checkout
+
+![Scanning at the self checkout](outputs/TillGear.jpg)
+
+Select an item or the orange action marker to scan it. The screen tracks the last three items and running total. Select the card reader to [pay by card](outputs/TapCard.jpg), pack your bags and [collect your receipt](outputs/PrintTill.jpg). On narrow screens the [enlarged display](outputs/PhonePay.jpg) also advances the current action. Press E as a keyboard alternative.
+
 ## Baskets and trolleys
 
 ![Trolleys and hand baskets at the entrance](outputs/Bay.jpg)
@@ -91,4 +101,4 @@ node build.cjs
 
 The build writes the offline HTML and the matching GitHub Pages entry in docs/index.html. It embeds the scripts, graphics, hand mesh and sound into a single HTML file. For the end-to-end test, install Google Chrome and run `node smoke.cjs` in `work`. Set `CHROME_PATH` for a custom executable. See [project notes and credits](work/README.txt).
 
-Run `node wheeltest.cjs` to test the trolley controls and wheel audio. The default smoke test follows the west road. Run `RUN_ROUTE=east node smoke.cjs` to test the other route.
+Run `node checkouttest.cjs` to exercise the checkout controls and mobile display. Run `node wheeltest.cjs` to test the trolley controls and wheel audio. The default smoke test follows the west road. Run `RUN_ROUTE=east node smoke.cjs` to test the other route.
