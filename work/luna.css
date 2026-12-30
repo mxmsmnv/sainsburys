@@ -321,3 +321,34 @@ body:not(.checkout) #receipt{z-index:14}
  #receipt .receiptLines{max-height:none;overflow:visible}
  #receipt .barcode{display:none}
 }
+
+#sayHello:not([hidden]){
+ display:flex;position:fixed;transform:translate(-50%,-50%);align-items:center;justify-content:center;
+ background:var(--hud);color:white;border:var(--rim);padding:8px 10px;border-radius:22px;
+ font-size:18px;box-shadow:var(--lift);min-height:42px;min-width:44px;--size:22px;--gap:6px
+}
+#sayHello::before{color:#ffad53}
+#sayHello:hover{background:#364451}
+#sayHello kbd{font:800 12px Nunito,Arial}
+body:has(dialog[open],#storeMap.expanded) #sayHello{visibility:hidden}
+#neighbour{position:fixed;inset:auto 0 max(5vh,18px);width:min(425px,94vw);margin:auto;padding:0;
+ color:white;background:#18222df7;border:var(--rim);box-shadow:var(--lift);border-radius:19px}
+#neighbour::backdrop{background:linear-gradient(transparent 45%,#10161f88)}
+#neighbour form{padding:15px 20px 19px}
+#neighbour header{display:flex;gap:12px;align-items:center;font:800 21px Nunito,Arial}
+#localHello{color:#ffb567;font-size:16px}
+#neighbour #leaveLocal{margin-left:auto;--size:23px;--gap:0;color:#fff;background:#ffffff16;border-radius:12px;width:42px;height:42px;padding:0}
+#neighbour p{line-height:1.48;margin:8px 0;font:600 16px/1.48 Nunito,Arial}
+#neighbour #askLocal{padding:10px 15px;background:#ff9b42;color:#171c24;border-radius:12px;font:800 15px Nunito,Arial;margin-top:7px}
+@media(max-width:760px),(pointer:coarse){
+ #sayHello kbd{display:none}
+ #sayHello:not([hidden]){--gap:0;min-height:44px}
+}
+
+body:has(#neighbour[open]) > :not(canvas,dialog,script){visibility:hidden}
+@media(max-height:480px){
+ #neighbour{inset:auto 0 8px;width:min(90vw,580px)}
+ #neighbour form{padding:8px 16px}
+ #neighbour #askLocal{margin-top:0;padding:6px 12px}
+ #neighbour p{font-size:14px;margin:3px 0}
+}

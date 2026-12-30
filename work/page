@@ -106,6 +106,13 @@ body.atcar #stick{display:none}
 <label><input type="checkbox" id="cycleTime"> Auto cycle</label>
 <p>24 minutes per day. Seasons change at midnight.</p>
 <button id="timeDone">Done</button></section></dialog>
+<button id="sayHello" aria-haspopup="dialog" hidden><kbd>G</kbd></button>
+<dialog id="neighbour" aria-labelledby="localName">
+<form method="dialog">
+<header><strong id="localName"></strong><span id="localHello"></span><button id="leaveLocal" aria-label="Close" autofocus></button></header>
+<p id="localLine" aria-live="polite"></p>
+<button type="button" id="askLocal">Any local tips?</button>
+</form></dialog>
 <div id="tools"><button id="timeButton" aria-haspopup="dialog">12:00</button><button id="helpButton" title="Controls · H" aria-label="Controls" aria-haspopup="dialog"></button><button id="switchView" title="Switch view · V / Wheel" aria-label="Switch view" aria-pressed="true"></button><button id="audio" aria-label="Toggle sound">Sound on</button></div>
 <div id="checkoutBar" aria-live="polite"><span id="phaseScan"></span><span id="phasePay"></span><span id="phasePack"></span><span id="phaseReceipt"></span><strong id="tillCount"></strong></div>
 <button id="tillMini" hidden></button><button id="tillTouch" hidden></button>

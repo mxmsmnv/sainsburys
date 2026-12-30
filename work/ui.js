@@ -40,7 +40,7 @@ export function controlGuide(){
  ['Run','Shift + move','Push stick fully'],['Switch view','V / Wheel','Camera'],['Time & weather','T','Weather icon'],
  ['Orbit in third person','Right drag',null],['Zoom','Shift + wheel',null],['Return to entrance before paying','R',null]]],
  ['shop','Shopping',[
- ['Basket or trolley','1 / 2','Tap choice'],['Open store map','M','Tap map'],['Take an item','E','Tap item'],['Read shelf price','L','Tap label'],
+ ['Basket or trolley','1 / 2','Tap choice'],['Open store map','M','Tap map'],['Say hello','G','Chat icon'],['Take an item','E','Tap item'],['Read shelf price','L','Tap label'],
  ['View items or receipt','B','Basket / receipt'],['Scan, pay and pack','E','Orange button'],['Cancel / close','Esc','Close button']]],
  ['drive','Driving',[
  ['Load bags and get in','E','Orange button'],['Accelerate / reverse','W / S','Pedals'],['Steer','A / D','Arrows'],['Drive in chase view','Drag','Drag'],

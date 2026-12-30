@@ -56,7 +56,11 @@ The source builds with Casual Walker by default. For Eric on macOS, extract your
 
 ## Neighbours
 
-Eight shoppers share the aisles, including two families. Nine more people follow routes outside. The bikes have rotating wheels and cranks, with the riders’ hands and feet positioned by inverse kinematics. Families share a route and yield together. These are scripted routes, so pedestrians can still overlap in tight spaces.
+Eight shoppers share the aisles, including two families. Outside, eight adult pedestrians, two children and two cyclists follow routes around the neighbourhood. The bikes have rotating wheels and cranks, with the riders’ hands and feet positioned by inverse kinematics. Families share a route and yield together. These are scripted routes, so pedestrians can still overlap in tight spaces.
+
+Fourteen fictional adults have individual looks, greetings and short stories about where they grew up. Their appearances use variations of the existing rigged models. Walk up to someone with a speech bubble and press **G** or tap the bubble. Choose **Any local tips?** for a suggestion. Press **G**, **Escape** or **×** to leave the text conversation. Some pedestrians follow distant routes beyond the walking area.
+
+[Meet Kasia](outputs/Talk1.jpg) · [Meet Samuel](outputs/Talk2.jpg)
 
 ![Shopping with family](outputs/MotherAndSon.jpg)
 

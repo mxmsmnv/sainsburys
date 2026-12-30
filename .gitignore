@@ -200,3 +200,8 @@
 
 !/work/fleet/
 !/work/fleet/*
+
+!/work/locals.js
+
+!/outputs/Talk1.jpg
+!/outputs/Talk2.jpg

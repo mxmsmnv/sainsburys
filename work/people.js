@@ -1,3 +1,4 @@
+import {neighbours as stories} from './locals.js'
 import {touches} from './collision.js'
 import * as T from 'three'
 import {clone} from 'three/addons/utils/SkeletonUtils.js'
@@ -9,7 +10,7 @@ const V=(...v)=>new T.Vector3(...v),pi=Math.PI
 const smooth=t=>T.MathUtils.smoothstep(t,0,1)
 const disc=new T.CircleGeometry(1,24).rotateX(-pi/2)
 const shade=new T.MeshBasicMaterial({color:0x24170e,opacity:.25,transparent:true,depthWrite:false})
-export function person(scene,asset,scale,tint,child=false){
+export function person(scene,asset,scale,tint,child=false,look={}){
  const root=new T.Group(),model=clone(asset.scene),shadow=new T.Mesh(disc,shade)
  scene.add(root);root.add(shadow,model);root.scale.setScalar(scale)
  shadow.scale.set(.27,1,.21);shadow.position.y=.02
@@ -22,20 +23,34 @@ export function person(scene,asset,scale,tint,child=false){
  const play=name=>mixer.clipAction(T.AnimationClip.findByName(asset.animations,name)).play()
  const idle=play('idle'),walk=play('walk')
  walk.paused=true
- // Preserve the skin tone while changing neutral clothing.
- if(tint){
+ // Colour skin and fabric separately using the existing albedo detail.
+ const {tone=0xe7b99b,width=1,cap}=look
+ root.scale.x*=width
+ if(!child)bones.head.scale.set(width,1,1)
+ if(cap&&!child){
+  const knit=new T.MeshStandardMaterial({color:cap,roughness:.94})
+  const top=new T.Mesh(new T.SphereGeometry(.135,20,12,0,pi*2,0,pi*.54),knit)
+  top.position.set(0,.112,.004);top.scale.set(.83,.87,1);bones.head.add(top)
+  const cuff=new T.Mesh(new T.CylinderGeometry(.135,.138,.046,24,1,true),knit)
+  cuff.position.y=-.007;top.add(cuff)
+ }
+ if(tint||look.tone){
  skin.material.onBeforeCompile=shader=>{
- shader.uniforms.dye={value:new T.Color(tint)}
+ shader.uniforms.dye={value:new T.Color(tint||0xcccccc)}
+ shader.uniforms.pigment={value:V(...new T.Color(tone).toArray()).divide(V(...new T.Color(0xe7b99b).toArray()))}
  // Use the bind-pose height to keep the jeans and shoes independent of the jacket.
  shader.vertexShader='varying float jacket;\n'+shader.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
  jacket=smoothstep(-.14,.02,position.y);`)
- shader.fragmentShader='varying float jacket; uniform vec3 dye;\n'+shader.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
+ shader.fragmentShader='varying float jacket; uniform vec3 dye, pigment;\n'+shader.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
  vec3 base=diffuseColor.rgb;
  float grey=max(base.r,max(base.g,base.b))-min(base.r,min(base.g,base.b));
  float mask=(1.-smoothstep(.02,.11,grey))*smoothstep(.035,.2,base.g);
  vec3 wool=mix(base,base*dye*1.45,mask);
  float fabric=smoothstep(.018,.055,max(base.b,base.g)-base.r);
- diffuseColor.rgb=mix(base,mix(wool,vec3(max(base.b,base.g))*(.08+dye*1.45),fabric),jacket);`)
+ float warm=smoothstep(.075,.175,base.r-base.g)*smoothstep(.018,.067,base.g-base.b);
+ float skinMask=warm*smoothstep(.31,.55,base.r);
+ vec3 cloth=mix(base,mix(wool,vec3(max(base.b,base.g))*(.08+dye*1.45),fabric),jacket);
+ diffuseColor.rgb=mix(cloth,base*pigment,skinMask);`)
  }
  }
  if(child){
@@ -112,12 +127,19 @@ function ride(actor,color){
  }
 }
 export function neighbours(scene,asset,moving){
- const paths=[]
- function lane(profile,from,to,offset,options={}){
+ const paths=[],people=[]
+ function lane(id,look,profile,from,to,offset,options={}){
  const {child,bag,tint,scale=1,height=0,speed=1.08,wait=2.5}=options
- const actor=person(scene,asset[profile]||asset,scale,tint)
- const kid=child&&person(scene,child.girl?asset.mum:asset,child.size,child.color,true)
+ const actor=person(scene,asset[profile]||asset,scale,tint,false,look)
+ actor.lines=stories[id];people.push(actor)
+ const kid=child&&person(scene,child.girl?asset.mum:asset,child.size,child.color,true,{tone:look.tone})
  const carry=bag&&shopper(actor)
+ actor.greet=(dt,t)=>{
+  actor.pose(dt,0,0,.07*Math.sin(t*1.6))
+  actor.bones.head.rotateX(.095*Math.sin(t*5)*Math.exp(-t*.91))
+  if(carry)carry(0)
+  if(kid)kid.pose(dt,0,0,.22*Math.sin(t))
+ }
  const length=Math.hypot(to[0]-from[0],to[1]-from[1])
  const yaw=Math.atan2(from[0]-to[0],from[1]-to[1])
  const walk=length/speed,span=walk+wait
@@ -187,20 +209,20 @@ export function neighbours(scene,asset,moving){
  }
  const son={size:.68,color:0xf69c31},daughter={girl:true,size:.73,color:0xd74671}
  // Leave the central checkout and door lanes open for the player.
- lane('mum',[2.3,-7.08],[7.23,-7.08],2.2,{child:son,speed:.82,wait:4})
- lane('dad',[-7.25,-8.37],[-2.35,-8.37],1.7,{child:daughter,tint:0x338790,speed:.85})
- lane('older',[.78,-4.6],[.78,-18.5],5.8,{bag:true,speed:.82})
- lane('mum',[-.68,-17.5],[-.68,-6.6],1.7,{bag:true,scale:.98,tint:0xa87dbe})
- lane('dad',[2.24,-15.6],[7.3,-15.6],3,{bag:true,tint:0x763b57})
- lane('older',[-7.3,-16.1],[-2.4,-16.1],.4,{tint:0x72977d})
- lane('mum',[-7.35,4.26],[7.35,4.26],3.2,{child:daughter,speed:.94,tint:0xd96831})
- lane('dad',[-7.25,29.95],[10,29.95],9,{child:son,height:.104,tint:0x37638e})
- lane('older',[-5.72,5.53],[-1.4,5.53],2.8,{speed:.78})
- lane('mum',[-25,40.82],[12,40.82],19,{height:.104})
- lane('dad',[-23,53],[12,53],12,{height:.104,tint:0x8d4255})
- lane('mum',[-29.28,55],[-29.28,70],5,{height:.104,tint:0x7a3245})
- lane('dad',[-22,83],[6,83],13,{height:.104,tint:0x687e92})
- lane('older',[26.24,107],[26.24,60],21,{height:.104,bag:true})
+ lane('kasia',{tone:0xefc2a5,width:0.96},'mum',[2.3,-7.08],[7.23,-7.08],2.2,{child:son,speed:.82,wait:4})
+ lane('samuel',{tone:0x78432e,width:1.06},'dad',[-7.25,-8.37],[-2.35,-8.37],1.7,{child:daughter,tint:0x338790,speed:.85})
+ lane('ines',{tone:0xb87550,width:0.98,cap:0x943644},'older',[.78,-4.6],[.78,-18.5],5.8,{bag:true,speed:.82})
+ lane('priya',{tone:0xa35f3f,width:1.04},'mum',[-.68,-17.5],[-.68,-6.6],1.7,{bag:true,scale:.98,tint:0xa87dbe})
+ lane('diego',{tone:0xbb7b55,width:0.94,cap:0x1c363d},'dad',[2.24,-15.6],[7.3,-15.6],3,{bag:true,tint:0x763b57})
+ lane('june',{tone:0x8a5038,width:1.04},'older',[-7.3,-16.1],[-2.4,-16.1],.4,{tint:0x72977d})
+ lane('amina',{tone:0xac6e4d,width:1.02},'mum',[-7.35,4.26],[7.35,4.26],3.2,{child:daughter,speed:.94,tint:0xd96831})
+ lane('adam',{tone:0xe5b08a,width:1.05,cap:0x33547a},'dad',[-7.25,29.95],[10,29.95],9,{child:son,height:.104,tint:0x37638e})
+ lane('kenji',{tone:0xcd9369,width:0.96},'older',[-5.72,5.53],[-1.4,5.53],2.8,{speed:.78})
+ lane('elena',{tone:0xdfab88,width:1.03,cap:0x502c54},'mum',[-25,40.82],[12,40.82],19,{height:.104})
+ lane('daniel',{tone:0x6c3925,width:1.06},'dad',[-23,53],[12,53],12,{height:.104,tint:0x8d4255})
+ lane('olena',{tone:0xf0c3a2,width:0.97},'mum',[-29.28,55],[-29.28,70],5,{height:.104,tint:0x7a3245})
+ lane('luca',{tone:0xc88d68,width:0.96,cap:0x6e242a},'dad',[-22,83],[6,83],13,{height:.104,tint:0x687e92})
+ lane('maeve',{tone:0xebbd9f,width:1.02},'older',[26.24,107],[26.24,60],21,{height:.104,bag:true})
  function cycle(x0,x1,z,radius,v,start,color){
  const rider=person(scene,asset.rider,1,color),pedal=ride(rider,color)
  const straight=x1-x0,half=straight+pi*radius
@@ -232,5 +254,7 @@ export function neighbours(scene,asset,moving){
  }
  cycle(-6.6,6.6,7.12,.78,2.32,8.55,0x15847b)
  cycle(-29,12,24.3,2.85,4.45,22,0xdb5140)
- return (dt,p)=>{moving.length=0;for(const update of paths)update(dt,p)}
+ const tick=(dt,p)=>{moving.length=0;for(const update of paths)update(dt,p)}
+ tick.people=people
+ return tick
 }

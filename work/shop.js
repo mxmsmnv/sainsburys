@@ -1,3 +1,4 @@
+import {greetings} from './locals.js'
 import {loadCars} from './motors.js'
 import {walkingSpace} from './collision.js'
 import {neighbours as crowdSystem} from './people.js'
@@ -413,6 +414,10 @@ let previewTime=false
 const advanceTime=seasons(scene,sun,r,()=>{
  keys={};endDrag();joy=[0,0];roll();journey.blur()
 },()=>{previewTime=true;revision++})
+const hello=greetings(crowd.people,ok,()=>{
+ keys={};endDrag();joy=[0,0];target=null;roll();revision++
+ streetCam=null;street(0,p,yaw,pitch,0,0,0,null)
+})
 const guidePanel=controlGuide()
 $('helpButton').onclick=()=>{
  keys={};endDrag();joy=[0,0];roll();journey.blur();guidePanel()
@@ -424,6 +429,7 @@ function readPrice(id){
  labels.inspect(id)
 }
 window.onkeydown=e=>{
+ if(hello.dialog.open){if(e.code==='KeyG'&&!e.repeat)hello.dialog.close();return}
  if(timePanel.open){if(e.code==='KeyT'&&!e.repeat)timePanel.close();return}
  if(carried.length&&!$('receipt').hidden&&!document.querySelector('dialog[open]')){
   if(!e.repeat&&(e.code==='Escape'||e.code==='KeyB')){e.preventDefault();toggleBill()}
@@ -452,6 +458,7 @@ window.onkeydown=e=>{
 if(rig.busy||e.repeat)return;let k=e.code;if(journey.active){if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Enter'].includes(k))e.preventDefault();if(k==='KeyB'&&carried.length)toggleBill();else journey.key(k,true);return}if(register.active){if(k==='KeyE'||k==='Enter'||k==='Space'){e.preventDefault();register.step()}if(k==='Escape')register.leave();return}
 if(!picker.hidden&&(k==='Digit1'||k==='Digit2'))return choose(k==='Digit1'?'basket':'trolley')
 if(waiting){if(k==='Escape'){waiting=null;revision++}return}
+if(k==='KeyG')return hello.open()
 if(k==='KeyM'){floorMap.toggle();return}
 if(k==='Escape'){floorMap.close();target=null;revision++}
 if(k==='KeyF')return freeDrive()
@@ -566,6 +573,13 @@ function tick(now){
   if(previewTime){renderShop(scene,journey.active?cam:streetCam||cam);previewTime=false}
   return requestAnimationFrame(tick)
  }
+ if(hello.dialog.open){
+  if(now-last>=32){
+   renderShop(scene,hello.view(p,Math.min(.05,(now-last)/1000)))
+   last=now
+  }
+  return requestAnimationFrame(tick)
+ }
  if(labels.dialog.open||$('about').open||$('help').open){last=now;return requestAnimationFrame(tick)}
 // Limit idle pedestrian animation without slowing movement or interaction.
 if(!rig.busy&&!register.active&&!journey.active&&!target&&!journey.walking&&!auto&&!drag&&!Object.values(keys).some(Boolean)&&!joy[0]&&!joy[1]&&now-last<32){
@@ -576,6 +590,7 @@ let dt=Math.min(.05,elapsed);last=now;clock.value=now*.001
 if(!intro.open)advanceTime(elapsed)
 const underRoof=Math.abs(p.x)<9.4&&p.z<3.3&&p.z>0
 rainfall(intro.open?0:weather.value.x,journey.inCabin? .87:p.z<=0&&Math.abs(p.x)<12.2&&p.z> -24.5?1:underRoof?.55:0)
+if(desk.open||journey.active||register.active)hello.update(cam,p,false)
 staff(dt,p,desk.open)
 if(desk.open){renderShop(scene,desk.view());return requestAnimationFrame(tick)}
 crowd(dt,p)
@@ -729,6 +744,7 @@ if(pushing){
  cam.updateMatrixWorld()
 }
 renderShop(scene,$('panel').hidden&&streetCam||cam);r.shadowMap.autoUpdate=false
+hello.update(streetCam||cam,p,!intro.open&&!carried.length&&!waiting&&!rig.busy&&$('panel').hidden&&!$('storeMap').classList.contains('expanded'))
 if(intro.open){
  const start=$('startShop'),drive=$('startDrive')
  start.firstChild.textContent='Start shopping'
