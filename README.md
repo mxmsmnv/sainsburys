@@ -24,7 +24,13 @@ The [West Ealing store walk-through](https://www.youtube.com/watch?v=7-gR8LvsU3w
 
 ![Trolleys and hand baskets at the entrance](outputs/Bay.jpg)
 
-Choose at the entrance or when picking your first item. Use the entrance controls again to exchange or return empty equipment. The view switches to first person while carrying a [basket](outputs/FruitBasket.jpg) or pushing a [trolley](outputs/CartFull.jpg). Up to six basket items or twelve trolley items are shown at once. The list and checkout include every product.
+Choose at the entrance or when picking your first item. Use the entrance controls again to exchange or return empty equipment. The view switches to first person while carrying a [basket](outputs/FruitBasket.jpg) or pushing a [trolley](outputs/CartFull.jpg). Move with WASD, the touchscreen stick or a click on the floor. Drag to look around. The trolley stays on its wheels and steers as you walk. Press V outside for an [over-the-shoulder view](outputs/Rolling.jpg). Press B to inspect your shopping. The rolling sound and wire rattle follow travel speed and stop when the wheels stop. Up to six basket items or twelve trolley items are shown at once. The list and checkout include every product.
+
+![Pushing the trolley through the shop](outputs/InShop.jpg)
+
+[Putting an item in the trolley](outputs/CartDrop.jpg)
+
+The interface uses [Nunito](https://github.com/google/fonts/tree/main/ofl/nunito) under the SIL Open Font License. The wordmark reuses the storefront vector. Controls use [Remix Icon](https://remixicon.com/) 4.9.1 by Remix Design under the Remix Icon License v1.0, with custom boot and pedal symbols. The game embeds the font, icon artwork and license notices so it works offline. Hover over an action to see its label.
 
 ## BMW X5 · Bay 04
 
@@ -85,4 +91,4 @@ node build.cjs
 
 The build writes the offline HTML and the matching GitHub Pages entry in docs/index.html. It embeds the scripts, graphics, hand mesh and sound into a single HTML file. For the end-to-end test, install Google Chrome and run `node smoke.cjs` in `work`. Set `CHROME_PATH` for a custom executable. See [project notes and credits](work/README.txt).
 
-The default smoke test follows the west road. Run `RUN_ROUTE=east node smoke.cjs` to test the other route.
+Run `node wheeltest.cjs` to test the trolley controls and wheel audio. The default smoke test follows the west road. Run `RUN_ROUTE=east node smoke.cjs` to test the other route.

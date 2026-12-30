@@ -26,7 +26,6 @@ function friction(d,vol,freq,delay=0){
 export function fx(id){
  if(!ctx||!enabled)return
  if(id==='cart'){friction(.28,.044,1300);tone(880,.09,.038);tone(1340,.15,.024,.074);tone(430,.16,.03,.122)}
- if(id==='wheel'){friction(.25,.026,365);friction(.047,.017,2100,.08);tone(731,.037,.005,.13,702)}
  if(id==='scan'){tone(2430,.112,.13);tone(4860,.084,.021);tone(2410,.086,.014,.065)}
  if(id==='tap'){tone(1740,.155,.11);tone(3490,.11,.017)}
  if(id==='ok'){tone(1140,.092,.095);tone(1620,.15,.095,.105)}
@@ -88,3 +87,57 @@ export function rpm(v){
  engine.g.gain.setTargetAtTime(.072+.011*v,ctx.currentTime,.12)
  engine.parts.forEach((o,i)=>o.frequency.setTargetAtTime((44+8*v-(v>5?15:0))*[1,2,3,4.02][i],ctx.currentTime,.13))
 }
+
+// Synthesise a tyre rumble and four staggered castor bearings once. The
+// short metallic resonances follow the axle impacts rather than footsteps.
+let rollBuffer,rolling
+function wheelBed(){
+ const hz=ctx.sampleRate,buffer=ctx.createBuffer(2,Math.round(hz*3.6),hz)
+ for(let channel=0;channel<2;channel++){
+ const samples=buffer.getChannelData(channel)
+ let low=0,mid=0
+ for(let i=0;i<samples.length;i++){
+ const t=i/hz,white=Math.random()*2-1
+ low+=.031*(white-low);mid+=.155*(white-mid)
+ samples[i]=(low*.84+mid*.18)*(.87+.09*Math.cos(t*39)+.04*Math.sin(t*108))
+ }
+ for(let wheel=0;wheel<4;wheel++){
+ const turns=24+wheel
+ for(let n=0;n<turns;n++){
+ const at=Math.floor(samples.length*(n+Math.random()*.25+wheel*.18)/turns)
+ const amp=(wheel%2===channel?1:.47)*(.4+.6*Math.random())
+ for(let j=0;j<hz*.05;j++){
+ const t=j/hz
+ const body=.133*Math.sin(t*2*Math.PI*(142+wheel*18))*Math.exp(-93*t)
+ const mesh=(.056*Math.sin(t*2*Math.PI*(890+wheel*137))+.039*Math.sin(t*13228))*Math.exp(-151*t)
+ samples[(at+j)%samples.length]+=amp*(body+mesh+.11*(Math.random()-.5)*Math.exp(-307*t))
+ }
+ }
+ }
+ }
+ return buffer
+}
+export function roll(speed=0,outdoors=false){
+ if(!ctx)return
+ const now=ctx.currentTime
+ if(!enabled||speed<.035||document.hidden){
+ if(rolling){
+ rolling.gain.gain.cancelScheduledValues(now)
+ rolling.gain.gain.setTargetAtTime(0,now,.034)
+ rolling.source.stop(now+.18);rolling=null
+ }
+ return
+ }
+ if(!rolling){
+ const source=ctx.createBufferSource(),gain=ctx.createGain(),tone=ctx.createBiquadFilter()
+ source.buffer=rollBuffer??=wheelBed();source.loop=true
+ gain.gain.value=0;tone.type='lowpass';tone.Q.value=.42
+ source.connect(tone).connect(gain).connect(out);source.start(now,Math.random()*3)
+ rolling={source,gain,tone}
+ }
+ const v=Math.min(speed/3.15,1.65)
+ rolling.source.playbackRate.setTargetAtTime(.29+.76*v,now,.065)
+ rolling.tone.frequency.setTargetAtTime(outdoors?3900:2350,now,.09)
+ rolling.gain.gain.setTargetAtTime((outdoors?.69:.5)*Math.sqrt(v),now,.05)
+}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)roll()})

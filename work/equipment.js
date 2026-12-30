@@ -1,3 +1,4 @@
+import {badge} from './branding.js'
 import * as T from 'three'
 const V=(...v)=>new T.Vector3(...v)
 const steel=new T.MeshStandardMaterial({color:0xc8cfd3,metalness:.32,roughness:.28})
@@ -62,6 +63,8 @@ export function trolley(){
  const mesh=new T.InstancedMesh(geo,m,parts.length)
  parts.forEach((a,i)=>mesh.setMatrixAt(i,a));mesh.castShadow=true;mesh.receiveShadow=true;model.add(mesh)
  }
+ badge(model,0,.058,.514,.139,-.57)
+
  return model.clone()
 }
 export function equipmentBay({scene,box,solid,sign,contact,basket}){
@@ -71,6 +74,7 @@ export function equipmentBay({scene,box,solid,sign,contact,basket}){
  }
  for(let i=0;i<6;i++){
  const x=4.65+i*.674,cart=trolley()
+ badge(cart,0,-.078,.388,.297)
  cart.position.set(x,.966,1.55);scene.add(cart)
  stock.push({kind:'trolley',obj:cart})
  contact(x,.009,1.55,.98,1.58)
@@ -101,5 +105,59 @@ export function equipmentBay({scene,box,solid,sign,contact,basket}){
  for(const s of stock)s.obj.visible=true
  const closest=stock.filter(s=>s.kind===kind).sort((a,b)=>a.obj.position.distanceToSquared(p)-b.obj.position.distanceToSquared(p))[0]
  if(closest)closest.obj.visible=false
+ }}
+}
+
+// Resolve the heading separately from camera pitch. Test the body along its
+// length, allowing a shorter reach or a turn alongside an obstacle.
+export function pushCart(world,bin,clear){
+ let heading,reach=1.13,spin=0
+ const wheels=[]
+ const stripe=new T.BoxGeometry(.004,.012,.075)
+ for(let s of [-1,1])for(let z of [-.32,.33]){
+ const spoke=new T.Mesh(stripe,orange)
+ spoke.position.set(s*.262,-.902,z+.029);spoke.visible=false;wheels.push(spoke);bin.add(spoke)
+ }
+ const mark=new T.Mesh(new T.PlaneGeometry(.67,.96),new T.MeshBasicMaterial({color:0x241d16,transparent:true,opacity:.14,depthWrite:false}))
+ mark.rotation.x=-Math.PI/2;world.add(mark);mark.visible=false
+ const delta=a=>Math.atan2(Math.sin(a),Math.cos(a))
+ function valid(p,a,d){
+ const x=Math.sin(a),z=Math.cos(a)
+ for(let t=.4;t<=d+.401;t+=.135)if(!clear(p.x-x*t,p.z-z*t))return false
+ return clear(p.x-x*(d+.4),p.z-z*(d+.4))
+ }
+ function move(p,yaw,dt,travel){
+ const start=heading===undefined||bin.parent!==world
+ if(start){
+ world.add(bin);heading=yaw
+ // A moving trolley uses the ground shadow below. Static shadows are baked.
+ bin.traverse(o=>{if(o.isInstancedMesh)o.castShadow=false})
+ }
+ const steer=travel>.0001||start
+ const turn=steer?T.MathUtils.clamp(delta(yaw-heading),-dt*5,dt*5):0
+ const want=heading+turn
+ let chosen=false
+ for(let i=0;i<=32&&!chosen;i++){
+ for(let k of i?[1,-1]:[1]){
+ const angle=want+i*k*Math.PI/32
+ for(let d of [1.13,.99,.86]){
+ if(!valid(p,angle,d))continue
+ heading=angle;reach=d<reach?d:Math.min(d,reach+dt*.9);chosen=true;break
+ }
+ if(chosen)break
+ }
+ }
+ const x=p.x-Math.sin(heading)*reach,z=p.z-Math.cos(heading)*reach
+ if(!start)spin-=((x-bin.position.x)*Math.sin(heading)+(z-bin.position.z)*Math.cos(heading))/.06
+ for(const wheel of wheels){wheel.visible=true;wheel.rotation.x=spin}
+ const raised=z>=28.6&&z<42&&x> -30&&x<15||z>52
+ bin.position.set(x,.966+(raised?.104:0),z)
+ bin.rotation.set(0,heading,0);bin.scale.setScalar(1)
+ bin.updateMatrixWorld(true)
+ mark.position.set(x,bin.position.y-.958,z);mark.rotation.z=heading;mark.visible=true
+ }
+ return {move,get heading(){return heading},clear(){
+ heading=undefined;mark.visible=false
+ for(const wheel of wheels)wheel.visible=false
  }}
 }

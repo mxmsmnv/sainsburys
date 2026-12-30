@@ -64,7 +64,7 @@ export function shopMap(go){
  area('Veg',10.91,-3.61,1.56,6.21,'#30634f',-Math.PI/2)
  area('Exit',0,-.46,4.5,1.55,'#25735b',Math.PI)
  const X=x=>120+x*10,Z=z=>240+z*10
- panel.innerHTML=`<button id="mapSize" aria-expanded="false"><span>Store map</span><span id="mapKey">M &nbsp; ⛶</span></button>
+ panel.innerHTML=`<button id="mapSize" aria-expanded="false"><span>Store map</span><span id="mapKey">M</span></button>
  <svg id="floorPlan" viewBox="-3 -2 246 250" aria-label="Choose a department or drag your destination">
  <rect x="0" y="0" width="240" height="240" rx="9" fill="#f3f0e6"/>
  <path d="M120 28V220" stroke="#dcd8cc" stroke-width="15"/>
@@ -83,7 +83,7 @@ export function shopMap(go){
  function expand(state){
  const large=panel.classList.toggle('expanded',state??!panel.classList.contains('expanded'))
  get('mapSize').setAttribute('aria-expanded',large)
- get('mapKey').textContent=large?'M  ×':'M  ⛶'
+ get('mapSize').title=large?'Collapse map':'Expand map'
  }
  get('mapSize').onclick=()=>expand()
  action.onclick=()=>walking?go(null):expand()
@@ -122,7 +122,7 @@ export function shopMap(go){
  if(!visible){if(panel.classList.contains('expanded'))expand(false);return}
  get('shopperDot').setAttribute('transform',`translate(${X(p.x)} ${Z(p.z)}) rotate(${-yaw*180/Math.PI})`)
  const route=target?.path||[]
- walking=route.length>0
+ walking=route.length>0;action.classList.toggle('stop',walking)
  line.setAttribute('d',walking?'M'+[p,...route].map(v=>X(v.x)+' '+Z(v.z)).join(' L'):'')
  mark(preview||route.at(-1))
  action.textContent=preview?.name||(walking?'Stop  ·  '+target.name:'Click to walk')

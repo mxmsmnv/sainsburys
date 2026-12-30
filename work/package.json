@@ -2,6 +2,7 @@
   "dependencies": {
     "esbuild": "^0.28.2",
     "playwright-core": "^1.66.1",
+    "remixicon": "4.9.1",
     "three": "^0.170.0"
   }
 }

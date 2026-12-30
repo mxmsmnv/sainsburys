@@ -1,3 +1,4 @@
+import {wordmark} from './branding.js'
 import {carrier,bagSlot} from './carriers.js'
 import {foley} from './sound.js'
 import * as T from 'three'
@@ -16,7 +17,7 @@ function display(parent,w,h,x,y,z,width,rx=0){
  return (fn)=>{ctx.save();fn(ctx,canvas.width,canvas.height);ctx.restore();map.needsUpdate=true}
 }
 function word(p,s,x,y,px,color='#2c2623',align='left',weight='bold',maxWidth=4096){
- p.fillStyle=color;p.textAlign=align;p.font=weight+' '+px+'px Arial';p.fillText(s,x,y,maxWidth)
+ p.fillStyle=color;p.textAlign=align;p.font=weight+' '+px+'px Nunito,Arial';p.fillText(s,x,y,maxWidth)
 }
 function rect(p,x,y,w,h,c){p.fillStyle=c;p.fillRect(x,y,w,h)}
 function waves(p,x,y,c){
@@ -75,7 +76,7 @@ export function makeTill(x,n){
  let paid=phase==='paid',sum=price(total(items)),tap=phase==='tap',idle=phase==='idle'
  screen((p,w,h)=>{
  rect(p,0,0,w,h,'#fffcf7');rect(p,0,0,w,105,'#e96208')
- word(p,'Sainsbury’s',39,73,64,'white');word(p,'Self checkout    0'+n,956,68,35,'white','right')
+ wordmark(p,39,18,370);word(p,'Self checkout    0'+n,956,68,35,'white','right')
  if(idle||paid){word(p,paid?'Payment accepted':'Welcome',500,283,82,paid?'#19744d':'#39271f','center')
  word(p,paid?'Thank you for shopping with us':'Scan your first item to start',500,378,44,'#574d47','center','normal')}
  else{
@@ -97,7 +98,7 @@ export function makeTill(x,n){
  })
  if(paid)print((p,w,h)=>{
  rect(p,0,0,w,h,'#fffef8')
- word(p,'Sainsbury’s',160,53,42,'#151515','center')
+ wordmark(p,35,13,250,'#151515')
  word(p,'SELF CHECKOUT  0'+n,160,97,23,'#252525','center')
  items.slice(-5).forEach((o,i)=>{word(p,o.name,12,145+34*i,20,'#2c2623','left','bold',216);word(p,price(o.price),303,145+34*i,22,'black','right')})
  word(p,'Total   '+sum,15,342,32);word(p,'CARD APPROVED',15,380,22)
@@ -107,6 +108,7 @@ export function makeTill(x,n){
  refresh()
  return {root,refresh,laser,pin,card,slip}
 }
+const receiptMark=document.querySelector('#opening .wordmark').innerHTML
 export function checkout(rig,cam,getBag,done){
  let till,stage,t,rest,dirty,origin,selected,piece,from,rot,scanned=[],before,paid,hit=false
  const {arms,bin,left,right,stored}=rig
@@ -163,7 +165,7 @@ export function checkout(rig,cam,getBag,done){
  till=null;done(paid,bags);scanned=[]
  }
  function receipt(){
- $('receipt').innerHTML='<h2>Sainsbury’s</h2><b>Self checkout · Demo receipt</b><p></p>'+scanned.map(o=>'<div><span>'+o.name+'</span><span>'+price(o.price)+'</span></div>').join('')+'<p><b>Paid by card · '+scannedTotal()+'</b></p>Contactless •••• 0348<p>Thank you for shopping with us.</p>'
+ $('receipt').innerHTML='<h2 class="wordmark">'+receiptMark+'</h2><b>Self checkout · Demo receipt</b><p></p>'+scanned.map(o=>'<div><span>'+o.name+'</span><span>'+price(o.price)+'</span></div>').join('')+'<p><b>Paid by card · '+scannedTotal()+'</b></p>Contactless •••• 0348<p>Thank you for shopping with us.</p>'
  nextStage()
  }
  function scan(){

@@ -1,0 +1,73 @@
+#bag,#mapKey,#closeBag,#cancelBin,.row button,#startShop kbd{--gap:0}
+#bag{--size:23px}
+#closeBag,#cancelBin,.row button{--size:19px}
+#mapSize{--gap:.2em}
+#mapKey{display:flex;align-items:center;gap:4px;flex-direction:row-reverse}
+#mapAction{gap:0}
+#opening nav button{gap:.42em}
+#opening #startShop:disabled::before{display:none}
+#opening #startShop:enabled kbd{font-size:.9em;margin-left:.7em}
+#equipment kbd{margin-right:6px}
+body #audio{right:202px}
+body.checkout #audio{right:24px}
+#task b{--size:1.35em}
+@media(max-width:720px){
+ body #audio,body.checkout #audio{right:12px}
+ #equipment button{padding:12px 9px}
+ #pedals button{padding:11px 8px;--gap:.15em}
+ #controls button{white-space:normal}
+ #controls #step{max-width:55vw}
+}
+@media(max-width:420px){
+ #equipment kbd{display:none}
+ #opening nav button{padding:1em .64em}
+ #pedals button{font-size:11px}
+ #mapSize{--size:1em}
+ #journey button{padding:9px 11px;font-size:13px}
+}
+/* Keep accessible names in the DOM while showing the action glyph. */
+body :is(#audio,#bill,#roam,#carView,#back,#more,#route,#step,#pay,#smallBin,#bigBin,#mapAction):not([hidden]){
+ font-size:0!important;--size:24px;--gap:0;min-width:46px;min-height:46px;padding:11px 15px;line-height:1;vertical-align:middle
+}
+body #equipment button{--size:29px}
+#equipment button kbd{vertical-align:middle;margin-right:10px}
+#equipment button.returning::after{content:"";display:inline-block;width:17px;height:17px;vertical-align:middle;margin-left:6px;background:currentColor;mask:var(--ri-arrow-go-back) center/contain no-repeat}
+body #storeMap #mapAction:not([hidden]){min-height:24px;padding:5px 0 0;--size:18px}
+body #storeMap #mapAction.stop:not([hidden]){font-size:12px!important;--gap:6px}
+body #mapSize span:first-child{font-size:0;--size:17px}
+body #mapSize::before{display:none}
+body #audio{border-radius:50%;width:50px;padding:0!important;right:191px}
+body #controls #step:not([hidden]){min-width:82px;--size:28px}
+#route[data-info]:not([data-info=""])::after,#step[data-info]:not([data-info=""])::after{content:attr(data-info);font:800 16px Nunito,Arial;vertical-align:middle;margin-left:8px}
+body #roam{border-radius:30px}
+body #pedals button{font-size:13px;--size:22px;min-width:44px}
+body #brake{--gap:0}
+#streetKeys b+b{margin-left:18px}
+#streetKeys b,#keys kbd,#keys b{font:800 13px Nunito,Arial;--size:19px}
+#streetKeys .look,#keys .look{--gap:0}
+#keys{gap:17px}
+#hint{--size:20px;max-width:94vw}
+#hint b{color:#b64c00}
+body #task{width:auto;min-width:112px}
+#task b{display:none}
+#task strong{font-size:14px;margin:0 0 2px}
+#task span{font-size:12px}
+#opening #startShop:enabled kbd{display:none}
+#opening nav button{--size:1.4em;--gap:0}
+#opening button:focus-visible,button:focus-visible{outline:3px solid #ff992d;outline-offset:3px}
+@media(max-width:760px){
+ body #audio,body.checkout #audio{right:12px;width:42px;height:42px;min-width:42px!important;min-height:42px!important}
+ body #equipment button{--size:27px}
+ body #pedals button{font-size:0;--gap:0;--size:20px}
+ #hint{white-space:normal}
+ body #storeMap #mapAction.stop:not([hidden]){font-size:10px!important}
+}
+body #task{min-width:0;border-radius:28px;font-weight:800;padding:10px 15px;--size:20px}
+body #task[data-mode=free]{--gap:0}
+body:has(#panel:not([hidden])) :is(#audio,#equipment,#task,#radar,#roam){display:none}
+#equipment button:not([hidden]),#controls button:not([hidden]),#journey button:not([hidden]){display:inline-flex;align-items:center;justify-content:center}
+#equipment button kbd{margin:0 0 0 7px}
+#equipment button.returning{box-shadow:inset 0 0 0 3px #ffcc80}
+#controls #step:disabled{opacity:.86}
+
+body:has(#panel:not([hidden])) #toast{display:none}

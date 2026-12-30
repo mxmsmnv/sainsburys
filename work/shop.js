@@ -1,5 +1,8 @@
+import {controls} from './ui.js'
+import {roll} from './sound.js'
+import {wordmark,shopFonts} from './branding.js'
 import {basket} from './hands.js'
-import {equipmentBay} from './equipment.js'
+import {equipmentBay,pushCart} from './equipment.js'
 import {findPath,shopMap} from './storemap.js'
 import {woodland} from './trees.js'
 import {daylight,frontage} from './outside.js'
@@ -16,8 +19,9 @@ import floorShader from './floor.glsl'
 import * as T from 'three'
 import {surfaces,ambientPass,streetGlass} from './materials.js'
 const intro=document.getElementById('opening')
+document.querySelector('.initial').append(intro.querySelector('.wordmark svg').cloneNode(true))
 intro.oncancel=e=>e.preventDefault()
-Promise.all([loadPrints(),surfaces(),woodland()]).then(buildStore).catch(error=>{
+Promise.all([loadPrints(),surfaces(),woodland(),shopFonts()]).then(buildStore).catch(error=>{
  console.error(error)
  document.querySelector('#startShop span').textContent='Could not load · Check WebGL'
 })
@@ -53,7 +57,8 @@ function texture(w,h,draw){let a=document.createElement('canvas');a.width=w;a.he
 let signs=new Map()
 function sign(t,x,y,z,w,h,bg='#343535',fg='white',rot=0,font='bold',size=.65){
 let k=[t,w,h,bg,fg,font,size].join('|')
-if(!signs.has(k))signs.set(k,texture(Math.min(2048,Math.ceil(180*w/h)),180,(p,W,H)=>{if(bg){p.fillStyle=bg;p.fillRect(0,0,W,H)}p.fillStyle=fg;p.font=font+' '+H*size+'px Arial';p.textAlign='center';p.textBaseline='middle';p.fillText(t,W/2,H*.53,W*.94)}))
+if(!signs.has(k))signs.set(k,texture(Math.min(2048,Math.ceil(180*w/h)),180,(p,W,H)=>{if(bg){p.fillStyle=bg;p.fillRect(0,0,W,H)}p.fillStyle=fg;if(t==='Sainsbury’s'){wordmark(p,.075*W,(H-.85*W*58/306)/2,.85*W,fg);return}
+p.font=(font==='bold'?800:600)+' '+H*size+'px Nunito,Arial';p.textAlign='center';p.textBaseline='middle';p.fillText(t,W/2,H*.53,W*.94)}))
 form(plane,x,y,z,w,h,1,signs.get(k),rot)}
 // Street
 box(0,-.13,0,120,.19,110,0x777976)
@@ -153,6 +158,7 @@ p.set(2.2,1.61,15)
 const renderShop=ambientPass(r,cam)
 let revision=0,previous=""
 const floorMap=shopMap(walkTo)
+controls()
 function walkTo(dest){
  if(rig.busy||register.active||journey.active)return
  stopAuto();keys={};joy=[0,0];target=null;revision++
@@ -188,7 +194,7 @@ function show(o,vis){revision++;r.shadowMap.needsUpdate=true;o.taken=!vis;for(le
 function update(){rig.sync(bag);revision++;
 let total=bag.reduce((a,b)=>a+b.price,0);$('sum').textContent=money(total);$('count').textContent=bag.length
 $('list').innerHTML=bag.length?'':'Walk up to a shelf and click a product.'
-for(let name of new Set(bag.map(o=>o.name))){let items=bag.filter(o=>o.name===name),o=items[items.length-1],row=document.createElement('div');row.className='row';row.innerHTML='<span>'+name+' × '+items.length+'</span>'+money(o.price*items.length)+'<button title="Return to shelf">−</button>'
+for(let name of new Set(bag.map(o=>o.name))){let items=bag.filter(o=>o.name===name),o=items[items.length-1],row=document.createElement('div');row.className='row';row.innerHTML='<span>'+name+' × '+items.length+'</span>'+money(o.price*items.length)+'<button aria-label="Return to shelf" title="Return to shelf"></button>'
 row.lastChild.onclick=()=>{show(o,true);bag.splice(bag.indexOf(o),1);update()};$('list').append(row)}
 $('pay').hidden=!bag.length;$('pay').textContent='Find self checkout →'}
 function toggle(){if(waiting)return;if(carried.length)return toggleBill();if(register.active||rig.busy)return;revision++;target=null;drag=null;keys={};$('panel').hidden=!$('panel').hidden;update()}
@@ -197,28 +203,32 @@ $('pay').onclick=()=>{toggle();if(near())enter();else{if(p.z<=1.25)walkTo({x:0,z
 const rig=shopper(r,cam,show,o=>{
  fx('place');bag.push(o);update();note(o.name+' added · '+money(o.price));document.body.classList.remove('taking');revision++
 })
+const rolling=pushCart(scene,rig.bin,ok)
+let cartView=false
 let waiting=null
-const picker=$('equipment'),basketIcon=$('bag').querySelector('path'),normalIcon=basketIcon.getAttribute('d')
+const picker=$('equipment')
 function station(){
  return p.z>=-1.88&&p.z<=4.35&&p.x>=-3.35&&p.x<=9.45
 }
 function setEquipment(kind,point=p){
  document.body.classList.toggle('equipped',!!kind)
+ roll();rolling.clear();cartView=false
+ if(kind==='trolley')pitch=-.38
  rig.equip(kind);bay.set(kind,point);revision++;r.shadowMap.needsUpdate=true
  const name=kind==='trolley'?'Trolley':kind?'Basket':'Shopping'
  $('bagTitle').textContent=name
  $('bag').setAttribute('aria-label',name)
  $('bagKey').textContent=name
- basketIcon.setAttribute('d',kind==='trolley'?'M1 3h3l3 13h12l3-9H5M9 20a1 1 0 1 0 .01 0M18 20a1 1 0 1 0 .01 0M10 8l1 6m5-6-1 6':normalIcon)
+ document.body.classList.toggle('cart',kind==='trolley')
 }
 function choose(kind,point=p){
  if(carried.length||rig.busy||bag.length||register.active||journey.active)return
  const item=waiting
  waiting=null
  if(rig.kind===kind)kind=null
- setEquipment(kind,point);fx(kind==='trolley'?'cart':'place')
+ const before=pitch;setEquipment(kind,point);if(item)pitch=before;fx(kind==='trolley'?'cart':'place')
  if(item&&kind){take(item);return}
- note(kind==='trolley'?'Trolley ready':kind?'Basket ready':'Returned')
+ $('toast').hidden=true
 }
 $('smallBin').onclick=()=>choose('basket')
 $('bigBin').onclick=()=>choose('trolley')
@@ -262,7 +272,7 @@ function stopAuto(){journey.cancel();if(auto){auto=false;$('route').textContent=
 function onFoot(distance){
  if(distance>.00001){
   walkPhase+=distance*3.45;steps+=distance
-  if(steps>.89){if(rig.kind==='trolley')fx('wheel');steps-=.89;foley('shoe'+(lastStep++%4));if(carried.length&&lastStep%3===0)foley('brush')}
+  if(steps>.89){steps-=.89;foley('shoe'+(lastStep++%4));if(carried.length&&lastStep%3===0)foley('brush')}
  }
  const crossing=Math.abs(p.x)<3&&Math.abs(p.z)<3.6
  if(crossing!==doorWasOpen){doorWasOpen=crossing;foley('door')}
@@ -287,6 +297,7 @@ function enter(){
  floorMap.close()
  if(!bag.length){note('Pick up a product first');return}
  keys={};joy=[0,0];target=null;drag=null;focus=null;guide=false;revision++
+ if(rig.kind==='trolley'){roll();rolling.clear();rig.arms.add(rig.bin)}
  $('toast').hidden=true;register.begin(near())
 }
 function take(o){
@@ -316,7 +327,8 @@ if(waiting){if(k==='Escape'){waiting=null;revision++}return}
 if(k==='KeyM'){floorMap.toggle();return}
 if(k==='Escape'){floorMap.close();target=null;revision++}
 if(k==='KeyF')return freeDrive()
-if(k==='KeyV'&&rig.kind)return note('Return your '+rig.kind+' for third-person view')
+if(k==='KeyV'&&rig.kind==='trolley'&&p.z>2.32){cartView=!cartView;revision++;return}
+if(k==='KeyV'&&rig.kind)return note(rig.kind==='basket'?'Return basket for third-person view':'Third-person view outside')
 if(k==='KeyV'){third=!third;revision++;return}
 if(carried.length){
  if(k==='KeyB'||k==='Escape'&&!$('receipt').hidden)return toggleBill()
@@ -330,7 +342,7 @@ keys[k]=true;target=null
 if(k==='KeyE')near()?enter():focus?take(focus):note('Aim at a nearby item')
 if(k==='KeyR'){p.set(2.2,1.61,15);yaw=.14;pitch=.064}}
 window.onkeyup=e=>{keys[e.code]=false;journey.key(e.code,false)}
-window.onblur=()=>{journey.blur();keys={};endDrag();joy=[0,0]}
+window.onblur=()=>{roll();journey.blur();keys={};endDrag();joy=[0,0]}
 const el=r.domElement
 let turnFollow=0
 function endDrag(){
@@ -372,11 +384,15 @@ if(p.z>1.25&&!journey.active&&!target&&!journey.walking&&!auto&&!drag&&!Object.v
 let dt=Math.min(.05,(now-last)/1000);last=now;clock.value=now*.001
 if(journey.active){street(dt,p,yaw,pitch,0,0,0,null);if(!journey.driving)nav(p,yaw,'hidden');if(journey.frame(dt)){journey.mirror(r);renderShop(scene)};requestAnimationFrame(tick);return}
 if(register.active){nav(p,yaw,'hidden');if(register.frame(dt)){renderShop(scene);register.overlay()}requestAnimationFrame(tick);return}
+const pushing=rig.kind==='trolley'
+let travel=0
+if(rig.busy||waiting||!$('panel').hidden)roll()
 if(rig.arriving)revision++
 if(rig.busy){revision++}else if(!waiting&&$('panel').hidden){
 let a=(keys.KeyD?1:0)-(keys.KeyA?1:0)+joy[0],b=(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0)-joy[1]
 yaw+=dt*1.8*((keys.ArrowLeft?1:0)-(keys.ArrowRight?1:0))
 let dx=a*Math.cos(yaw)-b*Math.sin(yaw),dz=-a*Math.sin(yaw)-b*Math.cos(yaw)
+if(pushing&&target&&!target.path)faceDirection(Math.atan2(p.x-target.x,p.z-target.z),dt)
 if(target?.path){
  const path=target.path
  while(path.length&&Math.hypot(path[0].x-p.x,path[0].z-p.z)<.012)path.shift()
@@ -424,14 +440,17 @@ if(ok(p.x+dx*step,p.z))p.x+=dx*step
 if(ok(p.x,p.z+dz*step))p.z+=dz*step
 if(target?.path&&p.x===ox&&p.z===oz&&Math.hypot(dx,dz)>.012){target=null;note('Choose another spot')}
  }
-onFoot(Math.hypot(p.x-ox,p.z-oz))
+travel=Math.hypot(p.x-ox,p.z-oz)
+onFoot(travel)
+if(pushing)rolling.move(p,yaw,dt,travel)
 turnFollow=Math.max(0,turnFollow-dt)
-streetCam=street(dt,p,yaw,pitch,p.x-ox,p.z-oz,carried.length,third&&!rig.kind&&p.z>2.32?{aspect:cam.aspect,phase:walkPhase,tracking:!!drag?.moved||turnFollow>0}:null)
+streetCam=street(dt,p,yaw,pitch,p.x-ox,p.z-oz,carried.length,(pushing?cartView:third&&!rig.kind)&&p.z>2.32?{cart:pushing?rolling.heading:null,aspect:cam.aspect,phase:walkPhase,tracking:!!drag?.moved||turnFollow>0}:null)
 if(p.z>1.25)revision++
 cam.rotation.set(pitch,yaw,0,'YXZ');cam.updateMatrixWorld()
 open=T.MathUtils.damp(open,Math.abs(p.x)<3&&Math.abs(p.z)<3.6?1:0,8,dt)
 if(open<.001)open=0;if(open>.999)open=1
 if(animateCases(p,dt))revision++
+roll(pushing?travel/Math.max(dt,.001):0,p.z>.2)
 let state=[p.x,p.z,yaw,pitch,open,revision].join(',')
 $('roam').hidden=p.z<=2.32||!!bag.length||!!carried.length||!$('panel').hidden
 nav(p,yaw,p.z>1.25?(carried.length?'boot':'street'):'hidden')
@@ -451,14 +470,25 @@ if(outside)journey.hud()
 focus=!carried.length&&p.z< -1?pick():null;if(focus&&p.distanceTo(focus.pos)>2.15)focus=null
 $('hint').hidden=!focus
 if(waiting)$('hint').hidden=true
-else if(near()){$('hint').hidden=false;$('hint').innerHTML='Self checkout <b>Start [E]</b>'}
-else if(focus)$('hint').innerHTML=focus.name+' · '+money(focus.price)+' <b>Pick up <span class="desktop">[E]</span></b>'
+else if(near()){$('hint').hidden=false;$('hint').innerHTML='Self checkout <b>E</b>'}
+else if(focus)$('hint').innerHTML=focus.name+' · '+money(focus.price)+' <b><span class="desktop">E</span></b>'
 }else {
 $('hint').hidden=true
 if(previous==='basket'+revision)return requestAnimationFrame(tick)
 previous='basket'+revision
 }
-renderShop(scene,streetCam||cam);r.shadowMap.autoUpdate=false
+if(pushing){
+ if(rolling.heading===undefined)rolling.move(p,yaw,dt,0)
+ if(!$('panel').hidden)cam.rotation.set(-.75,rolling.heading,0,'YXZ')
+ else if(!rig.busy)cam.rotation.set(pitch,yaw,0,'YXZ')
+ else{
+ const turn=rig.glance
+ const offset=Math.atan2(Math.sin(rolling.heading-yaw),Math.cos(rolling.heading-yaw))
+ cam.rotation.set(pitch+(-.72-pitch)*turn,yaw+offset*turn,0,'YXZ')
+ }
+ cam.updateMatrixWorld()
+}
+renderShop(scene,$('panel').hidden&&streetCam||cam);r.shadowMap.autoUpdate=false
 if(intro.open){
  const start=$('startShop'),drive=$('startDrive')
  start.firstChild.textContent='Start shopping'

@@ -56,9 +56,11 @@ async function test(){
  await go(38,'w');await go(18,'d')
  const shot=async name=>{if(process.env.SHOTS)await page.screenshot({path:name+'.jpg',quality:94})}
  await shot(process.env.BASKET?'HandBasket':'Push')
- await pan(-35,75);await action(53);await pan(218,0)
+ await pan(-35,process.env.BASKET?75:-36);await action(32);await shot(process.env.BASKET?'BasketDrop':'CartDrop');await go(21);await pan(218,0)
  await page.mouse.click(570,327);await go(52);await pan(-148,-60)
+ await page.keyboard.press('b');await go(1)
  await shot(process.env.BASKET?'FruitBasket':'CartFull')
+ await page.keyboard.press('b');await go(1)
  await check('#sum',/£3\.40/)
  await check('#list',/Eager Orange 1L/)
  await check('#list',/Cawston Apple & Elderflower 1L/)

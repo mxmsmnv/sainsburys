@@ -156,7 +156,7 @@ function person(scene,colour,player=false){
  }
  const shadow=new T.Mesh(new T.CircleGeometry(.35,24),new T.MeshBasicMaterial({color:0x211910,transparent:true,opacity:.29,depthWrite:false}))
  shadow.rotation.x=-pi/2;shadow.scale.y=.66;shadow.position.y=.026;root.add(shadow)
- return {root,pose(t,amount,loads=0,twist=0,look=0){
+ return {root,pose(t,amount,loads=0,twist=0,look=0,pushing=false){
  body.position.y=.873+.039*Math.abs(Math.sin(t))*amount
  chest.rotation.y=Math.sin(t)*amount*.12+twist*.74
  head.rotation.y=twist*.26
@@ -169,6 +169,7 @@ function person(scene,colour,player=false){
  upper.rotation.x=-.13-swing*(loaded?.13:.5)*amount
  upper.rotation.z=s*(loaded?.29:.108)
  elbow.rotation.x=loaded?.14:.24+amount*.31
+ if(pushing){upper.rotation.x=.64;elbow.rotation.x=.76;upper.rotation.z=-s*.035}
  if(carrier){carrier.visible=loaded;carrier.rotation.x=-upper.rotation.x-elbow.rotation.x;carrier.rotation.z=-upper.rotation.z}
  }
  }}
@@ -199,11 +200,12 @@ export function streetView(scene,walls){
  heading+=Math.atan2(Math.sin(angle-heading),Math.cos(angle-heading))*(1-Math.exp(-dt*14))
  const pavement=p.z>=28.6&&p.z<42&&p.x> -30&&p.x<15||p.z>52
  hero.root.position.set(p.x,pavement?.104:0,p.z)
- hero.root.rotation.y=heading
- hero.pose(enabled.phase,gait,loads,clamp(delta(yaw-heading),-.91,.91),pitch)
+ hero.root.rotation.y=enabled.cart??heading
+ hero.pose(enabled.phase,gait,loads,enabled.cart!=null?0:clamp(delta(yaw-heading),-.91,.91),pitch,enabled.cart!=null)
  const a=clamp(.17-pitch,-.15,.96)
  let d=3.46
- const x=Math.sin(yaw),z=Math.cos(yaw)
+ const viewAngle=yaw+(enabled.cart!=null?.63:0)
+ const x=Math.sin(viewAngle),z=Math.cos(viewAngle)
  for(let i=.38;i<d;i+=.12){
  const u=p.x+i*x,v=p.z+i*z
  if(v<.35||walls.some(b=>b.h>1.2&&Math.abs(u-b.x)<b.w/2+.14&&Math.abs(v-b.z)<b.d/2+.14)){d=i-.1;break}
@@ -211,7 +213,8 @@ export function streetView(scene,walls){
  if(d<1){hero.root.visible=false;return null}
  camera.aspect=enabled.aspect;camera.fov=camera.aspect<1?77:55;camera.updateProjectionMatrix()
  camera.position.set(p.x+d*x,1.37+d*Math.tan(a)+.48,p.z+d*z)
- camera.lookAt(p.x-x*1.9,1.31-1.9*Math.tan(a),p.z-z*1.9)
+ if(enabled.cart!=null)camera.lookAt(p.x-.52*Math.sin(enabled.cart),.95,p.z-.52*Math.cos(enabled.cart))
+ else camera.lookAt(p.x-x*1.9,1.31-1.9*Math.tan(a),p.z-z*1.9)
  return camera
  }
 }
@@ -230,8 +233,12 @@ export function navigatorUI(){
  const free=stage==='free',driving=stage==='drive',done=stage==='finish',shop=stage==='street'
  const [x,z]=shop?[0,0]:driving||done?home:[-5.4,13]
  const dist=Math.round(Math.hypot(p.x-x,p.z-z))
- const step=free?'FREE':shop?'01':driving||done?'03':'02'
- task.innerHTML='<b>GROCERY RUN &nbsp; / &nbsp; '+step+'</b><strong>'+(free?'Free drive':done?'Run complete':shop?'Shop at Sainsbury’s':driving?'Park at No. 18':'Load your X5')+'</strong><span>'+(free?'Explore the neighbourhood':done?'Groceries delivered':dist+' m &nbsp; · &nbsp; '+(shop?'Buy any item':driving?'Stop in the gold circle':'Bay 04'))+'</span>'
+ const mode=free?'free':done?'done':shop?'shop':driving?'drive':'boot'
+ const caption=free?'Free drive':done?'Run complete':shop?'Shop at Sainsbury’s':driving?'Park at No. 18':'Load your X5'
+ const value=free?'':done?'18':(driving?'No. 18 · ':shop?'':'04 · ')+dist+' m'
+ if(task.dataset.mode!==mode||task.textContent!==value){
+ task.dataset.mode=mode;task.title=caption;task.setAttribute('aria-label',caption);task.textContent=value
+ }
  ctx.setTransform(1,0,0,1,0,0);rect(0,0,440,288,'#20292f')
  const wide=driving||done||free||p.z>31||Math.abs(p.x)>14
  const scale=wide?4.55:6.55
