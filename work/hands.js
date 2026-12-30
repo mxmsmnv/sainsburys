@@ -99,10 +99,10 @@ let dest=slot(items.length%6,o),above=bin.localToWorld(dest.clone().setY(.198)),
 if(t>1.6 && items.length>=6)stored.get(items[items.length-6]).visible=false
 let size=T.MathUtils.lerp(1,.53,pull)-.05*lower
 let pt=local.clone().lerp(V(.081,.018,-.57),pull).lerp(above,transfer).lerp(end,lower)
-let rot=q.clone().slerp(Q().setFromAxisAngle(V(0,1,0),-o.angle-.16),pull).slerp(bin.quaternion.clone().multiply(Q().setFromAxisAngle(V(0,1,0),-o.angle)),transfer)
+let rot=q.clone().slerp(Q().setFromAxisAngle(V(0,1,0),-o.angle-(o.packWidth?.32:.16)),pull).slerp(bin.quaternion.clone().multiply(Q().setFromAxisAngle(V(0,1,0),-o.angle)),transfer)
 if(t>=.55&&!state.hidden){show(o,false);state.hidden=true;obj.visible=true}
 pt.y+=.035*Math.sin(Math.PI*pull)+.028*Math.sin(Math.PI*transfer);obj.position.copy(pt);obj.scale.setScalar(size);obj.quaternion.copy(rot)
-let offset=V((o.fruit?.112:.146)+.055*(1-grip),-.024,.161).multiplyScalar(size)
+let offset=V((o.packWidth?.111+o.packWidth*.5:o.fruit?.112:.146)+.055*(1-grip),-.024,.161).multiplyScalar(size)
 let wrist=offset.applyQuaternion(rot.clone().multiply(Q().setFromAxisAngle(V(0,1,0),o.angle))).add(pt)
 let home=V(.29*slim,-.44,-.34)
 wrist.lerp(home,1-reach);wrist.lerp(home,withdraw);wrist.y+=.145*Math.sin(Math.PI*withdraw)

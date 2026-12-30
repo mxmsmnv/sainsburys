@@ -36,6 +36,8 @@ async function test(){
  await pan(-35,75);await action(53);await pan(218,0)
  await page.mouse.click(570,327);await go(52);await pan(-148,-60)
  await check('#sum',/£3\.40/)
+ await check('#list',/Eager Orange 1L/)
+ await check('#list',/Cawston Apple & Elderflower 1L/)
  await go(16,'a');await go(110,'w')
  await action(23);await action(64);await action(64)
  await check('#step',/Pay £3\.40/)

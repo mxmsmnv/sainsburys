@@ -15,8 +15,8 @@ function display(parent,w,h,x,y,z,width,rx=0){
  parent.add(panel);panel.position.set(x,y,z);panel.rotation.x=rx
  return (fn)=>{ctx.save();fn(ctx,canvas.width,canvas.height);ctx.restore();map.needsUpdate=true}
 }
-function word(p,s,x,y,px,color='#2c2623',align='left',weight='bold'){
- p.fillStyle=color;p.textAlign=align;p.font=weight+' '+px+'px Arial';p.fillText(s,x,y)
+function word(p,s,x,y,px,color='#2c2623',align='left',weight='bold',maxWidth=4096){
+ p.fillStyle=color;p.textAlign=align;p.font=weight+' '+px+'px Arial';p.fillText(s,x,y,maxWidth)
 }
 function rect(p,x,y,w,h,c){p.fillStyle=c;p.fillRect(x,y,w,h)}
 function waves(p,x,y,c){
@@ -83,7 +83,7 @@ export function makeTill(x,n){
  word(p,tap?'Tap your card':phase==='ready'?'Ready to pay':'Your items',958,174,42,'#965100','right')
  items.slice(-4).forEach((o,i,a)=>{let y=249+i*60;let latest=i===a.length-1
  if(latest)rect(p,21,y-43,w-42,57,'#ffebd5')
- word(p,o.name,43,y,40);word(p,price(o.price),954,y,40,'#2b2420','right')})
+ word(p,o.name,43,y,40,'#2c2623','left','bold',705);word(p,price(o.price),954,y,40,'#2b2420','right')})
  }
  rect(p,0,483,w,117,paid?'#1f784f':'#3b3030')
  word(p,idle?'Card payments only':paid?'Paid':'Total',40,562,55,'white')
@@ -99,7 +99,7 @@ export function makeTill(x,n){
  rect(p,0,0,w,h,'#fffef8')
  word(p,'Sainsbury’s',160,53,42,'#151515','center')
  word(p,'SELF CHECKOUT  0'+n,160,97,23,'#252525','center')
- items.slice(-5).forEach((o,i)=>{word(p,o.name,12,145+34*i,22);word(p,price(o.price),303,145+34*i,22,'black','right')})
+ items.slice(-5).forEach((o,i)=>{word(p,o.name,12,145+34*i,20,'#2c2623','left','bold',216);word(p,price(o.price),303,145+34*i,22,'black','right')})
  word(p,'Total   '+sum,15,342,32);word(p,'CARD APPROVED',15,380,22)
  for(let i=0;i<91;i++)rect(p,18+i*3,400,i%3===0?2:1,42,'black')
  })

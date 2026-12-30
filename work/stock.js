@@ -1,10 +1,11 @@
 import * as T from 'three'
+import {real} from './real.js'
 import groceries from './grocery.png'
 import chilled from './fresh.png'
 import {RoundedBoxGeometry} from 'three/addons/geometries/RoundedBoxGeometry.js'
 
 export async function loadPrints(){
- return Promise.all([groceries,chilled].map(async src=>{const image=new Image();image.src=src;await image.decode();return image}))
+ return Promise.all([groceries,chilled,...real.map(a=>a[3])].map(async src=>{const image=new Image();image.src=src;await image.decode();return image}))
 }
 export const products=[
  ['Orange juice',185,'#e67819'],['Apple juice',155,'#658625'],['Whole milk',145,'#f9f9ef'],['Cherry juice',210,'#750e24'],
@@ -16,7 +17,7 @@ export const products=[
  ['Mature Cheddar',280,'#ffbf40'],['Greek yogurt',90,'#fcf9f0'],['Double cream',155,'#fff9f1'],['Salted butter',240,'#f4ce52'],
  ['Salmon fillets',550,'#222120'],['Chicken breast',475,'#302d24'],['Beef steaks',850,'#241e1d'],['Pork sausages',325,'#292426'],
  ['Carrots',85,'#dd6616'],['Baby leaf spinach',129,'#3c6e25'],['Cherry tomatoes',170,'#bb3922'],['Tenderstem broccoli',190,'#36602b'],
- ['Apple',45,'#ba2418'],['Orange',55,'#fa8415'],['Lime',35,'#83b106'],['Peach',60,'#ee9951']
+ ['Apple',45,'#ba2418'],['Orange',55,'#fa8415'],['Lime',35,'#83b106'],['Peach',60,'#ee9951'],...real
 ]
 const smooth=new RoundedBoxGeometry(1,1,1,1,.058)
 const foil=new T.PlaneGeometry(1,1,12,12)
@@ -32,15 +33,20 @@ export function stock(api,images){
  let cache=side?edges:faces
  if(!cache.has(id)){
  const [name,,colour]=products[id],n=id<20?id:id-20,img=images[id<20?0:1]
- const label=texture(256,320,(p,w,h)=>{
+ const photo=real[id-40]
+ const label=texture(photo&&!side?512:256,photo&&!side?768:320,(p,w,h)=>{
+ if(photo&&!side){
+ const [,,,,l,t,r,b]=photo,source=images[id-38],u=source.width/1000
+ p.drawImage(source,l*u,t*u,(r-l)*u,(b-t)*u,0,0,w,h)
+ }else if(!side){
  let row=n>>2,col=n%4,yList=id<20?[0,311,615,922,1210,1536]:[0,.25,.5,.75,1].map(q=>q*img.height)
  let width=img.width/4
  p.drawImage(img,col*width+2,yList[row]+2,width-4,yList[row+1]-yList[row]-4,0,0,w,h)
- if(side){
+ }else{
  p.fillStyle=colour;p.fillRect(0,0,w,h)
  p.fillStyle='#faf6eb';p.fillRect(15,23,226,190)
  p.fillStyle='#29292b';p.font='bold 22px Arial';p.fillText(name,23,51,201)
- p.font='bold 13px Arial';p.fillText('Nutrition per 100g',23,79)
+ p.font='bold 13px Arial';p.fillText(id>=50?'Nutrition per 100ml':'Nutrition per 100g',23,79)
  for(let j=0;j<9;j++){p.fillRect(24,90+j*13,205,1);for(let f=0;f<5;f++)p.fillRect(24+f*43,95+j*13,12+Math.sin(j*f)*8,3)}
  p.fillStyle='#fff';p.fillRect(48,244,160,58);p.fillStyle='#191918'
  for(let j=0;j<52;j++)p.fillRect(57+j*2.7,249,1+Math.sin(j*7)*.77,39)
@@ -80,10 +86,26 @@ export function stock(api,images){
  const [name,price,c]=products[id],sin=Math.sin(rot),cos=Math.cos(rot),y=base+h*.5
  const front=(g,dx,dy,dz,width,height,depth,m,ry=0)=>form(g,x+cos*dx+sin*dz,y+dy,z+cos*dz-sin*dx,width,height,depth,m,rot+ry)
  const shadow=options.back?null:contact(x,base+.002,z,w*1.55,d*1.6)
- const obj={parts:[],shadow,name,price,pos:new T.Vector3(x,y,z),angle:rot,fruit:id>=36,taken:false,normal:new T.Vector3(sin,0,cos),cabinet:options.cabinet}
+ const obj={parts:[],shadow,packWidth:id>=40?w:0,name,price,pos:new T.Vector3(x,y,z),angle:rot,fruit:id>=36&&id<40,taken:false,normal:new T.Vector3(sin,0,cos),cabinet:options.cabinet}
  begin(obj)
  const type=options.type
- if(id>=36){
+ if(id>=40){
+ const carton=id>=50,tea=id>=46&&!carton
+ front(smooth,0,0,0,w,h,d,c)
+ front(plane,0,0,d*.502,w*.996,h*.995,1,label(id))
+ for(let s of [-1,1])front(plane,s*w*.502,0,0,d*.973,h*.965,1,label(id,true),s*Math.PI/2)
+ front(plane,0,0,-d*.503,w*.96,h*.952,1,label(id,true),Math.PI)
+ if(carton){
+ const capX=id===50||id>=54?.24*w:0
+ front(smooth,0,h*.5,-d*.32,w*.993,.004,.005,c)
+ cyl(x+cos*capX,base+h+.007,z-sin*capX,.042,.014,0xfdfcf1)
+ cyl(x+cos*capX,base+h+.016,z-sin*capX,.037,.011,0xf1f0ec)
+ }else{
+ front(smooth,0,h*.5,d*.155,w*.977,.002,d*.66,c)
+ front(smooth,0,h*.5,-d*.19,w*.946,.001,.0015,0x8f826d)
+ if(tea)front(smooth,0,h*.32,0,w*1.012,.002,d*1.015,0x876c44)
+ }
+ }else if(id>=36&&id<40){
  orb(x,y,z,w,h,d,c)
  cyl(x,y+h*.493,z,.008,.031,0x664027,.2)
  orb(x+.024,y+h*.522,z,.055,.013,.034,0x36591b,.38,.32)
@@ -113,6 +135,7 @@ export function stock(api,images){
  }else if(tray){front(smooth,0,h*.46,d*.514,w*.94,.004,.004,0xc7c7bb)}
  }
  end(obj,w,h,d,options.tilt)
+ return obj
  }
  return {place,label}
 }

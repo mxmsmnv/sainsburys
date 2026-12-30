@@ -1,3 +1,4 @@
+import {dimensions} from './real.js'
 import * as T from 'three'
 import {stock,products} from './stock.js'
 
@@ -225,10 +226,33 @@ for(let [index,[x,z,title,first]] of rows.entries()){
  }
  for(let half=0;half<2;half++){
  let id=first+(j+(row===2||fruit?0:Math.floor(row/2)+half+(s===-1?2:0)))%4
- if(index===1&&row===2)id=first+j
+ if(index===1&&row===2)id=[50,51,2,52][j]
+ if(index===7)id=50+(row*2+j+half+(s<0?3:0))%7
+ if(index===2&&row!==0)id=40+(row*2+j+(s<0?1:0))%6
+ if(index===4&&row>=2)id=46+(row+j)%4
  const mid=X+(half-.5)*.785
  const promo=(row+j+half)%6===1
  ticket(id,mid,Y,z+s*.698,rot,promo)
+ if(id>=40){
+ const tea=id>=46&&id<50
+ const [w,h,d]=dimensions(id,tea?.148:id<46?(id===42?.232:.286):.288)
+ const count=Math.floor(.773/(w+.004))
+ for(let a=0;a<count;a++){
+ const xx=mid+((a+.5)/count-.5)*.773
+ const seed=(j+row*9+half*7+a*17)%29
+ const front=.646-w*.02-.006*(seed%5)-(seed===6?.069:0)
+ for(let layer=0;layer<2;layer++){
+ let lower
+ for(let stack=0;stack<(tea?2:1);stack++){
+ if(!layer&&(seed===4||tea&&stack===1&&seed%7===0))continue
+ const unit=place(id,xx,Y+.022+stack*(h+.002),z+s*(front-d*.5-layer*(d+.012)),rot+.008*(seed%7-3),w,h,d,{back:layer>0})
+ if(lower)lower.above=unit
+ lower=unit
+ }
+ }
+ }
+ continue
+ }
  let bottle=drinks&&(id===2||row===1||index===7)
  let pot=first===12&&(id===13||id===14)
  let soft=first===8&&id!==11||id===5||id===7||id===16||id===18
@@ -273,6 +297,22 @@ for(let [index,[x,z,title,first]] of rows.entries()){
  let Y=.2+.371*row
  box(u+side*.145,Y,z,.264,.031,1.283,rail)
  box(u+side*.278,Y,z,.026,.099,1.29,0x452170)
+ if(index===2||index===7||index===4){
+ const item=index===2?40+row:index===7?54+row%3:46+row%4
+ const tea=index===4
+ const [w,h,d]=dimensions(item,tea?.143:item===42?.231:.281)
+ const count=Math.floor(1.25/(w+.005))
+ for(let j=0;j<count;j++){
+ let lower
+ for(let stack=0;stack<(tea?2:1);stack++){
+ const unit=place(item,u+side*(.246-d/2),Y+.017+stack*(h+.002),z+((j+.5)/count-.5)*1.25,rot,w,h,d)
+ if(lower)lower.above=unit
+ lower=unit
+ }
+ }
+ ticket(item,u+.296*side,Y,z,rot,true)
+ continue
+ }
  for(let j=0;j<6;j++){
  let a=id+(j<3?0:1),milk=a===2
  place(a,u+side*.15,Y+.016,z+(j-2.5)*.202,rot,.157,milk?.297:.279,.139,{type:milk?'bottle':drinks?'carton':'bag'})

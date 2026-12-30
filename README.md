@@ -1,12 +1,16 @@
 # Sainsbury’s in Three.js
 
-An unofficial, first-person supermarket simulation. Shop for groceries, scan each item at a self checkout, pay with a simulated contactless card, pack your bags, load your car and drive out of the car park. The layout, product artwork, prices and sounds were created for this demo.
+An unofficial, first-person supermarket simulation. Shop for groceries, scan each item at a self checkout, pay with a simulated contactless card, pack your bags, load your car and drive out of the car park. The layout and prices are illustrative.
 
 [Download the offline shop](https://github.com/mxmsmnv/sainsburys-threejs/raw/refs/heads/main/outputs/Sainsburys.html) and open the downloaded file in a WebGL 2 browser. No web server, account or payment details are needed to run it.
 
 ![Central aisle looking towards the self checkout](outputs/MainAisle.jpg)
 
-The [West Ealing store walk-through](https://www.youtube.com/watch?v=7-gR8LvsU3w) informed the entrance gates, customer service counter, fresh produce displays, ceiling lights, price rails and refrigerated cases. The floor plan is approximate. The store contains 40 product types, including 36 with generated package artwork. Small print, promotions and prices are illustrative. The shelf price is the amount charged in the simulation.
+The [West Ealing store walk-through](https://www.youtube.com/watch?v=7-gR8LvsU3w) informed the entrance gates, customer service counter, fresh produce displays, ceiling lights, price rails and refrigerated cases. The floor plan is approximate. There are 57 product types. The front panels of 17 real products use catalogue photographs from British Essentials. The remaining range includes 36 generated designs and four types of loose fruit. See the [photograph credits and original URLs](work/packs/sources.json). The photographs and trademarks belong to their respective owners. The artwork on the sides and backs is simulated. Small print, promotions and prices are illustrative. The shelf price is the amount charged in the simulation.
+
+![Breakfast cereal display](outputs/RealBreakfast.jpg)
+
+[Picking up Corn Flakes](outputs/Grab.jpg) · [Twinings teas](outputs/RealTea.jpg) · [Cartons](outputs/RealDrinks.jpg)
 
 [Storefront](outputs/Storefront.jpg) · [Fruit and veg](outputs/Produce.jpg) · [Drinks aisle](outputs/Shelves.jpg) · [Chilled cabinets](outputs/Chilled.jpg)
 

@@ -171,7 +171,7 @@ function show(o,vis){revision++;r.shadowMap.needsUpdate=true;o.taken=!vis;for(le
 function update(){rig.sync(bag);revision++;
 let total=bag.reduce((a,b)=>a+b.price,0);$('sum').textContent=money(total);$('count').textContent=bag.length
 $('list').innerHTML=bag.length?'':'Walk up to a shelf and click a product.'
-for(let name of new Set(bag.map(o=>o.name))){let items=bag.filter(o=>o.name===name),o=items[0],row=document.createElement('div');row.className='row';row.innerHTML='<span>'+name+' × '+items.length+'</span>'+money(o.price*items.length)+'<button title="Return to shelf">−</button>'
+for(let name of new Set(bag.map(o=>o.name))){let items=bag.filter(o=>o.name===name),o=items[items.length-1],row=document.createElement('div');row.className='row';row.innerHTML='<span>'+name+' × '+items.length+'</span>'+money(o.price*items.length)+'<button title="Return to shelf">−</button>'
 row.lastChild.onclick=()=>{show(o,true);bag.splice(bag.indexOf(o),1);update()};$('list').append(row)}
 $('pay').hidden=!bag.length;$('pay').textContent='Find self checkout →'}
 function toggle(){if(carried.length)return toggleBill();if(register.active||rig.busy)return;revision++;target=null;drag=null;keys={};$('panel').hidden=!$('panel').hidden;update()}
@@ -243,7 +243,8 @@ function pick(x=0,y=0){
  const o=h.userData.item
  return !o.taken&&p.distanceToSquared(o.pos)<36&&o.normal.dot(p)>o.normal.dot(o.pos)
  })
- return ray.intersectObjects(nearby,false)[0]?.object.userData.item
+ const item=ray.intersectObjects(nearby,false)[0]?.object.userData.item
+ return item?.above&&!item.above.taken?item.above:item
 }
 $('hint').onclick=()=>near()?enter():take(focus)
 window.onkeydown=e=>{if(rig.busy||e.repeat)return;let k=e.code;if(journey.active){if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Enter'].includes(k))e.preventDefault();if(k==='KeyB')toggleBill();else journey.key(k,true);return}if(register.active){if(k==='KeyE'||k==='Enter'||k==='Space'){e.preventDefault();register.step()}if(k==='Escape')register.leave();return}
