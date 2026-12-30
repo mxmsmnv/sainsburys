@@ -430,7 +430,7 @@ function ok(x,z){return (z<.42?Math.abs(x)<11.45:z<13.8?x> -13.45&&x<15.7:x> -41
 function tick(now){
  if($('about').open||$('help').open){last=now;return requestAnimationFrame(tick)}
 // Limit idle pedestrian animation without slowing movement or interaction.
-if((p.z>1.25||streetCam)&&!rig.busy&&!register.active&&!journey.active&&!target&&!journey.walking&&!auto&&!drag&&!Object.values(keys).some(Boolean)&&!joy[0]&&!joy[1]&&now-last<32){
+if(!rig.busy&&!register.active&&!journey.active&&!target&&!journey.walking&&!auto&&!drag&&!Object.values(keys).some(Boolean)&&!joy[0]&&!joy[1]&&now-last<32){
  requestAnimationFrame(tick);return
 }
 let dt=Math.min(.05,(now-last)/1000);last=now;clock.value=now*.001
@@ -500,7 +500,7 @@ $('switchView').setAttribute('aria-pressed',String(!!chase()))
 if(pushing)rolling.move(p,yaw,dt,travel)
 turnFollow=Math.max(0,turnFollow-dt)
 streetCam=street(dt,p,yaw,pitch,p.x-ox,p.z-oz,carried.length,chase()?{zoom,orbit,contents:rig.stored,small:rig.kind==='basket',handle:pushing?rig.bin.localToWorld(new T.Vector3(0,.046,.495)):null,cart:pushing?rolling.heading:null,aspect:cam.aspect,phase:walkPhase,tracking:!!drag?.moved||turnFollow>0}:null)
-if(p.z>1.25||streetCam)revision++
+revision++ // Animated shoppers remain visible in first person.
 cam.rotation.set(pitch,yaw,0,'YXZ');cam.updateMatrixWorld()
 open=T.MathUtils.damp(open,Math.abs(p.x)<3&&Math.abs(p.z)<3.6?1:0,8,dt)
 if(open<.001)open=0;if(open>.999)open=1

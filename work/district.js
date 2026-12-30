@@ -1,3 +1,4 @@
+import {neighbours} from './people.js'
 import * as T from 'three'
 import {adult} from './avatar.js'
 const pi=Math.PI,clamp=T.MathUtils.clamp,V=(...p)=>new T.Vector3(...p)
@@ -97,18 +98,11 @@ export function district({plant,box,solid,sign,cyl,orb,light,scene}){
 
 export function streetView(scene,walls,asset){
  const hero=adult(scene,asset)
- const locals=[0x994f45,0xe7b065,0x5e8495,0xb58299].map(c=>adult(scene,asset,c))
+ const crowd=neighbours(scene,asset)
  const camera=new T.PerspectiveCamera(55,1,.045,112)
- let heading=.14,gait=0,elapsed=0
+ let heading=.14,gait=0
  return (dt,p,yaw,pitch,dx,dz,loads,enabled)=>{
- elapsed+=dt
- locals.forEach(({root,pose},i)=>{
- const z=[30.51,41.54,52.46,7.88][i],distance=i===3?7:17
- const a=(elapsed*1.16+i*9)%(4*distance)
- root.position.set((i===3?0:-7)+distance-Math.abs(a-2*distance),i===3?0:.105,z)
- root.rotation.y=a<2*distance?-pi/2:pi/2
- pose(dt,elapsed*4.63+i,1)
- })
+ if(dt>0)crowd(dt,p)
  hero.root.visible=!!enabled
  if(!enabled)return null
  const moved=Math.hypot(dx,dz)

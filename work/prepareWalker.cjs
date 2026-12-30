@@ -3,8 +3,17 @@
 // node prepareWalker.cjs
 const fs=require('node:fs'),jpeg=require('jpeg-js'),crypto=require('node:crypto')
 const base='node_modules/three/examples/jsm/libs/basis/basis_transcoder.'
-const bytes=fs.readFileSync('walker.glb')
-if(crypto.createHash('sha256').update(bytes).digest('hex')!=='60f7fec2c35fc46b848d99da4c67f43213eea6d8464aa05ac683ffacf2a576d7')throw Error('Expected Casual Walker v1 LOD0')
+// Download https://tevy.dev/models/<name>/v1/lod1.glb to people/<name>.glb
+// and run node prepareWalker.cjs <name> for each additional CC0 pedestrian.
+const hashes={
+ cyclist:'004d368ae5c3933b77eb159f338b1023cac50eebdffc0f94ef449b940c00b3bb',
+ hiker:'bbf5f07bf23991a967cd29ef6c692d852047f1fc0d6860f689108e8e485b2f6e',
+ 'dog-walker':'a5408cf77434f9a74b112bc4924f07e1f86191edfac7f11eb4bb29b7d28b0ef4'
+}
+const name=process.argv[2]
+if(name&&!Object.hasOwn(hashes,name))throw Error('Unknown model')
+const bytes=fs.readFileSync(name?'people/'+name+'.glb':'walker.glb')
+if(crypto.createHash('sha256').update(bytes).digest('hex')!==(hashes[name]||'60f7fec2c35fc46b848d99da4c67f43213eea6d8464aa05ac683ffacf2a576d7'))throw Error('Unexpected model version')
 const headerEnd=20+bytes.readUInt32LE(12)
 const g=JSON.parse(bytes.subarray(20,headerEnd)),data=bytes.subarray(headerEnd+8)
 const parts=[]
@@ -36,6 +45,6 @@ async function build(){
  for(const key of ['extensionsUsed','extensionsRequired'])g[key]=g[key].filter(s=>s!=='KHR_texture_basisu')
  const chunk=Buffer.concat(parts);g.buffers[0].byteLength=chunk.length
  const json=align(Buffer.from(JSON.stringify(g)),32)
- fs.writeFileSync('shopper.glb',Buffer.concat([bytes.subarray(0,8),u32(chunk.length+json.length+28),u32(json.length),Buffer.from('JSON'),json,u32(chunk.length),Buffer.from('BIN\0'),chunk]))
+ fs.writeFileSync(name?name+'.glb':'shopper.glb',Buffer.concat([bytes.subarray(0,8),u32(chunk.length+json.length+28),u32(json.length),Buffer.from('JSON'),json,u32(chunk.length),Buffer.from('BIN\0'),chunk]))
 }
 build().catch(e=>{console.error(e);process.exitCode=1})

@@ -1,0 +1,200 @@
+import * as T from 'three'
+import {clone} from 'three/addons/utils/SkeletonUtils.js'
+import {basket} from './hands.js'
+import {reach,aim,gripBar} from './avatar.js'
+import {bicycle} from './bike.js'
+
+const V=(...v)=>new T.Vector3(...v),pi=Math.PI
+const smooth=t=>T.MathUtils.smoothstep(t,0,1)
+const disc=new T.CircleGeometry(1,24).rotateX(-pi/2)
+const shade=new T.MeshBasicMaterial({color:0x24170e,opacity:.25,transparent:true,depthWrite:false})
+function person(scene,asset,scale,tint,child=false){
+ const root=new T.Group(),model=clone(asset.scene),shadow=new T.Mesh(disc,shade)
+ scene.add(root);root.add(shadow,model);root.scale.setScalar(scale)
+ shadow.scale.set(.27,1,.21);shadow.position.y=.02
+ model.rotation.y=pi
+ const skin=model.getObjectByProperty('isSkinnedMesh',true)
+ skin.boundingSphere=new T.Sphere(V(0,.85,0),1.23);skin.receiveShadow=true
+ skin.material=skin.material.clone();skin.material.side=T.FrontSide
+ const bones=Object.fromEntries(skin.skeleton.bones.map(b=>[b.name,b]))
+ const mixer=new T.AnimationMixer(model)
+ const play=name=>mixer.clipAction(T.AnimationClip.findByName(asset.animations,name)).play()
+ const idle=play('idle'),walk=play('walk')
+ walk.paused=true
+ // Preserve the skin tone while changing neutral clothing.
+ if(tint){
+ skin.material.onBeforeCompile=shader=>{
+ shader.uniforms.dye={value:new T.Color(tint)}
+ // Use the bind-pose height to keep the jeans and shoes independent of the jacket.
+ shader.vertexShader='varying float jacket;\n'+shader.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
+ jacket=smoothstep(-.14,.02,position.y);`)
+ shader.fragmentShader='varying float jacket; uniform vec3 dye;\n'+shader.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
+ vec3 base=diffuseColor.rgb;
+ float grey=max(base.r,max(base.g,base.b))-min(base.r,min(base.g,base.b));
+ float mask=(1.-smoothstep(.02,.11,grey))*smoothstep(.035,.2,base.g);
+ vec3 wool=mix(base,base*dye*1.45,mask);
+ float fabric=smoothstep(.018,.055,max(base.b,base.g)-base.r);
+ diffuseColor.rgb=mix(base,mix(wool,vec3(max(base.b,base.g))*(.08+dye*1.45),fabric),jacket);`)
+ }
+ }
+ if(child){
+ bones.head.scale.setScalar(1.28)
+ bones.spine.scale.set(1.04,1.06,1.06)
+ const hat=new T.Mesh(new T.SphereGeometry(.14,16,10,0,pi*2,0,pi*.54),new T.MeshStandardMaterial({color:tint}))
+ hat.scale.set(.82,.84,1);hat.position.set(0,.111,.009);bones.head.add(hat)
+ const brim=new T.Mesh(new T.TorusGeometry(.132,.017,7,24),hat.material)
+ const pom=new T.Mesh(new T.SphereGeometry(.041,12,8),hat.material)
+ pom.position.y=.141;hat.add(pom)
+ brim.rotation.x=pi/2;brim.position.y=-.008;hat.add(brim)
+ }
+ const arms=[],legs=[]
+ for(const s of [-1,1]){
+ const joint=n=>bones[n+(s<0?'_L':'_R')]
+ arms.push([joint('upperarm'),joint('forearm'),joint('hand')])
+ legs.push([joint('thigh'),joint('calf'),joint('foot')])
+ }
+ const world=(x,y,z)=>root.localToWorld(V(x,y,z))
+ const dir=(x,y,z)=>V(x,y,z).applyQuaternion(root.quaternion)
+ const hands=['_L','_R'].map(suffix=>({
+ middle:bones['middle_01'+suffix],
+ fingers:['index','middle','ring','pinky'].flatMap(n=>[1,2,3].map(i=>bones[n+'_0'+i+suffix]))
+ }))
+ const edited=[...arms.flat(),...legs.flat(),bones.spine,bones.head,...hands.flatMap(h=>h.fingers)]
+ const rest=edited.map(b=>b.quaternion.clone())
+ function pose(dt,distance,speed,look){
+ edited.forEach((b,i)=>b.quaternion.copy(rest[i]))
+ walk.time=(distance/(1.36*scale)%1)*walk.getClip().duration
+ walk.setEffectiveWeight(speed);idle.setEffectiveWeight(1-speed);mixer.update(dt)
+ edited.forEach((b,i)=>rest[i].copy(b.quaternion))
+ bones.head.rotateY(look)
+ }
+ function arm(s,goal){
+ const chain=arms[s<0?0:1]
+ reach(...chain,goal,dir(s*.48,-1,.62))
+ return chain[2]
+ }
+ function hold(s,join){
+ const wrist=arm(s,join.clone().add(dir(-.045*s,.037*s,0)))
+ const {middle,fingers}=hands[s<0?0:1]
+ aim(wrist,middle,join)
+ fingers.forEach((b,i)=>b.rotateX(-[.26,.55,.34][i%3]))
+ }
+ return {root,bones,legs,model,world,dir,pose,arm,shadow,hands,hold}
+}
+function shopper(actor){
+ const bin=basket();actor.root.add(bin);bin.rotation.y=pi/2
+ return phase=>{
+ const wrist=actor.arm(1,actor.world(.355,.84,.044*Math.sin(phase)))
+ const anchor=actor.root.worldToLocal(wrist.getWorldPosition(V()))
+ bin.position.copy(anchor).sub(V(0,.206,.17))
+ bin.rotation.x=.064*Math.sin(phase)
+ }
+}
+function ride(actor,color){
+ const roll=bicycle(actor.root,color)
+ actor.shadow.scale.set(.2,1,.88)
+ actor.model.position.y=.12
+ return distance=>{
+ const angle=roll(distance)
+ actor.bones.spine.rotateX(.49);actor.bones.head.rotateX(-.37)
+ actor.root.updateMatrixWorld(true)
+ for(const s of [-1,1]){
+ const leg=actor.legs[s<0?0:1],foot=leg[2]
+ const orientation=foot.getWorldQuaternion(new T.Quaternion())
+ const goal=actor.world(.112*s,.41+s*.155*Math.cos(angle),-.066+s*.155*Math.sin(angle))
+ reach(...leg,goal,actor.dir(s*.11,0,-1))
+ foot.quaternion.copy(foot.parent.getWorldQuaternion(new T.Quaternion()).invert().multiply(orientation))
+ const hand=actor.arm(s,actor.world(s*.18,1.103,-.402))
+ const {middle,fingers}=actor.hands[s<0?0:1]
+ gripBar(hand,middle,fingers,actor.world(s*.18,1.05,-.47),actor.dir,s)
+ }
+ }
+}
+export function neighbours(scene,asset){
+ const paths=[]
+ function lane(profile,from,to,offset,options={}){
+ const {child,bag,tint,scale=1,height=0,speed=1.08,wait=2.5}=options
+ const actor=person(scene,asset[profile]||asset,scale,tint)
+ const kid=child&&person(scene,child.girl?asset.mum:asset,child.size,child.color,true)
+ const carry=bag&&shopper(actor)
+ const length=Math.hypot(to[0]-from[0],to[1]-from[1])
+ const yaw=Math.atan2(from[0]-to[0],from[1]-to[1])
+ const walk=length/speed,span=walk+wait
+ let time=offset
+ paths.push((dt,p)=>{
+ time=(time+dt)%(2*span)
+ const back=time>=span,t=time%span,f=Math.min(1,t/walk)
+ const angle=yaw+(back?pi:0)+pi*smooth((t-walk)/wait)
+ const x=T.MathUtils.lerp(from[0],to[0],back?1-f:f),z=T.MathUtils.lerp(from[1],to[1],back?1-f:f)
+ const range=Math.hypot(x-p.x,z-p.z)
+ const visible=range<25&&!(z>3&&p.z< -5)
+ actor.root.visible=visible;if(kid)kid.root.visible=visible
+ if(!visible)return
+ const distance=(f+Number(back))*length
+ const weight=smooth(Math.min(t,walk-t)/.23)
+ const turn=Math.sin(time*1.71)*.14+(1-weight)*.24
+ const side=kid ? .306 : 0
+ // Both members of a family yield together so their hands stay joined.
+ const cross=(x-p.x)*Math.cos(yaw)-(z-p.z)*Math.sin(yaw)
+ const slide=(Math.sign(cross)||1)*smooth((1.92-range)/1.4)*(kid ? .62 : .44)
+ const place=(who,s)=>{
+ const pos=who.root.position
+ pos.set(x+s*side*Math.cos(angle),height,z-s*side*Math.sin(angle))
+ pos.x+=Math.cos(yaw)*slide
+ pos.z-=Math.sin(yaw)*slide
+ who.root.rotation.y=angle;who.pose(dt,distance,weight,s*turn)
+ }
+ place(actor,-1)
+ if(kid){
+ place(kid,1)
+ const join=actor.root.position.clone().lerp(kid.root.position,.55)
+ join.y=height+.86
+ actor.hold(1,join);kid.hold(-1,join)
+ }
+ if(carry){
+ carry(distance*4.5)
+ // Browse a shelf during the pause at the end of each shopping aisle.
+ if(z<0&&t>walk){
+ const stretch=Math.sin(pi*(t-walk)/wait)**4
+ const wrist=actor.world(-.32,.84+.48*stretch,-.08-.52*stretch)
+ actor.arm(-1,wrist)
+ }
+ }
+ })
+ }
+ const son={size:.68,color:0xf69c31},daughter={girl:true,size:.73,color:0xd74671}
+ // Leave the central checkout and door lanes open for the player.
+ lane('mum',[2.3,-7.08],[7.23,-7.08],2.2,{child:son,speed:.82,wait:4})
+ lane('dad',[-7.25,-8.37],[-2.35,-8.37],1.7,{child:daughter,tint:0x338790,speed:.85})
+ lane('older',[.78,-4.6],[.78,-18.5],5.8,{bag:true,speed:.82})
+ lane('mum',[-.68,-17.5],[-.68,-6.6],1.7,{bag:true,scale:.98,tint:0xa87dbe})
+ lane('dad',[2.24,-15.6],[7.3,-15.6],3,{bag:true,tint:0x763b57})
+ lane('older',[-7.3,-16.1],[-2.4,-16.1],.4,{tint:0x72977d})
+ lane('mum',[-7.35,4.26],[7.35,4.26],3.2,{child:daughter,speed:.94,tint:0xd96831})
+ lane('dad',[-7.25,29.95],[10,29.95],9,{child:son,height:.104,tint:0x37638e})
+ lane('older',[-5.72,5.53],[-1.4,5.53],2.8,{speed:.78})
+ lane('mum',[-25,40.82],[12,40.82],19,{height:.104})
+ lane('dad',[-23,53],[12,53],12,{height:.104,tint:0x8d4255})
+ function cycle(x0,x1,z,radius,v,start,color){
+ const rider=person(scene,asset.rider,1,color),pedal=ride(rider,color)
+ const straight=x1-x0,half=straight+pi*radius
+ let distance=start,rate=1
+ paths.push((dt,p)=>{
+ distance+=dt*v*rate
+ const d=distance%(2*half),s=d<half?1:-1,u=d%half,theta=Math.max(0,u-straight)/radius
+ const x=(s>0?x0:x1)+s*(Math.min(u,straight)+radius*Math.sin(theta))
+ const y=z-s*radius*Math.cos(theta)
+ const ahead=(p.x-x)*s*Math.cos(theta)+(p.z-y)*s*Math.sin(theta)
+ const across=Math.abs((p.z-y)*Math.cos(theta)-(p.x-x)*Math.sin(theta))
+ rate=T.MathUtils.damp(rate,ahead>0&&across<.86?smooth((ahead-1.15)/1.44):1,10,dt)
+ rider.root.visible=p.z> -4&&Math.hypot(p.x-x,p.z-y)<32
+ if(!rider.root.visible)return
+ rider.root.position.set(x,0,y)
+ rider.root.rotation.y=(s>0?-pi/2:pi/2)-theta
+ rider.pose(dt,0,0,0);pedal(distance)
+ })
+ }
+ cycle(-6.6,6.6,7.12,.78,2.32,8.55,0x15847b)
+ cycle(-29,12,24.3,2.85,4.45,22,0xdb5140)
+ return (dt,p)=>{for(const update of paths)update(dt,p)}
+}

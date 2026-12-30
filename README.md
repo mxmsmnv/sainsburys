@@ -40,6 +40,16 @@ The published game uses Eric Rigged 001 by [Renderpeople](https://renderpeople.c
 
 The source builds with Casual Walker by default. For Eric on macOS, extract your own licensed `rp_eric_rigged_001_yup_t.fbx` into `work/eric/` and the matching diffuse and normal JPEGs into `work/eric/tex/`. Run `node prepareEric.mjs` from `work/` after installing dependencies and before building. The script remaps Eric to the gameplay skeleton. Keep the source assets and generated character data private.
 
+## Neighbours
+
+Eight shoppers share the aisles, including two families. Nine more people follow routes outside. The bikes have rotating wheels and cranks, with the riders’ hands and feet positioned by inverse kinematics. Families share a route and yield together. These are scripted routes, so pedestrians can still overlap in tight spaces.
+
+![Shopping with family](outputs/MotherAndSon.jpg)
+
+[Father and daughter](outputs/FatherAndDaughter.jpg) · [Cycling past the entrance](outputs/Cycling.jpg)
+
+The crowd uses [Hiker](https://tevy.dev/models/hiker), [Dog Walker](https://tevy.dev/models/dog-walker), [Cyclist](https://tevy.dev/models/cyclist) and [Casual Walker](https://tevy.dev/models/casual-walker) by tevy, CC0 1.0. The child characters adapt the adult meshes with different proportions, accessories and stride lengths. The game includes the converted GLBs. To reproduce them, see `work/prepareWalker.cjs`.
+
 ## Baskets and trolleys
 
 ![Trolleys and hand baskets at the entrance](outputs/Bay.jpg)
