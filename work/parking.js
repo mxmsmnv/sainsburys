@@ -265,7 +265,7 @@ export function trip(scene,cam,rig,getBags,ok,nav,goal,reset){
  face(pos,target)
  door.rotation.y=1.008*(open-close)
  closeHands()
- let grab=V(.075,-.061,1.212).applyQuaternion(door.quaternion).add(door.position)
+ let grab=V(.035,.037,1.212).applyQuaternion(door.quaternion).add(door.position)
  let wrist=grab.add(V(.137,0,.088)).lerp(V(1.75,.63,1.115),1-reach)
  if(t<3.4)rig.right(wrist,V(1.99,.82,1.336),.9*reach,1.06)
  else rig.right(V(-.126,-.056,.994).applyQuaternion(door.quaternion).add(door.position).add(V(-.055,.04,.11)),V(.65,.714,.42),.82,1)

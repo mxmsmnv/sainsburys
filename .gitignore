@@ -197,3 +197,6 @@
 
 !/outputs/BulkReceipt.jpg
 !/outputs/BulkBoot.jpg
+
+!/work/fleet/
+!/work/fleet/*

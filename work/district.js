@@ -1,4 +1,4 @@
-import {lineup} from './motors.js'
+import {lineup,lengths} from './motors.js'
 import {blocks,roads,routeHome,streets,west,east} from './blocks.js'
 import * as T from 'three'
 import {adult} from './avatar.js'
@@ -14,7 +14,7 @@ export function drivable(x,z,angle){
    return Math.abs(dx)<w+1.02*b+2.48*a && Math.abs(dz)<d+1.02*a+2.48*b &&
     Math.abs(dx*cos-dz*sin)<1.02+w*b+d*a && Math.abs(dx*sin+dz*cos)<2.48+w*a+d*b
   }
-  if(lineup.some(([px])=>intersects(px,16,1.02,2.15))||
+  if(lineup.some(([px,,model])=>intersects(px,16,1.02,lengths[model]/2))||
     intersects(-4.03,17.31,.07,.07)||intersects(-9.84,13.52,.07,.07)||intersects(4.02,13.52,.07,.07))return false
  }
  for(const f of [-2.43,-1,0,1,2.43])for(const s of [-1,1]){

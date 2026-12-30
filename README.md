@@ -94,7 +94,18 @@ Press F outside with an empty basket. In chase view, drag up to accelerate or do
 
 [Driver’s seat](outputs/Cabin.jpg) · [Passenger side](outputs/Leather.jpg) · [Tailgate](outputs/Tailgate.jpg)
 
-The hand-modelled vehicle is a stylised interpretation based on [BMW UK’s X5 gallery](https://www.bmw.co.uk/en/all-models/x-series/x5/bmw-x5.html). The six other cars are scenery.
+The X5 uses a separate animated tailgate, driver’s door and four wheel hubs, plus the game's right-hand-drive dashboard, working mirror and cargo area. The six parked cars use three additional models.
+
+### Vehicle credits
+
+Adapted from the following Sketchfab models under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The models are scaled, regrouped and optimised with modified materials and textures. The X5 also has custom controls, interior trim and animations.
+
+- [BMW X5](https://sketchfab.com/3d-models/bmw-x5-f504f8723c5a468ebf0f594295dd75af) by luxorg
+- [Audi A4 B5.5 Avant](https://sketchfab.com/3d-models/audi-a4-b55-avant-2f6aea1435bd4ad093146c019c8e0fb6) by Tomaso
+- [Mini Cooper S](https://sketchfab.com/3d-models/mini-cooper-s-b262744901a04cda823f17289d1a4847) by cenobyte
+- [Ford Focus ST (MK3)](https://sketchfab.com/3d-models/ford-focus-st-mk3-9a4b0859a3484e2ebfbc9eb54537b5eb) by Savelliy 07
+
+The [source manifest](work/fleet/sources.json) includes Objaverse download URLs, authors, dates and SHA-256 checksums. The game uses the packed GLB directly. To regenerate it from the original files on macOS, run `mkdir -p carwork && node fleet/pack.mjs` in `work` after installing dependencies. This uses curl and sips and leaves the originals in carwork.
 
 ## Controls
 

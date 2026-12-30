@@ -65,3 +65,7 @@
 #about a:focus-visible{outline:3px solid #f47b21}
 #aboutLink{padding:0}
 #opening section:focus{outline:none}
+
+#vehicleCredits{font-size:14px;line-height:1.4;margin-top:14px}
+#vehicleCredits summary{cursor:pointer;font-weight:800}
+#vehicleCredits a{font-size:13px;min-height:32px;margin:3px 0;padding:6px 9px;text-decoration:underline}

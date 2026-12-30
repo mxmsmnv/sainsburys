@@ -1,3 +1,4 @@
+import {loadCars} from './motors.js'
 import {walkingSpace} from './collision.js'
 import {neighbours as crowdSystem} from './people.js'
 import {seasons,weather} from './seasons.js'
@@ -31,7 +32,7 @@ import {surfaces,ambientPass} from './materials.js'
 const intro=document.getElementById('opening')
 document.querySelector('.initial').append(intro.querySelector('.wordmark svg').cloneNode(true))
 intro.oncancel=e=>e.preventDefault()
-Promise.all([loadPrints(),surfaces(),woodland(),loadWalker(),panoramas(),shopFonts(),loadSky()]).then(buildStore).catch(error=>{
+Promise.all([loadPrints(),surfaces(),woodland(),loadWalker(),panoramas(),shopFonts(),loadSky(),loadCars()]).then(buildStore).catch(error=>{
  console.error(error)
  document.querySelector('#startShop span').textContent='Could not load · Check WebGL'
 })
