@@ -152,6 +152,29 @@ async function test() {
         await go(1)
         assert.equal(await page.locator('#pedals .held').count(), 0)
         console.log('Two-pedal touch driving passed')
+        await page.setViewportSize({ width: 390, height: 664 })
+        await go(3)
+        const controls = await page.evaluate(() =>
+          ['#hud .pill', '#route', '#carView', '#toolToggle', '#left', '#right', '#reverse', '#brake', '#gas'].map(selector => {
+            const el = document.querySelector(selector)
+            const { left, top, width, height, right, bottom } = el.getBoundingClientRect()
+            const hit = document.elementFromPoint(left + width / 2, top + height / 2)
+            return { selector, top, left, right, bottom, visible: el.contains(hit) || selector === '#hud .pill' }
+          }))
+        for (const [i, box] of controls.entries()) {
+          assert(box.visible && box.left >= 0 && box.right <= 390, JSON.stringify(box))
+          assert(i < 4 ? box.bottom <= 60 : box.top >= 565 && box.bottom <= 664, box.selector)
+          assert(!controls.slice(i + 1).some(other => box.right > other.left && box.left < other.right &&
+            box.bottom > other.top && box.top < other.bottom), 'Overlap with ' + box.selector)
+        }
+        await page.tap('#carView')
+        await go(1)
+        assert.match(await page.locator('#carView').innerText(), /Chase/)
+        await page.tap('#toolToggle')
+        assert(await page.locator('#tools').isVisible())
+        await page.tap('#audio')
+        assert(await page.locator('#tools').isHidden())
+        console.log('Portrait driving HUD and camera passed')
       }
       assert.deepEqual(errors,[])
       console.log(mobile ? 'Two-finger walk and turn passed' : 'Hands-free mouse look, map and bag passed')

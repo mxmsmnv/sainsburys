@@ -59,6 +59,53 @@ export function intersects(a, b, gap = 0) {
 }
 export const x5 = (x, z, a) => ({ x, z, dx: Math.sin(a), dz: Math.cos(a), l: 2.48, w: 1.02 })
 export const large = (pose) => ({ ...pose, l: 5.74, w: 1.34 })
+// Distance from the leading bumper to someone in, or entering, our lane.
+// Keep a pedestrian alongside the doors free to wait while the car clears.
+export function crossingLimit(body, people, reverse) {
+  let limit = Infinity
+  for (const person of people) {
+    const x = person.x - body.x,
+      z = person.z - body.z
+    const forward = (reverse ? 1 : -1) * (x * body.dx + z * body.dz)
+    if (forward < body.l || forward > 13) continue
+    const side = x * body.dz - z * body.dx
+    const transverse = (person.vx || 0) * body.dz - (person.vz || 0) * body.dx
+    // Look ahead until the person clears the near edge of the lane.
+    const reach = body.w + person.r + 0.18
+    if (
+      Math.abs(side) > reach &&
+      (side * transverse >= 0 || Math.abs(side) - reach > 1.7 * Math.abs(transverse))
+    )
+      continue
+    const gap = forward - body.l - person.r - 0.85
+    limit = Math.min(limit, Math.sqrt(16 * Math.max(0, gap)))
+  }
+  return limit
+}
+// Project only the leading end. A following vehicle must never prevent
+// reversing away from a blocked junction or steering out of a tight space.
+export function approachLimit(body, obstacles, reverse, steering) {
+  const direction = reverse ? 1 : -1
+  const probe = { ...body, w: body.w - 0.08 }
+  const clear = (distance) => {
+    probe.x = body.x + (direction * body.dx * distance) / 2
+    probe.z = body.z + (direction * body.dz * distance) / 2
+    probe.l = body.l + distance / 2
+    return !obstacles.some((other) => intersects(probe, other))
+  }
+  if (clear(8)) return Infinity
+  let lo = 0,
+    hi = 8
+  for (let i = 0; i < 7; i++) {
+    const mid = (lo + hi) / 2
+    if (clear(mid)) lo = mid
+    else hi = mid
+  }
+  return Math.max(steering ? 1.25 : 0, Math.sqrt(16 * Math.max(0, lo - 1.25)))
+}
+export function blocksDriver(body, people) {
+  return people.some((person) => nearBody(body, person, person.r + 0.08))
+}
 export function nearBody(c, p, r = 0.29) {
   const x = p.x - c.x,
     z = p.z - c.z

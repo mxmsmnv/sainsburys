@@ -1,6 +1,17 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { busBlocked, commuter, advance, intersects, large, x5, nearBody } from '../src/traffic.js'
+import {
+  approachLimit,
+  blocksDriver,
+  crossingLimit,
+  busBlocked,
+  commuter,
+  advance,
+  intersects,
+  large,
+  x5,
+  nearBody,
+} from '../src/traffic.js'
 import { BusRoute } from '../src/busRoute.js'
 
 test('Seven cars and route 14 circulate for ten minutes without contact or gridlock', () => {
@@ -45,4 +56,46 @@ test('Cars queue before the crossing, then move off when the road clears', () =>
     }
     assert(lead.speed > 3)
   }
+})
+
+test('Free drive starts clear of bay 04 without changing the shopping timetable', () => {
+  const route = new BusRoute()
+  const bayExit = x5(-5.4, 21.45, Math.PI)
+  assert(intersects(large(route.pose), bayExit))
+  route.startAfterDeparture()
+  assert(!intersects(large(route.pose), bayExit))
+  assert.equal(route.doors, 0)
+  const x = route.pose.x
+  route.step(0.05, () => false)
+  assert(route.pose.x > x && route.pose.x - x < 0.3)
+})
+
+test('X5 yields before the zebra crossing and can pass after the person clears', () => {
+  const walker = { x: 0, z: -2.5, r: 0.29, vz: 1 }
+  let x = -10,
+    speed = 10,
+    stopped = false
+  for (let i = 0; i < 160; i++) {
+    const car = x5(x, 0, -Math.PI / 2)
+    const limit = crossingLimit(car, [walker], false)
+    speed = Math.min(limit, speed + 0.25)
+    if (!speed) stopped = true
+    assert(!blocksDriver(car, [walker]))
+    x += speed * 0.05
+    walker.z += 0.05
+  }
+  assert(stopped && x > 5)
+  const car = x5(0, 0, Math.PI)
+  const cycle = [{ x: 0.4, z: -3.2, r: 0.266 }]
+  assert.equal(crossingLimit(car, cycle, true), 0)
+  assert.equal(crossingLimit(car, cycle, false), Infinity)
+  assert(blocksDriver(car, [{ x: 1.2, z: -2, r: 0.266 }]))
+})
+
+test('A stopped bus leaves room to reverse or steer away', () => {
+  const car = x5(0, 0, Math.PI)
+  const coach = large({ x: 0, z: 9.1, dx: 0, dz: -1 })
+  assert.equal(approachLimit(car, [coach], false, false), 0)
+  assert.equal(approachLimit(car, [coach], true, false), Infinity)
+  assert(approachLimit(car, [coach], false, true) > 0)
 })

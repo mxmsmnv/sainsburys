@@ -207,7 +207,11 @@ export function transit(scene, avatar, texture, space) {
         api.trafficBlocks?.(b) ||
         (walking && overlaps(b, p.x, p.z, 0, 0.32, 0.32)) ||
         space.moving.some(t=>overlaps(b,t.x,t.z,0,t.r,t.r)) ||
-        (car && overlaps(b, car.position.x, car.position.z, car.rotation.y, 2.48, 1.02))
+        (car && (
+          overlaps(b, car.position.x, car.position.z, car.rotation.y, 2.48, 1.02) ||
+          overlaps({ ...b, x: b.x + 1.6 * b.dx, z: b.z + 1.6 * b.dz },
+            car.position.x, car.position.z, car.rotation.y, 2.48, 1.02)
+        ))
       )
     route.step(dt, obstacle)
     const observer = riding ? route.pose : (car?.position ?? p)

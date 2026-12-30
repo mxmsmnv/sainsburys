@@ -1,3 +1,4 @@
+import { nearBody, x5 } from './traffic.js'
 import { journeys, itinerary, footHeight, waitForTraffic } from './pedestrianRoutes.js'
 import { neighbours as stories } from './locals.js'
 import { touches } from './collision.js'
@@ -156,7 +157,7 @@ export function neighbours(scene, asset, moving, open = () => true) {
     let time = offset,
       yieldSide = 0,
       slide = 0
-    paths.push((dt, p, bus, cars) => {
+    paths.push((dt, p, bus, cars, driver) => {
       const previous = time
       let point = route(time + dt)
       const waiting = waitForTraffic(point, bus, cars)
@@ -207,7 +208,12 @@ export function neighbours(scene, asset, moving, open = () => true) {
       if (!clear(shift)) shift = 0
       const px = x + Math.cos(yaw) * shift,
         pz = z - Math.sin(yaw) * shift
-      const blocked = touches(p, px - sx, pz - sz, 0.295) || (kid && touches(p, px + sx, pz + sz, 0.206))
+      const occupied = (x, z, r) => {
+        const point = { x, z }
+        return (driver ? nearBody(driver, point, r + 0.16) : touches(p, x, z, r)) ||
+          (z > 38 && cars?.some(car => nearBody(car, point, r + 0.12)))
+      }
+      const blocked = occupied(px - sx, pz - sz, 0.295) || (kid && occupied(px + sx, pz + sz, 0.206))
       if (blocked) {
         time = previous
         // Pause forward progress but keep yielding sideways when approached head-on.
@@ -216,7 +222,7 @@ export function neighbours(scene, asset, moving, open = () => true) {
           dz = -step * Math.sin(yaw)
         const safe = (who, r) => {
           const pos = who.root.position
-          return open(pos.x + dx, pos.z + dz) && !touches(p, pos.x + dx, pos.z + dz, r)
+          return open(pos.x + dx, pos.z + dz) && !occupied(pos.x + dx, pos.z + dz, r)
         }
         if (safe(actor, 0.295) && (!kid || safe(kid, 0.206))) {
           for (const who of kid ? [actor, kid] : [actor]) {
@@ -232,7 +238,8 @@ export function neighbours(scene, asset, moving, open = () => true) {
           pos.set(px + s * sx, height, pz + s * sz)
           who.root.rotation.y = angle
         }
-        moving.push({ x: pos.x, z: pos.z, r })
+        const velocity = blocked ? 0 : speed * weight
+        moving.push({ x: pos.x, z: pos.z, r, vx: -Math.sin(yaw) * velocity, vz: -Math.cos(yaw) * velocity })
         who.pose(dt, distance, blocked ? 0 : weight, kid ? s * turn + pause * 0.35 : turn)
       }
       place(actor, -1, 0.295)
@@ -274,8 +281,9 @@ export function neighbours(scene, asset, moving, open = () => true) {
     const straight = x1 - x0,
       half = straight + pi * radius
     let distance = start,
-      rate = 1
-    paths.push((dt, p) => {
+      rate = 1,
+      offset = 0
+    paths.push((dt, p, bus, cars, driver) => {
       const previous = distance
       distance += dt * v * rate
       const d = distance % (2 * half),
@@ -283,7 +291,19 @@ export function neighbours(scene, asset, moving, open = () => true) {
         u = d % half,
         theta = Math.max(0, u - straight) / radius
       const x = (s > 0 ? x0 : x1) + s * (Math.min(u, straight) + radius * Math.sin(theta))
-      const y = z - s * radius * Math.cos(theta)
+      const lane = z - s * radius * Math.cos(theta)
+      // Ease away from an approaching X5 before it reaches the bicycle.
+      const previousOffset = offset
+      const room = Math.min(x - x0, x1 - x)
+      const proximity = driver ? smooth((12 - Math.abs(p.x - x)) / 6) : 0
+      const desired = driver && z > 20 && room > 0 && Math.abs(lane - p.z) < 1.9
+        ? clampLane(p.z < lane ? p.z + 1.9 : p.z - 1.9) * proximity * smooth(room / 3)
+        : 0
+      function clampLane(target) {
+        return T.MathUtils.clamp(target, 23.23, 28.06) - lane
+      }
+      offset += T.MathUtils.clamp(desired - offset, -dt * 1.9, dt * 1.9)
+      const y = lane + offset
       const ahead = (p.x - x) * s * Math.cos(theta) + (p.z - y) * s * Math.sin(theta)
       const across = Math.abs((p.z - y) * Math.cos(theta) - (p.x - x) * Math.sin(theta))
       rate = T.MathUtils.damp(
@@ -297,7 +317,11 @@ export function neighbours(scene, asset, moving, open = () => true) {
       // Three overlapping discs follow the frame and wheels around both bends.
       const angle = (s > 0 ? -pi / 2 : pi / 2) - theta
       const offsets = [-0.56, 0, 0.56]
-      if (offsets.some((t) => touches(p, x + t * Math.sin(angle), y + t * Math.cos(angle), 0.266))) {
+      if (offsets.some(t => {
+        const px = x + t * Math.sin(angle), pz = y + t * Math.cos(angle)
+        return driver ? nearBody(driver, { x: px, z: pz }, 0.42) : touches(p, px, pz, 0.266)
+      })) {
+        offset = previousOffset
         distance = previous
         rate = 0
       } else {
@@ -314,9 +338,10 @@ export function neighbours(scene, asset, moving, open = () => true) {
   }
   cycle(-6.6, 6.6, 7.12, 0.78, 2.32, 8.55, 0x15847b)
   cycle(-26, 10, 25, 1.52, 4.45, 22, 0xdb5140)
-  const tick = (dt, p, bus, cars) => {
+  const tick = (dt, p, bus, cars, vehicle) => {
+    const driver = vehicle && x5(p.x, p.z, vehicle.rotation.y)
     moving.length = 0
-    for (const update of paths) update(dt, p, bus, cars)
+    for (const update of paths) update(dt, p, bus, cars, driver)
   }
   tick.people = people
   return tick

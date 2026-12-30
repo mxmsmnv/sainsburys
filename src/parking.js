@@ -1,3 +1,4 @@
+import { chaseFoliage } from './trees.js'
 import { beams } from './seasons.js'
 import { streetName } from './blocks.js'
 import { neighbourhood } from './neighbourhood.js'
@@ -161,6 +162,7 @@ export function trip(scene, cam, rig, getBags, ok, nav, goal, reset, transit) {
   }
   view.onclick = flipView
   function hideView() {
+    chaseFoliage.value = false
     inside = false
     view.hidden = true
     view.textContent = 'Cockpit · V'
@@ -624,6 +626,8 @@ export function trip(scene, cam, rig, getBags, ok, nav, goal, reset, transit) {
         Number(!!(held.KeyD || held.ArrowRight)) - Number(!!(held.KeyA || held.ArrowLeft)) || stickX || tilt
       // Let a held turn take effect as the front of the X5 clears bay 04.
       const pos = root.position
+      const limit = transit.speedLimit(pos.x, pos.z, root.rotation.y, speed < 0, Math.abs(axis) > 0.15)
+      speed = Math.sign(speed) * Math.min(Math.abs(speed), limit)
       const inBay =
         Math.abs(pos.x + 5.4) < 0.17 &&
         pos.z > 13.7 &&
@@ -726,6 +730,7 @@ export function trip(scene, cam, rig, getBags, ok, nav, goal, reset, transit) {
     if (['open', 'load', 'loading', 'close', 'closing', 'enter'].includes(phase)) bagAction()
     else if (phase === 'drive' || phase === 'finish') {
       if (phase === 'drive') drive(dt, tilt)
+      chaseFoliage.value = !inside && phase === 'drive'
       rig.arms.visible = sitter.visible = inside
       nav(root.position, root.rotation.y, free ? 'free' : phase)
       if (inside) {
@@ -747,21 +752,29 @@ export function trip(scene, cam, rig, getBags, ok, nav, goal, reset, transit) {
     }
     return true
   }
+  const pedalResets = []
   for (let id of ['left', 'right', 'brake', 'gas', 'reverse']) {
     let b = $(id),
       key = { left: 'KeyA', right: 'KeyD', brake: 'Space', gas: 'KeyW', reverse: 'KeyS' }[id]
+    let finger = null
+    pedalResets.push(() => { finger = null })
     b.onpointerdown = (e) => {
+      if (finger !== null) return
+      finger = e.pointerId
       e.preventDefault()
       b.setPointerCapture(e.pointerId)
       held[key] = true
       b.classList.add('held')
     }
-    b.onlostpointercapture = () => {
+    b.onpointerup = b.onpointercancel = b.onlostpointercapture = (e) => {
+      if (finger !== e.pointerId) return
+      finger = null
       held[key] = false
       b.classList.remove('held')
     }
   }
   function clearInput() {
+    for (const reset of pedalResets) reset()
     release()
     held = {}
     $('pedals')

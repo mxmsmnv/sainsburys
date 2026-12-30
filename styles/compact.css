@@ -170,3 +170,93 @@
     font-size: 11px;
   }
 }
+
+/* Leave the road and both thumbs clear in portrait Safari. */
+@media (max-width: 600px) {
+  body.atcar:has(#pedals:not([hidden])) #hud {
+    padding-right: 164px;
+  }
+  body.atcar:has(#pedals:not([hidden])) #hud .pill {
+    min-width: 0;
+    max-width: 100%;
+  }
+  body.atcar:has(#pedals:not([hidden])) #place {
+    font-size: clamp(10px, 3.1vw, 13px);
+  }
+  body.atcar:has(#pedals:not([hidden])) #carView:not([hidden]),
+  body.atcar:has(#pedals:not([hidden])) #journey {
+    top: 8px;
+    left: auto;
+    right: 60px;
+    bottom: auto;
+    width: 44px;
+    height: 42px;
+    padding: 0;
+    gap: 0;
+    border-radius: 12px;
+  }
+  body.atcar:has(#pedals:not([hidden])) #journey {
+    right: 112px;
+  }
+  body.atcar:has(#pedals:not([hidden])) #journey #route {
+    width: 44px;
+    height: 42px;
+    border-radius: 12px;
+    padding: 0;
+    gap: 0;
+  }
+  @layer game {
+    body.atcar #carView:not([hidden]),
+    body.atcar #journey #route:not([hidden]) {
+      min-width: 44px !important;
+      min-height: 42px !important;
+    }
+  }
+  body.atcar #carView[data-key]::after,
+  body.atcar #journey #route[data-label]::after {
+    display: none;
+  }
+  body.atcar #pedals {
+    bottom: max(12px, env(safe-area-inset-bottom));
+    left: 8px;
+    right: 8px;
+    gap: 5px;
+  }
+  body.atcar #pedals button {
+    width: clamp(50px, 15vw, 68px);
+    height: 62px;
+    border-radius: 14px;
+  }
+  body.atcar #radar {
+    bottom: calc(84px + env(safe-area-inset-bottom));
+    right: 8px;
+    border-radius: 10px;
+  }
+}
+@media (max-width: 600px) {
+  body.atcar #journey #route[data-label='End drive']::before {
+    mask: var(--ri-logout-box-r) center/contain no-repeat;
+  }
+  body.atcar #journey #route[data-label='Resume']::before {
+    mask: var(--ri-play) center/contain no-repeat;
+  }
+  body.atcar #pedals #gas:not(.held) {
+    background: var(--orange);
+    color: white;
+  }
+  body.atcar #pedals #brake:not(.held) {
+    color: #b92624;
+  }
+  body.atcar #pedals button.held {
+    background: #243448;
+    color: white;
+    box-shadow: inset 0 0 0 3px #ffb169;
+  }
+}
+
+/* The previous landscape drawing buffer must not widen the layout viewport
+   while mobile browsers calculate the portrait resize event. */
+body > canvas:not(#radar) {
+  max-width: 100vw;
+  max-height: 100dvh;
+}

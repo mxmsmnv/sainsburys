@@ -3,6 +3,8 @@ import { unzip } from './unzip.js'
 import { climate } from './seasons.js'
 import packed from '../assets/trees.gz'
 
+export const chaseFoliage = { value: false }
+
 // Read the six compact mesh buffers baked by TreeGen. Keep alpha-cutout foliage
 // in the depth pass so the sun shines through gaps between individual leaves.
 export async function woodland() {
@@ -54,12 +56,19 @@ export async function woodland() {
       mat.color.setRGB(1.38, 1.26, 1.09)
       mat.onBeforeCompile = (shader) => {
         shader.uniforms.climate = climate
+        shader.uniforms.chaseFoliage = chaseFoliage
         shader.fragmentShader =
-          'uniform vec4 climate;\n' +
+          'uniform bool chaseFoliage; uniform vec4 climate;\n' +
           shader.fragmentShader.replace(
             '#include <color_fragment>',
             `
   #include <color_fragment>
+  // Fade only nearby leaves between the chase camera and the car.
+  if(chaseFoliage){
+    float depth=1./gl_FragCoord.w;
+    float noise=fract(52.982*fract(dot(gl_FragCoord.xy,vec2(.06711,.00584))));
+    if(depth<5.5+noise*1.7)discard;
+  }
   float leaf=dot(diffuseColor.rgb,vec3(.26,.65,.09));
   if(climate.w<.5)diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.97,1.71,.38)*leaf,.64);
   if(climate.w>1.5)diffuseColor.rgb=mix(vec3(2.56,.39,.044),vec3(2.9,1.45,.095),smoothstep(.027,.26,leaf))*leaf;

@@ -65,6 +65,14 @@ export class BusRoute {
   speed = 0
   travel = 0
   blocked = false
+  // Free drive starts later in the timetable, after the bus has cleared bay 04.
+  startAfterDeparture() {
+    if (this.travel || this.stop !== stops[0]) return
+    this.remaining = 0
+    this.distance = this.travel = 11
+    this.speed = 5
+    this.pose = sample(this.stop, this.distance)
+  }
   get next() {
     return stops[(this.stop.index + 1) % stops.length]
   }

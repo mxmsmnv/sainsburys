@@ -1,7 +1,18 @@
 import * as T from 'three'
 import { fillCar } from './riders.js'
 import { fit, lengths } from './motors.js'
-import { commuter, advance, intersects, x5, nearBody, busBlocked } from './traffic.js'
+import {
+  approachLimit,
+  large,
+  crossingLimit,
+  blocksDriver,
+  commuter,
+  advance,
+  intersects,
+  x5,
+  nearBody,
+  busBlocked,
+} from './traffic.js'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { unzip } from './unzip.js'
 import flowers from '../assets/surfaces/gazania.glb.gz'
@@ -146,8 +157,22 @@ export function roadTraffic(scene, space, bus, texture, avatar) {
   })
   const blocked = space.blocked
   space.blocked = (x, z) => blocked(x, z) || cars.some((c) => nearBody(c, { x, z }, 0.3))
+  bus.speedLimit = (x, z, a, reverse, steering) => {
+    const driver = x5(x, z, a)
+    return Math.min(
+      crossingLimit(driver, space.moving, reverse),
+      approachLimit(driver, [...cars, large(bus.route.pose)], reverse, steering),
+    )
+  }
   const busHit = bus.hitsCar
-  bus.hitsCar = (x, z, a) => busHit(x, z, a) || cars.some((c) => intersects(c, x5(x, z, a), 0.06))
+  bus.hitsCar = (x, z, a) => {
+    const candidate = x5(x, z, a)
+    return (
+      busHit(x, z, a) ||
+      blocksDriver(candidate, space.moving) ||
+      cars.some((c) => intersects(c, candidate, 0.06))
+    )
+  }
   bus.trafficBlocks = (pose) => busBlocked(cars, pose)
   function step(dt, p, vehicle) {
     const driver = vehicle && x5(vehicle.position.x, vehicle.position.z, vehicle.rotation.y)

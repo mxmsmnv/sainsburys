@@ -1142,7 +1142,7 @@ export async function buildStore(resources, intro) {
       return
     }
     const observer=bus.riding ? bus.route.pose : journey.driving ? journey.vehicle.position : p
-    crowd(dt, observer,bus.route.pose,traffic.cars)
+    crowd(dt, observer, bus.route.pose, traffic.cars, journey.driving ? journey.vehicle : null)
     traffic.step(intro.open?0:dt, bus.riding||journey.active?null:p, journey.active?journey.vehicle:null)
     const walking = !journey.active && !bus.riding && !register.active && !intro.open
     if (!intro.open) bus.step(dt, p, journey.active ? journey.vehicle : null, walking,
@@ -1407,7 +1407,10 @@ export async function buildStore(resources, intro) {
         intro.close()
         intro.remove()
         fx('ok')
-        if (driving) freeDrive()
+        if (driving) {
+          bus.route.startAfterDeparture()
+          freeDrive()
+        }
         else if (matchMedia('(pointer:coarse)').matches) note('Left stick to move · Swipe right side to look')
         else {
           note('Move mouse to look · Esc for cursor · Q to resume')
