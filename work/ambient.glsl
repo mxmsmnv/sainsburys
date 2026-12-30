@@ -2,7 +2,7 @@ uniform sampler2D frame,depthMap;
 uniform vec2 screen;
 uniform mat4 invP,invView;
 uniform vec4 climate,beams;
-uniform vec3 skyLight;
+uniform vec3 skyLight,weather;
 vec3 viewAt(vec2 st){
  vec4 p=invP*vec4(st*2.-1.,texture2D(depthMap,st).r*2.-1.,1.);
  return p.xyz/p.w;
@@ -38,6 +38,17 @@ void main(){
    float frost=climate.z*ground*level*mix(.145,.78,pavement)*(1.-smoothstep(.12,.155,w.y));
    c=mix(c,vec3(.71,.8,.92)*(.48+.74*c.g),frost);
    c*=mix(vec3(1.),mix(vec3(1.09,.94,1.19),vec3(1.26,.75,.53),step(0.,skyLight.x)),climate.y*.69);
+   if(weather.x>0.&&ground*level>0.&&(abs(w.x)>9.4||w.z>3.3||w.z< -24.5)){
+    // World-space rings expand and fade at independent phases on wet paving.
+    vec2 tile=w.xz*3.2;
+    float seed=fract(sin(dot(floor(tile),vec2(31.71,89.37)))*4375.13);
+    vec2 centre=.26+.48*fract(seed*vec2(24.53,9.43));
+    float t=fract(weather.z*(1.55+seed*.75)+seed*13.);
+    float ring=abs(length(fract(tile)-centre)-.24*t);
+    float ripple=(1.-smoothstep(.0,.045,ring))*(1.-t)*step(seed,weather.x)*(1.-smoothstep(5.,13.,-p.z));
+    float sheen=pow(1.-abs(dot(normalize(p),n)),3.);
+    c=mix(c,c*.57+vec3(.19,.25,.31)*sheen+vec3(.18)*ripple,ground*level*sqrt(weather.x));
+   }
    if(night>.001){
     float entry=(1.-smoothstep(3.3,9.,w.z))*(1.-smoothstep(7.8,11.,abs(w.x)));
     float lit=step(.5,w.y)*smoothstep(.56,.99,max(c.r,max(c.g,c.b)));

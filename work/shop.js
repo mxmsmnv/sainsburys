@@ -1,6 +1,6 @@
 import {walkingSpace} from './collision.js'
 import {neighbours as crowdSystem} from './people.js'
-import {seasons} from './seasons.js'
+import {seasons,weather} from './seasons.js'
 import {displays} from './displays.js'
 import {panoramas} from './windows.js'
 import {shelfLabels} from './signage.js'
@@ -8,7 +8,7 @@ import {team,helpDesk} from './service.js'
 import {loadWalker} from './avatar.js'
 import {checkoutZone} from './tillDecor.js'
 import {controls,controlGuide} from './ui.js'
-import {roll} from './sound.js'
+import {roll,rainfall} from './sound.js'
 import {wordmark,shopFonts} from './branding.js'
 import {basket} from './hands.js'
 import {equipmentBay,pushCart} from './equipment.js'
@@ -536,10 +536,12 @@ if(!rig.busy&&!register.active&&!journey.active&&!target&&!journey.walking&&!aut
 const elapsed=Math.min(.5,Math.max(0,(now-last)/1000))
 let dt=Math.min(.05,elapsed);last=now;clock.value=now*.001
 if(!intro.open)advanceTime(elapsed)
+const underRoof=Math.abs(p.x)<9.4&&p.z<3.3&&p.z>0
+rainfall(intro.open?0:weather.value.x,journey.inCabin? .87:p.z<=0&&Math.abs(p.x)<12.2&&p.z> -24.5?1:underRoof?.55:0)
 staff(dt,p,desk.open)
 if(desk.open){renderShop(scene,desk.view());return requestAnimationFrame(tick)}
 crowd(dt,p)
-if(journey.active){street(dt,p,yaw,pitch,0,0,0,null);if(!journey.driving)nav(p,yaw,'hidden');if(journey.frame(dt)){journey.mirror(r);renderShop(scene)};requestAnimationFrame(tick);return}
+if(journey.active){street(dt,p,yaw,pitch,0,0,0,null);if(!journey.driving)nav(p,yaw,'hidden');if(journey.frame(dt)||weather.value.x+weather.value.y>0){journey.mirror(r);renderShop(scene)};requestAnimationFrame(tick);return}
 if(register.active){nav(p,yaw,'hidden');if(register.frame(dt)){renderShop(scene);register.overlay()}requestAnimationFrame(tick);return}
 const pushing=rig.kind==='trolley'
 let travel=0

@@ -76,7 +76,9 @@ The interface follows the [Luna guidelines](https://dev.luna.js-devops.co.uk/gui
 
 ## Time and seasons
 
-Press **T** or use the sun or moon button to open [Time & season](outputs/ClockPanel.jpg). Select a season, choose dawn, noon, dusk or night, or drag the clock slider. The game starts at summer noon and remembers the last selection in this browser when storage is available.
+Press **T** or use the sun or moon button to open [Time & weather](outputs/ClockPanel.jpg). Select a season, choose dawn, noon, dusk or night, or drag the clock slider. The game starts at summer noon and remembers the last selection in this browser when storage is available.
+
+Choose **Rain** or **Snow** in any season. **Intensity** ranges from 10% to 100%. **Dry** stops precipitation and **Auto** restores seasonal effects (spring petals, dry summer, autumn leaves and winter snow). The browser saves the weather setting when you close the panel. Rain darkens the sky and pavement, creates ripples and sounds softer indoors and inside the car. Run `node weathertest.cjs` from `work` to exercise these controls.
 
 **Auto cycle** advances one in-game minute per second of play and changes the season at midnight. Choose a preset or drag the slider to pause the cycle. Day length varies by season. Watch the trees at [autumn dusk](outputs/AutumnDusk.jpg) or try the [winter night drive](outputs/WinterDrive.jpg). These are simulated conditions. Run `node seasontest.cjs` in `work` to test the controls and midnight rollover.
 

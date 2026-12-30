@@ -8,7 +8,7 @@ import timber from './surfaces/wood_table_001_diff_1k.jpg'
 import paving from './surfaces/smooth_concrete_floor_diff_1k.jpg'
 import road from './surfaces/clean_asphalt_diff_1k.jpg'
 import brick from './surfaces/brick_wall_001_diffuse_1k.jpg'
-import {climate,beams,skyLight} from './seasons.js'
+import {climate,beams,weather,skyLight} from './seasons.js'
 import ambient from './ambient.glsl'
 
 // Sample the original JPEG values before applying the store's paint and finish.
@@ -58,7 +58,7 @@ export async function surfaces(){
 export function ambientPass(renderer,camera){
  const size=new T.Vector2()
  const target=new T.WebGLRenderTarget(1,1,{samples:2,depthTexture:new T.DepthTexture(1,1)})
- const uniforms={climate,beams,skyLight,invView:{value:camera.matrixWorld},frame:{value:target.texture},depthMap:{value:target.depthTexture},
+ const uniforms={climate,beams,weather,skyLight,invView:{value:camera.matrixWorld},frame:{value:target.texture},depthMap:{value:target.depthTexture},
    invP:{value:camera.projectionMatrixInverse},screen:{value:size}}
  const quad=new T.Mesh(new T.PlaneGeometry(2,2),new T.ShaderMaterial({
   uniforms,depthTest:false,depthWrite:false,

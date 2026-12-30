@@ -368,7 +368,7 @@ export function trip(scene,cam,rig,getBags,ok,nav,goal,reset){
  b.onpointerdown=e=>{b.setPointerCapture(e.pointerId);held[key]=true;b.classList.add('held')}
  b.onlostpointercapture=()=>{held[key]=false;b.classList.remove('held')}
  }
- return {wheelView,press,drag,release,mirror(renderer){if(inside||phase==='start'||phase==='starting'||phase==='ready')model.reflect(renderer)},roam,action,cancel,frame,hud,walk,checkProgress,get driving(){return phase==='drive'||phase==='finish'},get walking(){return guide},get active(){return phase!=='walk'},key(k,down){if(k==='KeyV'&&down)return flipView();if((free?k==='KeyF':k==='KeyE')&&down)action();else{
+ return {wheelView,press,drag,release,mirror(renderer){if(inside||phase==='start'||phase==='starting'||phase==='ready')model.reflect(renderer)},roam,action,cancel,frame,hud,walk,checkProgress,get inCabin(){return inside||['start','starting','ready'].includes(phase)},get driving(){return phase==='drive'||phase==='finish'},get walking(){return guide},get active(){return phase!=='walk'},key(k,down){if(k==='KeyV'&&down)return flipView();if((free?k==='KeyF':k==='KeyE')&&down)action();else{
  held[k]=down
  const id={KeyW:'gas',KeyS:'reverse',KeyA:'left',KeyD:'right',Space:'brake'}[k]
  if(id)$(id).classList.toggle('held',down)

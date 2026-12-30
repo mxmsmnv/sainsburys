@@ -95,11 +95,13 @@ body.atcar #stick{display:none}
 <aside hidden id="panel"><button style="float:right" id="closeBag" title="Close" aria-label="Close"></button><h2 id="bagTitle">Shopping</h2><div id="list"></div><button id="pay">Pay</button></aside>
 <dialog id="timePanel" aria-labelledby="timeTitle">
 <section>
-<header><h2 id="timeTitle">Time &amp; season</h2><button id="timeClose" aria-label="Close"></button></header>
+<header><h2 id="timeTitle">Time &amp; weather</h2><button id="timeClose" aria-label="Close"></button></header>
 <div class="seasonGrid"><button data-season="0">Spring</button><button data-season="1">Summer</button><button data-season="2">Autumn</button><button data-season="3">Winter</button></div>
 <output id="currentHour" for="hourSlider">12:00</output>
 <input id="hourSlider" aria-label="Time of day" type="range" min="0" max="1439" step="1" value="720">
 <div class="seasonGrid"><button data-time="0">Dawn</button><button data-time="1">Noon</button><button data-time="2">Dusk</button><button data-time="3">Night</button></div>
+<div class="seasonGrid weatherGrid" role="group" aria-label="Precipitation"><button data-weather="auto" title="Seasonal weather">Auto</button><button data-weather="dry">Dry</button><button data-weather="rain">Rain</button><button data-weather="snow">Snow</button></div>
+<div id="strengthRow" hidden><label for="strength">Intensity <output id="strengthValue" for="strength"></output></label><input type="range" id="strength" min="10" max="100" step="5" value="60"></div>
 <label><input type="checkbox" id="cycleTime"> Auto cycle</label>
 <p>24 minutes per day. Seasons change at midnight.</p>
 <button id="timeDone">Done</button></section></dialog>

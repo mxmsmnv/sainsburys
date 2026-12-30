@@ -1,12 +1,12 @@
 import * as T from 'three'
-import {climate,skyLight} from './seasons.js'
+import {climate,skyLight,weather} from './seasons.js'
 import skyDay from './surfaces/kloofendal_48d_partly_cloudy_puresky.jpg'
 import skyGrey from './surfaces/kloofendal_overcast_puresky.jpg'
 import skyRise from './surfaces/qwantani_dawn_puresky.jpg'
 import skySet from './surfaces/belfast_sunset_puresky.jpg'
 import skyNight from './surfaces/qwantani_night_puresky.jpg'
 
-export const skyUniforms={climate,skyLight}
+export const skyUniforms={climate,skyLight,weather}
 export async function loadSky(){
  const loader=new T.TextureLoader()
  await Promise.all(Object.entries({skyDay,skyGrey,skyRise,skySet,skyNight}).map(async ([key,url])=>{
@@ -21,7 +21,7 @@ export async function loadSky(){
 export const skyShader=`
 uniform sampler2D skyDay,skyGrey,skyRise,skySet,skyNight;
 uniform vec4 climate;
-uniform vec3 skyLight;
+uniform vec3 skyLight,weather;
 vec3 skyAt(vec3 v){
  float longitude=atan(v.z,v.x)/6.2831853;
  float elevation=asin(clamp(v.y,0.,1.))*.63661977;
@@ -48,6 +48,11 @@ vec3 skyAt(vec3 v){
    ? textureLod(skyRise,uv,0.).rgb*mix(vec3(.62,.66,1.),vec3(1.55,.83,.54),horizon)
    : textureLod(skySet,uv,0.).rgb*mix(vec3(.45,.38,.92),vec3(1.6,.55,.26),horizon);
   color=mix(color,twilight,climate.y);
+ }
+ if(weather.x+weather.y>0.){
+  float cover=max(.35+.65*weather.x,.25+.5*weather.y);
+  vec3 grey=textureLod(skyGrey,uv,0.).rgb;
+  color=mix(color,grey*mix(vec3(.035,.055,.105),vec3(.55,.66,.77),climate.x),cover);
  }
  return color;
 }`

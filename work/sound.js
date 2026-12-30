@@ -151,3 +151,32 @@ export function roll(speed=0,outdoors=false){
  rolling.gain.gain.setTargetAtTime((outdoors?.69:.5)*Math.sqrt(v),now,.05)
 }
 document.addEventListener('visibilitychange',()=>{if(document.hidden)roll()})
+
+// Filter a looping noise bed and short, scattered impacts through the master bus.
+let shower,level=-1
+export function rainfall(amount,shelter){
+ if(!ctx)return
+ const volume=amount*(1-.86*shelter)
+ if(level===volume)return
+ level=volume
+ if(!shower&&!volume)return
+ if(!shower){
+  const buffer=ctx.createBuffer(1,ctx.sampleRate*4,ctx.sampleRate)
+  const samples=buffer.getChannelData(0)
+  let burst=0
+  for(let i=0;i<samples.length;i++){
+   if(Math.random()<95/ctx.sampleRate)burst=Math.random()*.65
+   burst*=.989
+   samples[i]=(Math.random()*2-1)*(.31+burst)
+  }
+  const src=ctx.createBufferSource(),filter=ctx.createBiquadFilter(),gain=ctx.createGain()
+  gain.gain.value=0
+  src.buffer=buffer;src.loop=true
+  src.connect(filter).connect(gain).connect(out);src.start()
+  shower={filter,gain,src}
+ }
+ const {filter,gain,src}=shower
+ filter.frequency.setTargetAtTime(5200-4650*shelter,ctx.currentTime,.14)
+ gain.gain.setTargetAtTime(volume*.49,ctx.currentTime,.13)
+ if(!volume){src.stop(ctx.currentTime+.75);shower=null}
+}

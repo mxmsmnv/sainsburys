@@ -276,6 +276,18 @@ body:is(.checkout,.taking) #tools #timeButton:not([hidden]){display:none}
 #timePanel label{font-weight:800;cursor:pointer}
 #cycleTime{width:20px;height:20px}
 #timePanel p{color:#c3ced9;font-size:13px;margin:6px 0 16px}
+#timePanel .weatherGrid{border-top:1px solid #ffffff2b;padding-top:12px;margin:12px 0}
+#timePanel .weatherGrid button{height:59px}
+#strengthRow label{justify-content:space-between;font-size:14px}
+#strengthValue{color:#ffbb60}
+#strength{width:100%;height:26px}
+#strengthRow{margin-bottom:10px}
+@media(max-height:810px){
+ #timePanel section{padding:12px}
+ #timePanel .seasonGrid{margin:9px 0}
+ #timePanel .seasonGrid button{height:55px;gap:3px;--size:20px}
+ #timePanel p{margin-bottom:9px}
+}
 #timePanel #timeDone{width:100%;height:44px;font-size:16px}
 @media(max-width:940px),(pointer:coarse){
  #tools #timeButton:not([hidden]){width:44px;font-size:0;--gap:0}
