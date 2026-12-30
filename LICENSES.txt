@@ -397,3 +397,8 @@ How to Apply This License
 
    When distributing the complete Icon library or substantial portions of it,
    include a copy of this License.
+
+Bakery display case by kernelCAD
+https://kernelcad.com/catalog/retail-store/bakery-display-case/
+CC0 1.0 Universal https://creativecommons.org/publicdomain/zero/1.0/
+Source GLB SHA-256 4253f32ec77e333aa4f7626587bdaaaaea6a3394b9af7dd0881bae15ade3b033

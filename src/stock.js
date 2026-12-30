@@ -1,3 +1,5 @@
+import { wordmark } from './branding.js'
+import { firstPantry, pantry, printPantry } from './pantry.js'
 import { compactImage, mobile } from './mobile.js'
 import { original, printCola, softDrinks } from './cola.js'
 import * as T from 'three'
@@ -69,19 +71,19 @@ export const products = [
   ...real,
   ...range,
   ...softDrinks,
+  ...pantry,
 ]
+const backBox = new T.BoxGeometry()
 const smooth = new RoundedBoxGeometry(1, 1, 1, 1, 0.058)
 const foil = new T.PlaneGeometry(1, 1, 12, 12)
 for (let i = 0; i < foil.attributes.position.count; i++) {
   const a = foil.attributes.position,
     x = a.getX(i),
     y = a.getY(i)
-  a.setZ(
-    i,
-    0.067 * Math.cos(x * Math.PI) * Math.cos(y * Math.PI) + 0.007 * (1 + Math.sin(x * 39 + y * 18)),
-  )
+  a.setZ(i, 0.067 * Math.cos(x * Math.PI) * Math.cos(y * Math.PI) + 0.007 * (1 + Math.sin(x * 39 + y * 18)))
 }
 foil.computeVertexNormals()
+const canShoulder = new T.CylinderGeometry(0.436, 0.5, 1, 16)
 const wrap = new T.CylinderGeometry(0.501, 0.501, 1, 16, 1, true, -1.52, 3.04)
 export function stock(api, images) {
   const { texture, form, plane, box, cyl, orb, begin, end, contact } = api,
@@ -94,13 +96,16 @@ export function stock(api, images) {
         n = id < 20 ? id : id - 20,
         img = images[id < 20 ? 0 : 1]
       const photo = real[id - 40]
-      const extra = id >= 57 && !side ? images[id - 38] : null
+      const own = id >= firstPantry && !side
+      const extra = id >= 57 && id < original && !side ? images[id - 38] : null
       const cola = id >= original && id < original + softDrinks.length
       const carton = cola && products[id][4] === 'case'
-      const width = carton ? 768 : cola ? 384 : extra ? extra.width : photo && !side ? 512 : 256
-      const height = carton ? 256 : cola ? 512 : extra ? extra.height : photo && !side ? 768 : 320
+      const width = carton ? 768 : cola || own ? 384 : extra ? extra.width : photo && !side ? 512 : 256
+      const height = carton ? 256 : cola || own ? 512 : extra ? extra.height : photo && !side ? 768 : 320
       const label = texture(width, height, (p, w, h) => {
-        if (cola) {
+        if (own) {
+          printPantry(p, id, wordmark)
+        } else if (cola) {
           printCola(p, w, h, id)
         } else if (extra) {
           p.drawImage(extra, 0, 0)
@@ -113,9 +118,7 @@ export function stock(api, images) {
           let row = n >> 2,
             col = n % 4,
             yList =
-              id < 20
-                ? [0, 311, 615, 922, 1210, 1536]
-                : [0, 0.25, 0.5, 0.75, 1].map((q) => q * img.height)
+              id < 20 ? [0, 311, 615, 922, 1210, 1536] : [0, 0.25, 0.5, 0.75, 1].map((q) => q * img.height)
           let width = img.width / 4
           p.drawImage(
             img,
@@ -137,7 +140,11 @@ export function stock(api, images) {
           p.font = 'bold 22px Arial'
           p.fillText(name, 23, 51, 201)
           p.font = 'bold 13px Arial'
-          p.fillText((id >= 50 && id < 57) || id === 89 ? 'Nutrition per 100ml' : 'Nutrition per 100g', 23, 79)
+          p.fillText(
+            (id >= 50 && id < 57) || id === 89 ? 'Nutrition per 100ml' : 'Nutrition per 100g',
+            23,
+            79,
+          )
           for (let j = 0; j < 9; j++) {
             p.fillRect(24, 90 + j * 13, 205, 1)
             for (let f = 0; f < 5; f++) p.fillRect(24 + f * 43, 95 + j * 13, 12 + Math.sin(j * f) * 8, 3)
@@ -210,17 +217,7 @@ export function stock(api, images) {
       cos = Math.cos(rot),
       y = base + h * 0.5
     const front = (g, dx, dy, dz, width, height, depth, m, ry = 0) =>
-      form(
-        g,
-        x + cos * dx + sin * dz,
-        y + dy,
-        z + cos * dz - sin * dx,
-        width,
-        height,
-        depth,
-        m,
-        rot + ry,
-      )
+      form(g, x + cos * dx + sin * dz, y + dy, z + cos * dz - sin * dx, width, height, depth, m, rot + ry)
     const shadow = options.back ? null : contact(x, base + 0.002, z, w * 1.55, d * 1.6)
     const obj = {
       id,
@@ -238,19 +235,42 @@ export function stock(api, images) {
     }
     begin(obj)
     const type = options.type
-    if (id >= 57) {
+    // Stock behind the first facing stays individually selectable. Simplify
+    // the hidden seams and caps while retaining the actual printed front.
+    if (options.back && id >= 40 && products[id][4] !== 'case') {
+      const shape = products[id][4]
+      if (['tin', 'can', 'sauce', 'coffee'].includes(shape)) {
+        cyl(x, y, z, w, h, c)
+        front(wrap, 0, 0, 0, w * 1.012, h * 0.94, w * 1.012, label(id))
+        cyl(x, y + h * 0.485, z, w, 0.005, shape === 'sauce' ? 0x13753e : 0xbac1c5)
+      } else {
+        front(backBox, 0, 0, 0, w, h, d, c)
+        front(plane, 0, 0, d * 0.505, w * 0.99, h * 0.99, 1, label(id))
+      }
+    } else if (id >= 57) {
       const shape = products[id][4]
       if (shape === 'case') {
         front(smooth, 0, 0, 0, w, h, d, c)
         const print = label(id)
         for (const sign of [-1, 1]) {
-          front(plane, 0, 0, sign * d * .502, w * .994, h * .97, 1, print, sign < 0 ? Math.PI : 0)
-          front(plane, sign * w * .502, 0, 0, d * .99, h * .97, 1, print, sign * Math.PI / 2)
-          front(smooth, sign * w * .504, h * .315, 0, .002, .017, .077, 0x401011)
+          front(plane, 0, 0, sign * d * 0.502, w * 0.994, h * 0.97, 1, print, sign < 0 ? Math.PI : 0)
+          front(plane, sign * w * 0.502, 0, 0, d * 0.99, h * 0.97, 1, print, (sign * Math.PI) / 2)
+          front(smooth, sign * w * 0.504, h * 0.315, 0, 0.002, 0.017, 0.077, 0x401011)
         }
-        form(plane, x, y + h * .504, z, w * .98, d * .88, 1, print, 0, rot, -Math.PI / 2)
-        front(smooth, 0, h * .51, d * .413, w * .98, .001, .003, 0x7d0a0f)
-      } else if (shape === 'tin' || shape === 'can') {
+        form(plane, x, y + h * 0.504, z, w * 0.98, d * 0.88, 1, print, 0, rot, -Math.PI / 2)
+        front(smooth, 0, h * 0.51, d * 0.413, w * 0.98, 0.001, 0.003, 0x7d0a0f)
+      } else if (shape === 'can') {
+        const silver = 0xc2c8cc
+        cyl(x, y, z, w, h * 0.891, c)
+        front(wrap, 0, 0, 0, w * 1.012, h * 0.886, w * 1.012, label(id))
+        for (const sign of [-1, 1]) {
+          form(canShoulder, x, y + sign * h * 0.464, z, w, h * 0.044, w, c, 0, sign < 0 ? Math.PI : 0)
+          cyl(x, y + sign * h * 0.488, z, w * 0.91, h * 0.024, silver)
+        }
+        cyl(x, y + h * 0.502, z, w * 0.794, 0.001, 0x899395)
+        front(smooth, 0, h * 0.51, -w * 0.17, w * 0.22, 0.001, w * 0.198, 0x44454c)
+        front(smooth, 0, h * 0.512, w * 0.11, w * 0.198, 0.002, w * 0.32, silver)
+      } else if (shape === 'tin') {
         const silver = 0xbac1c5
         cyl(x, y, z, w, h * 0.97, c)
         front(wrap, 0, 0, 0, w * 1.012, h * 0.948, w * 1.012, label(id))
@@ -258,9 +278,10 @@ export function stock(api, images) {
         cyl(x, y + h / 2, z, w * 0.88, 0.001, 0x899395)
         front(smooth, 0, h / 2 + 0.002, w * 0.19, w * 0.17, 0.002, w * 0.29, silver)
       } else if (shape === 'coffee' || shape === 'sauce') {
-        const coffee = shape === 'coffee', lid = coffee ? 0xd3aa63 : 0x13753e
-        const body = coffee ? 0.80 : 0.84
-        cyl(x, base + h * body / 2, z, w, h * body, c)
+        const coffee = shape === 'coffee',
+          lid = coffee ? 0xd3aa63 : 0x13753e
+        const body = coffee ? 0.8 : 0.84
+        cyl(x, base + (h * body) / 2, z, w, h * body, c)
         orb(x, base + h * body, z, w, h * 0.19, w, c)
         cyl(x, base + h * 0.89, z, w * 0.84, h * 0.13, c)
         cyl(x, base + h * (coffee ? 0.91 : 0.964), z, w * 0.96, h * (coffee ? 0.18 : 0.072), lid)
@@ -270,7 +291,7 @@ export function stock(api, images) {
         front(smooth, 0, 0, 0, w, h, d, c)
         front(pouch ? foil : plane, 0, 0, d * 0.504, w * 0.99, h * 0.99, pouch ? 0.24 : 1, label(id))
         if (pouch) {
-          for (const edge of [-1, 1]) front(smooth, 0, edge*h*0.486, 0, w*1.025, 0.009, d*1.02, c)
+          for (const edge of [-1, 1]) front(smooth, 0, edge * h * 0.486, 0, w * 1.025, 0.009, d * 1.02, c)
         } else {
           front(plane, 0, 0, -d * 0.51, w * 0.95, h * 0.96, 1, label(id, true), Math.PI)
           front(smooth, 0, h / 2, 0, w * 0.95, 0.002, d * 0.045, 0x917e68)

@@ -195,25 +195,7 @@ export async function buildWorld(
     drive: doorDrive,
   })
   displays({ box, form, plane, texture, sign, light, images })
-  // Outdoor plants
-  for (let j = 0; j < 3; j++) {
-    let x = -8 + j * 1.62
-    box(x, 0.34, 1.23, 1.55, 0.68, 1.36, 0x49463e)
-    solid(x, 1.23, 1.55, 1.36)
-    for (let a = 0; a < 5; a++) box(x, 0.085 + a * 0.132, 1.93, 1.54, 0.108, 0.055, wood)
-    for (let a = 0; a < 4; a++)
-      for (let b = 0; b < 3; b++) {
-        let X = x - 0.57 + a * 0.38,
-          Z = 0.8 + b * 0.42
-        cyl(X, 0.82, Z, 0.32, 0.31, 0x9f5234)
-        for (let k = 0; k < 7; k++) {
-          let u = X + rand() * 0.3 - 0.15,
-            v = Z + rand() * 0.3 - 0.15
-          orb(u, 1.08, v, 0.17, 0.39, 0.19, 0x416e37)
-          orb(u, 1.23 + rand() * 0.17, v, 0.15, 0.15, 0.15, [0xffbd0c, 0xe95068, 0xfff0d9][j])
-        }
-      }
-  }
+  furniture.bouquets(sign)
   const shade = texture(128, 128, (p, w, h) => {
     let g = p.createRadialGradient(64, 64, 0, 64, 64, 64)
     g.addColorStop(0, '#180f05af')

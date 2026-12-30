@@ -35,7 +35,16 @@ export function printCola(p, w, h, id) {
   p.textAlign = 'center'
   p.font = '900 ' + Math.round(h * (pack ? .083 : .045)) + 'px Arial'
   p.fillText(diet ? 'ZERO SUGAR' : 'ORIGINAL TASTE', w * (pack ? .38 : .5), h * (pack ? .145 : .083))
-  if (!pack) return
+  if (!pack) {
+    p.font = 'bold 17px Arial'
+    p.fillText('330 ml ℮',w*.5,h*.974)
+    const shine = p.createLinearGradient(0,0,w,0)
+    for(const [u,colour] of [[0,'#36020447'],[.21,'#ffffff24'],[.44,'#ffffff00'],[.84,'#ffffff15'],[1,'#25030370']])
+      shine.addColorStop(u,colour)
+    p.fillStyle=shine
+    p.fillRect(0,0,w,h)
+    return
+  }
   p.font = '900 ' + Math.round(h * .54) + 'px Arial'
   p.fillText('24', w * .847, h * .62)
   p.font = 'bold ' + Math.round(h * .114) + 'px Arial'
@@ -45,6 +54,22 @@ export function printCola(p, w, h, id) {
   p.bezierCurveTo(w * .21, h * .73, w * .45, h * 1.18, w * .76, h * .76)
   p.bezierCurveTo(w * .47, h * 1.31, w * .2, h * .85, 0, h * .99)
   p.fill()
+  // Tear strip and folded carton ends.
+  p.strokeStyle='#7508107a'
+  p.lineWidth=1.5
+  p.setLineDash([7,5])
+  p.beginPath()
+  p.moveTo(w*.73,0)
+  p.lineTo(w*.73,h)
+  p.stroke()
+  p.setLineDash([])
+  for(const end of [0,w]){
+    p.beginPath()
+    p.moveTo(end,0)
+    p.lineTo(end+(end===0?15:-15),h/2)
+    p.lineTo(end,h)
+    p.stroke()
+  }
   p.fillStyle = '#fff2'
   for (let x = 0; x < w; x += 4) p.fillRect(x, 0, 1, h)
   p.fillStyle = '#4d030747'
@@ -52,7 +77,7 @@ export function printCola(p, w, h, id) {
 }
 
 // Resolve the topmost remaining case when the player points at any lower one.
-export function colaPallet({ box, ticket, contact, solid }, place) {
+export function colaPallet({ box, ticket, contact, solid, sign }, place) {
   const x = -2.76, z = -3.21
   for (const s of [-1, 0, 1]) {
     box(x + s * .385, .022, z, .114, .04, .894, 0x93623b)
@@ -63,6 +88,10 @@ export function colaPallet({ box, ticket, contact, solid }, place) {
   for (const s of [-1, 1]) {
     box(x, .086, z + .454 * s, .913, .14, .014, 0x2a2226)
     box(x + s * .454, .086, z, .014, .14, .892, 0x2a2226)
+    // Edge guards and a case-size strip face the cross aisle.
+    box(x,.151,z+s*.463,.913,.011,.016,0xc4272b)
+    box(x+s*.463,.151,z,.016,.011,.913,0xb71c29)
+    sign('24 cans',x,.086,z+s*.47,.119,.046,'#2a2226','white',s<0?Math.PI:0,'bold',.58)
     const item = s < 0 ? originalCase : zeroCase
     const [, , , , , width, height, depth] = softDrinks[item - original]
     const w = width / 1000, h = height / 1000, d = depth / 1000

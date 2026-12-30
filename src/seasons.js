@@ -1,3 +1,4 @@
+import { changeSeason } from './wardrobe.js'
 import * as T from 'three'
 // Rain strength, snow strength and animation time.
 export const weather = { value: new T.Vector3() }
@@ -135,6 +136,7 @@ export function seasons(scene, sun, renderer, pause, refresh) {
       T.MathUtils.smoothstep(altitude, -0.94, 1.6) +
       0.25 * Number(h < 12) * (1 - T.MathUtils.smoothstep(Math.abs(altitude), 0, 1.6))
     const glow = 1 - T.MathUtils.smoothstep(Math.abs(altitude), 0, 1.9)
+    changeSeason(scene, season)
     climate.value.set(day, glow, season === 3 ? 1 : 0, season)
     const a = (((h - 12) / half) * Math.PI) / 2
     skyLight.value.set(Math.sin(a), Math.cos(a) * [0.98, 1.35, 0.83, 0.52][season], -0.44).normalize()

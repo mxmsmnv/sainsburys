@@ -6,6 +6,16 @@
 
 ### Added
 
+- A new photographic London title screen with separate portrait framing and a compact loading bar.
+
+- Seasonal clothing follows the calendar and manual season controls. Winter adds quilted jackets, scarves and knitted hats. Cyclists retain their helmets and wear reflective outerwear in cool weather.
+
+- Flat 18 has a separate bedroom and living room, a kitchen, a hall and a WC. Adjust the heating by the mirror, switch the lights and TV, open the cupboards and check the smart fridge display. Walk back downstairs to leave.
+- Nine marked street parking bays, eight parked cars and a signed cycle track around the gardens with two riders. The radar shows the parked cars and track.
+- 36 new groceries bring the range to 139 products. The café serves six pastries. The service desk has visitors, parcel scanning and new payment displays.
+- Updated self-checkout feedback, entrance signs, flower stands, benches, letterboxes, illuminated window displays and bus glazing.
+- Six soft footfalls for the shop floor with quieter steps on the entrance mat. Glass doors fade with distance so shoppers entering the store cannot be heard across the neighbourhood.
+
 - Detailed shopfronts, kerbs, residential entrances and illuminated door surrounds. Walk through both opening doors at No. 18 or skip the climb. The apartment now has a furnished entrance, textured finishes and indoor lighting independent of street weather.
 
 - Walk to the residential streets and garden beyond the bus stop. Watch for traffic at crossings. Families stop at shelves and leave the store together.

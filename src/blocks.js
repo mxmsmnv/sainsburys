@@ -1,3 +1,4 @@
+import * as T from 'three'
 // The two side streets link four cross streets. Keep driving, map and street
 // geometry in the same coordinates, including the driveway into bay 04.
 export const west = -35,
@@ -64,8 +65,12 @@ export function blocks({
     box(x + (x === west ? -1 : 1) * 6.16, 0.044, 82, 2.32, 0.112, 60, stone)
     for (const z of [62, 92]) {
       for (let i = -2; i <= 2; i++) box(x, 0.009, z + 3.4 * i, 0.098, 0.008, 1.7, white)
-      for (const a of [-1, 1])
-        for (const b of [4.51, 4.73]) box(x + a * b, 0.009, z, 0.069, 0.008, 19, 0xe8b747)
+      for (const a of [-1, 1]) {
+        const inner = (x === west) === (a > 0)
+        if (inner && z === 92) continue
+        for (const b of [4.51, 4.73])
+          box(x + a * b, 0.009, inner ? 67.75 : z, 0.069, 0.008, inner ? 7.5 : 19, 0xe8b747)
+      }
     }
   }
   for (const z of streets.slice(2)) {
@@ -100,7 +105,16 @@ export function blocks({
     }
   }
   // Railings and gates surrounding the garden square.
-  box(-7.5, 0.043, 92, 45, 0.114, 20, stone)
+  // The 1.9 m kerb radii share their centres with the cycle track bends.
+  for (const x of [-29, 14])
+    for (const z of [83, 101]) box(x, -0.052, z, 2, 0.1, 2, asphalt)
+  const pavement = new T.Shape()
+  pavement.absarc(20.6, 8.1, 1.9, 0, pi / 2)
+  pavement.absarc(-20.6, 8.1, 1.9, pi / 2, pi)
+  pavement.absarc(-20.6, -8.1, 1.9, pi, 1.5 * pi)
+  pavement.absarc(20.6, -8.1, 1.9, 1.5 * pi, 2 * pi)
+  const kerb = new T.ExtrudeGeometry(pavement, { depth: 0.114, bevelEnabled: false, curveSegments: 6 })
+  form(kerb, -7.5, -0.014, 92, 1, 1, 1, stone, 0, 0, -pi / 2)
   box(-7.5, 0.12, 92, 40.7, 0.092, 15.98, 0x618446)
   box(-7.5, 0.178, 92, 40.8, 0.032, 2.42, 0xc2aa82)
   box(-7.5, 0.178, 92, 2.42, 0.032, 16, 0xc2aa82)
@@ -175,7 +189,10 @@ export function blocks({
         windows.windowFor([0, 1, 2, 3, 5, 6][i % 6]),
         angle,
       )
-      for (const k of [-2, -1, 0, 1, 2]) box(cx - s * 3.39, 1.46, z + k, 0.13, 2.44, 0.073, iron)
+      for (const k of [-2, -1, 0, 1, 2]) {
+        if (i % 6 === 2 && k === 0) continue // Wide bakery case
+        box(cx - s * 3.39, 1.46, z + k, 0.13, 2.44, 0.073, iron)
+      }
       const fascia = [0x274d40, 0x662836, 0x313d54, 0x423941, 0x354e51, 0x594233][i % 6]
       dress(cx-s*3.21,z,angle,i%2?1.5:-1.5,[0,1,2,3,7,6][i%6],fascia)
       const front = cx - s * 3.46

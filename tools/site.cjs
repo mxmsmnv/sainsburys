@@ -32,6 +32,7 @@ async function site() {
   const inline = (text) => '<script>' + text.replace(/<\/script/gi, '<\\/script') + '</script>'
   let page = read('index.html')
     .toString()
+    .replace(/href="(assets\/[\w.-]+\.webp)"/g, (_, file) => 'href="' + add(path.basename(file), read(file)) + '"')
     .replace(/<link rel="stylesheet" href="(styles\/[\w.-]+)" \/>/g, (_, file) => style(file))
     .replace(
       '<script src="src/startup.js"></script>',

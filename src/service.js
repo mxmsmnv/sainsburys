@@ -1,3 +1,4 @@
+import { deskScreens, labelParcel, serviceVisitors } from './collection.js'
 import * as T from 'three'
 import { person, shopper } from './people.js'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
@@ -60,21 +61,7 @@ export function counter({ box, sign, solid, contact, light, plane, form, texture
     box(a + 0.365, 1.285, -2.94, 0.116, 0.088, 0.007, paper)
     box(a - 0.275, 1.157, -2.46, 0.075, 0.154, 0.089, ink)
     box(a - 0.275, 1.246, -2.46, 0.119, 0.194, 0.038, ink, 0, 0, -0.4)
-    box(a - 0.275, 1.288, -2.455, 0.104, 0.085, 0.016, light(0x76cfcb), 0, 0, -0.4)
-    for (let j = 0; j < 3; j++)
-      for (let k = 0; k < 3; k++)
-        box(
-          a - 0.304 + k * 0.03,
-          1.23 - j * 0.024,
-          -2.427 + j * 0.01,
-          0.022,
-          0.016,
-          0.009,
-          j === 2 ? [0xba4c44, 0xe5ab24, 0x12985a][k] : 0x939598,
-          0,
-          0,
-          -0.4,
-        )
+    deskScreens({texture,plane,form,box},a,a < -7)
   }
   // Collection shelves and individually labelled parcels.
   for (let j = 0; j < 4; j++) {
@@ -177,11 +164,11 @@ function nameBadge(chest, texture, name, figure) {
   pin.add(face)
 }
 
-export function team(scene, asset, texture, post) {
+export function team(scene, asset, texture, space) {
   const staff = []
   function create(figure, x, z, angle, name, dye, hem) {
     const a = person(scene, asset, figure, { dye, hem })
-    post(x, z, 0.3)
+    if(name) space.post(x, z, 0.3)
     a.root.position.set(x, 0, z)
     a.root.rotation.y = angle
     staff.push(a)
@@ -193,6 +180,7 @@ export function team(scene, asset, texture, post) {
   const guest = create('Female_Adult_13', -9, -1.76, 0)
   const next = create('Male_Adult_04', -9.59, -0.86, -0.33)
   const carry = shopper(next)
+  const visitors = serviceVisitors(guest, next, space, scene, texture)
   // A collection is checked at the other till while the player receives help.
   const parcel = new T.Group()
   scene.add(parcel)
@@ -205,11 +193,19 @@ export function team(scene, asset, texture, post) {
   pack(0.325, 0.186, 0.257, 0, 0xc99663)
   pack(0.059, 0.189, 0.26, 0, 0xb98551)
   pack(0.111, 0.003, 0.122, 0.095, paper).position.x = 0.086
+  labelParcel(parcel, texture)
   const reader = new T.Mesh(
     new T.BoxGeometry(0.085, 0.063, 0.136),
     new T.MeshStandardMaterial({ color: ink }),
   )
   scene.add(reader)
+  const grip=new T.Mesh(new RoundedBoxGeometry(.048,.129,.054,2,.012),reader.material)
+  grip.position.set(0,-.057,-.036)
+  grip.rotation.x=.33
+  reader.add(grip)
+  const lens=new T.Mesh(new T.BoxGeometry(.067,.025,.004),new T.MeshBasicMaterial({color:0x9a201f}))
+  lens.position.z=.068
+  reader.add(lens)
   const stripe = new T.Mesh(
     new T.PlaneGeometry(0.085, 0.006),
     new T.MeshBasicMaterial({ color: 0xff2424 }),
@@ -223,6 +219,7 @@ export function team(scene, asset, texture, post) {
     const active = open || Math.hypot(p.x + 7, p.z + 3) < 19
     for (const a of staff) a.root.visible = active
     parcel.visible = reader.visible = active
+    const visit = visitors(dt,p,open,active)
     if (!active) return
     time += dt
     greet = open ? greet + dt : 0
@@ -242,22 +239,23 @@ export function team(scene, asset, texture, post) {
     )
     maya.arm(-1, maya.world(-0.284, 1.136 + 0.021 * beat, -0.38), down(maya))
     sam.pose(dt, 0, 0, 0.31 * beat)
-    const phase = time % 8,
-      check = T.MathUtils.smoothstep(phase, 0.6, 2) - T.MathUtils.smoothstep(phase, 2.7, 4)
-    parcel.position.set(-9.024, 1.176, -2.792 - 0.241 * beat)
-    if (phase >= 2 && phase - dt < 2 && Math.hypot(p.x + 9, p.z + 2.8) < 3.4 && !open) fx('scan')
-    stripe.visible = phase > 2 && phase < 2.65
+    const {phase,collection,canMove}=visit
+    const check = collection ? T.MathUtils.smoothstep(phase, 1, 2.7) - T.MathUtils.smoothstep(phase, 3.8, 4.7) : 0
+    const slide = T.MathUtils.smoothstep(phase, 4.03, 5.6)-T.MathUtils.smoothstep(phase,6.3,7.5)
+    parcel.visible=collection
+    parcel.position.set(-9.024, 1.176, -3.012 + .505*slide)
+    if (collection && canMove && phase >= 3.2 && phase - dt < 3.2 && Math.hypot(p.x + 9, p.z + 2.8) < 3.4 && !open) fx('scan')
+    stripe.visible = phase > 2.88 && phase < 3.52
+    stripe.position.z = .044*Math.sin(phase*16)
+    lens.material.color.setHex(check>.9 ? phase<3.2?0xff2525:0x60ea90:0x711011)
     const hand = sam.arm(
       -1,
       sam.world(-0.231 + 0.16 * check, 1.145 + 0.256 * check, -0.366 - 0.19 * check),
     )
     reader.position.copy(hand.getWorldPosition(new T.Vector3())).add(new T.Vector3(0, -0.016, 0.111))
     reader.rotation.x = 0.42
-    sam.arm(1, sam.world(0.23, 1.15 + 0.142 * (1 - beat), -0.382), down(sam))
-    guest.pose(dt, 0, 0, -beat * 0.2)
-    const offer = T.MathUtils.smoothstep(phase, 3.5, 5) - T.MathUtils.smoothstep(phase, 6.5, 7.9)
-    guest.arm(1, guest.world(0.24, 0.87 + 0.3 * offer, -0.13 - 0.456 * offer))
-    next.pose(dt, 0, 0, 0.24 * Math.sin(t))
+    const explain=collection?0:T.MathUtils.smoothstep(phase,2.4,3.25)-T.MathUtils.smoothstep(phase,4.7,5.22)
+    sam.arm(1, sam.world(.23-.18*slide,1.15+.31*explain,-.382-.22*slide), down(sam))
     carry(t * 0.48)
   }
 }

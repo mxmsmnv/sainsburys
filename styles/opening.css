@@ -1,6 +1,6 @@
 @layer game {
 #opening {
-  --pad: clamp(16px, 5vw, 80px);
+  --pad: clamp(20px, 5.5vw, 112px);
   position: fixed;
   inset: 0;
   width: 100%;
@@ -10,14 +10,14 @@
   padding: 0;
   margin: 0;
   border: 0;
-  background: #262626;
-  color: var(--ink);
+  background: #09151b;
+  color: white;
   isolation: isolate;
   overflow: hidden auto;
   overscroll-behavior: contain;
 }
 #opening::backdrop {
-  background: #262626;
+  background: #09151b;
 }
 #opening::before,
 #opening::after {
@@ -28,12 +28,13 @@
   z-index: -1;
 }
 #opening::before {
-  background: url(../assets/arrival.webp) 70% center / cover no-repeat;
-  transform-origin: 72% 40%;
+  background: url(../assets/knightsbridge.webp) 72% 47% / cover no-repeat;
+  transform-origin: 70% 50%;
 }
-/* Shade the top edge for the white wordmark. The text sits on a white card. */
 #opening::after {
-  background: linear-gradient(#000000b3, transparent 24%);
+  background:
+    linear-gradient(90deg, #041019e0, #04101994 24%, transparent 58%),
+    linear-gradient(#06101577, transparent 23%, transparent 72%, #07111799);
 }
 #opening section {
   min-height: 100%;
@@ -64,15 +65,16 @@
   align-items: center;
   justify-content: center;
   gap: 8px;
-  color: var(--ink);
-  background: white;
+  color: white;
+  background: #0a151ec9;
+  box-shadow: inset 0 0 0 1px #ffffff52;
   border: 0;
   min-height: 48px;
   padding: 0 16px;
   font: 700 16px/1.25 var(--text);
 }
 #opening button:enabled:hover {
-  background: var(--surface);
+  background: #263540;
 }
 #opening #menuSound {
   width: 48px;
@@ -97,196 +99,147 @@
   visibility: hidden;
 }
 #opening .welcome {
-  width: min(472px, 100%);
-  padding: 32px;
-  background: white;
+  width: min(420px, 47vw);
 }
 #opening .location {
   display: flex;
   align-items: center;
   gap: 8px;
-  font: 700 16px/1.5 var(--text);
+  text-transform: uppercase;
+  letter-spacing: .16em;
+  font: 700 clamp(11px, 1vw, 15px)/1.2 var(--text);
+  text-shadow: 0 1px 6px #000b;
 }
 #opening .location::before {
   mask-image: var(--ri-map-pin-2);
-  color: var(--accent);
+  color: #ff8e30;
+  width: 1.5em;
+  height: 1.5em;
 }
 #opening h1 {
-  font: 800 60px/1.267 var(--display);
-  letter-spacing: -0.02em;
-  margin: 8px 0;
-  white-space: nowrap;
+  font: 1000 clamp(64px, min(8.8vw, 15vh), 164px)/.89 var(--display);
+  margin: .18em 0 .36em -.035em;
+  text-shadow: 0 3px 20px #02121944;
 }
 #opening h1 em {
+  display: block;
+  color: #ff801e;
   font-style: normal;
-  color: var(--orange);
-}
-#opening .tagline {
-  margin: 0 0 24px;
-  font: 400 16px/1.5 var(--text);
 }
 #opening #modes {
   display: grid;
-  gap: 16px;
+  grid-template-columns: 1.21fr 1fr;
+  gap: 12px;
 }
 #opening #modes button {
   min-height: 56px;
-  font-size: 19px;
-  --size: 24px;
+  font-size: clamp(16px, 1.25vw, 19px);
+  padding: 0 10px;
+  --size: 1.32em;
   --gap: 0;
 }
 #opening #startShop,
 #opening #retryLoad {
-  color: white;
+  color: #130d06;
   background: var(--orange);
-  font-size: 19px;
+  box-shadow: none;
 }
 #opening :is(#startShop, #retryLoad):enabled:hover {
-  background: var(--orange-hover);
-}
-#opening #startDrive {
-  border: 2px solid var(--orange);
+  background: #ff9238;
 }
 #opening #loadPanel {
-  min-height: 128px;
+  min-height: 56px;
+  text-shadow: 0 1px 4px #000;
 }
 #opening .loadLine {
-  font: 700 16px/1.5 var(--text);
+  font: 700 16px/1.4 var(--text);
 }
 #loadPercent {
   font-variant-numeric: tabular-nums;
+  color: #ff9c47;
 }
 #loadMeter {
   display: block;
   appearance: none;
   width: 100%;
-  height: 8px;
+  height: 6px;
   border: none;
-  background: var(--line);
-  margin-top: 8px;
+  background: #ffffff47;
+  margin-top: 14px;
   overflow: hidden;
 }
-#loadMeter::-webkit-progress-bar {
-  background: transparent;
-}
-#loadMeter::-webkit-progress-value {
-  background: var(--orange);
-  transition: width 0.25s ease-out;
-}
-#loadMeter::-moz-progress-bar {
-  background: var(--orange);
-}
-#opening #retryLoad {
-  margin-top: 16px;
-}
+#loadMeter::-webkit-progress-bar {background: transparent}
+#loadMeter::-webkit-progress-value {background: var(--orange);transition: width .18s ease-out}
+#loadMeter::-moz-progress-bar {background: var(--orange)}
+#opening #retryLoad {margin-top: 16px}
 #opening .keys {
   display: flex;
-  gap: 16px;
+  gap: 18px;
   margin: 0;
-  padding: 0 16px;
-  min-height: 48px;
+  padding: 0;
   align-items: center;
   list-style: none;
-  background: white;
-  font: 400 14px/1 var(--text);
+  font: 700 14px/1 var(--text);
+  text-shadow: 0 1px 4px black;
 }
-#opening .keys li {
-  display: flex;
-  align-items: center;
-  gap: 8px;
+#opening .keys li {display:flex;align-items:center;gap:8px}
+#opening .keys kbd {
+  text-shadow: none;
+  padding: 6px 8px;
+  color: white;
+  background: #0a151ebd;
+  border: 1px solid #ffffff70;
+  font: 700 12px/1 var(--text);
 }
-#opening [hidden] {
-  display: none !important;
-}
+#opening [hidden] {display: none !important}
 @media (pointer: coarse), (max-width: 760px) {
-  #opening .keys {
-    display: none;
-  }
+  #opening .keys {display: none}
 }
-/* Portrait screens use their own picture above the card. */
 @media (max-aspect-ratio: 1/1) {
   #opening::before {
-    background-image: url(../assets/arrival-tall.webp);
-    bottom: 26%;
-    background-position: 50% 70%;
+    bottom: 23%;
+    background-position: 93% center;
+    transform-origin: right center;
   }
-  #opening .welcome {
-    width: 100%;
-    margin-top: auto;
-    padding: 24px;
+  #opening::after {
+    background: linear-gradient(#061015a6, transparent 18%, transparent 44%, #09151b80 60%, #09151b 77%);
   }
-  #opening h1 {
-    font-size: clamp(36px, 12vw, 60px);
-  }
-  #opening footer {
-    justify-content: center;
-  }
-}
-@media (max-width: 420px) {
-  #opening #aboutButton {
-    width: 48px;
-    font-size: 0;
-    gap: 0;
-    --gap: 0;
-    --size: 24px;
-    padding: 0;
-  }
-}
-@media (max-width: 360px), (max-height: 620px) and (max-aspect-ratio: 1/1) {
-  #opening .tagline {
-    display: none;
-  }
-  #opening .welcome {
-    padding: 16px;
-  }
-}
-@media (max-height: 540px) and (min-aspect-ratio: 1/1) {
   #opening section {
-    padding-block: 12px;
-    gap: 8px;
+    padding-block: max(16px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-bottom));
+    gap: 10px;
   }
   #opening .welcome {
-    width: min(460px, 72vw);
-    padding: 12px 16px;
+    width: min(100%,500px);
+    margin: auto auto 0;
+    text-align: center;
   }
-  #opening h1 {
-    font-size: 30px;
-    margin: 0;
-  }
-  #opening .tagline {
-    display: none;
-  }
-  #opening #modes {
-    grid-template-columns: 1fr 1fr;
-    gap: 8px;
-    margin-top: 8px;
-  }
-  #opening #modes button {
-    min-height: 48px;
-    padding: 0 8px;
-  }
-  #opening #loadPanel {
-    min-height: 56px;
-  }
+  #opening .location, #opening footer {justify-content: center}
+  #opening h1 {font-size: min(13.9vw, 9vh, 82px);white-space: nowrap;margin: .24em 0 .42em}
+  #opening h1 em {display:inline}
+  #opening #menuHelp {background: transparent;box-shadow:none}
+  #opening #modes {gap:8px}
+  #opening #modes button {font-size:clamp(14px,4vw,17px);padding-inline:4px}
+  #opening .keys {display:none}
+}
+@media (max-width: 520px) {
+  #opening #aboutButton {width:48px;font-size:0;gap:0;--gap:0;--size:24px;padding:0}
+}
+@media (max-height: 550px) and (min-aspect-ratio: 1/1) {
+  #opening section {padding-block: 10px;gap: 4px}
+  #opening h1 {font-size: min(8.3vw,15vh); margin-block:.14em .3em}
+  #opening .welcome {width: min(53vw,365px)}
+  #opening #modes {gap: 8px}
+  #opening #modes button {font-size: 14px; min-height:48px;padding:0 4px}
+  #opening #loadPanel {min-height:48px}
+  #opening .location {font-size:10px}
 }
 @media (prefers-reduced-motion: no-preference) {
-  #opening::before {
-    animation: approach 14s cubic-bezier(0.2, 0.6, 0.3, 1) both;
+  @media (aspect-ratio > 1/1) {
+    #opening::before {animation: approach 16s ease-out both}
   }
-  #opening[data-state='ready'] #modes {
-    animation: menuArrival 0.3s ease-out;
-  }
-  @keyframes approach {
-    from {
-      transform: scale(1.07);
-    }
-  }
-  @keyframes menuArrival {
-    from {
-      opacity: 0;
-      transform: translateY(8px);
-    }
-  }
+  #opening[data-state='ready'] #modes {animation: menuArrival .28s ease-out}
+  @keyframes approach {from {transform: scale(1.04)}}
+  @keyframes menuArrival {from {opacity:0;transform:translateY(6px)}}
 }
 
 #about {

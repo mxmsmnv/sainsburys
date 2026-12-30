@@ -1,4 +1,5 @@
-import { nearBody, x5 } from './traffic.js'
+import { dress } from './wardrobe.js'
+import { circuit, cycleTrack, nearBody, x5 } from './traffic.js'
 import { journeys, itinerary, footHeight, waitForTraffic } from './pedestrianRoutes.js'
 import { neighbours as stories } from './locals.js'
 import { touches } from './collision.js'
@@ -20,7 +21,7 @@ const shade = new T.MeshBasicMaterial({
   transparent: true,
   depthWrite: false,
 })
-export function person(scene, asset, figure, { scale = 1, dye, hem } = {}) {
+export function person(scene, asset, figure, { scale = 1, dye, hem, cyclist = false } = {}) {
   const { scene: source, animations } = asset.figures[figure]
   const root = new T.Group(),
     model = clone(source),
@@ -35,6 +36,7 @@ export function person(scene, asset, figure, { scale = 1, dye, hem } = {}) {
   skin.boundingSphere = new T.Sphere(V(0, 0.85, 0), 1.23)
   skin.receiveShadow = true
   if (dye) uniform(skin, dye, hem)
+  else dress(skin, { cyclist })
   const bones = Object.fromEntries(skin.skeleton.bones.map((b) => [b.name, b]))
   const mixer = new T.AnimationMixer(model)
   const play = (name) => mixer.clipAction(T.AnimationClip.findByName(animations, name)).play()
@@ -275,28 +277,24 @@ export function neighbours(scene, asset, moving, open = () => true) {
   walk('olena', 'Female_Adult_17', 5)
   walk('luca', 'Male_Adult_10', 13, { speed: 1.21 })
   walk('maeve', 'Female_Adult_13', 7)
-  function cycle(x0, x1, z, radius, v, start, color) {
-    const rider = person(scene, asset, 'Sports_Male_04'),
+  // A circuit with no vertical straight forms a pair of parallel straights and two U-turns.
+  const forecourt = circuit(-7.38, 7.38, 6.34, 7.9, .78, false)
+  const brompton = circuit(-27.52, 11.52, 23.48, 26.52, 1.52, false)
+  function cycle(track, v, start, color, figure = 'Sports_Male_04') {
+    const rider = person(scene, asset, figure, { cyclist: true }),
       pedal = ride(rider, color)
-    const straight = x1 - x0,
-      half = straight + pi * radius
     let distance = start,
       rate = 1,
       offset = 0
     paths.push((dt, p, bus, cars, driver) => {
       const previous = distance
       distance += dt * v * rate
-      const d = distance % (2 * half),
-        s = d < half ? 1 : -1,
-        u = d % half,
-        theta = Math.max(0, u - straight) / radius
-      const x = (s > 0 ? x0 : x1) + s * (Math.min(u, straight) + radius * Math.sin(theta))
-      const lane = z - s * radius * Math.cos(theta)
+      const { x, z: lane, dx, dz } = track.pose(distance)
       // Ease away from an approaching X5 before it reaches the bicycle.
       const previousOffset = offset
-      const room = Math.min(x - x0, x1 - x)
+      const room = Math.min(x + 26, 10 - x)
       const proximity = driver ? smooth((12 - Math.abs(p.x - x)) / 6) : 0
-      const desired = driver && z > 20 && room > 0 && Math.abs(lane - p.z) < 1.9
+      const desired = driver && track === brompton && room > 0 && Math.abs(lane - p.z) < 1.9
         ? clampLane(p.z < lane ? p.z + 1.9 : p.z - 1.9) * proximity * smooth(room / 3)
         : 0
       function clampLane(target) {
@@ -304,8 +302,8 @@ export function neighbours(scene, asset, moving, open = () => true) {
       }
       offset += T.MathUtils.clamp(desired - offset, -dt * 1.9, dt * 1.9)
       const y = lane + offset
-      const ahead = (p.x - x) * s * Math.cos(theta) + (p.z - y) * s * Math.sin(theta)
-      const across = Math.abs((p.z - y) * Math.cos(theta) - (p.x - x) * Math.sin(theta))
+      const ahead = (p.x - x) * dx + (p.z - y) * dz
+      const across = Math.abs((p.z - y) * dx - (p.x - x) * dz)
       rate = T.MathUtils.damp(
         rate,
         ahead > 0 && across < 1.28 ? smooth((ahead - 1.54) / 1.48) : 1,
@@ -315,10 +313,11 @@ export function neighbours(scene, asset, moving, open = () => true) {
       rider.root.visible = p.z > -4 && Math.hypot(p.x - x, p.z - y) < 32
       if (!rider.root.visible) return
       // Three overlapping discs follow the frame and wheels around both bends.
-      const angle = (s > 0 ? -pi / 2 : pi / 2) - theta
+      const angle = Math.atan2(-dx, -dz)
       const offsets = [-0.56, 0, 0.56]
       if (offsets.some(t => {
         const px = x + t * Math.sin(angle), pz = y + t * Math.cos(angle)
+        if (track === cycleTrack && moving.some(body => touches(body, px, pz, body.r))) return true
         return driver ? nearBody(driver, { x: px, z: pz }, 0.42) : touches(p, px, pz, 0.266)
       })) {
         offset = previousOffset
@@ -336,8 +335,10 @@ export function neighbours(scene, asset, moving, open = () => true) {
       pedal(distance)
     })
   }
-  cycle(-6.6, 6.6, 7.12, 0.78, 2.32, 8.55, 0x15847b)
-  cycle(-26, 10, 25, 1.52, 4.45, 22, 0xdb5140)
+  cycle(forecourt, 2.32, 8.55, 0x15847b)
+  cycle(brompton, 4.45, 22, 0xdb5140)
+  cycle(cycleTrack, 3.95, 24, 0x245f81)
+  cycle(cycleTrack, 3.95, 24 + cycleTrack.length / 2, 0xe69d1f, 'Female_Adult_09')
   const tick = (dt, p, bus, cars, vehicle) => {
     const driver = vehicle && x5(p.x, p.z, vehicle.rotation.y)
     moving.length = 0

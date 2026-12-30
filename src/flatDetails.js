@@ -1,0 +1,364 @@
+import { thermostat } from './thermostat.js'
+import { refrigerator } from './fridge.js'
+import { fit } from './motors.js'
+import * as T from 'three'
+import { Reflector } from 'three/addons/objects/Reflector.js'
+import { adult } from './avatar.js'
+import { mobile } from './mobile.js'
+
+export function flatDetails({
+  scene,
+  avatar,
+  box,
+  soft,
+  oval,
+  cyl,
+  solid,
+  contact,
+  surface,
+  put,
+  flat,
+  marble,
+  walnut,
+  brass,
+  plaster,
+  warm,
+  finishes,
+  texture,
+  plant,
+  walls,
+}) {
+  const pi = Math.PI,
+    chalk = 0xfff8e9,
+    ink = 0x202327,
+    green = 0x24483e
+  const ring = new T.TorusGeometry(0.042, 0.006, 6, 14)
+  const actions = [],
+    motions = [],
+    passages = []
+  const action = (x, z, name, label, run, range = 1.55) => actions.push({ x, z, name, label, run, range })
+  const board = new T.BoxGeometry(),
+    paints = new Map()
+  function panel(group, x, y, z, w, h, d, finish) {
+    if (!finish.isMaterial && !paints.has(finish))
+      paints.set(finish, new T.MeshStandardMaterial({ color: finish }))
+    const m = new T.Mesh(board, finish.isMaterial ? finish : paints.get(finish))
+    m.position.set(x, y, z)
+    m.scale.set(w, h, d)
+    group.add(m)
+    return m
+  }
+  // Pocket doors leave the clear width of the bedroom and WC usable.
+  function partition(x, z, w, d) {
+    box(x, 1.54, z, w, 3.08, d, plaster)
+    box(x, 0.084, z, w + 0.036, 0.168, d + 0.036, chalk)
+    box(x, 2.994, z, w + 0.05, 0.16, d + 0.05, chalk)
+    solid(x, z, w, d)
+  }
+  partition(-2.97, -0.61, 4.06, 0.13)
+  partition(2.97, -0.61, 4.06, 0.13)
+  box(0, 2.72, -0.61, 1.89, 0.72, 0.13, plaster)
+  for (const s of [-1, 1]) box(0.94 * s, 1.16, -0.61, 0.068, 2.33, 0.204, chalk)
+  box(0, 2.34, -0.61, 1.96, 0.086, 0.204, chalk)
+  // The sitting room has its own entrance from the hall, clear of the sofa.
+  partition(1.14, 2.68, 0.132, 2.64)
+  partition(1.14, -0.38, 0.132, 0.46)
+  box(1.14, 2.717, 0.605, 0.132, 0.726, 1.52, plaster)
+  for (const z of [-0.15, 1.36]) box(1.14, 1.182, z, 0.216, 2.364, 0.073, chalk)
+  box(1.14, 2.343, 0.605, 0.216, 0.086, 1.61, chalk)
+  for (const [x, name] of [
+    [-2.37, 'Bedroom'],
+    [3.34, 'WC'],
+  ]) {
+    const z = -1.81
+    partition(x, -3.16, 0.126, 1.68)
+    partition(x, -0.985, 0.126, 0.75)
+    box(x, 2.693, z, 0.126, 0.776, 1.08, plaster)
+    for (const sign of [-1, 1]) box(x, 1.157, z + sign * 0.525, 0.174, 2.314, 0.065, chalk)
+    const door = new T.Group()
+    scene.add(door)
+    panel(door, 0, 1.14, 0, 0.07, 2.28, 1.006, walnut)
+    for (const sign of [-1, 1]) {
+      for (const y of [0.6, 1.69]) panel(door, sign * 0.038, y, 0, 0.016, 0.944, 0.81, green)
+      panel(door, sign * 0.057, 1.08, 0.383, 0.022, 0.227, 0.042, brass)
+    }
+    const wall = { x, z, w: 0.09, d: 1.01 }
+    walls.push(wall)
+    let open = name === 'Bedroom',
+      amount = Number(open)
+    const position = () => {
+      door.position.set(x, 0, z - amount * 1.038)
+      wall.z = door.position.z
+    }
+    position()
+    passages.push(() => {
+      open = true
+      amount = 1
+      position()
+    })
+    motions.push((dt) => {
+      amount = T.MathUtils.damp(amount, Number(open), 11, dt)
+      position()
+    })
+    action(
+      x,
+      z,
+      name,
+      () => (open ? 'Close door' : 'Open door'),
+      (p) => {
+        if (!open || Math.abs(p.x - x) > 0.38 || Math.abs(p.z - z) > 0.84) open = !open
+      },
+      1.42,
+    )
+  }
+  // Porcelain, travertine and a fluted vanity in the cloakroom.
+  const tile = surface(512, 512, (c, w, h) => {
+    c.fillStyle = '#c1bbb0'
+    c.fillRect(0, 0, w, h)
+    for (let i = 0; i < 4; i++)
+      for (let j = 0; j < 4; j++) {
+        c.fillStyle = (i + j) % 2 ? '#ece4d5' : '#52766c'
+        c.fillRect(128 * i + 1, 128 * j + 1, 126, 126)
+      }
+  })
+  put(flat, 4.19, 0.009, -2.334, 1.59, 3.33, 1, tile, 0, -pi / 2)
+  box(4.2, 1.01, -3.955, 1.59, 2.02, 0.06, green)
+  for (let i = 0; i < 12; i++) box(3.46 + i * 0.132, 1, -3.912, 0.015, 2, 0.018, 0x3b6759)
+  solid(4.16, -3.49, 0.57, 0.81)
+  soft(4.16, 0.57, -3.773, 0.493, 0.885, 0.233, chalk)
+  cyl(4.16, 1.024, -3.77, 0.077, 0.018, brass)
+  soft(4.16, 0.197, -3.458, 0.308, 0.391, 0.477, chalk)
+  oval(4.16, 0.35, -3.391, 0.515, 0.291, 0.68, chalk)
+  oval(4.16, 0.462, -3.391, 0.497, 0.069, 0.673, 0xc0bcad)
+  oval(4.16, 0.489, -3.391, 0.507, 0.07, 0.654, chalk)
+  contact(4.16, -3.43, 0.99, 1.15)
+  solid(4.24, -0.934, 1.056, 0.49)
+  box(4.24, 0.567, -0.946, 1.04, 0.556, 0.486, walnut)
+  for (let i = 0; i < 28; i++) box(3.743 + i * 0.037, 0.567, -1.191, 0.021, 0.542, 0.019, 0x8d6146)
+  box(4.24, 0.856, -0.946, 1.083, 0.042, 0.517, marble)
+  oval(4.24, 0.904, -0.982, 0.55, 0.194, 0.344, chalk)
+  oval(4.24, 0.974, -0.982, 0.425, 0.04, 0.263, 0xadb5ad)
+  cyl(4.24, 1.01, -0.757, 0.037, 0.27, brass)
+  cyl(4.24, 1.14, -0.851, 0.039, 0.213, brass, 0, pi / 2)
+  box(4.24, 1.76, -0.709, 0.554, 0.741, 0.041, walnut)
+  put(flat, 4.24, 1.76, -0.735, 0.492, 0.68, 1, tile, pi)
+  // Real planar reflection with an avatar present only during the mirror pass.
+  const mirror = new Reflector(new T.CircleGeometry(0.5, 60), {
+    color: 0x858483,
+    textureWidth: mobile ? 256 : 512,
+    textureHeight: mobile ? 256 : 512,
+    multisample: 0,
+    clipBias: 0.002,
+  })
+  mirror.scale.set(0.933, 1.133, 1)
+  mirror.position.set(0.958, 1.74, 2.66)
+  mirror.rotation.y = -pi / 2
+  const player = adult(scene, avatar)
+  player.root.visible = false
+  const reflect = mirror.onBeforeRender
+  mirror.onBeforeRender = function (renderer, world, cam, ...args) {
+    if (cam.position.x > 0.95) return
+    player.root.position.set(cam.position.x, 0, cam.position.z)
+    player.root.rotation.y = cam.rotation.y
+    player.root.visible = true
+    player.pose(0.016, 0, 0)
+    try {
+      reflect.call(this, renderer, world, cam, ...args)
+    } finally {
+      player.root.visible = false
+    }
+  }
+  scene.add(mirror)
+  // Woven curtains with gathered pleats and flared hems.
+  const fabric = surface(256, 256, (c, w, h) => {
+    c.fillStyle = '#cbbba4'
+    c.fillRect(0, 0, w, h)
+    for (let i = 0; i < 256; i += 3) {
+      c.fillStyle = '#62402a22'
+      c.fillRect(i, 0, 1, h)
+      c.fillStyle = '#ffefdb55'
+      c.fillRect(0, i, w, 1)
+    }
+  })
+  fabric.side = T.DoubleSide
+  fabric.bumpMap = fabric.map
+  fabric.bumpScale = 0.003
+  for (const s of [-1, 1])
+    for (const z of [-2.035, 2.035])
+      for (const edge of [-1, 1]) {
+        const cloth = new T.PlaneGeometry(1, 1, 56, 12),
+          p = cloth.attributes.position
+        for (let i = 0; i < p.count; i++) {
+          const u = p.getX(i) + 0.5,
+            v = p.getY(i) + 0.5
+          const wave = Math.cos(14 * pi * u + 0.39 * Math.sin(v * 5))
+          p.setXYZ(
+            i,
+            s * (4.77 + 0.061 * wave - 0.046 * (1 - v)),
+            0.052 + v * 2.802 + 0.016 * wave,
+            z + edge * (0.897 + 0.124 * v + u * (0.63 - 0.17 * v)),
+          )
+        }
+        cloth.computeVertexNormals()
+        scene.add(new T.Mesh(cloth, fabric))
+        for (let i = 0; i < 7; i++) put(ring, s * 4.8, 2.89, z + edge * (1.049 + i * 0.067), 1, 1, 1, brass)
+      }
+  // Cased shelves with hinged fronts. Leave pantry stock visible behind the panels.
+  function cabinet(x, z, width, bottom, h, name, finish, direction = 1) {
+    const back = z - direction * 0.365
+    box(x, bottom + h / 2, back, width, h, 0.035, walnut)
+    for (const s of [-1, 1])
+      box(x + s * (width / 2 - 0.016), bottom + h / 2, z - direction * 0.18, 0.033, h, 0.372, finish)
+    const rows = h > 1.4 ? 4 : 2
+    for (let j = 0; j <= rows; j++) {
+      const y = bottom + 0.019 + ((h - 0.038) * j) / rows
+      box(x, y, z - direction * 0.18, width, 0.038, 0.36, finish)
+      if (j === rows) break
+      for (let i = 0; i < 3; i++) {
+        const u = x + (i - 1) * width * 0.253,
+          v = z - direction * 0.16
+        const c = [0xe5b055, 0x426459, 0xbb5d3d, 0xe8dfbb][(i + j) % 4]
+        if (name === 'Wardrobe') {
+          for (let k = 0; k < 3; k++)
+            soft(u, y + 0.067 + k * 0.086, v, width * 0.245, 0.09, 0.247, k % 2 ? c : chalk)
+        } else if (i === 1 || j === 1) {
+          cyl(u, y + 0.126, v, 0.124, 0.214, c)
+          cyl(u, y + 0.127, v, 0.126, 0.086, chalk)
+          cyl(u, y + 0.242, v, 0.121, 0.024, brass)
+        } else {
+          box(u, y + 0.16, v, 0.134, 0.278, 0.133, c)
+          box(u, y + 0.172, v + direction * 0.069, 0.108, 0.099, 0.008, chalk)
+          box(u, y + 0.314, v, 0.134, 0.027, 0.082, c)
+        }
+      }
+    }
+    const door = new T.Group()
+    scene.add(door)
+    const sign = name === 'Wardrobe' ? (x < -1.6 ? -1 : 1) : x < 0 ? -1 : 1
+    door.position.set(x + (sign * width) / 2, bottom, z)
+    panel(door, (-sign * width) / 2, h / 2, 0, width - 0.008, h, 0.048, finish)
+    panel(door, -sign * (width - 0.077), h * 0.46, direction * 0.044, 0.025, h * 0.33, 0.042, brass)
+    let open = false
+    motions.push((dt) => {
+      door.rotation.y = T.MathUtils.damp(door.rotation.y, open ? direction * sign * 1.55 : 0, 8, dt)
+    })
+    action(
+      x,
+      z,
+      name,
+      () => (open ? 'Close' : 'Open'),
+      () => {
+        open = !open
+      },
+      1.6,
+    )
+  }
+  for (const i of [-3, -2, -1, 1, 2, 3]) cabinet(i * 0.643, -3.548, 0.636, 1.674, 1.015, 'Cupboard', walnut)
+  thermostat({ scene, box, soft, texture, flat, put, action, motions })
+  const stockFridge = refrigerator({
+    scene,
+    walls,
+    box,
+    soft,
+    oval,
+    cyl,
+    put,
+    flat,
+    surface,
+    texture,
+    action,
+    motions,
+    solid,
+    panel,
+  })
+  solid(-1.612, 3.7, 1.33, 0.569)
+  box(-1.612, 1.286, 3.897, 1.33, 2.576, 0.18, walnut)
+  for (const x of [-1.94, -1.284]) cabinet(x, 3.442, 0.656, 0.064, 2.522, 'Wardrobe', walnut, -1)
+  // Pocket of light over the reading chair and a walnut media unit.
+  const leather = 0xb36740
+  solid(4.377, 0.353, 0.836, 0.9)
+  contact(4.377, 0.353, 1.49, 1.52)
+  soft(4.377, 0.355, 0.353, 0.823, 0.352, 0.919, leather)
+  soft(4.677, 0.733, 0.353, 0.216, 0.903, 0.919, leather)
+  for (const s of [-1, 1]) soft(4.367, 0.562, 0.353 + s * 0.398, 0.74, 0.396, 0.15, leather)
+  soft(4.521, 0.763, 0.353, 0.22, 0.518, 0.548, 0xeadbc4, 0, 0, -0.16)
+  box(2.992, 0.361, -0.353, 2.176, 0.441, 0.356, walnut)
+  solid(2.992, -0.353, 2.176, 0.356)
+  for (const x of [2.29, 2.99, 3.69]) box(x, 0.373, -0.168, 0.675, 0.337, 0.023, 0x754a32)
+  box(2.96, 1.409, -0.485, 1.892, 1.092, 0.064, ink)
+  const screen = texture(768, 432, (c, w, h) => {
+    const sky = c.createLinearGradient(0, 0, 0, h)
+    sky.addColorStop(0, '#243855')
+    sky.addColorStop(0.55, '#df9e73')
+    sky.addColorStop(1, '#6d93a7')
+    c.fillStyle = sky
+    c.fillRect(0, 0, w, h)
+    c.fillStyle = '#ffe3ac'
+    c.beginPath()
+    c.arc(w * 0.72, h * 0.37, 48, 0, Math.PI * 2)
+    c.fill()
+    for (let i = 0; i < 65; i++) {
+      const height = 33 + Math.abs(Math.sin(15 * i) * 106)
+      c.fillStyle = '#20364b'
+      c.fillRect(i * 13, 288 - height, 15, height)
+      for (let j = 0; j < height - 12; j += 12) {
+        c.fillStyle = '#edc483'
+        c.fillRect(13 * i + 3, 279 - j, 4, 4)
+      }
+    }
+    c.fillStyle = 'white'
+    c.font = 'bold 54px Arial'
+    c.fillText('London at dusk', 38, 384)
+  })
+  const tv = new T.Mesh(new T.PlaneGeometry(1.844, 1.035), screen)
+  tv.position.set(2.96, 1.409, -0.445)
+  scene.add(tv)
+  action(
+    2.96,
+    -0.445,
+    'Television',
+    () => (tv.visible ? 'Switch off' : 'Switch on'),
+    () => {
+      tv.visible = !tv.visible
+    },
+    3.04,
+  )
+  // A real road below the sill. Reuse the street's asphalt and masonry maps.
+  const paving = new T.MeshStandardMaterial({ map: finishes.get(0x55565a).map, color: 0x76797a })
+  for (const s of [-1, 1]) {
+    const body = new T.Group()
+    fit('compact', { body }, s === 1 ? 0x32566e : 0xbe4337)
+    scene.add(body)
+    body.rotation.y = s === 1 ? 0 : pi
+    body.position.set(7.35 * s, -2.715, s * 6)
+    motions.push((dt) => {
+      body.position.z -= s * 3.6 * dt
+      if (s * body.position.z < -16) body.position.z = s * 16
+    })
+    for (let j = -4; j <= 4; j++) {
+      const z = j * 4
+      box(8.565 * s, -2.81, z, 4.93, 0.16, 4, paving)
+      box(5.585 * s, -2.725, z, 1.07, 0.23, 4, 0xc6bbaa)
+      box(11.59 * s, -2.725, z, 1.24, 0.23, 4, 0xc6bbaa)
+      for (const d of [-1, 1])
+        for (const k of [2.18, 2.31]) box((8.56 + d * k) * s, -2.722, z, 0.045, 0.007, 4, 0xe8b943)
+      box(8.56 * s, -2.719, z, 0.085, 0.01, 1.93, chalk)
+    }
+    for (let i = 0; i < 7; i++) box(8.56 * s, -2.711, 3.8 + i * 0.394, 4.82, 0.01, 0.192, chalk)
+    box(5.053 * s, -1.36, 0, 0.12, 2.72, 16, plaster)
+    for (const z of [-4.5, 4]) {
+      cyl(s * 6, -1.19, z, 0.068, 2.93, ink)
+      oval(s * 6, 0.32, z, 0.29, 0.35, 0.29, warm)
+    }
+  }
+  return {
+    actions,
+    stockFridge,
+    clearPath() {
+      for (const open of passages) open()
+    },
+    update(dt) {
+      for (const move of motions) move(dt)
+    },
+  }
+}

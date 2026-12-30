@@ -47,25 +47,40 @@ export function screenArt(p, n, items, all, phase, next, packed = 0) {
   const step = scan ? 0 : pay ? 1 : phase === 'receipt' || phase === 'collect' ? 3 : 2
   for (let i = 0; i < 4; i++) {
     const x = 46 + i * 236
-    box(p, x, 135, 204, 11, i <= step ? accent2 : '#d8d8d8', 6)
+    box(p, x, 124, 204, 8, i < step ? green : i === step ? accent2 : '#d8d8d8', 4)
+    text(
+      p,
+      ['Scan', 'Pay', 'Pack', 'Receipt'][i],
+      x + 102,
+      158,
+      31,
+      i < step ? green : i === step ? ink : muted,
+      800,
+      'center',
+    )
   }
   if (scan || phase === 'ready') {
-    glyph(p, scan ? 'scan' : 'done', 74, 208, 66, scan ? accent : green)
-    text(p, scan ? 'Scan item' : 'Ready to pay', 128, 211, 54)
-    text(p, count + ' / ' + all, 948, 211, 51, muted, 800, 'right')
+    glyph(p, scan && !count ? 'scan' : 'done', 74, 221, 59, scan && !count ? accent : green)
+    text(p, scan ? (count ? 'Item added' : 'Scan item') : 'Ready to pay', 128, 224, 48)
+    text(p, count + ' / ' + all, 948, 224, 48, muted, 800, 'right')
     if (!count) {
       box(p, 40, 275, 920, 155, '#f2f2f2', 4)
       text(p, 'Next item', 70, 316, 36, muted)
       text(p, next?.name || 'Place barcode over scanner', 70, 383, 47, ink, 800, 'left', 857)
     } else {
-      const list = items.slice(-3)
+      const list = items.slice(scan && next ? -2 : -3)
       list.forEach((o, i) => {
         const y = 294 + 64 * i
-        if (i === list.length - 1) box(p, 39, y - 32, 922, 63, '#f2f2f2', 4)
+        if (i === list.length - 1) box(p, 39, y - 32, 922, 63, '#e7f5ee', 4)
         glyph(p, 'done', 79, y, 41, green)
         text(p, o.name, 119, y + 2, 40, ink, 760, 'left', 635)
         text(p, money(o.price), 931, y + 2, 42, ink, 850, 'right')
       })
+      if (scan && next) {
+        box(p, 39, 402, 922, 62, '#fff2df', 6)
+        text(p, 'Next', 62, 435, 34, '#9c4100')
+        text(p, next.name, 173, 435, 36, ink, 800, 'left', 751)
+      }
     }
   } else {
     const [symbol, title, sub] = {

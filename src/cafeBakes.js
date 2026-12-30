@@ -135,5 +135,46 @@ export function cafeBakes() {
       })
     }
   })
-  return { shapes: [croissant, muffin, cookie], material }
+  const chocolat = recipe((rings) => {
+    const rounded = x => Math.sign(x) * Math.abs(x) ** .59
+    rings(32, 28, (i, a) => {
+      const end = Math.min(i, 32 - i)
+      const radius = Math.min(1, .54 + end * .16) * (i % 3 ? 1 : .956)
+      const y = rounded(Math.cos(a)), z = rounded(Math.sin(a))
+      return [(i - 16) * .00445, .036 + y * .035 * radius, z * .047 * radius,
+        end < 2 ? 0xffcd7d : i % 3 ? 0xd77721 : 0x9c4211]
+    })
+    for (const side of [-1,1]) rings(14, 10, (i, a) => {
+      const radius = i === 0 || i === 14 ? 0 : .008
+      return [(i - 7) * .012, .032 + radius * Math.cos(a), .017 * side + radius * Math.sin(a), 0x492116]
+    })
+  })
+  const whirl = recipe((rings) => {
+    // A continuous wound strip, including the lighter icing streak on its crest.
+    rings(122, 14, (i, a) => {
+      const u = i / 122, angle = u * 6.5 * Math.PI
+      const seam = Math.min(1, i / 4, (122 - i) / 4)
+      const r = .005 + .062 * u + seam * .012 * Math.sin(a)
+      const h = .028 + .009 * (1 - u) + .026 * Math.cos(a) * seam
+      return [Math.sin(angle) * r, h, Math.cos(angle) * r,
+        Math.cos(a) < .48 ? 0x994417 : Math.cos(a) > .997 ? 0xffe4b5 : 0xe4963f]
+    })
+  })
+  const crown = recipe((rings) => {
+    const layers = [[0,0],[.07,0],[.076,.008],[.071,.021],[.076,.031],[.069,.045],
+      [.058,.05],[.046,.037],[.038,.034],[.032,.037],[.015,.041],[0,.04]]
+    rings(layers.length - 1, 40, (i, a) => {
+      const pleat = Math.cos(4*a)
+      const [r,h] = layers[i]
+      const edge = i > 7 ? 1 : 1 + .12 * pleat
+      return [Math.cos(a)*r*edge, h*(i > 7 ? 1 : 1 - .17*pleat), -Math.sin(a)*r*edge,
+        i > 7 ? 0xffdb76 : i === 6 ? 0xffc26b : i % 2 ? 0xe79436 : 0xb95312]
+    })
+    for(let i=0;i<8;i++) rings(5,7,(j,a)=>{
+      const r=.005*Math.sin(Math.PI*j/5)
+      return [.048*Math.cos(i*.785)+r*Math.cos(a),.043+j*.002-.007*Math.cos(i*Math.PI),
+        .048*Math.sin(i*.785)-r*Math.sin(a),0x5a2818]
+    })
+  })
+  return { shapes: [croissant, muffin, cookie, chocolat, whirl, crown], material }
 }

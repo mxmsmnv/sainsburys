@@ -1,11 +1,11 @@
 import * as T from 'three'
 import { person } from './people.js'
-import { aim } from './avatar.js'
+import { aim, gripBar } from './avatar.js'
 
 const seatMaterial = new T.MeshStandardMaterial({ color: 0x303037 })
 const block = new T.BoxGeometry(),
-  rim = new T.TorusGeometry(0.178, 0.019, 7, 24)
-export function rider(parent, avatar, figure, x, y, z, yaw, driver = false, scale = 0.95) {
+  busRim = new T.TorusGeometry(0.178, 0.019, 7, 24)
+export function rider(parent, avatar, figure, x, y, z, yaw, driver = false, scale = 0.95, grip = null) {
   const seat = new T.Group()
   seat.position.set(x, y, z)
   seat.rotation.y = yaw
@@ -22,6 +22,15 @@ export function rider(parent, avatar, figure, x, y, z, yaw, driver = false, scal
     aim(calf, foot, seat.localToWorld(new T.Vector3(side, -0.34, -0.5)))
   }
   for (const s of [-1, 1]) {
+    if (grip) {
+      const at = seat.localToWorld(new T.Vector3(s * grip.span, grip.height - y, grip.depth - z))
+      // Turn the handlebar grip to match the tangent of the steering rim.
+      const tangent = (u, v, w) => a.dir(0.5 * u + s * 0.866 * v, 0.5 * v - s * 0.866 * u, w)
+      const hand = a.arm(s, at.clone().add(tangent(0, 0.042, 0.059)))
+      const { middle, fingers } = a.hands[s < 0 ? 0 : 1]
+      gripBar(hand, middle, fingers, at, tangent, s)
+      continue
+    }
     a.arm(
       s,
       seat.localToWorld(
@@ -29,8 +38,8 @@ export function rider(parent, avatar, figure, x, y, z, yaw, driver = false, scal
       ),
     )
   }
-  if (driver) {
-    const wheel = new T.Mesh(rim, seatMaterial)
+  if (driver && !grip) {
+    const wheel = new T.Mesh(busRim, seatMaterial)
     wheel.position.set(0, 0.401, -0.436)
     wheel.rotation.x = -0.42
     seat.add(wheel)
@@ -50,6 +59,23 @@ export function rider(parent, avatar, figure, x, y, z, yaw, driver = false, scal
   return a
 }
 
+// Local metres from the vehicle origin. Grip points lie on the original wheel at ten and two.
+const cabins = {
+  compact: { width: 0.356, level: 0.48, seat: 0.045, scale: 0.88, span: 0.18, height: 1.026, depth: -0.345 },
+  hatch: { width: 0.324, level: 0.383, seat: 0.01, scale: 0.82, span: 0.164, height: 0.965, depth: -0.411 },
+  ford: { width: 0.337, level: 0.46, seat: 0.045, scale: 0.88, span: 0.157, height: 1.01, depth: -0.387 },
+  minivan: {
+    width: 0.414,
+    level: 0.665,
+    seat: -0.462,
+    scale: 0.88,
+    span: 0.164,
+    height: 1.16,
+    depth: -0.915,
+  },
+  audi: { width: 0.431, level: 0.401, seat: 0.045, scale: 0.82, span: 0.151, height: 0.883, depth: -0.432 },
+}
+
 export function fillCar(body, avatar, model, i) {
   const names = [
     'Female_Adult_08',
@@ -60,12 +86,10 @@ export function fillCar(body, avatar, model, i) {
     'Female_Adult_09',
     'Male_Adult_10',
   ]
-  const level = { compact: 0.48, hatch: 0.383, ford: 0.46, minivan: 0.665, audi: 0.401 }[model]
-  const width = model === 'compact' ? 0.324 : 0.376
+  const { width, level, seat, scale, ...grip } = cabins[model]
   const cab = new T.Group()
   body.add(cab)
-  const scale = model === 'hatch' || model === 'audi' ? 0.82 : 0.88
-  rider(cab, avatar, names[i], width, level, 0.045, 0, true, scale)
-  if (i % 2 === 0) rider(cab, avatar, names[(i + 3) % 7], -width, level, 0.077, 0, false, scale)
+  rider(cab, avatar, names[i], width, level, seat, 0, true, scale, grip)
+  if (i % 2 === 0) rider(cab, avatar, names[(i + 3) % 7], -width, level, seat + 0.032, 0, false, scale)
   return cab
 }

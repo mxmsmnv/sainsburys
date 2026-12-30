@@ -1,3 +1,4 @@
+import { loadBakeryCase } from './bakeryCase.js'
 import { mobileMap, mobile } from './mobile.js'
 import * as T from 'three'
 import { skyShader, skyUniforms } from './sky.js'
@@ -8,15 +9,16 @@ import stores from '../assets/surfaces/gear_store.webp'
 
 export async function panoramas() {
   const loader = new T.TextureLoader()
-  const [london, ...rooms] = await Promise.all(
-    [street, cafe, decor, stores].map(async (url) => {
+  const [bakeryCase, london, ...rooms] = await Promise.all([
+    loadBakeryCase(),
+    ...[street, cafe, decor, stores].map(async (url) => {
       const t = mobileMap(await loader.loadAsync(url), 768)
       t.colorSpace = T.SRGBColorSpace
       t.wrapS = T.RepeatWrapping
       t.anisotropy = 4
       return t
     }),
-  )
+  ])
   // Soft shadows from nearby people are separate from the cached sun map.
   const people = Array.from({ length: 5 }, () => new T.Vector3())
   const count = { value: 0 }
@@ -196,7 +198,11 @@ export async function panoramas() {
     if(reflected.y>.07) sky=mix(sky,skyAt(reflected),smoothstep(.07,.32,reflected.y));
     float fresnel=pow(1.-abs(dot(v,axis)),3.);
     vec3 color=mix(interior*vec3(.69,.63,.58),sky*vec3(.74,.87,.94),.19+.59*fresnel);
-    color*=1.+.55*(1.-climate.x);
+    // The ceiling spots graze the back of the shop after dusk.
+    float dusk=1.-smoothstep(.14,.9,climate.x);
+    vec2 beam=vec2(fract(st.x*4.)-.5,st.y-.79);
+    float spot=exp(-13.*beam.x*beam.x-7.*beam.y*beam.y);
+    color+=dusk*(interior*vec3(1.07,.71,.41)+vec3(.38,.21,.08)*spot);
     float roof=smoothstep(.66,1.,st.y+.06*st.x);
     float rail=1.-smoothstep(.0,.085,abs(st.y-.86));
     float bars=abs(fract((st.x-.5)*5.38+.46)-.5);
@@ -233,9 +239,12 @@ export async function panoramas() {
   }
   const displayGlass = new T.ShaderMaterial({
     vertexShader,
-    transparent:true, depthWrite:false,
-    uniforms:{ ...skyUniforms, london:{value:london} },
-    fragmentShader:common+`
+    transparent: true,
+    depthWrite: false,
+    uniforms: { ...skyUniforms, london: { value: london } },
+    fragmentShader:
+      common +
+      `
       void main(){
         vec3 view=normalize(world-cameraPosition);
         vec3 ray=reflect(view,axis);
@@ -245,5 +254,5 @@ export async function panoramas() {
         #include <colorspace_fragment>
       }`,
   })
-  return { reflection, windowFor, capture, update, displayGlass }
+  return { reflection, windowFor, capture, update, displayGlass, bakeryCase }
 }

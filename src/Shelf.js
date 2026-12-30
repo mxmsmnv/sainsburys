@@ -24,7 +24,9 @@ export class Shelf {
         !o.taken && player.distanceToSquared(o.pos) < 36 && o.normal.dot(player) > o.normal.dot(o.pos)
       )
     })
-    const item = this.raycaster.intersectObjects(nearby, false)[0]?.object.userData.item
-    return item?.above && !item.above.taken ? item.above : item
+    let item = this.raycaster.intersectObjects(nearby, false)[0]?.object.userData.item
+    // Tins, bars and biscuits can have several items stacked above the hit.
+    while (item?.above && !item.above.taken) item = item.above
+    return item
   }
 }

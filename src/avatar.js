@@ -1,3 +1,4 @@
+import { dress } from './wardrobe.js'
 import * as T from 'three'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js'
@@ -55,6 +56,7 @@ export function adult(scene, asset) {
     model = clone(figure)
   scene.add(root)
   root.add(model)
+  if (!scene.userData.apartment) dress(model.getObjectByProperty('isSkinnedMesh', true), { player: true })
   model.rotation.y = Math.PI
   const bone = (name) => model.getObjectByName(name)
   const mixer = new T.AnimationMixer(model)

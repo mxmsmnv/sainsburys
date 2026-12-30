@@ -1,3 +1,6 @@
+import tile from '../assets/tile.mp3'
+import { doorVolume } from './doorAudio.js'
+let shoes, slide
 import prompts from '../assets/prompts.mp3'
 let ctx,
   out,
@@ -11,6 +14,7 @@ export function unlock() {
     out = ctx.createGain()
     out.gain.value = enabled ? 0.69 : 0
     out.connect(ctx.destination)
+    ctx.decodeAudioData(tile.slice().buffer).then(buffer => { shoes = buffer }).catch(() => {})
     vehicles = ctx.decodeAudioData(carSounds.slice().buffer).catch(() => null)
     bagBuffer = ctx.decodeAudioData(bagClips.slice().buffer).catch(() => null)
     speech = ctx.decodeAudioData(prompts.slice().buffer).catch(() => null)
@@ -22,6 +26,7 @@ for (let ev of ['pointerdown', 'keydown'])
 export function mute() {
   unlock()
   enabled = !enabled
+  if (!enabled) hearDoors(null)
   if (out) out.gain.setTargetAtTime(enabled ? 0.69 : 0, ctx.currentTime, 0.01)
   return enabled
 }
@@ -164,15 +169,62 @@ const clips = {
   shoe3: [10, 0.31, 0.34],
   latch: [11.51, 0.54, 0.24],
 }
+// No delayed playback after an audio decode. The next footfall picks up the buffer.
+export function tileStep(index, effort, mat) {
+  if (!ctx || !enabled || !shoes || document.hidden) return
+  const src = ctx.createBufferSource(), gain = ctx.createGain(), eq = ctx.createBiquadFilter()
+  src.buffer = shoes
+  const rate = .95 + Math.random() * .085 + .12 * effort
+  src.playbackRate.value = rate
+  eq.type = 'lowpass'
+  eq.frequency.value = mat ? 1050 : 3400 + 650 * effort
+  eq.Q.value = .45
+  gain.gain.value = (mat ? .092 : .165) * (.94 + Math.random() * .12 + .36 * effort)
+  src.connect(eq).connect(gain).connect(out)
+  src.start(ctx.currentTime, (index % 6) * .32, .32)
+}
+
+export function hearDoors(listener) {
+  if (!slide) return
+  const volume = enabled && !document.hidden ? doorVolume(listener, slide) : 0
+  if (volume === slide.volume) return
+  slide.volume = volume
+  slide.gain.gain.setTargetAtTime(volume, ctx.currentTime, .023)
+  if (!volume) {
+    slide.src.stop(ctx.currentTime + .075)
+    slide = null
+  }
+}
+
+export function slidingDoor(listener, x, z, chiller = false) {
+  if (!ctx || !enabled || document.hidden) return
+  const source = {x, z, chiller}
+  const volume = doorVolume(listener, source)
+  if (!volume || (slide && ctx.currentTime - slide.start < .27)) return
+  hearDoors(null)
+  const duration = chiller ? .35 : .79
+  const buffer = ctx.createBuffer(1, Math.ceil(ctx.sampleRate * duration), ctx.sampleRate)
+  const data = buffer.getChannelData(0)
+  let low = 0
+  for (let i=0;i<data.length;i++) {
+    const t=i/ctx.sampleRate, u=t/duration
+    low += .13 * (Math.random() * 2 - 1 - low)
+    const glide = Math.sin(Math.PI*u) ** 1.4
+    const catchSound = Math.exp(-(((u-.898)/.044)**2))
+    data[i] = (.102*low + .007*Math.sin(t*(710+250*u)))*glide +
+      (.116*low+.029*Math.sin(t*640))*catchSound
+  }
+  const src = ctx.createBufferSource(), gain = ctx.createGain()
+  src.buffer = buffer
+  gain.gain.value = volume
+  src.connect(gain).connect(out)
+  src.onended = () => { if (slide?.src === src) slide = null }
+  slide = {...source, src, gain, volume, start: ctx.currentTime}
+  src.start()
+}
+
 export async function foley(id, effort = 0, outside = false) {
   if (!ctx || !enabled) return
-  if (id === 'door') {
-    friction(1.02, 0.085, 925)
-    friction(0.84, 0.064, 2850, 0.06)
-    tone(215, 0.82, 0.013, 0, 355, 'triangle')
-    tone(365, 0.26, 0.011, 0.77, 143)
-    id = 'latch'
-  }
   if (id === 'drop') friction(0.23, 0.046, 2700, 0.02)
   let b = await bagBuffer
   if (!b || !enabled) return
@@ -343,7 +395,7 @@ export function roll(speed = 0, outdoors = false) {
   rolling.gain.gain.setTargetAtTime((outdoors ? 0.69 : 0.5) * Math.sqrt(v), now, 0.05)
 }
 document.addEventListener('visibilitychange', () => {
-  if (document.hidden) roll()
+  if (document.hidden) { roll(); hearDoors(null) }
 })
 
 // Filter a looping noise bed and short, scattered impacts through the master bus.

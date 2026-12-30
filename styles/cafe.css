@@ -95,3 +95,11 @@ body:has(#cafe[open]) > :not(canvas,#cafe), body:has(#cafe[open]) #radar { displ
   #cafe .menu {grid-template-columns:1fr 1fr;gap:8px}
   #cafe small {grid-column:1/-1}
 }
+/* The longer pastry list scrolls independently of the order total and close button. */
+#cafe[open][data-state=order] {
+  display:flex;
+  flex-direction:column;
+}
+#cafe[data-state=order] :is(header, #cafeAction) {flex:none}
+#cafe[data-state=order] .menu {overflow-y:auto;min-height:0;overscroll-behavior:contain}
+#cafe .menu fieldset {min-height:max-content}

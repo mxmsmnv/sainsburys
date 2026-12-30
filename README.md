@@ -6,7 +6,7 @@ Take a trolley through a Knightsbridge supermarket, scan every item at the self 
 
 [![Knightsbridge supermarket in Grocery Run](assets/arrival.webp)](https://mxmsmnv.github.io/sainsburys/)
 
-The modular edition imagines a full-size supermarket in Knightsbridge. Explore three connected blocks, shop for 103 different products or stop for coffee and a pastry. The online link opens the last published version, which may differ from your local build.
+The modular edition imagines a full-size supermarket in Knightsbridge. Explore three connected blocks, shop for 139 different products or stop for coffee and a pastry. The online link opens the last published version, which may differ from your local build.
 
 ## Choose a trip
 

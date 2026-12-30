@@ -230,3 +230,114 @@ body.byHome :is(#roam, #shortcuts, #toast) {
     font-size: 12px;
   }
 }
+#flatBar #flatLight {
+  display: grid;
+  place-items: center;
+  padding: 0;
+  width: 46px;
+  color: #fff;
+  background: #374141;
+}
+#flatBar #flatLight[aria-pressed='true'] {
+  background: #fff1c9;
+  color: #78511c;
+}
+#flatBar:not([hidden]) {
+  width: max-content;
+  max-width: 96vw;
+}
+#flatBar #cook:not([hidden])::after {
+  content: ' E';
+  font-size: 12px;
+  opacity: 0.7;
+}
+@media (pointer: coarse), (max-width: 600px) {
+  #flatBar #cook:not([hidden])::after {
+    display: none;
+  }
+  #flatBar:not([hidden]) {
+    bottom: 108px;
+    gap: 5px;
+    padding: 5px;
+  }
+  #flatBar button {
+    font-size: 13px;
+    padding: 6px 9px;
+    min-height: 44px;
+  }
+  #flatTip {
+    padding: 0 5px;
+    font-size: 13px;
+  }
+}
+#thermostat {
+  background: #fff;
+  color: #252525;
+  border: 0;
+  border-top: 5px solid #f06c00;
+  border-radius: 8px;
+  padding: 20px;
+  width: min(360px, 94vw);
+  max-height: 90dvh;
+  text-align: center;
+}
+#thermostat::backdrop {
+  background: #201a1a85;
+}
+#thermostat form {
+  display: grid;
+  gap: 10px;
+}
+#thermostat h2,
+#thermostat p {
+  margin: 0;
+}
+#thermostat p {
+  font-size: 15px;
+}
+#thermostat #heatMode {
+  color: #17635c;
+  font-weight: 700;
+}
+#thermostat[data-heating='true'] #heatMode {
+  color: #af4300;
+}
+#thermostat div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: #f5f4f2;
+  padding: 12px;
+  border-radius: 6px;
+}
+#thermostat label {
+  font-size: 14px;
+}
+#thermostat output {
+  display: block;
+  font-size: 34px;
+  font-weight: 750;
+  line-height: 1.2;
+}
+#thermostat button {
+  min-height: 46px;
+  min-width: 46px;
+  border: 0;
+  border-radius: 5px;
+  background: #f4811e;
+  color: #151515;
+  font: inherit;
+  font-weight: 700;
+  touch-action: manipulation;
+}
+#thermostat button[type='button'] {
+  background: white;
+  color: #7f0442;
+  box-shadow: inset 0 0 0 2px;
+}
+#thermostat button[data-step] {
+  font-size: 24px;
+}
+#thermostat button:disabled {
+  opacity: 0.42;
+}

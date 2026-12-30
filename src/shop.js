@@ -8,7 +8,7 @@ import { cloudTime } from './sky.js'
 import { seasons, weather } from './seasons.js'
 import { team, helpDesk } from './service.js'
 import { controls, controlGuide } from './ui.js'
-import { roll, rainfall, foley, mute, fx } from './sound.js'
+import { roll, rainfall, foley, mute, fx, slidingDoor, hearDoors, tileStep } from './sound.js'
 import { pushCart } from './equipment.js'
 import { findPath, shopMap } from './storemap.js'
 import { trip } from './parking.js'
@@ -67,7 +67,22 @@ export async function buildStore(resources, intro) {
     focus,
     last = 0,
     toastTimer
-  const flat = apartment(texture,resources.finish.lookup)
+  // Capture the actual street at the threshold, once per descent.
+  let doorstep
+  function streetView() {
+    doorstep ??= new T.WebGLRenderTarget(1024, 512)
+    const view = new T.PerspectiveCamera(68, 2, 0.08, 90)
+    view.position.set(-5.75, 1.61, 53.4)
+    const previous = r.getRenderTarget()
+    r.setRenderTarget(doorstep)
+    try {
+      r.render(scene, view)
+    } finally {
+      r.setRenderTarget(previous)
+    }
+    return doorstep.texture
+  }
+  const flat = apartment(texture, resources.finish.lookup, avatar, resources.trees, streetView)
   const cart = new ShoppingCart()
   const bag = cart.items
   const cartPanel = new CartView(document, putBack)
@@ -81,7 +96,7 @@ export async function buildStore(resources, intro) {
   let revision = 0,
     previous = ''
   const floorMap = shopMap(walkTo)
-  const staff = team(scene, avatar, texture, space.post)
+  const staff = team(scene, avatar, texture, space)
   function putBack(o) {
     if (!cart.remove(o)) return
     shelf.show(o, true)
@@ -471,7 +486,10 @@ export async function buildStore(resources, intro) {
       const previous = Math.floor(walkPhase / Math.PI)
       walkPhase += (Math.PI * distance) / (0.755 + 0.615 * effort)
       if (Math.floor(walkPhase / Math.PI) !== previous) {
-        foley('shoe' + (lastStep++ % 4), effort, p.z > 0.3)
+        const mat = Math.abs(p.x) < 1.82 && p.z > -2.03 && p.z < 1.075
+        if (mat || (p.z < 0 && p.z > -24.5 && Math.abs(p.x) < 12.2)) tileStep(lastStep, effort, mat)
+        else foley('shoe' + (lastStep % 4), effort, true)
+        lastStep++
         if (carried.length && lastStep % 3 === 0) foley('brush')
       }
     }
@@ -692,8 +710,9 @@ export async function buildStore(resources, intro) {
       return
     }
     if (flat.active) {
-      if ($('pantry').open) return
-      if (e.code==='KeyE' && !e.repeat) {keys={}; joy=[0,0];flat.kitchen()}
+      if ($('pantry').open || $('thermostat').open) return
+      if (e.code==='KeyL' && !e.repeat) flat.light()
+      else if (e.code==='KeyE' && !e.repeat) {keys={}; joy=[0,0];flat.kitchen()}
       else if (e.code==='KeyR' && !e.repeat) flat.leave()
       else if (e.code.startsWith('Arrow') || ['KeyA','KeyS','KeyD','KeyW'].includes(e.code)) keys[e.code]=true
       return
@@ -1114,7 +1133,10 @@ export async function buildStore(resources, intro) {
     }
     clock.value = now * 0.001
     if (!intro.open) {advanceTime(elapsed);cloudTime.value+=dt}
+    const listener = flat.active || intro.open || journey.active || bus.riding ? null : p
+    hearDoors(listener)
     if(flat.active) {
+      rainfall(0, 1)
       yaw+=dt*1.8*((keys.ArrowLeft?1:0)-(keys.ArrowRight?1:0))
       flat.frame(dt,cam.aspect,yaw,pitch,keys,joy,renderShop)
       return
@@ -1136,13 +1158,14 @@ export async function buildStore(resources, intro) {
       return
     }
     if (desk.open || journey.active || register.active) hello.update(cam, p, false)
-    staff(dt, p, desk.open)
     if (desk.open) {
+      staff(dt,p,true)
       renderShop(scene, desk.view())
       return
     }
     const observer=bus.riding ? bus.route.pose : journey.driving ? journey.vehicle.position : p
     crowd(dt, observer, bus.route.pose, traffic.cars, journey.driving ? journey.vehicle : null)
+    staff(dt,p,false)
     traffic.step(intro.open?0:dt, bus.riding||journey.active?null:p, journey.active?journey.vehicle:null)
     const walking = !journey.active && !bus.riding && !register.active && !intro.open
     if (!intro.open) bus.step(dt, p, journey.active ? journey.vehicle : null, walking,
@@ -1154,7 +1177,7 @@ export async function buildStore(resources, intro) {
       renderShop(scene, streetCam)
       return
     }
-    if (doors(dt, p, rig.kind === 'trolley', space.moving)) foley('door')
+    if (doors(dt, p, rig.kind === 'trolley', space.moving)) slidingDoor(listener, 0, -0.115)
     if (journey.active) {
       street(dt, p, yaw, pitch, 0, 0, 0, null)
       if (!journey.driving) nav(p, yaw, 'hidden')
@@ -1326,7 +1349,7 @@ export async function buildStore(resources, intro) {
       p.y = 1.61 + stride * (0.012 + 0.012 * run) * Math.sin(2 * walkPhase - 0.82)
       cam.rotation.set(pitch, yaw, 0, 'YXZ')
       cam.updateMatrixWorld()
-      if (animateCases(p, dt)) revision++
+      if (animateCases(p, dt, slidingDoor)) revision++
       windows.update(p, space.moving)
       roll(pushing ? travel / Math.max(dt, 0.001) : 0, p.z > 0.2)
       let state = [p.x, p.z, yaw, pitch, revision].join(',')

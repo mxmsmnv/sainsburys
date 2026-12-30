@@ -62,12 +62,18 @@ void main(){
     float pool=exp(-.069*poleX*poleX-.103*pow(min(poleZ,farZ),2.));
     pool+=exp(-.29*parkX*parkX-.23*parkZ*parkZ);
     pool*=1.-smoothstep(2.2,5.2,w.y);
-    float shops=smoothstep(28.,30.,w.z)*(1.-smoothstep(30.,34.,w.z));
+    // Warm spill from the glazed fronts on both sides of each retail street.
+    float crossStreet=abs(abs(w.z-35.34)-4.57);
+    float retailRow=step(-28.5,w.x)*step(w.x,13.5)*step(3.,abs(w.x+1.5));
+    float sideStreet=abs(abs(w.x+7.5)-34.55);
+    float sideRow=step(54.,w.z)*step(w.z,114.);
+    float shops=(retailRow*exp(-.57*crossStreet*crossStreet)
+      +sideRow*exp(-.72*sideStreet*sideStreet))*(1.-smoothstep(2.54,3.48,w.y));
     // Warm pools below the paired lanterns on each residential entrance.
     float doorX=abs(mod(w.x+8.75,6.)-3.);
     float porch=exp(-1.35*doorX*doorX-1.2*pow(abs(w.z-54.18),2.));
     pool+=porch*(1.-smoothstep(2.4,3.4,w.y))*step(-28.,w.x)*step(w.x,14.);
-    float lamp=entry*.78+pool*.69+shops*.37;
+    float lamp=entry*.78+pool*.69+shops*.97;
     vec2 rel=w.xz-beams.xy;
     float f=dot(rel,beams.zw),s=abs(dot(rel,vec2(beams.w,-beams.z)));
     float headlight=smoothstep(2.3,3.6,f)*(1.-smoothstep(6.,17.,f))*(1.-smoothstep(.45+.094*f,2.5+.29*f,s))*(1.-smoothstep(.35,1.67,w.y));

@@ -251,3 +251,16 @@ body.checkout #tillTouch:not([hidden]) {
   }
 }
 }
+body.checkout #checkoutBar {
+  border-radius: 10px;
+  padding: 0 12px;
+  height: 44px;
+  gap: 8px;
+}
+body.checkout #checkoutBar::before {content:attr(data-phase);font:800 14px/1 Nunito,Arial}
+body.checkout #checkoutBar strong {white-space:pre; font-variant-numeric:tabular-nums}
+@media(max-width:600px) {
+  body.checkout #checkoutBar {left:8px;top:8px;height:42px;gap:5px}
+  body.checkout #checkoutBar span:not(.current) {display:none}
+  body.checkout #checkoutBar strong {font-size:14px}
+}

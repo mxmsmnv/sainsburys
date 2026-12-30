@@ -1,3 +1,4 @@
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
 import * as T from 'three'
 import { climate } from './seasons.js'
 
@@ -106,8 +107,7 @@ export function roadFace(ctx, w, h, text, bg) {
   ctx.fillStyle = ink
   ctx.textAlign = 'center'
   ctx.textBaseline = 'middle'
-  ctx.font =
-    'bold ' + h * (plate ? 0.54 : exit ? 0.6 : text === 'P' ? 0.81 : 0.72) + 'px Arial, sans-serif'
+  ctx.font = 'bold ' + h * (plate ? 0.54 : exit ? 0.6 : text === 'P' ? 0.81 : 0.72) + 'px Arial, sans-serif'
   if (plate) {
     ctx.fillText(text.slice(0, -4).trim(), w * 0.415, h * 0.54, w * 0.715)
     ctx.fillStyle = '#a42532'
@@ -165,22 +165,41 @@ export function streetDetails({ scene, box, orb, cyl, form, contact, texture, so
   finish.lookup.set(0x443424, new T.MeshLambertMaterial({ map: grit }))
   const led = new T.MeshBasicMaterial({ color: 0xfff1c9 })
   const screw = new T.CylinderGeometry(0.5, 0.5, 1, 8)
+  const slat = new RoundedBoxGeometry(2.08, 0.058, 0.077, 1, 0.009)
+  const arm = new T.TubeGeometry(
+    new T.CatmullRomCurve3(
+      [
+        [0, 0.399, 0.199],
+        [0, 0.562, 0.248],
+        [0, 0.68, 0.221],
+        [0, 0.707, 0.124],
+        [0, 0.708, -0.154],
+        [0, 0.72, -0.262],
+        [0, 0.773, -0.321],
+      ].map((v) => new T.Vector3(...v)),
+    ),
+    14,
+    0.028,
+    8,
+  )
+  const armCap = new RoundedBoxGeometry(0.073, 0.032, 0.346, 1, 0.014)
+  const rosette = new T.TorusGeometry(0.072, 0.013, 6, 20)
   function bench(x, y, z, face, length) {
     const supports = [-0.39 * length, 0.39 * length]
-    const wood = [0x935331, 0xb67740, 0x9e5f32, 0xac6d40]
+    const wood = [0x935331, 0xaf7040, 0x9e5f32, 0xa56139]
     for (const c of wood) finish.lookup.set(c, finish.lookup.get(0xb97a49))
 
     for (let i = 0; i < 6; i++) {
       const v = z + face * (i - 2.5) * 0.087
-      box(x, y + 0.45, v, length, 0.059, 0.076, wood[i % 4])
-      for (const u of supports) cyl(x + u, y + 0.481, v, 0.017, 0.004, bolt)
+      const height = y + 0.438 + 0.003 * (i - 2.5) ** 2
+      form(slat, x, height, v, length / 2.08, 1, 1, wood[i % 4], 0, 0, face * 0.06 * (i - 2.5))
+      for (const u of supports) cyl(x + u, height + 0.03, v, 0.017, 0.004, bolt)
     }
     for (let i = 0; i < 4; i++) {
       const v = z - face * (0.273 + i * 0.012),
         h = y + 0.606 + i * 0.103
-      box(x, h, v, length, 0.09, 0.053, wood[(i + 2) % 4], 0, 0, -face * 0.12)
-      for (const u of supports)
-        form(screw, x + u, h, v + face * 0.028, 0.02, 0.007, 0.02, bolt, 0, 0, 1.57)
+      form(slat, x, h, v, length / 2.08, 1.55, 0.69, wood[(i + 2) % 4], 0, 0, -face * 0.12)
+      for (const u of supports) form(screw, x + u, h, v + face * 0.028, 0.02, 0.007, 0.02, bolt, 0, 0, 1.57)
     }
     for (const u of supports) {
       box(x + u, y + 0.392, z, 0.07, 0.07, 0.54, iron)
@@ -191,9 +210,17 @@ export function streetDetails({ scene, box, orb, cyl, form, contact, texture, so
         box(x + u, y + 0.02, v + s * 0.025, 0.119, 0.04, 0.124, iron)
         contact(x + u, y + 0.004, v, 0.42, 0.46)
       }
-      box(x + u, y + 0.667, z, 0.051, 0.049, 0.51, iron)
-      box(x + u, y + 0.564, z + face * 0.226, 0.051, 0.211, 0.05, iron)
-      box(x + u, y + 0.7, z, 0.068, 0.029, 0.516, wood[2])
+      const a = face < 0 ? Math.PI : 0
+      form(arm, x + u, y, z, 1, 1, 1, iron, a)
+      form(armCap, x + u, y + 0.74, z - face * 0.013, 1, 1, 1, wood[2])
+      for (const side of [-1, 1]) {
+        cyl(x + u, y + 0.757, z + side * 0.114, 0.015, 0.004, bolt)
+        const px = x + u + side * 0.022
+        form(rosette, px, y + 0.572, z, 1, 1, 1, iron, Math.PI / 2)
+      }
+      for (const s of [-1, 1]) box(x + u, y + 0.573, z, 0.031, 0.177, 0.018, iron, 0, 0, s * 0.86)
+      for (const s of [-1, 1])
+        box(x + u, y + 0.267, z + s * 0.089, 0.039, 0.255, 0.035, iron, 0, 0, -s * 0.819)
     }
     contact(x, y + 0.005, z, length * 1.37, 1.42)
   }
@@ -274,6 +301,81 @@ export function streetDetails({ scene, box, orb, cyl, form, contact, texture, so
       orb(u, h + 0.006, v, 0.031, 0.023, 0.031, 0xf4a124)
     }
   }
+  function bouquets(sign) {
+    // Nested, cupped petals and folded paper sleeves rather than flat cutouts.
+    const rose = new T.BufferGeometry(),
+      vertices = [],
+      triangles = []
+    for (let n = 0; n < 15; n++) {
+      const angle = n * 2.4,
+        layer = n / 15,
+        size = 0.24 + 0.26 * layer
+      const start = vertices.length / 3
+      for (let j = 0; j <= 4; j++) {
+        const t = (j - 2) / 2,
+          a = angle + t * 0.94
+        for (const rim of [0, 1]) {
+          const r = rim ? size * (1 - 0.24 * t * t) : size * 0.34
+          vertices.push(r * Math.cos(a), rim ? 0.57 - layer * 0.34 - 0.17 * t * t : -0.1, r * Math.sin(a))
+        }
+        const v = start + j * 2
+        if (j < 4) triangles.push(v, v + 1, v + 2, v + 1, v + 3, v + 2)
+      }
+    }
+    rose.setAttribute('position', new T.Float32BufferAttribute(vertices, 3))
+    rose.setIndex(triangles)
+    rose.computeVertexNormals()
+    const bucket = new T.CylinderGeometry(0.162, 0.112, 0.292, 20)
+    const wrap = new T.CylinderGeometry(0.176, 0.072, 0.32, 16, 1, true)
+    const paper = new T.MeshLambertMaterial({ color: 0xd3ad7f, side: T.DoubleSide })
+    const rim = wrap.attributes.position
+    for (let i = 0; i < rim.count; i++)
+      if (rim.getY(i) > 0)
+        rim.setY(i, 0.152 + 0.043 * Math.sin((2 * Math.PI * i) / 8) + 0.015 * Math.sin((2 * Math.PI * i) / 4))
+    wrap.computeVertexNormals()
+    const shades = [0xffc932, 0xc52647, 0xf4b5b4, 0xfff5d6, 0xe34f7b].map(
+      (color) => new T.MeshLambertMaterial({ color, side: T.DoubleSide }),
+    )
+    const offers = ['Gerberas    £4', 'Roses    £7', 'Mixed stems    £6']
+    for (let j = 0; j < 3; j++) {
+      const x = -8 + j * 1.62
+      solid(x, 1.23, 1.55, 1.36)
+      box(x, 0.325, 1.23, 1.55, 0.65, 1.36, 0x332f29)
+      for (let a = 0; a < 5; a++) box(x, 0.085 + a * 0.132, 1.93, 1.54, 0.108, 0.055, 0x87462a)
+      for (const k of [-1, 1]) box(x + k * 0.726, 0.327, 1.972, 0.053, 0.648, 0.04, iron)
+      box(x, 0.637, 1.935, 1.55, 0.027, 0.069, iron)
+      sign(offers[j], x, 0.416, 1.979, 1.04, 0.263, '#314235', '#fff8e6', 0, 'bold', 0.55)
+      for (let b = 0; b < 3; b++) {
+        const z = 0.817 + b * 0.417,
+          y = 0.658 + (2 - b) * 0.125
+        box(x, (0.624 + y) / 2, z, 1.55, y - 0.624, 0.417, 0x49463e)
+        for (let a = 0; a < 4; a++) {
+          const X = x - 0.57 + a * 0.38
+          form(bucket, X, y + 0.146, z, 1, 1, 1, iron)
+          cyl(X, y + 0.285, z, 0.334, 0.024, 0x555c54)
+          form(wrap, X, y + 0.343, z, 1, 1, 1, paper, random() * 6)
+          cyl(X, y + 0.444, z, 0.269, 0.014, 0x24452a)
+          for (let k = 0; k < 8; k++) {
+            const ang = k * 2.4 + random() * 0.3
+            const d = 0.043 * Math.sqrt(k)
+            const u = X + Math.sin(ang) * d,
+              v = z + Math.cos(ang) * d
+            const h = y + 0.655 - 0.013 * k + random() * 0.048
+            cyl(u, (h + y + 0.42) / 2, v, 0.006, h - y - 0.42, 0x355735)
+            form(leaf, u, y + 0.42, v, 0.056, 0.237, 0.114, green[k % 4], ang, 0, -0.69)
+            if (j === 0 || (j === 2 && k % 2)) {
+              const r = 0.086 + random() * 0.022
+              form(bloom, u, h, v, r, r, r, shades[j === 0 ? 0 : 3], ang, 0, -0.45)
+              orb(u, h + 0.007, v, 0.033, 0.019, 0.033, j === 0 ? 0x663214 : 0xe59b2c)
+            } else {
+              const index = j === 1 ? ((a + b) % 2) + 1 : (k % 3) + 2
+              form(rose, u, h, v, 0.088, 0.089, 0.088, shades[index], ang, 0, -0.28)
+            }
+          }
+        }
+      }
+    }
+  }
   // Clipped privet with a tiled leaf texture and irregular silhouettes.
   const hedgeMap = texture(512, 128, (ctx, w, h) => {
     ctx.fillStyle = '#233921'
@@ -335,15 +437,7 @@ export function streetDetails({ scene, box, orb, cyl, form, contact, texture, so
     box(u, y, v, parking ? 0.325 : 0.82, 0.117, parking ? 0.82 : 0.325, iron)
     box(u, y + 0.071, v, parking ? 0.278 : 0.725, 0.042, parking ? 0.725 : 0.278, iron)
     for (const t of [-0.17, 0, 0.17]) {
-      box(
-        u + dx * t,
-        y - 0.071,
-        v + dz * t,
-        parking ? 0.253 : 0.161,
-        0.034,
-        parking ? 0.161 : 0.253,
-        led,
-      )
+      box(u + dx * t, y - 0.071, v + dz * t, parking ? 0.253 : 0.161, 0.034, parking ? 0.161 : 0.253, led)
     }
     heads.push(u, y - 0.098, v)
     contact(x, parking ? 0.014 : 0.11, z, 0.79, 0.71)
@@ -478,5 +572,5 @@ export function streetDetails({ scene, box, orb, cyl, form, contact, texture, so
     }
   }
   streetSigns()
-  return { bench, bed, lamp, glow, hedge }
+  return { bench, bed, bouquets, lamp, glow, hedge }
 }

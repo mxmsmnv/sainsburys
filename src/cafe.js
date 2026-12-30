@@ -1,3 +1,4 @@
+import { espresso, groupHead } from './espresso.js'
 import * as T from 'three'
 import { cafeBakes } from './cafeBakes.js'
 import { person } from './people.js'
@@ -14,6 +15,9 @@ const pastries = [
   { name: 'Butter croissant', cost: 155 },
   { name: 'Blueberry muffin', cost: 195 },
   { name: 'Chocolate cookie', cost: 145 },
+  { name: 'Pain au chocolat', cost: 175 },
+  { name: 'Cinnamon whirl', cost: 185 },
+  { name: 'Vanilla crown', cost: 190 },
 ]
 const dark = 0x302721, bronze = 0xbb7740, oak = 0xb97a49, cream = 0xfff2d7, pine = 0x153d36
 
@@ -36,10 +40,11 @@ function fittings({ box, orb, cyl, form, plane, sign, solid, light, contact, tex
       ctx.fillText(i ? 'Freshly baked' : 'Barista coffee', x, 63)
       ctx.fillRect(x,87,444,2)
       ctx.fillStyle = '#fff8e8'
-      ctx.font = '700 34px Nunito, Arial'
+      ctx.font = '700 32px Nunito, Arial'
       list.forEach(({ name,cost }, j) => {
-        ctx.fillText(name,x,158+j*79,322)
-        ctx.fillText(money(cost),x+342,158+j*79)
+        const y=i?131+j*45:158+j*79
+        ctx.fillText(name,x,y,322)
+        ctx.fillText(money(cost),x+342,y)
       })
     }
   })
@@ -71,53 +76,21 @@ function fittings({ box, orb, cyl, form, plane, sign, solid, light, contact, tex
     box(-9.55,y,-21.93,1.51,.022,.611,0x56422e)
     box(-9.55,y+.009,-21.622,1.51,.05,.01,bronze)
     box(-9.55,y+.19,-21.655,1.5,.01,.018,warm)
-    sign(pastries[i].name+'   '+money(pastries[i].cost),-9.55,y+.019,-21.577,.61,.079,'#fffae9','#302721',0,'bold',.57)
+    for (const tray of [0,1]) {
+      const item=pastries[i+3*tray]
+      sign(item.name+'   '+money(item.cost),-9.925+.75*tray,y+.019,-21.577,.61,.079,'#fffae9','#302721',0,'bold',.57)
+    }
+    box(-9.55,y+.027,-21.93,.011,.033,.543,bronze)
     box(-9.55,y+.012,-21.93,1.464,.002,.543,cream)
     for(let k=0;k<12;k++) {
       const x=-10.16+(k%6)*.246, z=-21.781-Math.floor(k/6)*.254
       const scale=.971+.066*Math.sin(1.16*k+i)
-      form(bakes.shapes[i],x,y+.013,z,scale,scale,scale,bakes.material,Math.cos(k*1.63)*.19)
+      form(bakes.shapes[i+(k%6>=3?3:0)],x,y+.013,z,scale,scale,scale,bakes.material,Math.cos(k*1.63)*.19)
     }
   }
   // Polished group heads, slotted drain, pressure dial and cup warmer.
   const steel = new T.MeshStandardMaterial({color:0xc8c7c3,metalness:.39,roughness:.24})
-  box(-7.46,1.439,-22.17,.799,.319,.305,0x2b2b2c)
-  box(-7.46,1.378,-22.02,.81,.159,.235,steel)
-  box(-7.46,1.467,-22.02,.812,.016,.248,bronze)
-  box(-7.46,1.214,-22.222,.793,.436,.062,steel)
-  for(const x of [-7.856,-7.064]) box(x,1.29,-22.136,.024,.61,.318,dark)
-  for(let i=0;i<2;i++){
-    const x=-7.65+i*.37
-    cyl(x,1.264,-21.99,.127,.068,steel)
-    cyl(x,1.235,-21.99,.136,.009,dark)
-    cyl(x,1.219,-21.99,.051,.028,steel)
-    box(x+.091,1.249,-21.92,.032,.028,.203,dark,.88)
-    box(x,1.009,-21.992,.347,.074,.37,0x232222)
-    for(let j=0;j<16;j++) box(x-.152+j*.02,1.049,-21.992,.008,.007,.313,steel)
-    for(let j=0;j<4;j++) cyl(x-.094+j*.063,1.378,-21.897,.032,.022,j===0?warm:0x222222,pi/2)
-    for(let j=0;j<6;j++){
-      form(cup,x,1.651+j*.019,-22.136,.1,.104,.1,pine)
-      cyl(x,1.7+j*.019,-22.136,.103,.005,cream)
-    }
-  }
-  const dial = texture(128,128,c=>{
-    c.fillStyle='#fff9e9'
-    c.beginPath(); c.arc(64,64,63,0,2*pi); c.fill()
-    c.translate(64,64)
-    c.fillStyle='#1c211e'
-    c.rotate(-2.1)
-    for(let i=0;i<17;i++){ c.fillRect(-2,-56,4,12); c.rotate(.26) }
-    c.rotate(-1.8)
-    c.fillStyle='#bd2904'
-    c.fillRect(-3,-39,6,47)
-  })
-  form(plane,-7.465,1.377,-21.884,.091,.091,1,dial)
-  cyl(-7.881,1.159,-22.017,.014,.201,0x909698,-.18)
-  for(let j=0;j<3;j++) {
-    const x=-8.63+j*.124
-    form(cup,x,1.046,-22.125,.108,.139,.108,pine)
-    for(let k=0;k<4;k++)cyl(x-.029+k*.018,1.156,-22.125,.009,.112,cream,(k-1.5)*.14)
-  }
+  espresso({box, cyl, form, plane, texture, light, sign}, steel, warm)
   box(-8.038,1.006,-21.715,.182,.073,.154,dark)
   box(-8.038,1.086,-21.715,.165,.17,.053,dark,0,0,-.25)
   sign('Tap to pay',-8.038,1.093,-21.667,.139,.083,'#0e5340','#ffffff',0,'bold',.28)
@@ -205,7 +178,7 @@ function serving(scene, bakes, texture) {
     return food
   })
   pastry.position.set(-6.028,.795,-22.108)
-  const stream=mesh(scene,new T.CylinderGeometry(.003,.002,.1,8),0x64320f,-7.65,1.156,-21.99)
+  const stream=mesh(scene,new T.CylinderGeometry(.003,.002,.1,8),0x64320f,groupHead.x,1.156,groupHead.z)
   const card=mesh(scene,new T.BoxGeometry(.086,.054,.002),0x135985)
   mesh(card,new T.BoxGeometry(.013,.009,.001),0xe7be6d,-.025,.005,.001)
   mesh(card,new T.BoxGeometry(.083,.006,.001),0x51c1c8,0,-.016,.001)
@@ -305,9 +278,15 @@ export function cafe(api) {
     if(!barista.root.visible)return
     number+=dt
     const wave=Math.sin(number*1.5)
+    const serving = state==='brew' ? smooth(t,.72,1.27) : 0
+    const follow = state==='brew' ? smooth(t,2.77,3.37) : 0
+    barista.root.position.x=-8.16+.24*serving-.09*follow
+    barista.root.rotation.y=pi+.14*serving-.27*follow
     barista.pose(dt,0,0,open ? .04 : .22*wave)
-    const stretch=state==='brew' ? smooth(t,.9,1.55)-smooth(t,3.05,3.56) : 0
-    barista.arm(-1,barista.world(-.233-.211*stretch,1.098+.063*stretch+.015*wave,-.375-.118*stretch))
+    barista.bones.head.rotateX(.24*serving)
+    const stretch=state==='brew' ? smooth(t,.95,1.32)-smooth(t,1.46,1.83) : 0
+    const press=barista.world(-.204,1.098+.015*wave,-.375).lerp(v(groupHead.x-.094,1.398,-22.445),stretch)
+    barista.arm(-1,press,barista.dir(0,-1,0),v(0,0,1))
     barista.arm(1,barista.world(.243,1.093+.024*wave,-.392))
     if (!open) return
     view.aspect=innerWidth/innerHeight
@@ -325,6 +304,14 @@ export function cafe(api) {
       const move=smooth(t,0,.39)
       view.position.set(-8.16,1.57,-20.69-.607*move)
       view.lookAt(-8+.251*smooth(t,1.15,1.95),1.42-.265*move,-22.02)
+      // Once payment finishes the customer steps aside. Show the staff side
+      // from over the counter rather than trying to look through the machine.
+      if(t>=1.26){
+        view.position.set(-7.046,1.542,-22.941)
+        view.lookAt(-7.79,1.273,-22.322)
+        view.fov=view.aspect<1?81:48
+        view.updateProjectionMatrix()
+      }
       cue(.67,'tap')
       cue(1.41,'espresso')
       if(t>=.67&&prev<.67)status.textContent=total+' paid · Preparing your '+menuDrink.name.toLowerCase()+'…'
@@ -338,16 +325,24 @@ export function cafe(api) {
         hands.set('right',null,hands.pinch('right',corner),smooth(t,.04,.32)-smooth(t,.95,1.25))
       } else hands.hide()
       cup.visible=t>=1.26
-      cup.position.set(-7.65,1.108,-21.99)
+      const pickup=smooth(t,2.79,3.29), draw=smooth(t,1.26,1.46)
+      cup.position.set(groupHead.x-.14*(1-draw)-.296*pickup,
+        1.122+.02*(1-draw)+.039*Math.sin(pi*pickup)-.096*smooth(pickup,.86,1),
+        groupHead.z-.113*(1-draw)-.177*Math.sin(pi*pickup))
+      if(t>=1.26){
+        const grip=1-smooth(t,1.49,1.67)+smooth(t,2.58,2.78)
+        const hand=barista.world(.159,1.14,-.26).lerp(cup.position.clone().add(v(-.065,.012,-.073)),grip)
+        barista.arm(1,hand,v(1,0,0),v(.25,0,1))
+      }
       cup.rotation.x=0
-      stream.visible=t>1.44&&t<3.1
-      const fill=smooth(t,1.42,3.1)
+      stream.visible=t>1.46&&t<2.77
+      const fill=smooth(t,1.46,2.77)
       coffee.position.y=-.026+.051*fill
       coffee.scale.set(.8+.2*fill,1,.8+.2*fill)
-      milk.scale.setScalar(smooth(t,2.6,3.11))
+      milk.scale.setScalar(smooth(t,2.35,2.77))
       milk.position.y=.046*(1-milk.scale.y)
-      stream.scale.y=1-.5*fill
-      stream.position.y=1.205-.05*stream.scale.y
+      stream.scale.y=.774-.51*fill
+      stream.position.y=1.191-.05*stream.scale.y
       if(t>3.37) {
         fx('place')
         order.pastry.visible=side>=0

@@ -1,5 +1,6 @@
 import * as T from 'three'
 import { apartmentModel } from './apartmentModel.js'
+import { findPath } from './storemap.js'
 import { WalkingSpace } from './collision.js'
 import { foley, fx } from './sound.js'
 
@@ -7,13 +8,21 @@ const $ = (id) => document.getElementById(id)
 const clamp = T.MathUtils.clamp
 
 export function dishFor(name) {
-  if (/cola|juice|eager |cawston |coffee|tea\b|peppermint|drink|water|milk$|cocoa/i.test(name))
+  if (
+    /espresso|earl grey|330ml|cola|juice|eager |cawston |coffee|tea\b|peppermint|drink|water|milk$|cocoa/i.test(
+      name,
+    )
+  )
     return 'Drink'
-  if (/penne|fusilli|spaghetti|pasta|lasagne|barilla|dolmio|sauce/i.test(name)) return 'Pasta marinara'
+  if (/farfalle|rigatoni|orzo|penne|fusilli|spaghetti|pasta|lasagne|barilla|dolmio|sauce/i.test(name))
+    return 'Pasta marinara'
   if (/chicken|steak|sausage|salmon|tuna|beef|pork/i.test(name)) return 'Herb skillet'
+  if (/chocolate/i.test(name)) return 'Breakfast bowl'
   if (/cheddar|white|rolls|bread|brioche|butter|toast/i.test(name)) return 'Golden toast'
   if (
-    /rice|beans|couscous|peas|carrot|spinach|tomato|potato|soup|pepper|broccoli|onion|vegetable/i.test(name)
+    /lentils|rice|beans|couscous|peas|carrot|spinach|tomato|potato|soup|pepper|broccoli|onion|vegetable/i.test(
+      name,
+    )
   )
     return 'Garden rice'
   return 'Breakfast bowl'
@@ -101,7 +110,7 @@ function cookware(scene) {
   }
 }
 
-export function apartment(texture, finishes) {
+export function apartment(texture, finishes, avatar, trees, streetView) {
   const pantry = []
   let visited = false
   const cam = new T.PerspectiveCamera(68, 1, 0.02, 85)
@@ -117,6 +126,51 @@ export function apartment(texture, finishes) {
     step = 0,
     ready = false
   const pos = cam.position
+  let focus = null,
+    path = []
+  const lightButton = $('flatLight')
+  function light() {
+    if (phase !== 'walk') return
+    flat.toggleLights()
+    lightButton.setAttribute('aria-pressed', String(flat.lightsOn))
+    fx('latch')
+  }
+  lightButton.onclick = light
+  function target(yaw, pitch) {
+    let best = null,
+      score = Infinity
+    function consider(item) {
+      const dx = item.x - pos.x,
+        dz = item.z - pos.z,
+        range = Math.hypot(dx, dz)
+      const facing = -(dx * Math.sin(yaw) + dz * Math.cos(yaw)) / Math.max(range, 0.01)
+      if (range > item.range || (range > 0.34 && facing < 0.36)) return
+      if (item.name === 'Television' && pos.z < -0.44) return
+      if (item.name === 'Cupboard' && Math.abs(item.x) < 0.8 && Math.abs(pos.x) < 0.51 && pitch < 0.12) return
+      for (let i = 1; i < 10; i++) {
+        const x = pos.x + (dx * i) / 10,
+          z = pos.z + (dz * i) / 10
+        if (
+          flat.walls.some(
+            (w) =>
+              Math.abs(x - w.x) < w.w / 2 &&
+              Math.abs(z - w.z) < w.d / 2 &&
+              !(Math.abs(item.x - w.x) <= w.w / 2 + 0.06 && Math.abs(item.z - w.z) <= w.d / 2 + 0.06),
+          )
+        )
+          return
+      }
+      const weight = range * 0.28 + 1 - facing + (item.name === 'Cupboard' && pitch > 0.13 ? -0.4 : 0)
+      if (weight < score) {
+        best = item
+        score = weight
+      }
+    }
+    for (const item of flat.rooms.actions) consider(item)
+    consider({ name: 'Front door', label: () => 'Go outside', x: 0, z: 4, range: 1.68, run: leave })
+    consider({ name: 'Hob', x: 0, z: -3.55, range: 1.94 })
+    return best
+  }
   function offer(p, parked, available) {
     const door = Math.hypot(p.x + 5.75, p.z - 53.53) < 1.98
     entry.hidden = !(parked || (available && door))
@@ -124,7 +178,7 @@ export function apartment(texture, finishes) {
   }
   function enter(items) {
     if (!flat) {
-      flat = apartmentModel(texture, finishes)
+      flat = apartmentModel(texture, finishes, avatar, trees)
       space = new WalkingSpace(flat.walls)
 
       draw = cookware(flat.scene)
@@ -132,6 +186,7 @@ export function apartment(texture, finishes) {
     flat.setHour?.(Number($('hourSlider').value) / 60)
     pantry.push(...items)
     if (!pantry.length && !items.length && !visited) pantry.push('Penne', 'Cherry tomatoes', 'Whole milk')
+    flat.rooms.stockFridge(pantry)
     visited = true
     entry.hidden = true
     document.body.classList.remove('byHome')
@@ -156,10 +211,16 @@ export function apartment(texture, finishes) {
     $('place').textContent = 'Flat 18'
     fx('latch')
   }
-  $('skipEntry').onclick = arrive
+  $('skipEntry').onclick = () => (phase === 'stairs' ? arrive() : outside())
   function kitchen() {
     if (phase === 'stairs') return arrive()
+    if (phase === 'return' || phase === 'down') return outside()
     if (phase !== 'walk' || !ready) return
+    if (focus?.run) {
+      focus.run(pos)
+      fx('latch')
+      return
+    }
     if (food) {
       food = ''
       fx('sip')
@@ -177,6 +238,7 @@ export function apartment(texture, finishes) {
       button.append(title, desc)
       button.onclick = () => {
         pantry.splice(pantry.indexOf(name), 1)
+        flat.rooms.stockFridge(pantry)
         food = dishFor(name)
         menu.close()
         phase = 'cook'
@@ -191,6 +253,22 @@ export function apartment(texture, finishes) {
   }
   function leave() {
     if (phase !== 'walk') return
+    flat.showStreet(streetView())
+    flat.rooms.clearPath()
+    // Translate the apartment grid into the existing indoor navigation grid.
+    path = findPath({ x: pos.x, z: pos.z - 4 }, { x: 0, z: -1 }, (x, z) => space.open(x, z + 4)).map((v) => ({
+      x: v.x,
+      z: v.z + 4,
+    }))
+    phase = 'return'
+    bar.hidden = true
+    $('skipEntry').hidden = false
+    ready = false
+    t = step = 0
+  }
+  function outside() {
+    if (phase !== 'down' && phase !== 'return') return
+    $('skipEntry').hidden = true
     document.body.classList.remove('atFlat')
     phase = 'street'
     bar.hidden = true
@@ -207,16 +285,64 @@ export function apartment(texture, finishes) {
       cam.aspect = aspect
       cam.updateProjectionMatrix()
     }
+    const now = Number($('hourSlider').value)
+    if (flat.minute !== now) {
+      flat.setHour(now / 60)
+      flat.minute = now
+    }
+    flat.rooms.update(dt)
+    if (phase === 'return') {
+      const next = path[0]
+      const dx = next ? next.x - pos.x : 0,
+        dz = next ? next.z - pos.z : 1
+      const angle = Math.atan2(-dx, -dz),
+        delta = angle - cam.rotation.y
+      const turn = Math.atan2(Math.sin(delta), Math.cos(delta))
+      cam.rotation.set(
+        T.MathUtils.damp(cam.rotation.x, -0.13, 6, dt),
+        cam.rotation.y + turn * (1 - Math.exp(-dt * 8)),
+        0,
+        'YXZ',
+      )
+      if (next) {
+        const distance = Math.hypot(dx, dz),
+          amount = Math.min(distance, dt * 2.35)
+        if (distance > 0.001) {
+          pos.x += (dx * amount) / distance
+          pos.z += (dz * amount) / distance
+        }
+        if (distance <= amount + 0.001) path.shift()
+        step += amount
+        if (step > 0.64) {
+          foley('shoe' + (Math.floor(t * 3) % 4))
+          step = 0
+        }
+      } else if (Math.abs(turn) < 0.08) {
+        phase = 'down'
+        step = t = 0
+        fx('latch')
+      }
+      render(flat.scene, cam)
+      return
+    }
+    if (phase === 'down') {
+      const ease = (a, b) => T.MathUtils.smoothstep(t, a, b)
+      const u = clamp((t - 1.85) / 2.52, 0, 1)
+      const z = 3 + 2.71 * ease(0.34, 1.96) + 4.28 * u + 2.19 * ease(4.34, 5.76)
+      pos.set(0, 1.61 - 2.7 * u + 0.019 * Math.sin(u * Math.PI * 30), z)
+      cam.rotation.set(-0.13 - 0.41 * ease(0.69, 1.87) + 0.36 * ease(3.45, 4.5), Math.PI, 0, 'YXZ')
+      flat.doors(6.4 - t)
+      if (Math.floor(u * 15) > step) foley('shoe' + (++step % 4))
+      render(flat.scene, cam)
+      if (t >= 5.72) outside()
+      return
+    }
     if (phase === 'stairs') {
       const ease = (start, end) => T.MathUtils.smoothstep(t, start, end)
       const u = clamp((t - 1.3) / 2.53, 0, 1)
       const z = 12.66 - 2.64 * ease(0.25, 1.52) - 4.27 * u - 2.83 * ease(4.12, 6.12)
       pos.set(0, 1.61 - 2.7 * (1 - u) + 0.019 * Math.sin(u * Math.PI * 30), z)
-      cam.rotation.set(
-        -0.11 + 0.34 * ease(0.52, 1.71) - 0.26 * ease(2.8, 3.91) - 0.085 * ease(4.5, 6),
-        0,
-        0,
-      )
+      cam.rotation.set(-0.11 + 0.34 * ease(0.52, 1.71) - 0.26 * ease(2.8, 3.91) - 0.085 * ease(4.5, 6), 0, 0)
       flat.doors(t)
       if (Math.floor(u * 15) > step) foley('shoe' + (++step % 4))
       if (t >= 3.74 && step === 15) {
@@ -230,7 +356,7 @@ export function apartment(texture, finishes) {
     if (phase === 'walk') {
       const x = Number(!!keys.KeyD) - Number(!!keys.KeyA) + joy[0]
       const z = Number(!!(keys.KeyS || keys.ArrowDown)) - Number(!!(keys.KeyW || keys.ArrowUp)) + joy[1]
-      const amount = (dt * 2) / Math.max(1, Math.hypot(x, z))
+      const amount = $('thermostat').open ? 0 : (dt * 2) / Math.max(1, Math.hypot(x, z))
       const old = pos.clone()
       space.move(
         pos,
@@ -244,14 +370,25 @@ export function apartment(texture, finishes) {
       }
       pos.y = 1.61
       cam.rotation.set(pitch, yaw, 0, 'YXZ')
-      ready = Math.hypot(pos.x, pos.z + 3.55) < 1.94
-      $('goDown').disabled = false
+      focus = target(yaw, pitch)
+      ready = !!focus
+      $('goDown').disabled = focus?.name === 'Front door'
       $('cook').hidden = !ready
-      const action = food ? (food === 'Drink' ? 'Drink' : 'Eat meal') : 'Cook'
+      const action = focus?.label?.() || (food ? (food === 'Drink' ? 'Drink' : 'Eat meal') : 'Cook')
       if ($('cook').textContent !== action) $('cook').textContent = action
-      const tip = ready
-        ? food || pantry.length + ' in cupboard'
-        : 'Kitchen · ' + Math.ceil(Math.hypot(pos.x, pos.z + 3.55)) + ' m'
+      const room =
+        pos.z < -0.61
+          ? pos.x < -2.37
+            ? 'Bedroom'
+            : pos.x > 3.34
+              ? 'WC'
+              : 'Kitchen'
+          : pos.x > 1.14
+            ? 'Living room'
+            : pos.x < -1.12
+              ? 'Dining room'
+              : 'Hall'
+      const tip = focus?.name === 'Hob' ? food || pantry.length + ' in cupboard' : focus?.name || room
       if ($('flatTip').textContent !== tip) $('flatTip').textContent = tip
     } else {
       $('goDown').disabled = true
@@ -277,6 +414,7 @@ export function apartment(texture, finishes) {
     offer,
     frame,
     kitchen,
+    light,
     get active() {
       return phase !== 'street'
     },

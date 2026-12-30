@@ -290,17 +290,65 @@ export function knightsbridge({ scene, box, cyl, form, plane, orb, solid, sign, 
   for(const s of [-1,1]) sign('UNDERGROUND',tx,3.43,tz+s*.14,1.72,.3,null,'white',s<0?pi:0,'bold',.69)
   sign('BROMPTON ROAD   SW1X',-11.22,3.91,.38,2.16,.43,'#fff','#151d23')
   sign('HANS PLACE   SW1X',-26.31,2.89,54.38,2.18,.44,'#fff','#151d23',pi)
-  for(const [x,z] of [[-13.95,14.7],[10.96,29.71],[-26.39,53.68]]) {
-    cyl(x,.76,z,.6,1.29,0xbf1b27)
-    cyl(x,.19,z,.64,.32,iron)
-    cyl(x,1.42,z,.71,.14,0xb31823)
-    form(dome,x,1.49,z,.62,.21,.62,0xae1621)
-    solid(x,z,.61,.61,1.56)
-    for (const s of [-1,1]) {
-      box(x,1.19,z+s*.29,.34,.069,.06,iron)
-      box(x,.96,z+s*.3,.215,.25,.022,stone)
-      box(x,1.265,z+s*.3,.4,.05,.13,0xa81822)
+  // Cast iron pillar boxes with a moulded lip, hinged access door and
+  // one public aperture facing the street.
+  const pillar = new T.CylinderGeometry(.5,.5,1,36)
+  const shutter = new T.CylinderGeometry(.5,.5,1,18,1,true,-.78,1.56)
+  const enamel = new T.MeshStandardMaterial({color:0xc81727,roughness:.35,metalness:.21})
+  const lettering = document.createElement('canvas')
+  lettering.width=256
+  lettering.height=320
+  const ink = lettering.getContext('2d')
+  ink.fillStyle='#f7f3e8'
+  ink.fillRect(0,0,256,320)
+  ink.fillStyle='#c20e26'
+  ink.fillRect(0,0,256,71)
+  ink.textAlign='center'
+  ink.fillStyle='white'
+  ink.font='bold 40px Georgia'
+  ink.fillText('Royal Mail',128,49)
+  ink.fillStyle='#292526'
+  ink.font='bold 26px Arial'
+  ink.fillText('Last collection',128,112)
+  ink.font='20px Arial'
+  ink.fillText('Monday to Friday',128,150)
+  ink.fillText('Saturday',128,230)
+  ink.font='bold 29px Arial'
+  ink.fillText('5.30 pm',128,185)
+  ink.fillText('12 noon',128,264)
+  ink.font='bold 15px Arial'
+  ink.fillText('KNIGHTSBRIDGE   SW1X',128,302)
+  const card = new T.CanvasTexture(lettering)
+  card.colorSpace=T.SRGBColorSpace
+  const notice = new T.MeshLambertMaterial({map:card})
+  for (const [x,z,s] of [[-13.95,14.7,1],[10.96,29.71,-1],[-26.39,53.68,-1]]) {
+    const angle = s===1?0:pi
+    const band = (y,w,h,material) => form(pillar,x,y,z,w,h,w,material)
+    band(.76,.596,1.29,enamel)
+    band(.196,.607,.35,iron)
+    band(.139,.654,.078,iron)
+    band(.353,.633,.038,iron)
+    band(.393,.609,.021,enamel)
+    band(1.366,.632,.048,enamel)
+    band(1.412,.685,.052,enamel)
+    band(1.46,.718,.048,enamel)
+    form(dome,x,1.48,z,.684,.219,.684,enamel)
+    form(shutter,x,.857,z,.607,.896,.607,iron,angle)
+    form(shutter,x,.857,z,.615,.884,.615,enamel,angle)
+    for (const y of [.545,1.134]) {
+      cyl(x-s*.22,y,z+s*.217,.046,.124,enamel)
+      cyl(x-s*.22,y,z+s*.217,.032,.14,iron)
     }
+    box(x,1.178,z+s*.303,.344,.079,.052,iron)
+    box(x,1.247,z+s*.307,.378,.049,.137,enamel,0,0,.153*s)
+    box(x,1.117,z+s*.29,.356,.019,.092,enamel)
+    box(x,.946,z+s*.302,.217,.281,.022,iron)
+    form(plane,x,.946,z+s*.315,.194,.254,1,notice,angle)
+    box(x+s*.175,.891,z+s*.267,.04,.085,.038,iron)
+    orb(x+s*.175,.898,z+s*.287,.023,.023,.012,brass)
+    sign('POST',x,1.308,z+s*.313,.233,.064,null,'#ffeac0',angle)
+    sign('EⅡR',x,.643,z+s*.316,.266,.144,null,'#e5c488',angle)
+    solid(x,z,.61,.61,1.59)
     contact(x,.108,z,1.5,1.32)
   }
   // Garden gateways, traditional lanterns and ironwork.

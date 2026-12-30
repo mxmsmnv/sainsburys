@@ -1,3 +1,4 @@
+import { sleeveColour } from './wardrobe.js'
 import * as T from 'three'
 import raw from '../assets/right.glb'
 
@@ -341,6 +342,9 @@ function limb(parent, left) {
 
   // Mirror the inputs for the left side, then solve everything as a right arm.
   function apply(pose, shoulder, pole) {
+    // First-person hands are rendered in a separate scene.
+    cloth.color.setHex(sleeveColour())
+    cuffCloth.color.copy(cloth.color).multiplyScalar(.8)
     const flip = left ? mirrored : (v) => v.clone()
     const at = flip(pose.at),
       s = flip(shoulder),

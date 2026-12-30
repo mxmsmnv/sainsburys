@@ -1,6 +1,6 @@
 import { colaPallet } from './cola.js'
 import { facing } from './planogram.js'
-import { aisleBoard } from './signage.js'
+import { aisleBoard, entryLane } from './signage.js'
 import { counter } from './service.js'
 import { wordmark } from './branding.js'
 import { dimensions } from './real.js'
@@ -63,8 +63,7 @@ export function buildHall(api, images) {
       solid(x, z - 0.46, 0.15, 1.07, 0.97)
     }
   }
-  sign('ENTRY|up', -0.93, 0.682, -1.311, 0.526, 0.161, '#fffcf2', '#07633c', 0, 'bold', 0.63)
-  box(-0.926, 0.68, -1.334, 0.576, 0.212, 0.042, metal)
+  entryLane(api)
   // Customer service counter and promotional drinks pallet
   counter(api)
   colaPallet(api, place)
@@ -369,20 +368,20 @@ export function buildHall(api, images) {
   function brandedRun(id, mid, y, z, side, rot, span, seed) {
     const [, , colour, , shape, width, height, depth] = products[id]
     const w = width / 1000, h = height / 1000, d = depth / 1000
-    const count = Math.floor(span / (w + 0.009))
-    const stacks = h <= 0.165 || shape === 'can' ? 2 : 1
-    const layers = shape === 'bar' || shape === 'box' ? 3 : 2
+    const count = Math.floor(span / (w + 0.007))
+    const stacks = h < 0.105 ? 3 : h <= 0.165 || shape === 'can' ? 2 : 1
+    const layers = d <= 0.076 ? 4 : 3
     if (shape === 'bar' || shape === 'pouch') {
       box(mid, y + 0.054, z + side * 0.636, span - 0.006, 0.063, 0.01, colour)
       for (const dir of [-1, 1])
         box(mid + dir * (span / 2 - 0.006), y + 0.075, z + side * 0.408, 0.009, 0.106, 0.462, 0xac8459)
     }
     for (let a = 0; a < count; a++) {
-      const xx = mid + (a - (count - 1) / 2) * (w + 0.009)
+      const xx = mid + (a - (count - 1) / 2) * (span / count)
       const key = seed + a * 11
-      const front = 0.622 - (key % 5) * 0.004 - (key % 17 === 0 ? 0.048 : 0)
+      const front = 0.622 - (key % 5) * 0.004 - (key % 17 === 0 ? 0.031 : 0)
       for (let layer = 0; layer < layers; layer++) {
-        if (layer === 0 && key % 23 === 0) continue
+        if (layer === 0 && key % 37 === 0) continue
         let lower
         for (let stack = 0; stack < stacks; stack++) {
           if (layer === 0 && stack && key % 7 === 1) continue
@@ -464,10 +463,10 @@ export function buildHall(api, images) {
                 const xx = mid + ((a + 0.5) / count - 0.5) * 0.773
                 const seed = (j + row * 9 + half * 7 + a * 17) % 29
                 const front = 0.646 - w * 0.02 - 0.006 * (seed % 5) - (seed === 6 ? 0.069 : 0)
-                for (let layer = 0; layer < 2; layer++) {
+                for (let layer = 0; layer < 3; layer++) {
                   let lower
                   for (let stack = 0; stack < (tea ? 2 : 1); stack++) {
-                    if (!layer && (seed === 4 || (tea && stack === 1 && seed % 7 === 0))) continue
+                    if (!layer && tea && stack === 1 && seed % 7 === 0) continue
                     const unit = place(
                       id,
                       xx,
@@ -540,12 +539,12 @@ export function buildHall(api, images) {
             for (let a = 0; a < n; a++) {
               let xx = mid + ((a + 0.5) / n - 0.5) * 0.766
               let seed = (a * 3 + row * 7 + half * 5 + index * 19 + j * 17 + (s + 1) * 4) % 31
-              if (seed === 9 && !drinks) continue
-              let levels = fruit ? 3 : seed % 4 !== 1 ? 2 : 1
+              if (seed === 9 && fruit) continue
+              let levels = fruit || depth < .14 ? 3 : 2
               for (let d = 0; d < levels; d++) {
                 if (d === 0 && seed === 11 && row !== 2) continue
-                let dz = 0.564 - (fruit ? 0.157 : 0.205) * d - 0.012 * (seed % 4)
-                if (seed === 19 || seed === 7) dz -= 0.05
+                let dz = 0.564 - (fruit ? 0.157 : depth + .019) * d - 0.012 * (seed % 4)
+                if (seed === 19 || seed === 7) dz -= 0.031
                 let base = Y + 0.023 + (fruit ? 0.009 + d * 0.087 : 0)
                 let v = z + s * dz
                 place(id, xx, base, v, rot + ((seed % 7) - 3) * (soft ? 0.032 : 0.012), w, ph, depth, {
@@ -670,10 +669,16 @@ export function buildHall(api, images) {
       )
     }
   }
-  return (p, dt) => {
+  return (p, dt, playDoor) => {
     let moving = false
     for (let a of fridges) {
-      let target = Math.abs(p.z - a.z) < 0.995 && a.side * p.x > 8.52 ? 1 : 0
+      const along = Math.abs(p.z - a.z)
+      const target = Number(p.z < 0 && along < (a.near ? 1.12 : .995) &&
+        a.side * p.x > (a.near ? 8.36 : 8.52) && a.side * p.x < 11.75)
+      if (target !== (a.near || 0)) {
+        a.near = target
+        playDoor?.(p, a.side * 10.48, a.z, true)
+      }
       if (a.opening === target) continue
       a.opening = T.MathUtils.damp(a.opening, target, 10, dt)
       if (Math.abs(target - a.opening) < 0.002) a.opening = target

@@ -1,3 +1,4 @@
+import { lengths } from './traffic.js'
 import * as T from 'three'
 import { unzip } from './unzip.js'
 import { mergeGeometries, mergeVertices, toCreasedNormals } from 'three/addons/utils/BufferGeometryUtils.js'
@@ -169,6 +170,9 @@ export function fit(model, parts, color) {
       if (style === 'audi3') material = materials().privacy
     }
     const mesh = new T.Mesh(geometry, material)
+    // Imported street cars have a left-hand dashboard baked into the body.
+    // Mirror only the model, leaving separately fitted UK plates and occupants intact.
+    if (model !== 'bmw') mesh.scale.x = -1
     mesh.userData.fleet = true
     mesh.userData.finish = style
     if (part !== 'body') mesh.position.copy(parent.position).multiplyScalar(-1)
@@ -190,7 +194,7 @@ export function installX5(body, door, hatch) {
   fit('bmw', parts, 0x0a0d13)
   return wheels
 }
-export const lengths = { ford: 4.3, audi: 4.44, compact: 3.58, hatch: 3.96, minivan: 4.47 }
+export { lengths }
 export const lineup = [
   [-11, 0xffffff, 'compact'],
   [-8.56, 0xe9edf1, 'ford'],
@@ -200,14 +204,14 @@ export const lineup = [
   [11, 0xffffff, 'minivan'],
 ]
 // Number plate heights and depths, front then rear.
-const plates = {
+export const plates = {
   ford: ['LB13 KTX', 0.4, -2.172, 0.665, 2.058],
   audi: ['LT51 EWV', 0.415, -2.238, 0.735, 2.166],
   compact: ['LG17 OAF', 0.41, -1.806, 0.42, 1.792],
   hatch: ['LR65 VBN', 0.4, -1.985, 0.5, 1.992],
   minivan: ['LD19 HYU', 0.42, -2.245, 0.69, 2.148],
 }
-function number(text, background) {
+export function number(text, background) {
   const canvas = document.createElement('canvas')
   canvas.width = 512
   canvas.height = 110

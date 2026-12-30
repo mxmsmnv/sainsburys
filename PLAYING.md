@@ -9,14 +9,22 @@ Use **How to play** on the title screen to review controls. The speaker toggles 
 1. Select **Start shopping** or press **Enter**. Walk through the automatic doors. Choose **1** for a basket or **2** for a trolley. You can swap or return empty equipment at the entrance.
 2. Pick a department on the map. At a shelf, white dots mark nearby choices. The orange ring marks the selected product. Tap **Take** or press **E** to pick it up. Select **Price** or press **L** to read its ticket. Click a price ticket to compare prices. Prices are in pounds and the displayed offer price applies automatically.
 3. Press **B** to check the total. Use the minus button to return one unpaid item. For directions, choose **Services** on the map or turn left just inside the entrance and talk to Maya.
-4. Choose **Find self checkout**. At one of the three kiosks at the back, press **E** to begin. Click an item to scan it, or press **E** once per item. Identical purchases share a receipt line but each unit needs a scan.
+4. Choose **Find self checkout**. At one of the three kiosks at the back, press **E** to begin. Select an item to scan it. You can also tap the scanner glass or press **E** once per item. A green light confirms each scan. Identical purchases share a receipt line but each unit needs a scan.
 5. Select **Pay by card** and tap the virtual reader. Open a bag, pack the items and start a new bag after six. Take the receipt, then pick up the bags. You can leave checkout with **Esc** before payment.
 6. Follow the centre aisle to the exit. Find the black X5 in bay **04**. Stand behind it and follow the **E** prompts to open the boot, load each bag, close the boot and start the car.
 7. Follow the gold marker to No. 18. Stop inside the circle beside the orange door. Select **Shop again** for another trip.
 
 ## Going home
 
-You can carry paid bags past the car park to the orange door at No. 18 or drive to the gold marker. Use **Go upstairs** or **E**. Watch both doors open as you climb the stairs, or press **E** again to skip the climb. Walk straight ahead to the hob, press **E**, then choose a product. Once preparation finishes, **E** eats the meal or drinks the beverage. Press **R** to head outside. The cupboard keeps unused groceries until you reload the game. On a first visit without groceries you’ll find a few ingredients to try.
+You can carry paid bags past the car park to the orange door at No. 18 or drive to the gold marker. Use **Go upstairs** or **E**. Watch both doors open as you climb the stairs, or press **E** again to skip the climb. Walk straight ahead to the hob, press **E**, then choose a product. Once preparation finishes, **E** eats the meal or drinks the beverage. Press **L** or tap the light bulb to switch the main lights. Look at the fridge, kitchen cupboards, hall wardrobe, bedroom or WC door, TV or floor lamp and press **E** to use it. Look up to reach the cupboards above the worktop.
+
+The smart fridge shows the time, weather, grocery count and the first three different products at home. Open it with **E**. By the hall mirror, face the thermostat and choose **Adjust**. Use **+**, **−** or the arrow keys to set 15–28°C. **Comfort** restores 21°C. Heating turns on automatically and the room cools naturally.
+
+Face the front door and press **E** to go downstairs. From another room, **Go outside** or **R** walks you to the door and down to the street. You can skip the return with **E**. The cupboard keeps unused groceries until you reload the game. On a first visit without groceries you’ll find a few ingredients to try.
+
+## Street parking
+
+Parallel parking bays line Hans Place, Hans Road and Sloane Street. The middle bay on Hans Place is empty. Watch for riders following the green cycle track around the gardens.
 
 ## Riding the bus
 
@@ -74,7 +82,7 @@ Try a full circuit via Brompton Road, Hans Crescent, Hans Place and Pont Street.
 
 ## Things to try
 
-- Set **Time & weather** to winter dusk, choose snow and adjust its intensity. **Dry** stops precipitation. **Auto** follows the season.
+- Set **Time & weather** to winter dusk, choose snow and adjust its intensity. **Dry** stops precipitation. **Auto** follows the season. Pedestrians, shoppers, cyclists, passengers and your character change clothes as the seasons change. Staff keep their indoor uniforms.
 - With **Auto cycle** enabled, one second of play advances the clock by one game minute. The season changes at midnight. The browser remembers your settings when local storage is available.
 - Look for speech bubbles near the entrance and between aisles. Fourteen fictional adults have stories. Some routes extend beyond the area you can reach on foot.
 

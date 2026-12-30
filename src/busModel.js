@@ -1,6 +1,7 @@
 import * as T from 'three'
 import { routemaster } from './motors.js'
 import { roadSky } from './materials.js'
+import { climate } from './seasons.js'
 import { rider } from './riders.js'
 
 export function busModel(scene, avatar, texture) {
@@ -54,10 +55,12 @@ export function busModel(scene, avatar, texture) {
     if (m.name === 'glass')
       Object.assign(m, {
         transparent: true,
-        opacity: 0.18,
+        opacity: 0.49,
+        color: new T.Color(0x132538),
+        side: T.FrontSide,
         depthWrite: false,
-        envMapIntensity: 0.28,
-        metalness: 0.12,
+        envMapIntensity: 0.47,
+        metalness: 0.28,
       })
     part.castShadow = false
     part.receiveShadow = true
@@ -106,6 +109,44 @@ export function busModel(scene, avatar, texture) {
     parent.add(mesh)
   }
   const right = Math.PI / 2
+  // A backlit route badge sits just proud of the curved nose. Reuse the
+  // same artwork on the flank, without adding a dynamic light to the street.
+  const badge = texture(256, 256, (ctx) => {
+    ctx.translate(128, 128)
+    ctx.strokeStyle = '#fff8e9'
+    ctx.lineWidth = 18
+    ctx.beginPath()
+    ctx.arc(0, 0, 77, 0, 2 * Math.PI)
+    ctx.stroke()
+    ctx.fillStyle = '#fff8e9'
+    ctx.fillRect(-106, -20, 212, 40)
+    ctx.fillStyle = '#182743'
+    ctx.font = '900 33px Arial'
+    ctx.textAlign = 'center'
+    ctx.fillText('BUSES', 0, 12)
+  })
+  const halo = texture(128, 128, (ctx) => {
+    const g = ctx.createRadialGradient(64, 64, 0, 64, 64, 64)
+    g.addColorStop(0, '#ffeab191')
+    g.addColorStop(0.41, '#ffbd706a')
+    g.addColorStop(1, '#ffc67a00')
+    ctx.fillStyle = g
+    ctx.fillRect(0, 0, 128, 128)
+  })
+  Object.assign(halo, { alphaTest: 0, depthWrite: false, blending: T.AdditiveBlending })
+  for (const [x, y, z, a, size] of [
+    [5.531, 0.809, 0, right, 0.52],
+    [-1.72, 2.709, -1.317, Math.PI, 0.63],
+  ]) {
+    for (const surface of [badge, halo]) {
+      const mesh = new T.Mesh(plane, surface)
+      mesh.rotation.y = a
+      mesh.scale.setScalar(size * (surface === halo ? 2.1 : 1))
+      mesh.position.set(x, y, z)
+      mesh.renderOrder = surface === halo ? 1 : 2
+      outside.add(mesh)
+    }
+  }
   panel(outside, '14   Knightsbridge', 5.43, 2.967, 0, 1.77, 0.36, right)
   panel(outside, '14   Knightsbridge', 2.89, 2.315, -1.302, 1.41, 0.23, Math.PI)
   panel(outside, '14', -5.69, 2.844, 0.3, 0.46, 0.38, -right)
@@ -202,6 +243,9 @@ export function busModel(scene, avatar, texture) {
   panel(cabin, 'Please remain seated', 5.411, 2.94, 0.49, 0.75, 0.12, -right, '#fff6ee', '#282828')
   return (route, riding) => {
     const { pose } = route
+    const night = 1 - climate.value.x
+    halo.opacity = 0.02 + night * 0.81
+    badge.color.setScalar(0.83 + night * 0.47)
     root.visible = true
     root.position.set(pose.x, 0, pose.z)
     root.rotation.y = -pose.a

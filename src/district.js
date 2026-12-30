@@ -1,3 +1,5 @@
+import { intersects, parkedCars, x5 } from './traffic.js'
+import { kerbside } from './kerbside.js'
 import { knightsbridge } from './knightsbridge.js'
 import { lineup, lengths } from './motors.js'
 import { shopWindows } from './shopWindows.js'
@@ -12,6 +14,10 @@ export const home = [-7, 48.5]
 export function drivable(x, z, angle) {
   const sin = Math.sin(angle),
     cos = Math.cos(angle)
+  if (z > 50 && z < 78) {
+    const car = x5(x, z, angle)
+    if (parkedCars.some((parked) => intersects(car, parked))) return false
+  }
   if (z < 21) {
     // Separate an oriented X5 footprint from parked cars and bay signs.
     const intersects = (px, pz, w, d) => {
@@ -105,7 +111,10 @@ export function district({
         0.72,
       )
       box(x - 0.26, 1.17, z + s * 0.24, 0.04, 0.46, 0.085, 0xc4c6bf)
-      for (let i = -2; i <= 2; i++) box(x + i, 1.44, z + s * 0.13, 0.075, 2.44, 0.105, c)
+      for (let i = -2; i <= 2; i++) {
+        if (j === 2 && i === 1) continue // Wide bakery case
+        box(x + i, 1.44, z + s * 0.13, 0.075, 2.44, 0.105, c)
+      }
       box(x, 3.09, z + s * 0.18, 5.95, 0.87, 0.41, c)
       sign(shops[j], x, 3.08, z + s * 0.397, 5.25, 0.728, null, 'white', s > 0 ? 0 : pi, 'bold', 0.6)
     }
@@ -128,6 +137,7 @@ export function district({
       box(x - s * 0.13, 1.54, 35.34 + 2.54 * k, 0.088, 2.8, 0.083, iron)
     for (const y of [0.18, 2.72, 2.94]) box(x - s * 0.13, y, 35.34, 0.094, 0.072, 7.68, iron)
   }
+  kerbside({ scene, contact, box, solid, sign, cyl })
   blocks({ dress, furniture, contact, box, orb, cyl, plant, scene, sign, light, form, plane, windows })
   for (let i = -5; i <= 5; i++) {
     const x = -7 + i * 6
@@ -360,6 +370,15 @@ export function navigatorUI(route) {
     }
     rect(-5.1, 0, 10.2, 9, '#ffffff')
     for (let i = -3; i <= 3; i++) rect(i * 6 - 9.7, 54.5, 5.4, 15, '#d8d8d8')
+    ctx.beginPath()
+    ctx.roundRect(-30.68, 81.32, 46.36, 21.36, 2.58)
+    ctx.strokeStyle = '#35796c'
+    ctx.lineWidth = 0.85
+    ctx.stroke()
+    for (const { x, z, dx, l, w } of parkedCars) {
+      const a = dx ? l : w, b = dx ? w : l
+      rect(x - a, z - b, a * 2, b * 2, '#798490')
+    }
     rect(-28, 84, 41, 16, '#a9cfab')
     rect(-8.3, 84, 1.6, 16, '#ffffff')
     rect(-28, 91, 41, 1.6, '#ffffff')

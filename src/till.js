@@ -28,7 +28,7 @@ function group(parent, x = 0, y = 0, z = 0, rx = 0) {
 function display(parent, w, h, x, y, z, width, rx = 0) {
   let canvas = document.createElement('canvas')
   const height = Math.round((width * h) / w)
-  const scale = mobile && width > 400 ? .625 : 1
+  const scale = mobile && width > 400 ? 0.625 : 1
   canvas.width = Math.round(width * scale)
   canvas.height = Math.round(height * scale)
   let ctx = canvas.getContext('2d'),
@@ -79,7 +79,7 @@ function deckMaterials() {
     c.width = mobile ? 512 : 1024
     c.height = mobile ? 608 : 1216
     const p = c.getContext('2d')
-    if (mobile) p.scale(.5,.5)
+    if (mobile) p.scale(0.5, 0.5)
     p.fillStyle = rubber ? '#3b3f42' : '#b4b9bb'
     p.fillRect(0, 0, 1024, 1216)
     if (rubber)
@@ -123,7 +123,7 @@ function debitCard(parent) {
   c.width = mobile ? 512 : 1024
   c.height = mobile ? 323 : 646
   const p = c.getContext('2d')
-  if (mobile) p.scale(.5,.5)
+  if (mobile) p.scale(0.5, 0.5)
   const field = p.createLinearGradient(0, 0, 1024, 646)
   field.addColorStop(0, '#0b2d3d')
   field.addColorStop(0.55, '#0d5561')
@@ -224,8 +224,7 @@ export function makeTill(x, n) {
     kit.block(pale, s * 0.418, -0.5, 0.369, 0.79, 0.72, 0.03, 0.012)
     kit.add(disc(0.011, 0.008, 20), chrome, [s * 0.075, -0.32, 0.387], [pi / 2, 0, 0])
     kit.block(black, s * 0.075, -0.32, 0.3915, 0.002, 0.009, 0.001, 0.0004)
-    for (let i = 0; i < 7; i++)
-      kit.block(grey, s * 0.6, -0.7 - i * 0.016, 0.3845, 0.24, 0.006, 0.003, 0.0014)
+    for (let i = 0; i < 7; i++) kit.block(grey, s * 0.6, -0.7 - i * 0.016, 0.3845, 0.24, 0.006, 0.003, 0.0014)
   }
   kit.block(orange, 0, -0.105, 0.378, 1.66, 0.052, 0.026, 0.009)
   const front = display(root, 0.42, 0.105, -0.418, -0.29, 0.3852, 600)
@@ -282,13 +281,47 @@ export function makeTill(x, n) {
       }
   })
   const sensor = display(root, 0.24, 0.05, 0, 0.0405, 0.356, 520, -pi / 2)
-  sensor((p, w, h) => {
-    rect(p, 0, 0, w, h, '#26292c')
-    glyph(p, 'scan', 104, 54, 70)
-    word(p, 'Scan here', 160, 76, 60, 'white')
+  function scanLabel(state) {
+    sensor((p, w, h) => {
+      const ok = state === 'done',
+        standby = state === 'idle'
+      rect(p, 0, 0, w, h, ok ? '#156544' : '#14202a')
+      glyph(p, ok ? 'done' : 'scan', 64, h / 2, 66, ok ? '#ffffff' : '#ffb569')
+      word(
+        p,
+        ok ? 'Item added' : standby ? 'Scan here' : 'Ready to scan',
+        111,
+        73,
+        51,
+        '#ffffff',
+        'left',
+        'bold',
+        389,
+      )
+    })
+  }
+  const beam = new T.Mesh(new T.PlaneGeometry(0.246, 0.004), laser)
+  beam.rotation.x = -pi / 2
+  beam.position.set(0, 0.047, 0.102)
+  root.add(beam)
+  const glow = beam.clone()
+  glow.position.set(0, 0, 0.0002)
+  glow.rotation.set(0, 0, 0)
+  glow.material = new T.MeshBasicMaterial({
+    color: laser.color,
+    transparent: true,
+    opacity: 0.18,
+    depthWrite: false,
+    blending: T.AdditiveBlending,
   })
-  for (const j of [-1, 0, 1])
-    kit.block(laser, 0, 0.0468, 0.098 + j * 0.031, 0.236, 0.0012, 0.0022, 0.0005, [0, j * 0.24, 0])
+  glow.scale.y = 6
+  beam.add(glow)
+  function sweep(progress, read) {
+    beam.position.z = 0.102 + 0.114 * Math.sin(progress * Math.PI * 2)
+    glow.material.color.copy(laser.color)
+    glow.material.opacity = read ? 0.46 : 0.18
+    if (read) scanLabel('done')
+  }
   const tilt = [-0.1, 0, 0]
   kit.block(charcoal, 0, 0.133, -0.215, 0.404, 0.232, 0.142, 0.034, tilt)
   kit.block(black, 0, 0.142, -0.1465, 0.318, 0.138, 0.012, 0.0058, tilt)
@@ -342,12 +375,14 @@ export function makeTill(x, n) {
   )
   pad.block(black, 0, 0.078, 0.0205, 0.17, 0.128, 0.004, 0.0018)
   // Contactless lights, key bed and the chip slot at the lower edge.
-  for (let i = 0; i < 4; i++) pad.block(reader, (i - 1.5) * 0.025, 0.1405, 0.0222, 0.013, 0.0034, 0.0022, 0.001)
+  for (let i = 0; i < 4; i++)
+    pad.block(reader, (i - 1.5) * 0.025, 0.1405, 0.0222, 0.013, 0.0034, 0.0022, 0.001)
   pad.block(black, 0, -0.069, 0.02, 0.136, 0.127, 0.0035, 0.0016)
   pad.block(black, 0, -0.1495, 0.006, 0.1, 0.012, 0.007, 0.002)
   pad.block(grey, 0, -0.1435, 0.0205, 0.094, 0.0055, 0.003, 0.001)
   // Low side wings hide the number keys.
-  for (const s of [-1, 1]) pad.block(rubber, s * 0.0795, -0.062, 0.024, 0.006, 0.13, 0.036, 0.0028, [0, 0, -s * 0.033])
+  for (const s of [-1, 1])
+    pad.block(rubber, s * 0.0795, -0.062, 0.024, 0.006, 0.13, 0.036, 0.0028, [0, 0, -s * 0.033])
   const tones = [finish(0xc2392b, 0.5), finish(0xf0b323, 0.5), finish(0x2f9e63, 0.5)]
   const keyAt = (i, j) => [(i - 1) * 0.0435, -0.024 - j * 0.0295]
   for (let j = 0; j < 4; j++)
@@ -356,7 +391,9 @@ export function makeTill(x, n) {
       pad.block(grey, kx, ky, 0.0245, 0.0375, 0.0225, 0.008, 0.0038)
     }
   // Function keys sit below the number block.
-  tones.forEach((tone, i) => pad.block(tone, (i - 1) * 0.0435, -0.1335, 0.0245, 0.0375, 0.0125, 0.008, 0.0036))
+  tones.forEach((tone, i) =>
+    pad.block(tone, (i - 1) * 0.0435, -0.1335, 0.0245, 0.0375, 0.0125, 0.008, 0.0036),
+  )
   pad.finish(pin)
   const digits = display(pin, 0.13, 0.13, 0, -0.0745, 0.0288, 640)
   digits((p, w) => {
@@ -368,7 +405,14 @@ export function makeTill(x, n) {
         word(p, label, (kx + 0.065) * k, (-0.0745 + 0.065 - ky) * k + 27, 74, '#ffffff', 'center')
       }
     for (const [i, icon] of ['close', 'back', 'check'].entries())
-      glyph(p, icon, ((i - 1) * 0.0435 + 0.065) * k, (-0.0745 + 0.065 + 0.1335) * k, 52, i === 1 ? '#222222' : '#ffffff')
+      glyph(
+        p,
+        icon,
+        ((i - 1) * 0.0435 + 0.065) * k,
+        (-0.0745 + 0.065 + 0.1335) * k,
+        52,
+        i === 1 ? '#222222' : '#ffffff',
+      )
   })
   digits.panel.material.transparent = true
   digits.panel.material.depthWrite = false
@@ -380,7 +424,8 @@ export function makeTill(x, n) {
   kit.block(grey, -0.461, 0.4215, -0.262, 0.186, 0.012, 0.09, 0.005)
   kit.block(black, -0.461, 0.4275, -0.27, 0.164, 0.004, 0.012, 0.0015)
   kit.block(printer, -0.461, 0.366, -0.1802, 0.13, 0.005, 0.003, 0.0014)
-  for (let i = 0; i < 5; i++) kit.block(charcoal, -0.461, 0.112 + i * 0.013, -0.1805, 0.12, 0.005, 0.003, 0.0014)
+  for (let i = 0; i < 5; i++)
+    kit.block(charcoal, -0.461, 0.112 + i * 0.013, -0.1805, 0.12, 0.005, 0.003, 0.0014)
   const label = display(root, 0.15, 0.1, -0.461, 0.275, -0.1805, 360)
   label((p, w, h) => {
     rect(p, 0, 0, w, h, '#131518')
@@ -412,6 +457,9 @@ export function makeTill(x, n) {
       sum = price(total(items)),
       tap = phase === 'tap',
       idle = phase === 'idle'
+    scanLabel(phase)
+    beam.visible = idle || phase === 'scan'
+    sweep(0, false)
     beacon.color.set(idle ? 0x4ce7a4 : 0xffb02c)
     reader.color.set(tap ? 0x7fffe2 : paid ? 0x35e18a : 0x59646b)
     printer.color.set(phase === 'receipt' ? 0x66ffb4 : 0x7c8283)
@@ -419,18 +467,19 @@ export function makeTill(x, n) {
     pads[1].color.set(phase === 'pack' ? 0xffb134 : 0x6b7379)
     screen((p) => screenArt(p, n, items, all, phase, next, packed))
     pinScreen((p, w, h) => {
-      rect(p, 0, 0, w, h, paid ? '#137558' : '#edf6f8')
+      rect(p, 0, 0, w, h, paid ? '#126949' : tap ? '#132335' : '#edf2f4')
+      rect(p, 0, 0, w, 10, paid ? '#89f2bd' : '#ff8621')
       word(
         p,
         paid ? 'APPROVED' : tap ? 'TAP CARD' : 'CARD ONLY',
         160,
         52,
         36,
-        paid ? 'white' : '#192e3d',
+        paid || tap ? 'white' : '#192e3d',
         'center',
       )
-      waves(p, 129, 132, paid ? 'white' : '#223948')
-      word(p, tap || paid ? sum : 'Contactless', 160, 227, 40, paid ? 'white' : '#1a333c', 'center')
+      waves(p, 129, 132, paid ? 'white' : tap ? '#ffaa43' : '#223948')
+      word(p, tap || paid ? sum : 'Contactless', 160, 211, 44, paid || tap ? 'white' : '#1a333c', 'center')
     })
     if (paid)
       print((p, w, h) => {
@@ -460,7 +509,20 @@ export function makeTill(x, n) {
       })
   }
   refresh()
-  return { root, refresh, laser, pin, card, slip, clickBounds, kiosk, n, canvas: screen.canvas }
+  return {
+    root,
+    refresh,
+    laser,
+    sweep,
+    glass: pane.panel,
+    pin,
+    card,
+    slip,
+    clickBounds,
+    kiosk,
+    n,
+    canvas: screen.canvas,
+  }
 }
 const receiptMark = document.querySelector('#opening .wordmark').innerHTML
 export function checkout(rig, cam, getBag, done) {
@@ -514,7 +576,11 @@ export function checkout(rig, cam, getBag, done) {
         : index === 2
           ? packed.length + ' / ' + scanned.length
           : scannedTotal()
-    $('checkoutBar').setAttribute('aria-label', mode + ' ' + $('tillCount').textContent)
+    const progress = $('checkoutBar')
+    const phaseName = ['Scan', 'Pay', 'Pack', 'Receipt'][index]
+    progress.dataset.phase = phaseName
+    progress.setAttribute('aria-label', phaseName + ' ' + $('tillCount').textContent + ' · ' + scannedTotal())
+    if (index === 0) $('tillCount').textContent += '  ·  ' + scannedTotal()
     touch.dataset.mode = stage === 'collect' ? 'take' : mode
     for (const button of [touch, mini]) {
       button.title = label
@@ -612,9 +678,7 @@ export function checkout(rig, cam, getBag, done) {
           ? 1 - ease((t - 1.6) / 1.25)
           : 1
         : 0
-    const pos = (parked ? V(-0.218 - 0.17 * shift, 0.957, 1.18) : V(0, 0.82, 1.058)).add(
-      till.root.position,
-    )
+    const pos = (parked ? V(-0.218 - 0.17 * shift, 0.957, 1.18) : V(0, 0.82, 1.058)).add(till.root.position)
     const orient = new T.Quaternion().setFromEuler(
       new T.Euler(parked ? -0.53 : -0.49, parked ? -0.11 + 0.104 * shift : 0, 0, 'YXZ'),
     )
@@ -634,9 +698,7 @@ export function checkout(rig, cam, getBag, done) {
     cam.quaternion.copy(origin).slerp(orient, a)
     cam.fov = T.MathUtils.lerp(
       rest,
-      (2 *
-        Math.atan(Math.tan((55 * pi) / 360) * Math.max(1, (parked ? 1.66 : 1.48) / cam.aspect)) *
-        180) /
+      (2 * Math.atan(Math.tan((55 * pi) / 360) * Math.max(1, (parked ? 1.66 : 1.48) / cam.aspect)) * 180) /
         pi,
       a,
     )
@@ -645,8 +707,10 @@ export function checkout(rig, cam, getBag, done) {
   }
   function ready() {
     const rem = remaining()
-    if (rem.length) change('scan', 'Scan ' + rem.at(-1).name + '  ·  E')
-    else {
+    if (rem.length) {
+      till.refresh(scanned, getBag().length, 'scan', rem.at(-1))
+      change('scan', 'Scan ' + rem.at(-1).name + '  ·  E')
+    } else {
       change('pay', 'Pay ' + scannedTotal() + ' by card')
       till.refresh(scanned, getBag().length, 'ready')
     }
@@ -761,10 +825,13 @@ export function checkout(rig, cam, getBag, done) {
       scanned.push(selected)
       fx('scan')
       till.laser.color.set(0x54ff76)
-      till.refresh(scanned, getBag().length, 'scan')
+      till.refresh(scanned, getBag().length, 'scan', remaining().at(-1))
+      till.sweep(0.5, true)
       status(selected.name + '  ·  ' + price(selected.price))
       if (scanned.length === 1 && getBag().length > 1) say(1)
     }
+    if (t < 1.57) till.sweep(sweep, false)
+    if (t >= 1.57 && t < 1.83) till.laser.color.set(0x54ff76)
     if (t >= 1.83) till.laser.color.set(0xf03736)
     if (t >= 2.46 && piece.userData.lifted) {
       piece.userData.lifted = false
@@ -779,8 +846,7 @@ export function checkout(rig, cam, getBag, done) {
       if (next) {
         const g = stored.get(next)
         g.position.copy(bin.worldToLocal(arms.localToWorld(free)))
-        g.position.y =
-          rig.kind === 'trolley' ? (next.fruit ? -0.29 : -0.19) : next.fruit ? -0.136 : -0.106
+        g.position.y = rig.kind === 'trolley' ? (next.fruit ? -0.29 : -0.19) : next.fruit ? -0.136 : -0.106
         g.visible = true
       }
       ready()
@@ -845,13 +911,7 @@ export function checkout(rig, cam, getBag, done) {
       change('open', 'Open bag ' + (bags.length + 1) + '  ·  E')
     else change('pack', 'Pack ' + rem[0].name + '  ·  E')
     $('more').hidden = !(stage === 'pack' && activeBag.userData.goods.length)
-    till.refresh(
-      scanned,
-      scanned.length,
-      stage === 'takeReceipt' ? 'receipt' : stage,
-      null,
-      packed.length,
-    )
+    till.refresh(scanned, scanned.length, stage === 'takeReceipt' ? 'receipt' : stage, null, packed.length)
   }
   function openBag() {
     oldBag = activeBag
@@ -1092,7 +1152,11 @@ export function checkout(rig, cam, getBag, done) {
         let g = stored.get(o)
         if (g.visible && ray.intersectObject(g, true).length) return step(o)
       }
-      if (ray.intersectObject(bin, true).length || ray.intersectObject(till.kiosk, true).length)
+      if (
+        ray.intersectObject(till.glass).length ||
+        ray.intersectObject(bin, true).length ||
+        ray.intersectObject(till.kiosk, true).length
+      )
         return step()
     }
     if (stage === 'open' && ray.intersectObject(till.root, true).length) return step()

@@ -1,6 +1,6 @@
 // The outer carriageway travels clockwise, the inner one anticlockwise.
 // Keep the turns circular so a car never cuts a corner or swings into the next lane.
-function circuit(left, right, top, bottom, radius, reverse) {
+export function circuit(left, right, top, bottom, radius, reverse) {
   const w = right - left - 2 * radius,
     h = bottom - top - 2 * radius,
     q = (radius * Math.PI) / 2
@@ -29,6 +29,21 @@ function circuit(left, right, top, bottom, radius, reverse) {
   }
   return { length, pose }
 }
+
+export const lengths = { ford: 4.3, audi: 4.44, compact: 3.58, hatch: 3.96, minivan: 4.47 }
+// The three parking strips leave the crossings clear. The garden loop runs anticlockwise.
+// Static obstacles use the same oriented footprint as moving cars.
+export const parkedCars = [
+  [-20, 73.25, 1, 0, 'ford', 0x3b5266, 'LK64 ZEF'],
+  [-14, 73.25, 1, 0, 'compact', 0xffffff, 'LG16 VTS'],
+  [-2, 73.25, 1, 0, 'audi', 0x6d252b, 'LV51 CUY'],
+  [4, 73.25, 1, 0, 'minivan', 0xffffff, 'LT19 JBX'],
+  [-31.3, 55.6, 0, 1, 'hatch', 0xffffff, 'LR65 BCM'],
+  [-31.3, 61.05, 0, 1, 'audi', 0xc4c2ba, 'LE52 WHN'],
+  [16.3, 55.6, 0, -1, 'ford', 0x173a31, 'LL14 ZYU'],
+  [16.3, 61.05, 0, -1, 'compact', 0xffffff, 'LB17 DMP'],
+].map(([x, z, dx, dz, model, color, plate]) => ({ x, z, dx, dz, model, color, plate, w: 1.02, l: lengths[model] / 2 }))
+export const cycleTrack = circuit(-30.68, 15.68, 81.32, 102.68, 2.58, true)
 
 const lanes = [circuit(-37.4, 22.4, 44.5, 109.45, 8, false), circuit(-32.6, 17.6, 79.45, 104.55, 4.5, true)]
 export function commuter(i, length) {

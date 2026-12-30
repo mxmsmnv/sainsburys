@@ -81,6 +81,13 @@ async function test() {
         routes,
         count: window.peopleTest.length,
         end: path.z,
+        rightHandDrive: traffic.cars.every(({ body, cab }) => {
+          const panels = body.children.filter(o => o.userData.fleet)
+          let extraWheel = false
+          cab.traverse(o => { if (o.geometry?.type === 'TorusGeometry') extraWheel = true })
+          return panels.length > 0 && panels.every(o => o.scale.x < 0) &&
+            cab.children[0].position.x > 0 && !extraWheel
+        }),
         traffic: traffic.cars.every((c) => !space.available(c.x, c.z)),
       }
     })
@@ -89,6 +96,7 @@ async function test() {
     assert(result.count >= 14)
     assert.deepEqual(result.routes, [])
     assert(result.traffic)
+    assert(result.rightHandDrive, "Use only the built-in steering wheel on the driver’s right-hand side")
     assert(result.end > 100)
     console.log(
       'Checked',

@@ -47,7 +47,11 @@ The sky and exterior glass use five CC0 panoramas from Poly Haven. [Qwantani Daw
 
 Additional [Poly Haven](https://polyhaven.com/license) materials include [terrazzo](https://polyhaven.com/a/terrazzo_tiles) by Amal Kumar, [plaster](https://polyhaven.com/a/white_plaster_02) by Rob Tuytel, [timber](https://polyhaven.com/a/wood_table_001) by Dimitrios Savva and Rico Cilliers, [concrete](https://polyhaven.com/a/smooth_concrete_floor) and [asphalt](https://polyhaven.com/a/clean_asphalt) by Dimitrios Savva, [brickwork](https://polyhaven.com/a/brick_wall_001) by Dimitrios Savva and Rob Tuytel and [Urban Street 01](https://polyhaven.com/a/urban_street_01) by Andreas Mischok.
 
+The high street bakery windows use the [kernelCAD bakery display case](https://kernelcad.com/catalog/retail-store/bakery-display-case/) under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). The game fits the counter to each window and separates its glass from the stocked trays.
+
 ## Interface and sound
+
+The opening screen uses a photorealistic image generated with OpenAI ImageGen from the supplied London artwork. The street layout is fictional.
 
 The interface follows Sainsbury’s published [Luna guidance](https://dev.luna.js-devops.co.uk/guidelines) for brand and monochrome colours, 2px and 4px corners, spacing, 48px targets and button emphasis. Labels use Arial. Headings, store signs, checkout screens and the car display use [Nunito](https://github.com/googlefonts/nunito) under the SIL Open Font License in place of the Mary Ann brand font. Signs use a local copy of Mary Ann when one is installed. The wordmark reuses the storefront vector. Controls use [Remix Icon](https://remixicon.com/) 4.9.1 by Remix Design under the Remix Icon License v1.0, with custom boot and pedal symbols.
 

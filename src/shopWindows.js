@@ -31,14 +31,27 @@ export function shopWindows({ box, orb, cyl, form, plane, windows, light, sign }
     }
     const beam = (...args) => put(box, ...args)
     const oval = (...args) => put(orb, ...args)
+    // Join two bays without obstructing the glazed entrance.
+    const centre = Math.abs(door) === 1.5 ? 0 : -Math.sign(door)
+    if (kind === 2) {
+      const [X, Z] = point(centre, 0.225)
+      for (const [geometry, surface] of windows.bakeryCase)
+        form(geometry, X, 0.235, Z, 1.166, 1.098, 0.244, surface, a)
+      const [gx, gz] = point(centre, 0.393)
+      form(plane, gx, 1.5, gz, 1.944, 1.76, 1, windows.displayGlass, a)
+      const [sx, sz] = point(centre, 0.332)
+      sign('Fresh today', sx, 0.976, sz, 0.412, 0.132, '#292525', '#ffe8b5', a, 'bold', 0.49)
+      beam(centre, 1.67, 0.231, 1.75, 0.015, 0.019, warm)
+    }
     for (const k of [-2.66, -2, -1, 0, 1, 2, 2.66]) {
+      if (kind === 2 && k === centre) continue
       beam(k, 1.43, 0.245, 0.056, 2.38, 0.28, trim)
       beam(k, 1.43, 0.389, 0.012, 2.33, 0.014, brass)
     }
     beam(0, 2.47, 0.23, 5.38, 0.19, 0.32, trim)
     beam(0, 2.368, 0.213, 5.23, 0.016, 0.056, warm)
     for (const u of [-2.33, -1.5, -0.5, 0.5, 1.5, 2.33]) {
-      if (u === door) continue
+      if (u === door || (kind === 2 && Math.abs(u - centre) < 1)) continue
       const w = Math.abs(u) > 2 ? 0.61 : 0.946
       const i = Math.round(u + 2.5),
         color = palette[i % 5]

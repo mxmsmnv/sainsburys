@@ -1,4 +1,5 @@
 import * as T from 'three'
+import { glyph } from './glyphs.js'
 import { products } from './stock.js'
 import { wordmark } from './branding.js'
 
@@ -6,7 +7,10 @@ const font = 'MaryAnn,"Mary Ann",Nunito,Arial'
 const ink = '#222025',
   plum = '#472079',
   orange = '#ed6500'
-const offers = new Set([1, 6, 9, 12, 17, 20, 25, 29, 33, 37, 41, 44, 47, 51, 54, 58, 61, 65, 70, 71, 75, 79, 81, 83, 87, 91, 95])
+const offers = new Set([
+  1, 6, 9, 12, 17, 20, 25, 29, 33, 37, 41, 44, 47, 51, 54, 58, 61, 65, 70, 71, 75, 79, 81, 83, 87, 91, 95,
+  100, 102, 104, 109, 112, 117, 121, 125, 129, 134,
+])
 const pounds = (p) => (p < 100 ? p + 'p' : '£' + (p / 100).toFixed(2))
 function unit(name, pence, id) {
   const m = name.match(/(?:(\d+)\s*x\s*)?(\d+)\s*(g|ml|L)$/i)
@@ -14,7 +18,7 @@ function unit(name, pence, id) {
   const unit = m[3].toLowerCase()
   const weight = unit === 'g'
   const quantity = Number(m[1] || 1) * Number(m[2])
-  const amount = pence * (weight ? 100 : unit === 'ml' ? 1000 : 1) / quantity
+  const amount = (pence * (weight ? 100 : unit === 'ml' ? 1000 : 1)) / quantity
   return (
     (amount >= 100 ? '£' + (amount / 100).toFixed(2) : Number(amount.toFixed(1)) + 'p') +
     (weight ? ' / 100g' : ' / litre')
@@ -107,11 +111,11 @@ const contents = [
   'Apples   •   Citrus   •   Peaches',
   'Fruit juices   •   Milk',
   'Cereals   •   Muesli   •   Oats',
-  'Pasta   •   Rice   •   Soup   •   Beans',
+  'Pasta   •   Rice   •   Soup   •   Pulses',
   'Tea bags   •   Coffee   •   Cocoa',
   'Cookies   •   Crisps   •   Popcorn',
-  'Milk   •   Dark   •   Mint',
-  'Juices   •   Sparkling drinks',
+  'Dark   •   Milk   •   White   •   Mint',
+  'Juice   •   Cola   •   Soft drinks',
 ]
 export function aisleBoard(api, index, x, z, title) {
   const { box, texture, form, plane } = api
@@ -119,10 +123,19 @@ export function aisleBoard(api, index, x, z, title) {
     w = 3.54,
     h = 0.746
   const board = texture(1136, 240, (c, W, H) => {
-    c.fillStyle = '#343332'
+    const panel = c.createLinearGradient(0, 0, 0, H)
+    panel.addColorStop(0, '#474441')
+    panel.addColorStop(0.41, '#373532')
+    panel.addColorStop(1, '#282627')
+    c.fillStyle = panel
     c.fillRect(0, 0, W, H)
     c.fillStyle = orange
     c.fillRect(0, 0, 234, H)
+    c.fillStyle = 'white'
+    c.fillStyle = '#fffd'
+    c.fillRect(0, 0, W, 2)
+    c.fillStyle = '#0003'
+    c.fillRect(234, 0, 5, H)
     c.fillStyle = 'white'
     c.font = '800 182px ' + font
     c.textAlign = 'center'
@@ -133,7 +146,21 @@ export function aisleBoard(api, index, x, z, title) {
     c.fillStyle = '#eeeae5'
     c.font = '600 48px ' + font
     c.fillText(contents[index], 280, 193, 814)
+    c.fillStyle = '#ffffff38'
+    c.fillRect(280, 137, 808, 2)
+    c.fillStyle = '#120a1033'
+    c.fillRect(0, H - 6, W, 6)
+    for (const x of [14, W - 14])
+      for (const y of [13, H - 14]) {
+        c.fillStyle = '#0005'
+        c.beginPath()
+        c.arc(x, y, 5, 0, Math.PI * 2)
+        c.fill()
+        c.fillStyle = '#f3f0dc99'
+        c.fillRect(x - 2, y - 3, 4, 3)
+      }
   })
+  board.transparent = false
   for (const side of [-1, 1]) {
     const pole = x + side * 1.39
     box(pole, 3.65, z, 0.018, 0.764, 0.018, 0x676869)
@@ -224,4 +251,65 @@ export function shelfLabels({ scene, box, texture }) {
     if (result && result.point.distanceTo(p) < 2.45) return ids[Math.floor(result.faceIndex / 2)]
   }
   return { ticket, finish, hit, inspect, dialog }
+}
+
+// Both faces of the entrance gantry sit inside the shop, above the trolley lane.
+export function entryLane({ texture, form, plane, box, cyl, light }) {
+  const frame = 0x303132
+  const strip = light(0xfff7de)
+  const indicator = light(0x6affac)
+  const railPanel = texture(384, 156, (c, w, h) => {
+    c.fillStyle = '#173e33'
+    c.fillRect(0, 0, w, h)
+    glyph(c, 'up', 64, 78, 100)
+    c.fillStyle = '#fff'
+    c.font = '800 84px ' + font
+    c.fillText('Entry', 132, 106, 226)
+  })
+  const z = -1.82
+  box(0, 2.914, z, 2.68, 0.493, 0.112, frame)
+  box(0, 2.684, z, 2.5, 0.012, 0.123, strip)
+  for (const dir of [-1, 1]) {
+    const entering = dir === 1
+    const material = texture(1088, 180, (c, w, h) => {
+      c.fillStyle = entering ? '#343231' : '#154637'
+      c.fillRect(0, 0, w, h)
+      c.fillStyle = entering ? orange : '#286b54'
+      c.fillRect(0, 0, 184, h)
+      glyph(c, 'up', 92, h / 2, 132)
+      c.fillStyle = '#fff'
+      c.textBaseline = 'middle'
+      c.font = '800 94px ' + font
+      c.fillText(entering ? 'Entry' : 'Exit', 224, h / 2 + 3)
+      c.fillStyle = '#fff5'
+      c.fillRect(533, 35, 2, 110)
+      c.font = '700 51px ' + font
+      c.fillStyle = '#fff'
+      c.fillText(entering ? 'Baskets' : 'Trolleys', 587, h / 2 + 2, 326)
+      c.save()
+      c.translate(992, h / 2)
+      c.scale(-1, 1)
+      glyph(c, 'arrow', 0, 0, 85)
+      c.restore()
+      c.fillStyle = '#ffffff27'
+      c.fillRect(0, 0, w, 4)
+      c.fillStyle = '#120f0c30'
+      c.fillRect(0, h - 5, w, 5)
+    })
+    material.transparent = false
+    // Baskets are on the left when entering. On the way out trolleys
+    // are also to the left in the viewer's frame, across the sliding doors.
+    form(plane, 0, 2.918, z + dir * 0.059, 2.626, 0.434, 1, material, entering ? 0 : Math.PI)
+    cyl(dir * 1.096, 3.581, z, 0.018, 0.871, 0x848582)
+    box(dir * 1.096, 3.166, z, 0.071, 0.042, 0.069, frame)
+    const x = dir * 1.21
+    for (const end of [-1.3, -2.22]) {
+      cyl(x, 0.968, end, 0.094, 0.018, indicator)
+      cyl(x, 0.984, end, 0.093, 0.016, frame)
+      box(x, 0.814, end + 0.038, 0.04, 0.026, 0.009, 0x0f191b)
+    }
+    for (const y of [0.42, 0.77]) box(x, y, -1.76, 0.06, 0.012, 0.886, 0x555b5a)
+    box(x, 0.678, -1.286, 0.326, 0.155, 0.044, frame)
+    form(plane, x, 0.678, -1.262, 0.305, 0.125, 1, railPanel)
+  }
 }
