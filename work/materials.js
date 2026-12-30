@@ -1,3 +1,5 @@
+import red from './surfaces/red_brick_03.jpg'
+import path from './surfaces/rectangular_paving.jpg'
 import * as T from 'three'
 import tiles from './surfaces/terrazzo_tiles_diff_1k.jpg'
 import rough from './surfaces/terrazzo_tiles_rough_1k.jpg'
@@ -11,8 +13,8 @@ import ambient from './ambient.glsl'
 // Sample the original JPEG values before applying the store's paint and finish.
 export async function surfaces(){
  const loader=new T.TextureLoader()
- const [stone,grain,wall,wood,concrete,asphalt,masonry]=await Promise.all(
-  [tiles,rough,plaster,timber,paving,road,brick].map(async src=>{
+ const [stone,grain,wall,wood,concrete,asphalt,masonry,facade,slabs]=await Promise.all(
+  [tiles,rough,plaster,timber,paving,road,brick,red,path].map(async src=>{
    const map=await loader.loadAsync(src)
    map.wrapS=map.wrapT=T.RepeatWrapping
    map.anisotropy=4
@@ -41,7 +43,9 @@ export async function surfaces(){
  for(const c of [0xae6849,0xb08570,0xb37450,0xa96b55,0x9e624b,0xbb8974,0xb48063,0xbb8466,0xbb9375,0xb7977a,0xc39476])lookup.set(c,masonryMat)
  const apply=(m,...colors)=>colors.forEach(c=>lookup.set(c,m))
  apply(finish(asphalt,2.8,.27,3.9),0x55565a,0x777976)
- apply(finish(concrete,2.2,.254,2.7),0xc5bfb3,0xcac4b9,0xcac5bc,0xc1bdb4,0xb3ad9f)
+ apply(finish(concrete,2.2,.254,2.7),0xcac4b9,0xcac5bc,0xb3ad9f)
+ apply(finish(slabs,3.36,.37,2.7),0xb8ae9f)
+ apply(finish(facade,1.92,.35,3.1),0xae6849,0x945336)
  apply(finish(wood,1.7,.134,5.6,true),0xb97a49,0xc58958,0xb17244,0x87462a)
  apply(finish(wood,1.5,.134,5.2),0xad794d,0xbba779,0xdac9ad,0xc5a179,0x957456)
  apply(finish(wall,1.6,.533,.94),0xebe5d7,0xe8dfca,0xebe7e3,0xfaf9f3)
@@ -84,30 +88,4 @@ export function roadSky(){
  map.needsUpdate=true
  map.mapping=T.EquirectangularReflectionMapping
  sky=map;return sky
-}
-export function streetGlass(){
- const map=roadSky()
- return new T.ShaderMaterial({
-  transparent:true,depthWrite:false,
-  uniforms:{panorama:{value:map}},
-  vertexShader:`
-   varying vec3 point;
-   void main(){
-    vec4 pos=modelMatrix*instanceMatrix*vec4(position,1.);
-    point=pos.xyz;
-    gl_Position=projectionMatrix*viewMatrix*pos;
-   }`,
-  fragmentShader:`
-   varying vec3 point;
-   uniform sampler2D panorama;
-   void main(){
-    vec3 ray=normalize(point-cameraPosition);
-    vec3 dir=reflect(ray,vec3(0.,0.,1.));
-    vec2 uv=vec2(.5+atan(dir.x,dir.z)/6.283185,.5+asin(dir.y)/3.141593);
-    vec3 hdr=texture2D(panorama,uv).rgb;
-    float fresnel=pow(1.-abs(ray.z),3.);
-    gl_FragColor=vec4(hdr/(hdr+.28),.21+.52*fresnel);
-    #include <colorspace_fragment>
-   }`
- })
 }

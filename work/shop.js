@@ -1,3 +1,5 @@
+import {displays} from './displays.js'
+import {panoramas} from './windows.js'
 import {shelfLabels} from './signage.js'
 import {team,helpDesk} from './service.js'
 import {loadWalker} from './avatar.js'
@@ -21,15 +23,15 @@ import {loadPrints} from './stock.js'
 import {buildHall} from './hall.js'
 import floorShader from './floor.glsl'
 import * as T from 'three'
-import {surfaces,ambientPass,streetGlass} from './materials.js'
+import {surfaces,ambientPass} from './materials.js'
 const intro=document.getElementById('opening')
 document.querySelector('.initial').append(intro.querySelector('.wordmark svg').cloneNode(true))
 intro.oncancel=e=>e.preventDefault()
-Promise.all([loadPrints(),surfaces(),woodland(),loadWalker(),shopFonts()]).then(buildStore).catch(error=>{
+Promise.all([loadPrints(),surfaces(),woodland(),loadWalker(),panoramas(),shopFonts()]).then(buildStore).catch(error=>{
  console.error(error)
  document.querySelector('#startShop span').textContent='Could not load · Check WebGL'
 })
-function buildStore([images,finish,{plant,clock},avatar]){
+function buildStore([images,finish,{plant,clock},avatar,windows]){
 const $=s=>document.getElementById(s), scene=new T.Scene(),cam=new T.PerspectiveCamera(60,1,.035,110),r=new T.WebGLRenderer({antialias:true})
 document.body.append(r.domElement)
 r.shadowMap.enabled=true;r.shadowMap.type=T.PCFSoftShadowMap
@@ -66,7 +68,7 @@ p.font=(font==='bold'?800:600)+' '+H*size+'px MaryAnn,"Mary Ann",Nunito,Arial';p
 form(plane,x,y,z,w,h,1,signs.get(k),rot)}
 // Street
 box(0,-.13,0,120,.19,110,0x777976)
-for(let i=-19;i<=19;i++)for(let j=0;j<7;j++)box(i*1.5+(j%2)*.75,-.048,.65+j*1.3,1.487,.096,1.286,[0xc5bfb3,0xcac4b9,0xcac5bc,0xc1bdb4][Math.floor(rand()*4)])
+for(let i=-19;i<=19;i++)for(let j=0;j<7;j++)box(i*1.5+(j%2)*.75,-.048,.65+j*1.3,1.5,.096,1.3,0xb8ae9f)
 box(0,-.07,16,75,.135,13.8,0x55565a)
 for(let i=-4;i<=4;i++)box(0,0,9.55+i*.99+4,4.4,.012,.54,0xf7f4df)
 for(let s of [-1,1])for(let i=0;i<7;i++)box(s*(4+i*2.8),0,16,.11,.012,5,white)
@@ -80,13 +82,13 @@ box(0,2.5,-24,24,5,.25,0xebe5d7);box(0,5.1,-12,24,.28,24.3,0xbbb9b2)
 for(let s of [-1,1]){
 box(s*12,2.5,-12,.22,5,24,0xe8dfca)
 box(s*6.85,2,0,10.3,4,.05,glass);solid(s*6.85,0,10.3,.24,4)
-for(let j=0;j<5;j++)box(s*(1.72+j*1.84),1.95,.08,.117,3.9,.17,white)
-for(let y of [.15,1.04,3.14,3.86])box(s*5.42,y,.09,7.45,.15,.16,white)
-for(let j=0;j<35;j++)box(s*(1.85+j*.21),1.49,.12,.125,.055,.015,white)
+for(let j=0;j<5;j++)box(s*(1.72+j*1.84),1.95,.08,.103,3.9,.17,0x303939)
+for(let y of [.15,1.04,3.14,3.86])box(s*5.42,y,.09,7.45,.089,.16,0x333d42)
+
 for(let z of [.55,2.72])box(s*3.18,1.89,z,.2,3.78,.21,dark),solid(s*3.18,z,.2,.21)
 }
 box(0,5.02,.07,18.25,2.34,.54,0xebe7e3)
-const reflection=streetGlass()
+const reflection=windows.reflection
 for(let s of [-1,1])for(let i=0;i<4;i++)form(plane,s*(2.64+1.84*i),1.99,.064,1.75,3.6,1,reflection)
 box(0,3.8,1.45,18.5,.23,3.3,white);box(0,3.85,3.11,18.55,.17,.06,0x464c55)
 for(let j=-5;j<=5;j++)box(j*1.445-.26,3.659,1.5,.047,.018,2.61,lit)
@@ -96,14 +98,15 @@ let g=new T.Group();scene.add(g);doors.push({g,s})
 function part(y,w,h,c,z=0,x=0){let a=new T.Mesh(cube,mat(c));a.scale.set(w,h,.05);a.position.set(x,y,z);g.add(a)}
 let logo=new T.Mesh(new T.CircleGeometry(.124,36),light(0x2277a9));logo.position.set(0,1.44,.046);g.add(logo)
 part(1.44,.15,.025,lit,.056);part(1.48,.035,.04,lit,.056,s*.054);part(1.40,.035,.04,lit,.056,s*.054)
-part(1.52,1.7,3.04,glass);part(1.18,1.7,.15,white,.035);part(.1,1.7,.16,white);part(1.52,.079,3,white,.03,-s*.82)
+part(1.52,1.7,3.04,glass)
+const sheet=new T.Mesh(new T.PlaneGeometry(1.68,2.99),reflection)
+sheet.position.set(0,1.52,.031);g.add(sheet)
+part(1.042,1.7,.094,metal,.035);part(.1,1.7,.16,metal);part(1.52,.058,3,0x354347,.03,-s*.82)
 }
 box(0,.012,-.5,3.7,.025,2.9,0x323332)
 for(let i=0;i<47;i++)box(0,.026,.9-i*.061,3.68,.005,.019,0x212123)
 box(0,3.02,.23,.57,.095,.15,0x191a1b)
-for(let s of [-1,1]){box(s*4.96,2.01,.16,1.62,2.28,.07,white)
-sign(s<0?'Fresh':'Nectar',s*4.96,2.46,.21,1.57,1.28,s<0?'#276747':'#6b2382','white',0,'bold',.35)
-sign(s<0?'Every day':'Prices',s*4.96,1.39,.21,1.57,.88,s<0?'#ffbe39':'#ff8c12','#302437',0,'bold',.34)}
+displays({box,form,plane,texture,sign,light,images})
 // Outdoor plants
 for(let j=0;j<3;j++){let x=-8+j*1.62;box(x,.34,1.23,1.55,.68,1.36,0x49463e);solid(x,1.23,1.55,1.36)
 for(let a=0;a<5;a++)box(x,.085+a*.132,1.93,1.54,.108,.055,wood)
@@ -124,7 +127,7 @@ const floorMaterial=new T.ShaderMaterial({
 const floor=new T.Mesh(new T.PlaneGeometry(24,24),floorMaterial)
 floor.rotation.x=-Math.PI/2;floor.position.set(0,0,-12);scene.add(floor)
 const labels=shelfLabels({scene,box,texture})
-const animateCases=buildHall({ticket:labels.ticket,box,orb,cyl,form,plane,texture,sign,solid,light,contact,scene,
+const animateCases=buildHall({windows,ticket:labels.ticket,box,orb,cyl,form,plane,texture,sign,solid,light,contact,scene,
  begin(o){owner=o},
  end(o,w,h,d,tilt){
  if(tilt){
@@ -154,13 +157,14 @@ for(let x of [-2,2])cyl(x,4,-22.18,.022,1.45,dark)
 const bay=equipmentBay({scene,box,sign,solid,contact,basket})
 frontage({scene,box,sign,cyl,solid,light,orb,contact,plant})
 parking({scene,plant,box,orb,cyl,solid,sign,contact,light})
-const goal=district({plant,box,orb,cyl,solid,sign,light,scene})
+const goal=district({windows,plane,form,plant,box,orb,cyl,solid,sign,light,scene})
 const street=streetView(scene,walls,avatar),nav=navigatorUI()
 let third=true,insideView=false,streetCam=null,orbit=0,zoom=3.46
 
 for(let {g,m,a} of groups.values()){
 let mesh=new T.InstancedMesh(g,m,a.length);a.forEach((o,i)=>{mesh.setMatrixAt(i,o.matrix);if(o.color)mesh.setColorAt(i,o.color);o.mesh=mesh;o.i=i})
 mesh.receiveShadow=true;mesh.castShadow=!m.transparent&&!m.isMeshBasicMaterial&&a.length<13000;scene.add(mesh)}
+windows.capture(r,scene)
 let p=cam.position,yaw=.14,pitch=.064,keys={},drag,joy=[0,0],target,focus,open=0,last=0,toastTimer,bag=[],ray=new T.Raycaster(),zero=new T.Matrix4().makeScale(0,0,0)
 p.set(2.2,1.61,15)
 const renderShop=ambientPass(r,cam)

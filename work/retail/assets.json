@@ -1,0 +1,47 @@
+{
+  "date": "2026-12-30",
+  "restore": "Restore packaged assets from Git. To regenerate photos from work/, run python3 retail/get.py then node retail/convert.mjs.",
+  "assets": [
+    {
+      "name": "surfaces/comfy_cafe.jpg",
+      "source": "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/2k/comfy_cafe_2k.hdr",
+      "sourceMD5": "e8d670a951dcbb06c0bb1d3a7b351f15",
+      "sha256": "f8b637b2ae6e2de6737d5e055390ee0df0c0e2915138a24b9577a9c4657cb3d0"
+    },
+    {
+      "name": "surfaces/decor_shop.jpg",
+      "source": "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/2k/decor_shop_2k.hdr",
+      "sourceMD5": "ac71048c2b39a95fa1637d49287826ee",
+      "sha256": "84b8b75c9e417440a0dda796dcac9e47e5dee0cab80fc90892cd5cd3f55268e7"
+    },
+    {
+      "name": "surfaces/gear_store.jpg",
+      "source": "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/2k/gear_store_2k.hdr",
+      "sourceMD5": "b15822ba67d35a8976e86cccb6df8ad6",
+      "sha256": "9464536f9bcc9dc9648ef917b564a43b5b355df7d1b9e87b09aaba6cae1a497b"
+    },
+    {
+      "name": "surfaces/rectangular_paving.jpg",
+      "source": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/rectangular_paving/rectangular_paving_diff_1k.jpg",
+      "sourceMD5": "bed8a330f7a03e21be9c719a25bb6a89",
+      "sha256": "23f3da5644a95fbcc1916165c8b03ac74d0836ce4b6f5bf2a28b0266dcdf84c5"
+    },
+    {
+      "name": "surfaces/red_brick_03.jpg",
+      "source": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/red_brick_03/red_brick_03_diff_1k.jpg",
+      "sourceMD5": "d157c6d6dd774762b4269927a87fe9b5",
+      "sha256": "9c58254c099b2d211478f50a427fcdde622af24249ff2e94da41fb836f8c857f"
+    },
+    {
+      "name": "surfaces/urban_street_03.jpg",
+      "source": "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/2k/urban_street_03_2k.hdr",
+      "sourceMD5": "1c344c0621a919471753c8ed47bf71e5",
+      "sha256": "3ebf7e8afd9e745f4406674a26eadf2e8b87a3d9de5202af5e9b5f5727edd4e6"
+    },
+    {
+      "name": "argos.svg",
+      "source": "https://upload.wikimedia.org/wikipedia/commons/5/56/Argos_logo.svg",
+      "sha256": "62155a004f8e1f2510b1a6202bb163f9a62ea240acda9bc59746ea230c09882a"
+    }
+  ]
+}

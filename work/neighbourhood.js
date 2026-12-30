@@ -73,7 +73,6 @@ export function neighbourhood({box,sign,cyl,solid,orb,plant,scene}){
  const z=35.34+s*4.22
  for(let k=-1;k<=1;k++)sash(x+k*1.76,8.58,z,s)
  for(let k of [-1,1])box(x+2.86*k,5.51,z,.23,4,.26,cream)
- for(let k=-2;k<=2;k++)box(x+k*1.02,1.82,z+s*.18,.93,.99,.02,[0x586966,0x516879,0x456068][(k+j+3)%3])
  if(j%2===0||j===5)for(let k=-8;k<=8;k++){
  const c=k%2?cream:[0x23574c,0xaa4635,0xb26835][j%3]
  box(x+k*.32,2.58,z+s*.71,.322,.07,1.28,c,0,0,s*.3)

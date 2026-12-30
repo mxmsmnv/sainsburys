@@ -31,10 +31,10 @@ export function frontage({scene,box,sign,cyl,solid,light,orb,contact,plant}){
  const geo=new T.ExtrudeGeometry(shapes,{depth:4,bevelEnabled:true,bevelSegments:3,bevelSize:.24,bevelThickness:.29,curveSegments:8})
  geo.center()
  const letters=new T.Mesh(geo,[new T.MeshStandardMaterial({color:0xf86b09,emissive:0x9e2901,emissiveIntensity:.52}),new T.MeshStandardMaterial({color:0xb34106})])
- letters.scale.set(.033,-.033,.043);letters.position.set(0,5.23,.565);letters.castShadow=true
+ letters.scale.set(.033,-.033,.043);letters.position.set(-1.36,5.23,.565);letters.castShadow=true
  scene.add(letters)
  for(let i=-4;i<=4;i++){
- box(i*2.036,5.17,.36,2.025,2.466,.071,white)
+ box(i*2.036,5.17,.36,2.036,2.466,.071,0x945336)
  box(i*2.036,4.02,.419,2.027,.034,.064,metal)
  }
  box(0,6.46,.12,24.42,.13,.98,graphite)
@@ -53,7 +53,7 @@ export function frontage({scene,box,sign,cyl,solid,light,orb,contact,plant}){
  const x=s*10.64
  box(x,3.18,.02,3.08,6.34,.63,brick)
  box(x,.195,.319,3.15,.39,.124,graphite)
- for(let j=0;j<11;j++){
+ for(let j=0;j<4;j++){
  const u=s*(9.21+.129*j)
  box(u,3.32,.394,.086,5.94,.193,0xb17244)
  }

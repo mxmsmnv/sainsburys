@@ -12,7 +12,7 @@ export function drivable(x,z,angle){
  }
  return true
 }
-export function district({plant,box,solid,sign,cyl,orb,light,scene}){
+export function district({windows,plane,form,plant,box,solid,sign,cyl,orb,light,scene}){
  const white=0xfff9e8,stone=0xcac5bc,iron=0x30343a,glass=0x3f525d
  box(-6,-.17,45,116,.18,46,0x777976)
  box(-7.5,-.052,47,65,.1,10,0x55565a)
@@ -34,12 +34,13 @@ export function district({plant,box,solid,sign,cyl,orb,light,scene}){
  for(let s of [-1,1]){
  const z=35.34+s*4.21
  box(x,1.59,z,5.94,3.18,.13,c)
- box(x,1.42,z+s*.08,5.38,2.42,.076,glass)
- for(let k=-2;k<=2;k++){
- box(x+k+.44,.76,z+s*.14,.78,.16,.02,0x798789)
- box(x+k+.44,2.38,z+s*.14,.78,.05,.02,0x96a7a6)
- }
- box(x-.5,1.25,z+s*.16,.84,2.44,.08,0x22343c)
+ form(plane,x,1.42,z+s*.108,5.38,2.42,1,windows.windowFor(j),s>0?0:pi)
+ box(x,.223,z+s*.17,5.6,.095,.24,0xccc4b4)
+ box(x,2.36,z+s*.142,5.43,.048,.068,c)
+ box(x-.5,.26,z+s*.16,.96,.41,.08,c)
+ box(x-.5,2.28,z+s*.16,.96,.088,.08,c)
+ box(x-.5,1.86,z+s*.17,.52,.18,.025,iron)
+ sign('OPEN',x-.5,1.86,z+s*.188,.47,.15,'#233035','#fff2d7',s>0?0:pi,'bold',.72)
  box(x-.26,1.17,z+s*.24,.04,.46,.085,0xc4c6bf)
  for(let i=-2;i<=2;i++)box(x+i,1.44,z+s*.13,.075,2.44,.105,c)
  box(x,3.09,z+s*.18,5.95,.87,.41,c)
@@ -50,6 +51,13 @@ export function district({plant,box,solid,sign,cyl,orb,light,scene}){
  box(x+i*1.77,5.64,z+s*.12,1.14,.059,.05,white)
  }
  }
+ }
+ // Continuous corner glazing along the pedestrian lane.
+ for(const s of [-1,1]){
+ const x=-1.5+2.92*s
+ form(plane,x-s*.106,1.54,35.34,7.6,2.76,1,windows.windowFor(s>0?5:3),-s*pi/2)
+ for(const k of [-1.5,-.5,.5,1.5])box(x-s*.13,1.54,35.34+2.54*k,.088,2.8,.083,iron)
+ for(const y of [.18,2.72,2.94])box(x-s*.13,y,35.34,.094,.072,7.68,iron)
  }
  for(let i=-5;i<=5;i++){
  const x=-7+i*6

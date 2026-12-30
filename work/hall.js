@@ -116,13 +116,7 @@ for(let x of [3.385,8.169]){
  }
 }
 // Long perimeter cases: produce, dairy, meat, bakery
-const pane=texture(256,512,(p,w,h)=>{
- const g=p.createLinearGradient(0,0,111,453)
- for(let [t,c] of [[0,'#edfaff80'],[.19,'#dbfaff1a'],[.29,'#e2ffff62'],[.34,'#f4ffff22'],[1,'#d7e2ff1b']])g.addColorStop(t,c)
- p.fillStyle=g;p.fillRect(0,0,w,h)
- p.fillStyle='#ecffff6b';p.fillRect(19,0,3,512)
-})
-pane.alphaTest=0;pane.opacity=.45;pane.depthWrite=false;pane.side=T.DoubleSide
+const pane=api.windows.reflection
 const glassGeo=new T.PlaneGeometry(1.54,2.13),handleGeo=new T.BoxGeometry(.045,.812,.054),handleMat=new T.MeshLambertMaterial({color:0x101013})
 for(let side of [-1,1]){
  let angle=-side*pi/2
@@ -150,6 +144,12 @@ for(let side of [-1,1]){
  let g=new T.Group();g.position.set(side*10.479,1.27,z);g.rotation.y=angle
  g.add(new T.Mesh(glassGeo,pane))
  let bar=new T.Mesh(handleGeo,handleMat);bar.position.set(-.696,0,.056);g.add(bar)
+ for(const edge of [-1,1]){
+ const upright=new T.Mesh(new T.BoxGeometry(.024,2.15,.037),handleMat)
+ upright.position.set(edge*.759,0,.009);g.add(upright)
+ const seal=new T.Mesh(new T.BoxGeometry(1.54,.038,.039),handleMat)
+ seal.position.set(0,edge*1.05,.009);g.add(seal)
+ }
  scene.add(g);fridges.push({g,z,side,opening:0})
  }
  for(let row=0;row<5;row++){

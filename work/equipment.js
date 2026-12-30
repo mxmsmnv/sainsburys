@@ -80,7 +80,8 @@ export function equipmentBay({scene,box,solid,sign,contact,basket}){
  contact(x,.009,1.55,.98,1.58)
  }
  solid(6.33,1.6,4.08,1.04,1.1);hit('trolley',6.33,.54,1.6,4.08,1.08,1.09)
- sign('Trolleys',6.33,1.81,.37,2.1,.52,'#263538')
+ box(7.03,2.26,.296,3.11,.58,.089,0x273336)
+ sign('Trolleys & baskets',7.03,2.26,.349,3.04,.536,'#263538','white',0,'bold',.48)
  for(const [x,z] of [[-2.42,-1.34],[3.91,1.55]]){
  const base=0x33383c
  box(x,.105,z,.57,.11,.43,base)
