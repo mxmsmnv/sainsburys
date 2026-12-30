@@ -473,6 +473,18 @@ if(k==='KeyR'){
 window.onkeyup=e=>{keys[e.code]=false;journey.key(e.code,false)}
 window.onblur=()=>{roll();journey.blur();keys={};endDrag();joy=[0,0]}
 const el=r.domElement
+// Keep the view clear when walking with the keyboard or watching an animation.
+let cursorTimer
+function showSceneCursor(event) {
+  if (event.pointerType !== 'mouse') return
+  clearTimeout(cursorTimer)
+  el.classList.remove('cursor-idle')
+  if (event.buttons || event.type === 'pointerleave' || event.type === 'pointercancel') return
+  cursorTimer = setTimeout(() => el.classList.add('cursor-idle'), 1500)
+}
+for (const type of ['pointerenter', 'pointermove', 'pointerdown', 'pointerup', 'pointerleave', 'pointercancel']) {
+  el.addEventListener(type, showSceneCursor)
+}
 let turnFollow=0
 function chase(){return p.z<=2.32?insideView:rig.kind?cartView:third}
 function changeCamera(){
