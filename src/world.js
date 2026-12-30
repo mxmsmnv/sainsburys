@@ -6,6 +6,7 @@ import { displays } from './displays.js'
 import { shelfLabels } from './signage.js'
 import { checkoutZone } from './tillDecor.js'
 import { wordmark } from './branding.js'
+import { glyph } from './glyphs.js'
 import { equipmentBay } from './equipment.js'
 import { frontage } from './outside.js'
 import { district, streetView, navigatorUI } from './district.js'
@@ -117,7 +118,12 @@ export function buildWorld(
           p.font = (font === 'bold' ? 800 : 600) + ' ' + H * size + 'px MaryAnn,"Mary Ann",Nunito,Arial'
           p.textAlign = 'center'
           p.textBaseline = 'middle'
-          p.fillText(t, W / 2, H * 0.53, W * 0.94)
+          // "Label|icon" puts a Remix icon after the words.
+          const [label, icon] = t.split('|')
+          const mark = icon ? H * size * 1.05 : 0
+          const wide = Math.min(p.measureText(label).width, W * 0.94 - mark * 1.25)
+          p.fillText(label, W / 2 - mark * 0.62, H * 0.53, wide)
+          if (icon) glyph(p, icon, W / 2 + wide / 2 + mark * 0.13, H / 2, mark, fg)
         }),
       )
     form(plane, x, y, z, w, h, 1, signs.get(k), rot)

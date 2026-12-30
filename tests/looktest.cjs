@@ -67,6 +67,41 @@ async function test() {
         await go(1)
         await lock(false)
       }
+      if (mobile) {
+        // Hold two pedals like a driver would. A long press must not select text or open a menu.
+        await page.reload()
+        await page.waitForSelector('canvas')
+        await go(1)
+        await page.waitForSelector('#startDrive:enabled')
+        await page.tap('#startDrive')
+        await go(3)
+        await page.evaluate(() => {
+          window.menus = []
+          window.addEventListener('contextmenu', e => window.menus.push(e.defaultPrevented))
+        })
+        const session = await page.context().newCDPSession(page)
+        const touch = (type,...touchPoints) => session.send('Input.dispatchTouchEvent',{type,touchPoints})
+        const at = async (id, n) => {
+          const b = await page.locator(id).boundingBox()
+          assert(b.width >= 48 && b.height >= 48, id + ' is too small to touch')
+          return {id:n,x:b.x+b.width/2,y:b.y+b.height/2}
+        }
+        const gas = await at('#gas',1), left = await at('#left',2)
+        await touch('touchStart',gas)
+        await touch('touchStart',gas,left)
+        await page.waitForTimeout(900)
+        await go(12)
+        assert.deepEqual(await page.locator('#pedals .held').evaluateAll(l => l.map(b => b.id)), ['left','gas'])
+        assert.match(await page.locator('#place').innerText(), /[1-9]\d* mph/)
+        assert.equal(await page.evaluate(() => String(getSelection())), '')
+        assert(await page.evaluate(() => window.menus.every(Boolean)), 'Long press opened a menu')
+        assert(await page.evaluate(() => ['touchstart','contextmenu','selectstart'].every(type =>
+          !document.querySelector('#gas').dispatchEvent(new Event(type,{bubbles:true,cancelable:true})))))
+        await touch('touchEnd')
+        await go(1)
+        assert.equal(await page.locator('#pedals .held').count(), 0)
+        console.log('Two-pedal touch driving passed')
+      }
       assert.deepEqual(errors,[])
       console.log(mobile ? 'Two-finger walk and turn passed' : 'Hands-free mouse look, map and bag passed')
       await page.close()

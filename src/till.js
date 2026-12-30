@@ -1,4 +1,5 @@
-import { screenArt, glyph } from './checkoutDisplay.js'
+import { screenArt } from './checkoutDisplay.js'
+import { glyph } from './glyphs.js'
 import { wordmark } from './branding.js'
 import { carrier, bagSlot, dropStraps, BAG } from './carriers.js'
 import { foley } from './sound.js'
@@ -360,8 +361,8 @@ export function makeTill(x, n) {
         const label = j < 3 ? String(j * 3 + i + 1) : ['*', '0', '#'][i]
         word(p, label, (kx + 0.065) * k, (-0.0745 + 0.065 - ky) * k + 27, 74, '#ffffff', 'center')
       }
-    for (const [i, label] of ['×', '‹', '✓'].entries())
-      word(p, label, ((i - 1) * 0.0435 + 0.065) * k, (-0.0745 + 0.065 + 0.1335) * k + 17, 50, i === 1 ? '#222' : '#fff', 'center')
+    for (const [i, icon] of ['close', 'back', 'check'].entries())
+      glyph(p, icon, ((i - 1) * 0.0435 + 0.065) * k, (-0.0745 + 0.065 + 0.1335) * k, 52, i === 1 ? '#222222' : '#ffffff')
   })
   digits.panel.material.transparent = true
   digits.panel.material.depthWrite = false

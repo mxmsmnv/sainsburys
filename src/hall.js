@@ -61,7 +61,7 @@ export function buildHall(api, images) {
       solid(x, z - 0.466, 0.08, 1)
     }
   }
-  sign('ENTRY  ↑', -0.93, 0.682, -1.311, 0.526, 0.161, '#fffcf2', '#07633c', 0, 'bold', 0.63)
+  sign('ENTRY|up', -0.93, 0.682, -1.311, 0.526, 0.161, '#fffcf2', '#07633c', 0, 'bold', 0.63)
   box(-0.926, 0.68, -1.334, 0.576, 0.212, 0.042, metal)
   // Customer service counter and promotional drinks pallet
   counter(api)

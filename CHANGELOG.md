@@ -27,6 +27,8 @@
 
 ### Changed
 
+- Larger pedals on touchscreens. Holding a control no longer selects text, opens a menu or zooms the page.
+- Remix Icon arrows replace the text arrows in menus, buttons, signs and the car display.
 - One interface style from the title screen to the shelves, checkout and car, based on Sainsbury’s Luna guidance: white panels, orange for the main action, matching key caps and the same map panel on foot, in store and while driving. The rules live in `styles/theme.css`.
 - Removed unused models, the unplaced saloon, the old player mesh and the JPEG and PNG originals of shipped pictures.
 - The player is now a Microsoft Rocketbox shopper in a grey jacket and jeans, with matching first-person sleeves. A fresh clone builds the same game as the published site.

@@ -15,7 +15,7 @@ export class CartView {
     this.bagSummary.textContent =
       count + (count === 1 ? ' item' : ' items') + ' · ' + this.sum.textContent
     this.pay.hidden = !count
-    this.pay.textContent = 'Find self checkout →'
+    this.pay.textContent = 'Find self checkout'
   }
   row({ name, units, amount }) {
     const row = document.createElement('div')

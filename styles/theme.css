@@ -577,3 +577,28 @@ body.atcar #hud .pill {
     top: var(--edge);
   }
 }
+/* Thumb-sized driving controls */
+@media (pointer: coarse) {
+  body #pedals button {
+    width: clamp(52px, 16vw, 72px);
+    height: 72px;
+    padding: 0;
+    --size: 28px;
+  }
+  body.atcar #radar {
+    bottom: 110px;
+  }
+}
+@media (pointer: coarse) and (max-height: 520px) {
+  body #pedals button {
+    height: 64px;
+  }
+  body.atcar #radar {
+    bottom: 96px;
+  }
+}
+
+#about details a::after {
+  flex: none;
+  margin-left: auto;
+}

@@ -1,4 +1,5 @@
 import * as T from 'three'
+import { glyph } from './glyphs.js'
 export function roundel(parent, x, y, z, d, front = false) {
   const canvas = document.createElement('canvas')
   canvas.width = canvas.height = 256
@@ -108,7 +109,7 @@ export function dashboard(parent) {
     p.fill()
     p.restore()
     card(32, 28, 226, 76, 'rgba(8,14,20,.86)')
-    text('↱', 66, 82, 46, '#fff', 'center', 700)
+    glyph(p, 'turn', 66, 66, 44)
     text('120 yd', 98, 62, 27, '#fff', 'left', 700)
     text('The Broadway', 98, 90, 19, '#a9bccb', 'left')
     card(32, 286, 236, 36, 'rgba(8,14,20,.86)')

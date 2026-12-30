@@ -1,31 +1,10 @@
 import { wordmark } from './branding.js'
-import scan from 'remixicon/icons/Device/barcode-box-line.svg'
-import pay from 'remixicon/icons/Finance/bank-card-line.svg'
-import bag from 'remixicon/icons/Finance/shopping-bag-3-line.svg'
-import receipt from 'remixicon/icons/Document/receipt-line.svg'
-import done from 'remixicon/icons/System/checkbox-circle-line.svg'
-import cart from 'remixicon/icons/Finance/shopping-cart-2-line.svg'
-import arrow from 'remixicon/icons/Arrows/arrow-right-line.svg'
-const icons = {}
-for (const [name, svg] of Object.entries({ scan, pay, bag, receipt, done, cart, arrow })) {
-  const path = new Path2D()
-  for (const el of new DOMParser().parseFromString(svg, 'image/svg+xml').querySelectorAll('path'))
-    path.addPath(new Path2D(el.getAttribute('d')))
-  icons[name] = path
-}
+import { glyph } from './glyphs.js'
 const ink = '#404040',
   accent = '#f06c00',
   green = '#2e7d32',
   white = '#ffffff',
   muted = '#737373'
-export function glyph(p, key, x, y, size, c = white) {
-  p.save()
-  p.translate(x - size / 2, y - size / 2)
-  p.scale(size / 24, size / 24)
-  p.fillStyle = c
-  p.fill(icons[key])
-  p.restore()
-}
 function box(p, x, y, w, h, c, r = 0) {
   p.fillStyle = c
   p.beginPath()

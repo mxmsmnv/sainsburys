@@ -1,5 +1,6 @@
 import { interactions } from './interactions.js'
 import { mouseLook } from './mouseLook.js'
+import { touchGuard } from './touch.js'
 import { greetings } from './locals.js'
 import { seasons, weather } from './seasons.js'
 import { team, helpDesk } from './service.js'
@@ -703,6 +704,7 @@ export function buildStore(resources, intro) {
       $('panel').hidden && $('receipt').hidden && !$('storeMap').classList.contains('expanded') &&
       !document.querySelector('dialog[open]')
   }
+  touchGuard(el)
   const look = mouseLook(el, canLook, (dx, dy, buttons) => {
     if (rig.busy || (!dx && !dy)) return
     if ((buttons & 2) && chase()) {
@@ -742,7 +744,7 @@ export function buildStore(resources, intro) {
   }
   $('switchView').onclick = changeCamera
   el.oncontextmenu = (e) => {
-    if (chase()) e.preventDefault()
+    e.preventDefault()
   }
   el.onwheel = (e) => {
     if (
@@ -1175,13 +1177,15 @@ export function buildStore(resources, intro) {
       if (previous === state) return
       offer()
       previous = state
+      delete $('place').dataset.heading
       $('place').textContent =
         p.z > 19 ? 'West Ealing' : p.z > 0 ? 'Entrance' : p.z < -20 ? 'Checkouts' : 'Shop floor'
       if (guide && bag.length) {
-        let ang = Math.atan2(-p.x, p.z + 20.54) + yaw
+        const ang = Math.atan2(-p.x, p.z + 20.54) + yaw
+        $('place').dataset.heading = ''
+        $('place').style.setProperty('--turn', Math.round((ang * 4) / Math.PI) * 45 + 'deg')
         $('place').textContent =
-          ['↑', '↗', '→', '↘', '↓', '↙', '←', '↖'][((Math.round((ang * 4) / Math.PI) % 8) + 8) % 8] +
-          ' Checkout · ' +
+          'Checkout · ' +
           Math.round(Math.hypot(p.x, p.z + 20.54)) +
           ' m'
       }

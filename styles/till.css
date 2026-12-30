@@ -77,8 +77,7 @@ body.checkout #controls :is(#back, #more):not([hidden]) {
   --size: 21px;
 }
 body.checkout #controls #more::after {
-  content: '+';
-  font: 800 17px Arial;
+  content: '';
 }
 body.checkout #controls #step:not([hidden]) {
   --size: 25px;

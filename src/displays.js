@@ -1,3 +1,4 @@
+import { glyph } from './glyphs.js'
 import argos from '../assets/argos.svg'
 import { wordmark } from './branding.js'
 import { real } from './real.js'
@@ -114,7 +115,8 @@ export function displays({ box, form, plane, texture, sign, light, images }) {
     c.fillRect(0, 517, w, 67)
     c.fillStyle = '#fff'
     c.font = '800 28px ' + font
-    c.fillText('Entrance   →', 45, 561)
+    c.fillText('Entrance', 45, 561)
+    glyph(c, 'arrow', 196, 551, 36)
   })
   form(plane, -2.295, 1.845, 0.194, 0.807, 0.98, 1, hours)
   form(plane, -2.295, 1.845, 0.19, 0.807, 0.98, 1, hours, Math.PI)
