@@ -22,10 +22,10 @@ async function test() {
     })
     await page.goto(process.env.SITE || pathToFileURL(__dirname + '/../index.html').href)
     await page.waitForSelector('#startShop:enabled', { timeout: 20000 })
-    assert(await page.evaluate(() => [['body', 'Arial'], ['#opening h1', 'Nunito'], ['#startShop', 'Arial']].every(([selector, font]) =>
+    assert(await page.evaluate(() => [['body', 'Inter'], ['#opening h1', 'Inter'], ['#startShop', 'Inter']].every(([selector, font]) =>
       getComputedStyle(document.querySelector(selector)).fontFamily.includes(font))))
     assert(await page.evaluate(() => [...document.fonts].some(face =>
-      face.family.includes('Nunito') && face.status === 'loaded')))
+      face.family.includes('Inter') && face.status === 'loaded')))
 
 
     const stages = await page.evaluate(() => window.stages)

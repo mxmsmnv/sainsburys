@@ -12,7 +12,7 @@ function box(p, x, y, w, h, c, r = 0) {
   p.fill()
 }
 function text(p, label, x, y, size, c = ink, weight = 800, align = 'left', width = 960) {
-  p.font = weight + ' ' + size + 'px Nunito, Arial'
+  p.font = weight + ' ' + size + 'px Inter, sans-serif'
   p.fillStyle = c
   p.textAlign = align
   p.textBaseline = 'middle'

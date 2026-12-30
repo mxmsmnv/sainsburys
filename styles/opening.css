@@ -273,7 +273,7 @@
 }
 #about small {
   font:
-    900 12px Arial;
+    900 12px Inter;
   letter-spacing: 0.16em;
   text-transform: uppercase;
   color: #616161;
@@ -285,7 +285,7 @@
 }
 #about footer {
   font:
-    650 13px/1.45 Arial;
+    650 13px/1.45 Inter;
   color: #716864;
   border-top: 1px solid #dedbd2;
   margin-top: 14px;

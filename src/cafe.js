@@ -36,11 +36,11 @@ function fittings({ box, orb, cyl, form, plane, sign, solid, light, contact, tex
     for (const [i, list] of [drinks,pastries].entries()) {
       const x = 32 + i*512
       ctx.fillStyle = '#ffc47b'
-      ctx.font = '800 44px Nunito, Arial'
+      ctx.font = '800 44px Inter, sans-serif'
       ctx.fillText(i ? 'Freshly baked' : 'Barista coffee', x, 63)
       ctx.fillRect(x,87,444,2)
       ctx.fillStyle = '#fff8e8'
-      ctx.font = '700 32px Nunito, Arial'
+      ctx.font = '700 32px Inter, sans-serif'
       list.forEach(({ name,cost }, j) => {
         const y=i?131+j*45:158+j*79
         ctx.fillText(name,x,y,322)
@@ -149,13 +149,13 @@ function serving(scene, bakes, texture) {
     c.fillRect(0,5,512,3)
     c.fillRect(0,120,512,3)
     c.textAlign='center'
-    c.font='800 35px Nunito,Arial'
+    c.font='800 35px Inter, sans-serif'
     c.fillStyle='#fff9e9'
     for(const x of [128,384]) {
       c.fillText('Café',x,66)
-      c.font='700 16px Nunito,Arial'
+      c.font='700 16px Inter, sans-serif'
       c.fillText('KNIGHTSBRIDGE',x,92)
-      c.font='800 35px Nunito,Arial'
+      c.font='800 35px Inter, sans-serif'
     }
   }).map
   sleeve.rotation.y=pi/2
@@ -185,12 +185,12 @@ function serving(scene, bakes, texture) {
   const clear=()=>{ cup.visible=pastry.visible=stream.visible=card.visible=false }
   clear()
   return {
-    cup,coffee,milk,pastry,stream,card,clear,
+    cup,coffee,milk,pastry,choices,stream,card,clear,
     select(drink,food){
       coffee.visible=true
       coffee.material.color.setHex(drink.coffee)
       milk.visible=!!drink.milk
-      choices.forEach((g,i)=>{g.visible=i===food})
+      choices.forEach((g,i)=>{g.visible=i===food;g.position.set(0,.007,0);g.rotation.x=0})
     },
   }
 }
@@ -248,6 +248,9 @@ export function cafe(api) {
       change('brew',null,'Paying by card…')
     } else if(state==='ready') {
       change('sip',null,menuDrink.name+' · '+total+' paid')
+      fx('lift')
+    } else if(state==='snack'){
+      change('eat',null,pastries[side].name)
       fx('lift')
     } else if (state==='empty') {
       change('recycle',null,'Recycling your cup…')
@@ -370,8 +373,23 @@ export function cafe(api) {
         if(consumed===1) coffee.visible=milk.visible=false
         if(t>=3.55) {
           hands.hide()
-          change('empty','Recycle cup','Finished your '+menuDrink.name.toLowerCase()+'?')
+          if(side>=0) change('snack','Eat '+pastries[side].name.toLowerCase(),'Your pastry is ready')
+          else change('empty','Recycle cup','Finished your '+menuDrink.name.toLowerCase()+'?')
         }
+      }
+    }
+    if(state==='eat'){
+      const food=order.choices[side]
+      const lift=smooth(t,.35,1.44), grip=smooth(t,0,.35)-smooth(t,1.52,2.22)
+      food.position.set(.075*lift,.007+.424*lift,.518*lift)
+      food.rotation.x=.58*lift
+      const at=order.pastry.position.clone().add(food.position)
+      hands.brace(view.position)
+      hands.set('left',null,{at,axis:v(0,1,0),palm:v(1,0,0),radius:.038,seat:.035},grip)
+      if(t>=1.44) food.visible=false
+      if(t>=2.25){
+        hands.hide()
+        change('empty','Recycle cup','Coffee and pastry finished')
       }
     }
     if(state==='recycle') {

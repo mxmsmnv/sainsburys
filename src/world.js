@@ -18,6 +18,7 @@ import { buildHall } from './hall.js'
 import floorShader from '../assets/floor.glsl'
 import * as T from 'three'
 import { roadTraffic, streetFixtures, gazanias } from './streetLife.js'
+import { hansShelter } from './hansShelter.js'
 import { stopSigns, transit } from './transit.js'
 export async function buildWorld(
   { scene, r },
@@ -124,7 +125,7 @@ export async function buildWorld(
             wordmark(p, 0.075 * W, (H - (0.85 * W * 58) / 306) / 2, 0.85 * W, fg)
             return
           }
-          p.font = (font === 'bold' ? 800 : 600) + ' ' + H * size + 'px MaryAnn,"Mary Ann",Nunito,Arial'
+          p.font = (font === 'bold' ? 800 : 600) + ' ' + H * size + 'px Inter, sans-serif'
           p.textAlign = 'center'
           p.textBaseline = 'middle'
           // "Label|icon" puts a Remix icon after the words.
@@ -312,7 +313,8 @@ export async function buildWorld(
   })
   stopSigns({ sign, box, cyl, orb, solid })
   furniture.glow()
-  const bus = transit(scene, avatar, texture, space)
+  const arrivals = hansShelter({box, cyl, solid, form, plane, texture, contact, light})
+  const bus = transit(scene, avatar, texture, space, arrivals)
   streetFixtures({ box, sign, solid, cyl, texture, form, plane })
   for(const side of [-1,1]) gazanias(scene,side*10.51,6.69)
   const traffic = roadTraffic(scene,space,bus,texture,avatar)

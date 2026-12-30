@@ -40,7 +40,7 @@ export function parking({ furniture, scene, plant, box, orb, cyl, solid, sign, c
     }
   }
   for (let x of [-15]) {
-    solid(x,19.66,.116,.116,5.93)
+    solid(x, 19.66, 0.116, 0.116, 5.93)
     box(x, 5.31, 22, 0.16, 1.23, 4.8, grey)
     box(x, 2.96, 19.66, 0.116, 5.93, 0.116, grey)
     sign('Way out|up', x + 0.089, 5.31, 22, 4.68, 1.1, '#19624c', 'white', pi / 2, 'bold', 0.64)
@@ -62,8 +62,7 @@ export function parking({ furniture, scene, plant, box, orb, cyl, solid, sign, c
     let z = 8 + i * 5.2
     box(-76, 3.04, z, 5, 6.12, 5.17, 0xbb9375)
     box(-76, 6.28, z, 5.16, 0.31, 5.2, grey)
-    for (let a of [-1, 1])
-      for (let y of [1.55, 4.55]) box(-73.46, y, z + a * 1.13, 0.1, 1.52, 1.15, 0x44566a)
+    for (let a of [-1, 1]) for (let y of [1.55, 4.55]) box(-73.46, y, z + a * 1.13, 0.1, 1.52, 1.15, 0x44566a)
   }
   for (let x of [-31, -38, -45]) {
     box(x, 2.4, 9, 6.92, 4.86, 8.7, 0xb7977a)
@@ -73,10 +72,26 @@ export function parking({ furniture, scene, plant, box, orb, cyl, solid, sign, c
   neighbourhood({ box, sign, cyl, solid, orb, plant, scene })
   neighbours(scene, solid, contact, sign)
   for (let s of [-1, 1]) {
-    cyl(s < 0 ? -9.84 : 4.02, 1.427, 13.52, 0.068, 2.85, grey)
-    box(s < 0 ? -9.84 : 4.02, 2.52, 13.52, 0.714, 0.92, 0.059, grey)
-    sign('P', s < 0 ? -9.84 : 4.02, 2.52, 13.556, 0.668, 0.872, '#206498', 'white', 0, 'bold', 0.79)
-    sign('P', s < 0 ? -9.84 : 4.02, 2.52, 13.484, 0.668, 0.872, '#206498', 'white', pi, 'bold', 0.79)
+    const pole = s < 0 ? -9.84 : 4.02
+    cyl(pole, 1.37, 13.52, 0.066, 2.74, grey)
+    cyl(pole, 0.12, 13.52, 0.125, 0.24, grey)
+    cyl(pole, 0.025, 13.52, 0.24, 0.05, grey)
+    box(pole, 2.04, 13.52, 0.55, 0.24, 0.055, grey)
+    for (const face of [-1, 1])
+      sign(
+        'Customers only',
+        pole,
+        2.04,
+        13.52 + face * 0.032,
+        0.53,
+        0.21,
+        '#fff',
+        '#14344a',
+        face < 0 ? pi : 0,
+      )
+    box(s < 0 ? -9.84 : 4.02, 2.47, 13.52, 0.55, 0.55, 0.059, grey)
+    sign('P', s < 0 ? -9.84 : 4.02, 2.47, 13.556, 0.53, 0.53, '#206498', 'white', 0, 'bold', 0.79)
+    sign('P', s < 0 ? -9.84 : 4.02, 2.47, 13.484, 0.53, 0.53, '#206498', 'white', pi, 'bold', 0.79)
     solid(s < 0 ? -9.84 : 4.02, 13.52, 0.086, 0.086)
   }
   solid(-5.4, 16, 2.22, 5.06)
@@ -389,7 +404,10 @@ export function trip(scene, cam, rig, getBags, ok, nav, goal, reset, transit) {
   // Fist around both straps, knuckles up.
   function strap(b) {
     return {
-      at: V(...BAG.grip).multiplyScalar(b.scale.x).applyQuaternion(b.quaternion).add(b.position),
+      at: V(...BAG.grip)
+        .multiplyScalar(b.scale.x)
+        .applyQuaternion(b.quaternion)
+        .add(b.position),
       axis: V(1, 0, 0).applyQuaternion(b.quaternion),
       palm: V(0.1, -0.97, -0.12),
       radius: 0.011,
@@ -432,7 +450,9 @@ export function trip(scene, cam, rig, getBags, ok, nav, goal, reset, transit) {
         away = ease((t - (up ? 1.73 : 1.52)) / 0.48)
       hatch.rotation.x = -1.875 * (up ? move : 1 - move)
       // Fingers under the tailgate lip. The struts finish the lift once it leaves reach.
-      const lip = V(0.13, -0.792, up ? 0.43 : 0.3).applyQuaternion(hatch.quaternion).add(hatch.position)
+      const lip = V(0.13, -0.792, up ? 0.43 : 0.3)
+        .applyQuaternion(hatch.quaternion)
+        .add(hatch.position)
       const fold = hatch.rotation.x
       const tilted = (x, y, z) => V(x, y, z).applyAxisAngle(V(1, 0, 0), fold * 0.5)
       const edge = {
@@ -606,7 +626,12 @@ export function trip(scene, cam, rig, getBags, ok, nav, goal, reset, transit) {
     return {
       at: turn(out.clone().multiplyScalar(0.181)).add(wheel.position),
       axis: turn(V(-s * Math.sin(a), Math.cos(a), 0)),
-      palm: turn(out.clone().multiplyScalar(-0.86).add(V(0, 0, -0.5))),
+      palm: turn(
+        out
+          .clone()
+          .multiplyScalar(-0.86)
+          .add(V(0, 0, -0.5)),
+      ),
       radius: 0.0185,
       tilt: 0.3,
       thumb: [0.16, 0.24, 0.2, 0.5],
@@ -629,10 +654,7 @@ export function trip(scene, cam, rig, getBags, ok, nav, goal, reset, transit) {
       const limit = transit.speedLimit(pos.x, pos.z, root.rotation.y, speed < 0, Math.abs(axis) > 0.15)
       speed = Math.sign(speed) * Math.min(Math.abs(speed), limit)
       const inBay =
-        Math.abs(pos.x + 5.4) < 0.17 &&
-        pos.z > 13.7 &&
-        pos.z < 18.31 &&
-        Math.cos(root.rotation.y) < -0.995
+        Math.abs(pos.x + 5.4) < 0.17 && pos.z > 13.7 && pos.z < 18.31 && Math.cos(root.rotation.y) < -0.995
       steer = T.MathUtils.damp(steer, inBay ? 0 : axis, 9, dt)
       const turn = (steer * speed * dt) / 4.2
       let moved = false
@@ -654,12 +676,7 @@ export function trip(scene, cam, rig, getBags, ok, nav, goal, reset, transit) {
         hub.rotation.x -= (speed * dt) / 0.36
       }
     }
-    beams.value.set(
-      root.position.x,
-      root.position.z,
-      -Math.sin(root.rotation.y),
-      -Math.cos(root.rotation.y),
-    )
+    beams.value.set(root.position.x, root.position.z, -Math.sin(root.rotation.y), -Math.cos(root.rotation.y))
     const mph = Math.round(Math.abs(speed) * 2.237)
     if (mph !== prev) {
       prev = mph
@@ -757,7 +774,9 @@ export function trip(scene, cam, rig, getBags, ok, nav, goal, reset, transit) {
     let b = $(id),
       key = { left: 'KeyA', right: 'KeyD', brake: 'Space', gas: 'KeyW', reverse: 'KeyS' }[id]
     let finger = null
-    pedalResets.push(() => { finger = null })
+    pedalResets.push(() => {
+      finger = null
+    })
     b.onpointerdown = (e) => {
       if (finger !== null) return
       finger = e.pointerId
@@ -766,12 +785,15 @@ export function trip(scene, cam, rig, getBags, ok, nav, goal, reset, transit) {
       held[key] = true
       b.classList.add('held')
     }
-    b.onpointerup = b.onpointercancel = b.onlostpointercapture = (e) => {
-      if (finger !== e.pointerId) return
-      finger = null
-      held[key] = false
-      b.classList.remove('held')
-    }
+    b.onpointerup =
+      b.onpointercancel =
+      b.onlostpointercapture =
+        (e) => {
+          if (finger !== e.pointerId) return
+          finger = null
+          held[key] = false
+          b.classList.remove('held')
+        }
   }
   function clearInput() {
     for (const reset of pedalResets) reset()
@@ -792,8 +814,7 @@ export function trip(scene, cam, rig, getBags, ok, nav, goal, reset, transit) {
     drag,
     release,
     mirror(renderer) {
-      if (inside || phase === 'start' || phase === 'starting' || phase === 'ready')
-        model.reflect(renderer)
+      if (inside || phase === 'start' || phase === 'starting' || phase === 'ready') model.reflect(renderer)
     },
     roam,
     action,
@@ -802,8 +823,12 @@ export function trip(scene, cam, rig, getBags, ok, nav, goal, reset, transit) {
     hud,
     walk,
     checkProgress,
-    get vehicle() { return root },
-    get atHome() { return phase==='finish' },
+    get vehicle() {
+      return root
+    },
+    get atHome() {
+      return phase === 'finish'
+    },
     get inCabin() {
       return inside || ['start', 'starting', 'ready'].includes(phase)
     },

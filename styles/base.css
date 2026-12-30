@@ -1,5 +1,11 @@
 @layer game {
 @font-face {
+  font-family: Inter;
+  font-weight: 100 900;
+  src: url(../assets/InterVariable.woff2) format('woff2');
+  font-display: swap;
+}
+@font-face {
   font-family: Nunito;
   font-style: normal;
   font-weight: 200 1000;
@@ -25,7 +31,7 @@ body {
   margin: 0;
   overflow: hidden;
   font:
-    15px Arial,
+    15px Inter,
     sans-serif;
   color: #26211f;
   background: #b7def4;
@@ -75,7 +81,7 @@ aside {
   width: 36px;
   height: 36px;
   border-radius: 50%;
-  font: bold 28px Arial;
+  font: bold 28px Inter;
 }
 #bag {
   padding: 0 10px 0 18px;
@@ -136,7 +142,7 @@ kbd {
   border: 1px solid #ffffff42;
   border-radius: 6px;
   font:
-    bold 12px Arial;
+    bold 12px Inter;
 }
 #hint b {
   color: #d25400;
@@ -323,12 +329,12 @@ body.checkout :is(#bag, #stick, #keys, #dot, #hint, #toast) {
   max-height: 73vh;
   border-radius: 4px;
   box-shadow: 0 6px 36px #0003;
-  font: 14px Arial;font-variant-numeric:tabular-nums;
+  font: 14px Inter;font-variant-numeric:tabular-nums;
 }
 #receipt h2 {
   color: #e46008;
   font:
-    700 25px Arial;
+    700 25px Inter;
 }
 #receipt p {
   padding-top: 10px;

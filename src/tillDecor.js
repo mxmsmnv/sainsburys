@@ -32,13 +32,17 @@ export function checkoutZone({ box, sign, cyl, solid, light, contact }) {
     box(x, 0.5, -21.14, 0.47, 1, 0.47, 0x48474a)
     box(x, 1.01, -21.14, 0.48, 0.054, 0.49, brushed)
     box(x, 1.04, -21.14, 0.34, 0.018, 0.23, charcoal)
+    box(x,.048,-21.14,.485,.096,.485,charcoal)
+    for(const edge of [-1,1])box(x+edge*.183,1.045,-21.14,.023,.031,.28,0x187052)
+    box(x,.465,-20.902,.34,.008,.012,brushed)
+    sign('Paper & card',x,.575,-20.898,.38,.079,null,'#e0eee8')
     sign('Recycling', x, 0.74, -20.898, 0.434, 0.146, '#187052')
     solid(x, -21.14, 0.47, 0.47)
     const u = s * 5.98
-    box(u, 1.34, -23.42, 1.7, 1.93, 0.17, charcoal)
-    box(u, 1.34, -23.317, 1.6, 1.81, 0.05, s < 0 ? 0x42216d : orange)
-    sign(s < 0 ? 'Nectar' : 'Reusable', u, 1.69, -23.282, 1.45, 0.46, null)
-    sign(s < 0 ? 'Prices' : 'bags', u, 1.21, -23.282, 1.44, 0.51, null)
-    sign(s < 0 ? 'Scan & save' : 'Use it again', u, 0.69, -23.282, 1.42, 0.23, null)
+    box(u, 1.94, -23.42, 1.7, 1.93, 0.17, charcoal)
+    box(u, 1.94, -23.317, 1.6, 1.81, 0.05, s < 0 ? 0x42216d : orange)
+    sign(s < 0 ? 'Nectar' : 'Reusable', u, 2.35, -23.282, 1.45, 0.46, null)
+    sign(s < 0 ? 'Prices' : 'bags', u, 1.88, -23.282, 1.44, 0.51, null)
+    sign(s < 0 ? 'Scan & save' : 'Use it again', u, 1.43, -23.282, 1.42, 0.23, null)
   }
 }

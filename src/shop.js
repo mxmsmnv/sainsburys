@@ -14,6 +14,7 @@ import { findPath, shopMap } from './storemap.js'
 import { trip } from './parking.js'
 import { removeBags } from './carriers.js'
 import { checkout } from './till.js'
+import { tradingHours } from './entrance.js'
 import { shopper } from './hands.js'
 import * as T from 'three'
 import { ambientPass } from './materials.js'
@@ -235,7 +236,9 @@ export async function buildStore(resources, intro) {
   let cartView = false
   let waiting = null
   const picker = $('equipment')
+  let trading = true
   function station() {
+    if (!trading && p.z > 0 && !rig.kind) return false
     return p.z >= -1.88 && p.z <= 4.35 && p.x >= -3.35 && p.x <= 9.45
   }
   function setEquipment(kind, point = p, animate = true) {
@@ -1163,8 +1166,13 @@ export async function buildStore(resources, intro) {
       renderShop(scene, desk.view())
       return
     }
+    const isOpen = tradingHours(Number($('hourSlider').value))
+    if(trading !== isOpen) {
+      trading = isOpen
+      revision++
+    }
     const observer=bus.riding ? bus.route.pose : journey.driving ? journey.vehicle.position : p
-    crowd(dt, observer, bus.route.pose, traffic.cars, journey.driving ? journey.vehicle : null)
+    crowd(dt, observer, bus.route.pose, traffic.cars, journey.driving ? journey.vehicle : null, trading)
     staff(dt,p,false)
     traffic.step(intro.open?0:dt, bus.riding||journey.active?null:p, journey.active?journey.vehicle:null)
     const walking = !journey.active && !bus.riding && !register.active && !intro.open
@@ -1177,7 +1185,7 @@ export async function buildStore(resources, intro) {
       renderShop(scene, streetCam)
       return
     }
-    if (doors(dt, p, rig.kind === 'trolley', space.moving)) slidingDoor(listener, 0, -0.115)
+    if (doors(dt, p, rig.kind === 'trolley', space.moving, trading)) slidingDoor(listener, 0, -0.115)
     if (journey.active) {
       street(dt, p, yaw, pitch, 0, 0, 0, null)
       if (!journey.driving) nav(p, yaw, 'hidden')
@@ -1364,6 +1372,7 @@ export async function buildStore(resources, intro) {
       delete $('place').dataset.heading
       $('place').textContent =
         p.z > 19 ? 'Knightsbridge' : p.z > 0 ? 'Entrance' : p.z < -20 ? 'Checkouts' : 'Shop floor'
+      if (!trading && Math.abs(p.x)<6 && p.z>0 && p.z<9) $('place').textContent='Closed · Opens 07:00'
       if (guide && bag.length) {
         const ang = Math.atan2(-p.x, p.z + 20.54) + yaw
         $('place').dataset.heading = ''

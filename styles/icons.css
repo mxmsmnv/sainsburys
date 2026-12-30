@@ -150,7 +150,7 @@ body #controls #step:not([hidden]) {
 #step[data-info]:not([data-info=''])::after {
   content: attr(data-info);
   font:
-    800 16px Arial;
+    800 16px Inter;
   vertical-align: middle;
   margin-left: 8px;
 }
@@ -172,7 +172,7 @@ body #brake {
 #keys kbd,
 #keys b {
   font:
-    800 13px Arial;
+    800 13px Inter;
   --size: 19px;
 }
 #streetKeys .look,

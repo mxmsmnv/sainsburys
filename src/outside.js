@@ -1,5 +1,6 @@
 import * as T from 'three'
 import { SVGLoader } from 'three/addons/loaders/SVGLoader.js'
+import { parkedCycles } from './bike.js'
 import brand from '../assets/s-logo.svg'
 export function frontage({ furniture, scene, box, sign, cyl, solid, light, orb, contact, plant }) {
   const graphite = 0x292c2e,
@@ -106,12 +107,13 @@ export function frontage({ furniture, scene, box, sign, cyl, solid, light, orb, 
     const bx = s * 7.41
     furniture.bench(bx, 0, 5.56, 1, 2.08)
     solid(bx, 5.54, 2.12, 0.61, 1)
-    for (let j = 0; j < 4; j++) {
-      const u = s * (11.55 + j * 0.57)
+    const stands = Array.from({ length: 4 }, (_, j) => s * (11.55 + j * 0.57))
+    for (const u of stands) {
       for (const z of [2.06, 3.35]) cyl(u, 0.449, z, 0.057, 0.9, metal)
       box(u, 0.906, 2.705, 0.057, 0.057, 1.353, metal)
       solid(u, 2.71, 0.064, 1.37, 0.91)
     }
+    if (s > 0) parkedCycles(scene, stands, solid, contact)
     const tx = s * 10.51
     box(tx, 0.234, 6.69, 3.16, 0.485, 2.24, 0xcac4b9)
     box(tx, 0.481, 6.69, 2.975, 0.037, 2.062, 0x443424)

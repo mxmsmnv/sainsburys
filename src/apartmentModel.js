@@ -158,18 +158,17 @@ export function apartmentModel(texture, finishes, avatar, trees) {
   for (const s of [-1, 1]) {
     if (s < 0) box(0, 1.54, -4.09, 10.3, 3.08, 0.18, plaster)
     else {
-      for (const edge of [-1, 1]) box(2.875 * edge, 1.54, 4.09, 4.55, 3.08, 0.18, plaster)
+      solid(0, 4.09, 1.22, 0.18)
       box(0, 2.66, 4.09, 1.21, 0.84, 0.18, plaster)
     }
-    solid(0, s * 4.09, 10.3, 0.18)
+    if (s < 0) solid(0, s * 4.09, 10.3, 0.18)
     solid(5.09 * s, 0, 0.18, 8.3)
     for (const [y, h, d] of [
       [0.09, 0.18, 0.065],
       [2.92, 0.06, 0.07],
       [3.031, 0.103, 0.17],
     ]) {
-      if (s > 0 && y < 1) for (const side of [-1, 1]) box(2.81 * side, y, 4 - d / 2, 4.38, h, d, chalk)
-      else box(0, y, s * (4 - d / 2), 10, h, d, chalk)
+      if (s < 0 || y >= 1) box(0, y, s * (4 - d / 2), 10, h, d, chalk)
       box(s * (5 - d / 2), y, 0, d, h, 8, chalk)
     }
     for (const [y, h] of [
@@ -242,7 +241,7 @@ export function apartmentModel(texture, finishes, avatar, trees) {
   stack(2.242, 0.972, 3.781, 2)
   oval(1.85, 1.74, 3.952, 0.99, 1.19, 0.083, brass)
   hallway = false
-  for (const x of [-4.4, -2.81, -1.37, 1.36, 3.02, 4.27]) {
+  for (const x of [-4.4, -1.37, 1.83, 4.27]) {
     for (const edge of [-1, 1]) box(x + edge * 0.51, 1.52, 3.979, 0.032, 2.395, 0.036, chalk)
     for (const y of [0.33, 2.7]) box(x, y, 3.979, 1.049, 0.036, 0.036, chalk)
   }
@@ -252,6 +251,7 @@ export function apartmentModel(texture, finishes, avatar, trees) {
   box(0, 0.907, -3.559, 4.57, 0.046, 0.861, marble)
   box(0, 1.36, -3.948, 4.52, 0.855, 0.079, marble)
   for (let i = -3; i <= 3; i++) {
+    if (i === -1) continue
     const x = i * 0.643
     box(x, 0.498, -3.182, 0.636, 0.769, 0.049, walnut)
     if (!i) box(x, 2.179, -3.788, 0.635, 1.029, 0.412, walnut)
@@ -269,11 +269,43 @@ export function apartmentModel(texture, finishes, avatar, trees) {
   for (let j = 0; j < 5; j++) box(0.19 + j * 0.035, 0.941, -3.274, 0.018, 0.002, 0.006, chalk)
   box(-1.31, 0.934, -3.541, 0.841, 0.009, 0.576, steel)
   soft(-1.31, 0.941, -3.541, 0.751, 0.008, 0.509, 0x4a4c4b)
+  cyl(-1.31, 0.948, -3.541, 0.105, 0.006, steel)
+  for (let j = 0; j < 8; j++)
+    cyl(
+      -1.31 + 0.035 * Math.cos((j * pi) / 4),
+      0.952,
+      -3.541 + 0.035 * Math.sin((j * pi) / 4),
+      0.01,
+      0.003,
+      ink,
+    )
+  for (let i = 0; i < 7; i++) box(-0.827 + i * 0.039, 0.935, -3.53, 0.015, 0.009, 0.44, steel)
   cyl(-1.31, 1.081, -3.882, 0.041, 0.304, brass)
   cyl(-1.31, 1.226, -3.776, 0.042, 0.255, brass, 0, pi / 2)
   cyl(-1.31, 1.186, -3.665, 0.041, 0.103, brass)
   soft(1.168, 0.955, -3.48, 0.717, 0.041, 0.434, oak, 0.11)
   for (let i = 0; i < 3; i++) {
+    const print = surface(256, 128, (c, w, h) => {
+      c.fillStyle = '#284a43'
+      c.fillRect(0, 0, w, h)
+      c.strokeStyle = '#dbb36a'
+      c.lineWidth = 4
+      c.strokeRect(6, 6, w - 12, h - 12)
+      c.fillStyle = '#fff8ec'
+      c.textAlign = 'center'
+      c.font = '650 43px Inter'
+      c.fillText(['TEA', 'COFFEE', 'SUGAR'][i], 128, 80)
+    })
+    put(
+      new T.CylinderGeometry(0.0725, 0.0725, 0.076, 28, 1, true, -1.07, 2.14),
+      1.73 + i * 0.162,
+      1.049,
+      -3.71,
+      1,
+      1,
+      1,
+      print,
+    )
     cyl(1.73 + i * 0.162, 1.049, -3.71, 0.143, 0.232, chalk)
     cyl(1.73 + i * 0.162, 1.173, -3.71, 0.149, 0.024, oak)
     oval(1.73 + i * 0.162, 1.197, -3.71, 0.04, 0.035, 0.04, brass)
@@ -288,6 +320,12 @@ export function apartmentModel(texture, finishes, avatar, trees) {
       0.09,
       i % 2 ? 0xc34824 : 0xe7b338,
     )
+  for (let i = 0; i < 5; i++) {
+    const x = 1.15 + 0.082 * Math.cos(i * 2.4),
+      z = -3.49 + 0.084 * Math.sin(i * 2.4)
+    cyl(x, 1.068, z, 0.006, 0.028, oak)
+    oval(x + 0.019, 1.078, z, 0.054, 0.01, 0.025, moss, i * 0.9, 0, 0.3)
+  }
   function lamp(x, y, z, size) {
     cyl(x, y + 0.02, z, size * 0.56, 0.04, brass)
     cyl(x, y + size * 0.51, z, 0.029, size, brass)
@@ -359,30 +397,33 @@ export function apartmentModel(texture, finishes, avatar, trees) {
   }
   plant(-2, 0.938, -3.623, 0.49)
   // Bed set into the west alcove, with a slatted screen and cotton quilt.
-  solid(-3.866, -2.684, 1.79, 2.43)
-  box(-3.866, 0.198, -2.681, 1.788, 0.354, 2.421, walnut)
+  solid(-3.866, -2.84, 1.79, 2.11)
+  box(-3.866, 0.198, -2.84, 1.788, 0.354, 2.11, walnut)
   contact(-3.866, -2.68, 3.13, 3.79)
-  soft(-3.866, 0.425, -2.657, 1.777, 0.27, 2.347, chalk)
+  soft(-3.866, 0.425, -2.81, 1.777, 0.27, 2.04, chalk)
   for (let i = 0; i < 10; i++) soft(-4.666 + 0.178 * i, 0.722, -3.844, 0.179, 0.978, 0.117, 0x9f7351)
   for (const x of [-4.297, -3.444]) {
     soft(x, 0.687, -3.425, 0.782, 0.204, 0.525, 0xf7f1de, 0.062, 0.264)
     soft(x, 0.687, -3.096, 0.675, 0.172, 0.409, linen, -0.08, 0.18)
   }
-  soft(-3.866, 0.584, -2.193, 1.816, 0.162, 1.529, 0xebe1cc)
+  soft(-3.866, 0.584, -2.351, 1.816, 0.162, 1.213, 0xebe1cc)
   soft(-3.866, 0.668, -2.836, 1.821, 0.091, 0.253, chalk)
-  soft(-3.866, 0.673, -1.843, 1.833, 0.043, 0.512, moss)
-  for (let i = 0; i < 29; i++) cyl(-4.735 + i * 0.062, 0.685, -1.57, 0.011, 0.117, linen, 0, pi * 0.5)
+  soft(-3.866, 0.673, -2.11, 1.833, 0.043, 0.512, moss)
+  for (let i = 0; i < 29; i++) cyl(-4.735 + i * 0.062, 0.685, -1.84, 0.011, 0.117, linen, 0, pi * 0.5)
   art(-3.62, -3.933, 0.928, 1.047)
   // Low sideboard on the dining side of the bedroom partition.
-  solid(-3.74, -0.255, 1.927, 0.46)
-  box(-3.74, 0.45, -0.255, 1.927, 0.9, 0.46, walnut)
-  box(-3.74, 0.91, -0.255, 1.96, 0.043, 0.49, marble)
-  for (let j = 0; j < 3; j++) box(-4.37 + j * 0.631, 0.49, -0.018, 0.608, 0.746, 0.035, walnut)
-  lamp(-4.36, 0.933, -0.242, 0.411)
-  stack(-3.197, 0.935, -0.22)
-  art(-3.66, -0.507, 1.43, 1.03)
+  solid(-4.26, -0.255, 1.32, 0.46)
+  box(-4.26, 0.45, -0.255, 1.32, 0.9, 0.46, walnut)
+  box(-4.26, 0.91, -0.255, 1.34, 0.043, 0.49, marble)
+  for (const x of [-4.58, -3.94]) {
+    box(x, 0.49, -0.018, 0.608, 0.746, 0.035, walnut)
+    box(x, 0.72, 0.009, 0.174, 0.018, 0.025, brass)
+  }
+  lamp(-4.56, 0.933, -0.242, 0.411)
+  stack(-3.97, 0.935, -0.22)
+  art(-4.25, -0.507, 1.05, 0.92)
   // Breakfast table and bentwood dining chairs.
-  const tx = -3.395,
+  const tx = -3.78,
     tz = 1.921
   solid(tx, tz, 1.35, 1.35)
   contact(tx, tz, 2.66, 2.66)
@@ -402,7 +443,7 @@ export function apartmentModel(texture, finishes, avatar, trees) {
     cyl(tx - 0.246 * s, 0.845, tz + s * 0.358, 0.082, 0.118, moss)
     box(tx + 0.21, 0.803, tz + s * 0.449, 0.022, 0.015, 0.267, steel)
   }
-  art(-3.144, 3.933, 1.297, 1.524, pi)
+  art(-4.25, 3.933, 1.05, 1.3, pi)
   // Sitting room. Woven rug, low sofa, stone coffee table and console.
   const rug = surface(512, 512, (c, w, h) => {
     c.fillStyle = '#c6a887'
@@ -424,18 +465,18 @@ export function apartmentModel(texture, finishes, avatar, trees) {
     for (let i = -320; i <= 320; i += 64) for (let j = -320; j <= 320; j += 64) c.strokeRect(i, j, 64, 64)
   })
   put(flat, 2.967, 0.011, 1.12, 3.424, 3.187, 1, rug, 0, -pi / 2)
-  solid(2.87, 1.952, 2.886, 1.073)
-  contact(2.87, 1.952, 4.169, 1.919)
-  soft(2.87, 0.278, 1.952, 2.886, 0.352, 1.073, moss)
-  soft(2.87, 0.649, 2.355, 2.845, 0.789, 0.278, moss)
+  solid(2.66, 2.15, 2.41, 1.073)
+  contact(2.66, 2.15, 4.169, 1.919)
+  soft(2.66, 0.278, 2.15, 2.41, 0.352, 1.073, moss)
+  soft(2.66, 0.649, 2.553, 2.39, 0.789, 0.278, moss)
   for (const s of [-1, 1]) {
-    soft(2.87 + s * 1.312, 0.565, 1.913, 0.265, 0.54, 1.037, moss)
-    soft(2.87 + s * 0.582, 0.48, 1.876, 1.159, 0.188, 0.816, 0x406052)
-    soft(2.87 + s * 0.582, 0.818, 2.122, 1.155, 0.626, 0.231, 0x406052, 0, 0.173)
+    soft(2.66 + s * 1.07, 0.565, 2.111, 0.265, 0.54, 1.037, moss)
+    soft(2.66 + s * 0.47, 0.48, 2.074, 0.928, 0.188, 0.816, 0x406052)
+    soft(2.66 + s * 0.47, 0.818, 2.32, 0.92, 0.626, 0.231, 0x406052, 0, 0.173)
     soft(
-      2.87 + s * 0.9,
+      2.66 + s * 0.73,
       0.798,
-      1.906,
+      2.104,
       0.509,
       0.495,
       0.188,
@@ -473,13 +514,18 @@ export function apartmentModel(texture, finishes, avatar, trees) {
     texture,
     plant,
     walls,
+    parquet,
+    toggleLights,
   })
-  art(2.86, 3.931, 1.89, 1.3, pi)
-  solid(4.312, 3.157, 0.57, 0.59)
-  cyl(4.312, 0.041, 3.157, 0.461, 0.071, brass)
-  cyl(4.312, 0.661, 3.157, 0.034, 1.291, brass)
-  put(shade, 4.312, 1.486, 3.157, 0.6, 0.443, 0.6, shadeLight)
+  art(1.83, 3.931, 1.04, 1.3, pi)
+  solid(4.57, 3.63, 0.57, 0.59)
+  cyl(4.57, 0.041, 3.63, 0.461, 0.071, brass)
+  cyl(4.57, 0.661, 3.63, 0.034, 1.291, brass)
+  put(shade, 4.57, 1.486, 3.63, 0.6, 0.443, 0.6, shadeLight)
   for (const [x, z] of [
+    [-3.1, 5.8],
+    [3.1, 5.8],
+    [-3.66, -2.2],
     [tx, tz],
     [2.914, 0.285],
     [0, -1.494],
@@ -505,6 +551,8 @@ export function apartmentModel(texture, finishes, avatar, trees) {
   scene.add(ambient, sun)
   const lights = [
     [0, 1.53, -3.329, 1.54, 4],
+    [-3.1, 2.1, 5.8, 4, 3.4],
+    [3.1, 2.1, 5.8, 4, 3.4],
     [tx, 2.136, tz, 3.75, 5],
     [2.94, 2.142, 0.28, 4, 5],
     [-4, 1.8, -2.48, 2.36, 4],
@@ -516,7 +564,7 @@ export function apartmentModel(texture, finishes, avatar, trees) {
     return { bulb, power }
   })
   const floorLamp = new T.PointLight(0xffc082, 3.5, 4)
-  floorLamp.position.set(4.312, 1.46, 3.157)
+  floorLamp.position.set(4.57, 1.46, 3.63)
   scene.add(floorLamp)
   let lampOn = true,
     lightsOn = true,
@@ -526,8 +574,8 @@ export function apartmentModel(texture, finishes, avatar, trees) {
     setHour(hour)
   }
   rooms.actions.push({
-    x: 4.31,
-    z: 3.16,
+    x: 4.57,
+    z: 3.63,
     name: 'Floor lamp',
     range: 1.58,
     label: () => (lampOn ? 'Switch off' : 'Switch on'),
@@ -540,6 +588,7 @@ export function apartmentModel(texture, finishes, avatar, trees) {
   function setHour(value) {
     hour = value
     const day = T.MathUtils.smoothstep(Math.sin(((hour - 6) * pi) / 12), -0.19, 0.39)
+    rooms.lighting(day, lightsOn)
     sunlight.opacity = 0.32 * day
     sky.setHex(0x132136).lerp(new T.Color(0xc5deee), day)
     litWindows.color.setHex(0xffc780).lerp(new T.Color(0x637888), day)

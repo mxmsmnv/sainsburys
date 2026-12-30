@@ -7,7 +7,10 @@ const travel = 1.676
 
 // Shared by both panels. The approach zone opens the doors, while the
 // safety zone also covers the pockets where a panel passes the fixed glass.
+export const tradingHours = (minutes) => minutes >= 7 * 60 && minutes < 23 * 60
+
 export class DoorDrive {
+  locked = false
   phase = 0
   hold = 0
   opening = false
@@ -16,18 +19,20 @@ export class DoorDrive {
     return travel * this.phase * this.phase * (3 - 2 * this.phase)
   }
   blocks = (x, z) => {
-    if (Math.abs(z - railZ) > radius + 0.043 || this.phase === 1) return false
+    if (Math.abs(z - railZ) > radius + 0.043 || (!this.locked && this.phase === 1)) return false
+    if (this.locked) return Math.abs(x) < width + radius
     return Math.abs(x) + radius > this.gap && Math.abs(x) < width + radius
   }
 
-  step(dt, p, trolley, people) {
+  step(dt, p, trolley, people, trading = true) {
+    this.locked = !trading && p.z > railZ + radius + 0.03
     const x = Math.abs(p.x),
       z = Math.abs(p.z - railZ)
     const near = x < 2.5 && z < (trolley ? 4.15 : 3.4)
     const occupied =
       (x < 3.55 && z < (trolley ? 2.1 : 0.72)) ||
       people.some((person) => Math.abs(person.x) < 2.1 && Math.abs(person.z - railZ) < 2.05)
-    this.hold = near || occupied ? 1.15 : Math.max(0, this.hold - dt)
+    this.hold = this.locked ? 0 : near || occupied ? 1.15 : Math.max(0, this.hold - dt)
     const opening = this.hold > 0
     const started = opening !== this.opening && (opening ? this.phase < 1 : this.phase > 0)
     this.opening = opening
@@ -69,7 +74,7 @@ function safetyGraphics(texture, wordmark, side) {
     ctx.fillStyle = 'white'
     ctx.textAlign = 'center'
     ctx.textBaseline = 'middle'
-    ctx.font = '900 31px Nunito, Arial'
+    ctx.font = '900 31px Inter, sans-serif'
     function arcText(label, step, radius, top) {
       Array.from(label).forEach((letter, i) => {
         ctx.save()
@@ -169,11 +174,11 @@ export function buildEntrance({ scene, box, form, plane, texture, wordmark, refl
   }
   // Recessed microwave detector and service covers on the automatic header.
   for (const side of [-1, 1]) {
-    box(0,2.791,side*.286,.388,.105,.076,edge)
-    box(0,2.777,side*.326,.245,.056,.013,0x273e4b)
-    box(.102,2.784,side*.335,.016,.013,.006,led)
-    box(side*1.442,2.792,.286,.391,.136,.02,frame)
-    for(let n=-3;n<=3;n++)box(side*1.442+n*.04,2.792,.298,.016,.064,.005,edge)
+    box(0, 2.791, side * 0.286, 0.388, 0.105, 0.076, edge)
+    box(0, 2.777, side * 0.326, 0.245, 0.056, 0.013, 0x273e4b)
+    box(0.102, 2.784, side * 0.335, 0.016, 0.013, 0.006, led)
+    box(side * 1.442, 2.792, 0.286, 0.391, 0.136, 0.02, frame)
+    for (let n = -3; n <= 3; n++) box(side * 1.442 + n * 0.04, 2.792, 0.298, 0.016, 0.064, 0.005, edge)
   }
   // Sliding tracks run past the opening so each leaf can park behind the adjacent window.
   box(0, 2.69, railZ, 6.88, 0.129, 0.154, edge)
@@ -187,7 +192,7 @@ export function buildEntrance({ scene, box, form, plane, texture, wordmark, refl
     c.fillStyle = '#f36800'
     c.fillRect(0, 0, w, h)
     c.fillStyle = 'white'
-    c.font = '700 101px MaryAnn,Nunito,Arial'
+    c.font = '700 101px Inter, sans-serif'
     c.fillText('Welcome to', 76, 176, 555)
     wordmark(c, 672, 69, 788)
   })
@@ -195,7 +200,7 @@ export function buildEntrance({ scene, box, form, plane, texture, wordmark, refl
   const exit = texture(1536, 288, (c, w, h) => {
     c.fillStyle = '#173b34'
     c.fillRect(0, 0, w, h)
-    c.font = '800 137px Nunito,Arial'
+    c.font = '800 137px Inter, sans-serif'
     c.fillStyle = 'white'
     c.fillText('Exit', 746, 188)
     c.lineWidth = 22
@@ -224,8 +229,50 @@ export function buildEntrance({ scene, box, form, plane, texture, wordmark, refl
   for (const z of [1.075, -2.03]) box(0, 0.023, z, 3.65, 0.016, 0.034, steel)
   box(0, 0.032, railZ, 3.44, 0.012, 0.238, aluminum)
   for (const z of [-0.083, -0.038, 0.038, 0.083]) box(0, 0.039, railZ + z, 3.415, 0.003, 0.01, edge)
-  return function update(dt, p, trolley, people) {
-    const started = drive.step(dt, p, trolley, people)
+  const shutter = new T.Mesh(
+    new T.PlaneGeometry(3.45, 2.68),
+    texture(1024, 800, (c, w, h) => {
+      for (let y = 0; y < h; y += 20) {
+        const metal = c.createLinearGradient(0, y, 0, y + 20)
+        metal.addColorStop(0, '#545e68')
+        metal.addColorStop(0.76, '#353d45')
+        metal.addColorStop(1, '#171c22')
+        c.fillStyle = metal
+        c.fillRect(0, y, w, 20)
+      }
+      c.fillStyle = '#faf9f5'
+      c.fillRect(250, 253, 524, 203)
+      c.fillStyle = '#ef6800'
+      c.fillRect(250, 253, 524, 10)
+      c.textAlign = 'center'
+      c.fillStyle = '#222832'
+      c.font = '750 58px Inter'
+      c.fillText('Closed', 512, 343)
+      c.font = '550 35px Inter'
+      c.fillText('Every day   07:00 – 23:00', 512, 411)
+    }),
+  )
+  shutter.position.set(0, 1.38, 0.13)
+  const dim = new T.MeshBasicMaterial({
+    color: 0x0f1c2a,
+    transparent: true,
+    opacity: 0.76,
+    depthWrite: false,
+  })
+  const shades = new T.Group()
+  for (const side of [-1, 1]) {
+    const pane = new T.Mesh(new T.PlaneGeometry(7.28, 3.54), dim)
+    pane.position.set(5.42 * side, 1.96, 0.084)
+    pane.renderOrder = 3
+    shades.add(pane)
+  }
+  shades.visible = false
+  scene.add(shades)
+  shutter.visible = false
+  scene.add(shutter)
+  return function update(dt, p, trolley, people, trading) {
+    const started = drive.step(dt, p, trolley, people, trading)
+    shutter.visible = shades.visible = drive.locked
     led.color.setHex(drive.opening ? 0x58ed99 : 0xf8a130)
     for (const { side, panel } of panels) panel.position.x = side * (width / 2 + drive.gap)
     return started

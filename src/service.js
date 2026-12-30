@@ -81,13 +81,13 @@ export function counter({ box, sign, solid, contact, light, plane, form, texture
     c.fillStyle = '#fffaf4'
     c.fillRect(0, 0, w, h)
     c.fillStyle = '#54203b'
-    c.font = '800 64px MaryAnn,Nunito'
+    c.font = '800 64px Inter, sans-serif'
     c.fillText('How can we help?', 44, 95)
     ;['Find a product', 'Returns & exchanges', 'Collection point'].forEach((name, i) => {
       c.fillStyle = '#f16c00'
       c.fillRect(46, 162 + i * 104, 9, 59)
       c.fillStyle = '#343038'
-      c.font = '700 46px MaryAnn,Nunito'
+      c.font = '700 46px Inter, sans-serif'
       c.fillText(name, 83, 209 + i * 104)
     })
   })
@@ -149,7 +149,7 @@ function nameBadge(chest, texture, name, figure) {
     c.fillStyle = '#ed6700'
     c.fillRect(0, 0, w, 82)
     wordmark(c, 109, 12, 294)
-    c.font = '800 132px MaryAnn, Nunito, Arial'
+    c.font = '800 132px Inter, sans-serif'
     c.fillStyle = '#38202c'
     c.textAlign = 'center'
     c.textBaseline = 'middle'

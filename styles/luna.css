@@ -11,7 +11,7 @@
   --focus: #004c78;
   --success: #007550;
   --shadow: 0 2px 8px #0002;
-  --font: Arial, sans-serif;
+  --font: Inter, sans-serif;
 }
 body {
   font: 500 16px/1.5 var(--font);
@@ -1169,7 +1169,7 @@ body:has(#service[open]) > :not(canvas, #service) {
   width: auto;
   padding: 0 9px;
   font:
-    800 14px Arial;
+    800 14px Inter;
   color: #ffbb60;
   font-variant-numeric: tabular-nums;
   --gap: 6px;
@@ -1234,7 +1234,7 @@ body:not(.checkout) #receipt {
   border-top: 1px solid var(--line);
   padding-top: 12px;
   font:
-    800 18px Arial;
+    800 18px Inter;
   font-variant-numeric: tabular-nums;
 }
 #receipt .receiptLines {
@@ -1295,7 +1295,7 @@ body:not(.checkout) #receipt {
 }
 #sayHello kbd {
   font:
-    800 12px Arial;
+    800 12px Inter;
 }
 body:has(dialog[open], #storeMap.expanded) #sayHello {
   visibility: hidden;
@@ -1323,7 +1323,7 @@ body:has(dialog[open], #storeMap.expanded) #sayHello {
   gap: 12px;
   align-items: center;
   font:
-    800 21px Arial;
+    800 21px Inter;
 }
 #localHello {
   color: #ffb567;
@@ -1344,7 +1344,7 @@ body:has(dialog[open], #storeMap.expanded) #sayHello {
   line-height: 1.48;
   margin: 8px 0;
   font:
-    600 16px/1.48 Arial;
+    600 16px/1.48 Inter;
 }
 #neighbour #askLocal {
   padding: 10px 15px;
@@ -1352,7 +1352,7 @@ body:has(dialog[open], #storeMap.expanded) #sayHello {
   color: #171c24;
   border-radius: 12px;
   font:
-    800 15px Arial;
+    800 15px Inter;
   margin-top: 7px;
 }
 @media (max-width: 760px), (pointer: coarse) {

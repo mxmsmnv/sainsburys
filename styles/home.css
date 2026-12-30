@@ -19,9 +19,7 @@ body.atFlat
   min-height: 48px;
   padding: 10px 16px;
   font:
-    bold 16px/22px MaryAnn,
-    'Trebuchet MS',
-    Arial,
+    bold 16px/22px Inter,
     sans-serif;
   color: black;
   background: #f06c00;
@@ -57,13 +55,11 @@ body.atFlat
 #pantry h2 {
   margin: 0;
   font:
-    bold 24px/30px MaryAnn,
-    'Trebuchet MS',
-    Arial;
+    bold 24px/30px Inter;
 }
 #pantry p {
   margin: 12px 0 20px;
-  font: 16px/24px Arial;
+  font: 16px/24px Inter;
 }
 #ingredients {
   display: grid;
@@ -101,8 +97,7 @@ body.byHome :is(#roam, #shortcuts, #toast) {
   border-radius: 10px;
   gap: 12px;
   font:
-    750 16px/1.22 Nunito,
-    Arial,
+    750 16px/1.22 Inter,
     sans-serif;
   padding: 8px 14px;
   bottom: max(24px, env(safe-area-inset-bottom));
@@ -141,14 +136,14 @@ body.byHome :is(#roam, #shortcuts, #toast) {
   box-shadow: 0 2px #8887;
   border-radius: 5px;
   padding: 4px 8px;
-  font: 800 14px Nunito;
+  font: 800 14px Inter, sans-serif;
   color: inherit;
   background: none;
 }
 #flatBar button,
 #pantry button {
   border-radius: 7px;
-  font-family: Nunito, Arial, sans-serif;
+  font-family: Inter, sans-serif;
 }
 #flatTip {
   font-variant-numeric: tabular-nums;
@@ -160,7 +155,7 @@ body.byHome :is(#roam, #shortcuts, #toast) {
   border-radius: 14px;
 }
 #pantry h2 {
-  font-family: Nunito, Arial, sans-serif;
+  font-family: Inter, sans-serif;
 }
 #pantry button:focus-visible,
 #enterFlat:focus-visible,
@@ -204,7 +199,7 @@ body.byHome :is(#roam, #shortcuts, #toast) {
 #cook::after {
   content: ' E';
   margin-left: 5px;
-  font: 800 13px Nunito;
+  font: 800 13px Inter, sans-serif;
   border: 1px solid #0005;
   padding: 1px 5px;
   border-radius: 4px;

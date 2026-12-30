@@ -83,7 +83,7 @@ export function printPantry(c, id, wordmark) {
   wordmark(c, x - logo / 2, 51, logo, cream)
   c.textAlign = 'center'
   const lines = title.split('|')
-  c.font = '900 ' + (wide ? 66 : narrow ? 41 : 55) + 'px Nunito, Arial'
+  c.font = '900 ' + (wide ? 66 : narrow ? 41 : 55) + 'px Inter, sans-serif'
   c.fillStyle = cream
   lines.forEach((s, i) =>
     c.fillText(
@@ -94,7 +94,7 @@ export function printPantry(c, id, wordmark) {
     ),
   )
   c.fillStyle = accent
-  c.font = 'bold 23px Arial'
+  c.font = 'bold 23px Inter, sans-serif'
   c.fillText(size, x, 467)
   c.save()
   c.translate(wide ? 460 : x, wide ? 264 : 335)

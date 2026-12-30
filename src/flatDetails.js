@@ -1,3 +1,4 @@
+import { domestic } from './domestic.js'
 import { thermostat } from './thermostat.js'
 import { refrigerator } from './fridge.js'
 import { fit } from './motors.js'
@@ -27,6 +28,8 @@ export function flatDetails({
   texture,
   plant,
   walls,
+  parquet,
+  toggleLights,
 }) {
   const pi = Math.PI,
     chalk = 0xfff8e9,
@@ -55,7 +58,20 @@ export function flatDetails({
     box(x, 2.994, z, w + 0.05, 0.16, d + 0.05, chalk)
     solid(x, z, w, d)
   }
-  partition(-2.97, -0.61, 4.06, 0.13)
+  partition(-2.37, -2.305, 0.126, 3.39)
+  function opening(left, right, x, z) {
+    for (const [a, b] of [
+      [left, x - 0.52],
+      [x + 0.52, right],
+    ])
+      partition((a + b) / 2, z, b - a, 0.16)
+    box(x, 2.693, z, 1.04, 0.776, 0.16, plaster)
+    for (const edge of [-1, 1]) box(x + edge * 0.525, 1.157, z, 0.065, 2.314, 0.21, chalk)
+    box(x, 2.32, z, 1.16, 0.08, 0.21, chalk)
+  }
+  opening(-5, -0.94, -2.985, -0.61)
+  opening(-5, -0.6, -2.94, 4.09)
+  opening(0.6, 5, 3.07, 4.09)
   partition(2.97, -0.61, 4.06, 0.13)
   box(0, 2.72, -0.61, 1.89, 0.72, 0.13, plaster)
   for (const s of [-1, 1]) box(0.94 * s, 1.16, -0.61, 0.068, 2.33, 0.204, chalk)
@@ -66,15 +82,19 @@ export function flatDetails({
   box(1.14, 2.717, 0.605, 0.132, 0.726, 1.52, plaster)
   for (const z of [-0.15, 1.36]) box(1.14, 1.182, z, 0.216, 2.364, 0.073, chalk)
   box(1.14, 2.343, 0.605, 0.216, 0.086, 1.61, chalk)
-  for (const [x, name] of [
-    [-2.37, 'Bedroom'],
-    [3.34, 'WC'],
+  for (const [x, z, name] of [
+    [-2.985, -0.61, 'Bedroom'],
+    [-2.94, 4.09, 'Children’s room'],
+    [3.07, 4.09, 'Laundry room'],
+    [3.34, -1.81, 'WC'],
   ]) {
-    const z = -1.81
-    partition(x, -3.16, 0.126, 1.68)
-    partition(x, -0.985, 0.126, 0.75)
-    box(x, 2.693, z, 0.126, 0.776, 1.08, plaster)
-    for (const sign of [-1, 1]) box(x, 1.157, z + sign * 0.525, 0.174, 2.314, 0.065, chalk)
+    const across = name !== 'WC'
+    if (!across) {
+      partition(x, -3.16, 0.126, 1.68)
+      partition(x, -0.985, 0.126, 0.75)
+      box(x, 2.693, z, 0.126, 0.776, 1.08, plaster)
+      for (const sign of [-1, 1]) box(x, 1.157, z + sign * 0.525, 0.174, 2.314, 0.065, chalk)
+    }
     const door = new T.Group()
     scene.add(door)
     panel(door, 0, 1.14, 0, 0.07, 2.28, 1.006, walnut)
@@ -82,12 +102,14 @@ export function flatDetails({
       for (const y of [0.6, 1.69]) panel(door, sign * 0.038, y, 0, 0.016, 0.944, 0.81, green)
       panel(door, sign * 0.057, 1.08, 0.383, 0.022, 0.227, 0.042, brass)
     }
-    const wall = { x, z, w: 0.09, d: 1.01 }
+    if (across) door.rotation.y = pi / 2
+    const wall = { x, z, w: across ? 1.01 : 0.09, d: across ? 0.09 : 1.01 }
     walls.push(wall)
-    let open = name === 'Bedroom',
+    let open = across,
       amount = Number(open)
     const position = () => {
-      door.position.set(x, 0, z - amount * 1.038)
+      door.position.set(across ? x + Math.sign(x) * amount * 1.038 : x, 0, across ? z : z - amount * 1.038)
+      wall.x = door.position.x
       wall.z = door.position.z
     }
     position()
@@ -106,7 +128,8 @@ export function flatDetails({
       name,
       () => (open ? 'Close door' : 'Open door'),
       (p) => {
-        if (!open || Math.abs(p.x - x) > 0.38 || Math.abs(p.z - z) > 0.84) open = !open
+        if (!open || Math.abs(p.x - x) > wall.w / 2 + 0.34 || Math.abs(p.z - z) > wall.d / 2 + 0.34)
+          open = !open
       },
       1.42,
     )
@@ -141,7 +164,22 @@ export function flatDetails({
   cyl(4.24, 1.01, -0.757, 0.037, 0.27, brass)
   cyl(4.24, 1.14, -0.851, 0.039, 0.213, brass, 0, pi / 2)
   box(4.24, 1.76, -0.709, 0.554, 0.741, 0.041, walnut)
-  put(flat, 4.24, 1.76, -0.735, 0.492, 0.68, 1, tile, pi)
+  const vanity = new Reflector(new T.PlaneGeometry(0.492, 0.68), {
+    textureWidth: 256,
+    textureHeight: 320,
+    multisample: 0,
+    clipBias: 0.002,
+  })
+  vanity.position.set(4.24, 1.76, -0.735)
+  vanity.rotation.y = pi
+  scene.add(vanity)
+  cyl(3.86, 0.975, -0.963, 0.082, 0.18, green)
+  cyl(3.86, 1.084, -0.963, 0.032, 0.047, brass)
+  box(3.89, 1.107, -0.963, 0.095, 0.013, 0.016, brass)
+  cyl(3.55, 0.77, -3.25, 0.026, 0.31, brass, 0, pi / 2)
+  cyl(3.55, 0.77, -3.25, 0.143, 0.134, chalk, 0, pi / 2)
+  box(3.62, 0.687, -3.25, 0.01, 0.16, 0.131, chalk)
+  box(3.48, 0.77, -3.39, 0.16, 0.035, 0.035, brass)
   // Real planar reflection with an avatar present only during the mirror pass.
   const mirror = new Reflector(new T.CircleGeometry(0.5, 60), {
     color: 0x858483,
@@ -155,17 +193,23 @@ export function flatDetails({
   mirror.rotation.y = -pi / 2
   const player = adult(scene, avatar)
   player.root.visible = false
-  const reflect = mirror.onBeforeRender
-  mirror.onBeforeRender = function (renderer, world, cam, ...args) {
-    if (cam.position.x > 0.95) return
-    player.root.position.set(cam.position.x, 0, cam.position.z)
-    player.root.rotation.y = cam.rotation.y
-    player.root.visible = true
-    player.pose(0.016, 0, 0)
-    try {
-      reflect.call(this, renderer, world, cam, ...args)
-    } finally {
-      player.root.visible = false
+  for (const glass of [mirror, vanity]) {
+    const reflect = glass.onBeforeRender
+    glass.onBeforeRender = function (renderer, world, cam, ...args) {
+      if (
+        player.root.visible ||
+        (glass === mirror ? cam.position.x > 0.95 : cam.position.x < 3.33 || cam.position.z > -0.73)
+      )
+        return
+      player.root.position.set(cam.position.x, 0, cam.position.z)
+      player.root.rotation.y = cam.rotation.y
+      player.root.visible = true
+      player.pose(0.016, 0, 0)
+      try {
+        reflect.call(this, renderer, world, cam, ...args)
+      } finally {
+        player.root.visible = false
+      }
     }
   }
   scene.add(mirror)
@@ -276,12 +320,12 @@ export function flatDetails({
   for (const x of [-1.94, -1.284]) cabinet(x, 3.442, 0.656, 0.064, 2.522, 'Wardrobe', walnut, -1)
   // Pocket of light over the reading chair and a walnut media unit.
   const leather = 0xb36740
-  solid(4.377, 0.353, 0.836, 0.9)
-  contact(4.377, 0.353, 1.49, 1.52)
-  soft(4.377, 0.355, 0.353, 0.823, 0.352, 0.919, leather)
-  soft(4.677, 0.733, 0.353, 0.216, 0.903, 0.919, leather)
-  for (const s of [-1, 1]) soft(4.367, 0.562, 0.353 + s * 0.398, 0.74, 0.396, 0.15, leather)
-  soft(4.521, 0.763, 0.353, 0.22, 0.518, 0.548, 0xeadbc4, 0, 0, -0.16)
+  solid(4.377, 0.146, 0.836, 0.9)
+  contact(4.377, 0.146, 1.49, 1.52)
+  soft(4.377, 0.355, 0.146, 0.823, 0.352, 0.919, leather)
+  soft(4.677, 0.733, 0.146, 0.216, 0.903, 0.919, leather)
+  for (const s of [-1, 1]) soft(4.367, 0.562, 0.146 + s * 0.398, 0.74, 0.396, 0.15, leather)
+  soft(4.521, 0.763, 0.146, 0.22, 0.518, 0.548, 0xeadbc4, 0, 0, -0.16)
   box(2.992, 0.361, -0.353, 2.176, 0.441, 0.356, walnut)
   solid(2.992, -0.353, 2.176, 0.356)
   for (const x of [2.29, 2.99, 3.69]) box(x, 0.373, -0.168, 0.675, 0.337, 0.023, 0x754a32)
@@ -307,12 +351,42 @@ export function flatDetails({
       }
     }
     c.fillStyle = 'white'
-    c.font = 'bold 54px Arial'
+    c.font = 'bold 54px Inter, sans-serif'
     c.fillText('London at dusk', 38, 384)
   })
   const tv = new T.Mesh(new T.PlaneGeometry(1.844, 1.035), screen)
   tv.position.set(2.96, 1.409, -0.445)
-  scene.add(tv)
+  const glow = new T.PointLight(0x80baff, 0, 3.6)
+  glow.position.set(2.96, 1.37, 0.31)
+  scene.add(tv, glow)
+  let daylight = 1
+  function spill() {
+    glow.intensity = tv.visible ? 0.25 + 3.65 * (1 - daylight) : 0
+  }
+  const switches = domestic({
+    warm,
+    plant,
+    surface,
+    fabric,
+    scene,
+    box,
+    soft,
+    oval,
+    cyl,
+    put,
+    flat,
+    parquet,
+    marble,
+    brass,
+    plaster,
+    solid,
+    partition,
+    action,
+    motions,
+    texture,
+    contact,
+    toggleLights,
+  })
   action(
     2.96,
     -0.445,
@@ -320,6 +394,7 @@ export function flatDetails({
     () => (tv.visible ? 'Switch off' : 'Switch on'),
     () => {
       tv.visible = !tv.visible
+      spill()
     },
     3.04,
   )
@@ -354,6 +429,11 @@ export function flatDetails({
   return {
     actions,
     stockFridge,
+    lighting(day, on) {
+      daylight = day
+      spill()
+      switches(on)
+    },
     clearPath() {
       for (const open of passages) open()
     },

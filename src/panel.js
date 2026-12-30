@@ -24,7 +24,7 @@ export function roundel(parent, x, y, z, d, front = false) {
     p.save()
     p.translate(128, 128)
     p.rotate((i - 1) * 0.67)
-    p.font = 'bold 34px Arial'
+    p.font = 'bold 34px Inter, sans-serif'
     p.textAlign = 'center'
     p.fillStyle = 'white'
     p.fillText(char, 0, -91)

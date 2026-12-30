@@ -76,9 +76,9 @@ body:has(#cafe[open]) > :not(canvas,#cafe), body:has(#cafe[open]) #radar { displ
 #cafeAction:hover {background:#ff922c}
 #cafe output:not(:empty) {display:block;margin:12px 0;font:700 15px/1.4 var(--text)}
 #cafe:not([data-state=order]) .menu {display:none}
-#cafe:is([data-state=sip],[data-state=brew],[data-state=recycle]) {padding:10px 14px}
-#cafe:is([data-state=sip],[data-state=brew],[data-state=recycle]) header {float:right;background:transparent;color:var(--ink);border:0;padding:0;margin:0 0 0 6px}
-#cafe:is([data-state=sip],[data-state=brew],[data-state=recycle]) h2 {display:none}
+#cafe:is([data-state=sip],[data-state=eat],[data-state=brew],[data-state=recycle]) {padding:10px 14px}
+#cafe:is([data-state=sip],[data-state=eat],[data-state=brew],[data-state=recycle]) header {float:right;background:transparent;color:var(--ink);border:0;padding:0;margin:0 0 0 6px}
+#cafe:is([data-state=sip],[data-state=eat],[data-state=brew],[data-state=recycle]) h2 {display:none}
 @media(max-width:640px) {
   #cafe {inset:auto 3vw max(2dvh,env(safe-area-inset-bottom));width:auto;max-height:94dvh}
   #cafe::backdrop {background:linear-gradient(0deg,#18120444,transparent 55%)}

@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { DoorDrive } from '../src/entrance.js'
+import { DoorDrive, tradingHours } from '../src/entrance.js'
 
 const far = { x: 0, z: 6 },
   outside = { x: 0, z: 3 },
@@ -44,4 +44,26 @@ test('Re-entry during closing reverses smoothly and protects the unfinished open
   assert.ok(drive.gap > gap && drive.gap - gap < 0.15)
   assert.equal(advance(drive, 40, { x: 0, z: 0 }), 0)
   assert.equal(drive.phase, 1)
+})
+
+test('Closing blocks entry, preserves exit and reopens at 07:00', () => {
+  assert.deepEqual([0, 419, 420, 1379, 1380, 1439].map(tradingHours), [
+    false,
+    false,
+    true,
+    true,
+    false,
+    false,
+  ])
+  const door = new DoorDrive()
+  door.step(2, outside, false, [], true)
+  door.step(0.01, outside, false, [], false)
+  assert.ok(door.blocks(0, 0))
+  door.step(2, outside, false, [], false)
+  assert.equal(door.phase, 0)
+  door.step(2, inside, false, [], false)
+  assert.ok(!door.blocks(0, 0))
+  door.step(2, outside, false, [], false)
+  door.step(2, outside, false, [], tradingHours(420))
+  assert.ok(!door.blocks(0, 0))
 })

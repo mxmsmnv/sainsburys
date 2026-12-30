@@ -146,6 +146,7 @@ export function apartment(texture, finishes, avatar, trees, streetView) {
       const facing = -(dx * Math.sin(yaw) + dz * Math.cos(yaw)) / Math.max(range, 0.01)
       if (range > item.range || (range > 0.34 && facing < 0.36)) return
       if (item.name === 'Television' && pos.z < -0.44) return
+      if (item.name === 'Dishwasher' && pitch > 0.12) return
       if (item.name === 'Cupboard' && Math.abs(item.x) < 0.8 && Math.abs(pos.x) < 0.51 && pitch < 0.12) return
       for (let i = 1; i < 10; i++) {
         const x = pos.x + (dx * i) / 10,
@@ -218,6 +219,7 @@ export function apartment(texture, finishes, avatar, trees, streetView) {
     if (phase !== 'walk' || !ready) return
     if (focus?.run) {
       focus.run(pos)
+      lightButton.setAttribute('aria-pressed', String(flat.lightsOn))
       fx('latch')
       return
     }
@@ -256,9 +258,9 @@ export function apartment(texture, finishes, avatar, trees, streetView) {
     flat.showStreet(streetView())
     flat.rooms.clearPath()
     // Translate the apartment grid into the existing indoor navigation grid.
-    path = findPath({ x: pos.x, z: pos.z - 4 }, { x: 0, z: -1 }, (x, z) => space.open(x, z + 4)).map((v) => ({
+    path = findPath({ x: pos.x, z: pos.z - 8 }, { x: 0, z: -5 }, (x, z) => space.open(x, z + 8)).map((v) => ({
       x: v.x,
-      z: v.z + 4,
+      z: v.z + 8,
     }))
     phase = 'return'
     bar.hidden = true
@@ -377,17 +379,21 @@ export function apartment(texture, finishes, avatar, trees, streetView) {
       const action = focus?.label?.() || (food ? (food === 'Drink' ? 'Drink' : 'Eat meal') : 'Cook')
       if ($('cook').textContent !== action) $('cook').textContent = action
       const room =
-        pos.z < -0.61
-          ? pos.x < -2.37
-            ? 'Bedroom'
-            : pos.x > 3.34
-              ? 'WC'
-              : 'Kitchen'
-          : pos.x > 1.14
-            ? 'Living room'
-            : pos.x < -1.12
-              ? 'Dining room'
-              : 'Hall'
+        pos.z > 4.09
+          ? pos.x < 0
+            ? 'Children’s room'
+            : 'Laundry room'
+          : pos.z < -0.61
+            ? pos.x < -2.37
+              ? 'Bedroom'
+              : pos.x > 3.34
+                ? 'WC'
+                : 'Kitchen'
+            : pos.x > 1.14
+              ? 'Living room'
+              : pos.x < -1.12
+                ? 'Dining room'
+                : 'Hall'
       const tip = focus?.name === 'Hob' ? food || pantry.length + ' in cupboard' : focus?.name || room
       if ($('flatTip').textContent !== tip) $('flatTip').textContent = tip
     } else {

@@ -48,7 +48,7 @@ function print(parent, x, y, z, w, h, str, bg, fg, px = 86) {
   function draw(s) {
     p.fillStyle = bg
     p.fillRect(0, 0, c.width, c.height)
-    p.font = 'bold ' + px + 'px Arial'
+    p.font = 'bold ' + px + 'px Inter, sans-serif'
     p.textAlign = 'center'
     p.textBaseline = 'middle'
     p.fillStyle = fg

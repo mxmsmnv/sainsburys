@@ -362,9 +362,9 @@ export function navigatorUI(route) {
       ctx.save()
       ctx.fillStyle = '#ffffff'
       ctx.textAlign = 'center'
-      ctx.font = '700 2.75px Arial'
+      ctx.font = '700 2.75px Inter, sans-serif'
       ctx.fillText('Books', -20.5, 8, 12.5)
-      ctx.font = '800 3.6px Arial'
+      ctx.font = '800 3.6px Inter, sans-serif'
       ctx.fillText('P', 24, 4)
       ctx.restore()
     }
@@ -394,10 +394,10 @@ export function navigatorUI(route) {
     }
     ctx.setLineDash([])
     ctx.fillStyle = '#ffffff'
-    ctx.font = 'bold 2.4px Arial'
+    ctx.font = 'bold 2.4px Inter, sans-serif'
     ctx.fillText('S', -1, -3)
     if (drivingMap) {
-      ctx.font = '800 8.2px Arial'
+      ctx.font = '800 8.2px Inter, sans-serif'
       for (const [z, text] of [
         [16, 'Sainsbury’s'],
         [35.5, 'Hans Cres.'],
@@ -466,7 +466,7 @@ export function navigatorUI(route) {
     ctx.restore()
     ctx.setTransform(1, 0, 0, 1, 0, 0)
     ctx.fillStyle = '#fff'
-    ctx.font = 'bold 20px Arial'
+    ctx.font = 'bold 20px Inter, sans-serif'
     ctx.save()
     ctx.fillStyle='#ffffff'
     ctx.beginPath()

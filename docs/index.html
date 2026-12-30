@@ -5,13 +5,19 @@
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <link rel="preload" href="knightsbridge.webp?v=2320afc6cc" as="image" />
     <title>Grocery Run • Knightsbridge</title>
-    <link rel="preload" as="script" href="game.js?v=e8890b2a89" />
+    <link rel="preload" as="script" href="game.js?v=e07d48916e" />
     <link
       rel="icon"
       href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzMiAzMiI+PHJlY3Qgd2lkdGg9IjMyIiBoZWlnaHQ9IjMyIiByeD0iOCIgZmlsbD0iI2VmNjgxMCIvPjxwYXRoIGZpbGw9IndoaXRlIiBkPSJNNSAxM0gyN0wyNCAyNUg4WiIvPjxwYXRoIGQ9Ik0xMCAxNEwxNSA2TTIyIDE0TDE3IDYiIGZpbGw9Im5vbmUiIHN0cm9rZT0id2hpdGUiIHN0cm9rZS13aWR0aD0iMi41Ii8+PC9zdmc+"
     />
     <style>
 @layer game {
+@font-face {
+  font-family: Inter;
+  font-weight: 100 900;
+  src: url(InterVariable.woff2?v=693b77d4f3) format('woff2');
+  font-display: swap;
+}
 @font-face {
   font-family: Nunito;
   font-style: normal;
@@ -38,7 +44,7 @@ body {
   margin: 0;
   overflow: hidden;
   font:
-    15px Arial,
+    15px Inter,
     sans-serif;
   color: #26211f;
   background: #b7def4;
@@ -88,7 +94,7 @@ aside {
   width: 36px;
   height: 36px;
   border-radius: 50%;
-  font: bold 28px Arial;
+  font: bold 28px Inter;
 }
 #bag {
   padding: 0 10px 0 18px;
@@ -149,7 +155,7 @@ kbd {
   border: 1px solid #ffffff42;
   border-radius: 6px;
   font:
-    bold 12px Arial;
+    bold 12px Inter;
 }
 #hint b {
   color: #d25400;
@@ -336,12 +342,12 @@ body.checkout :is(#bag, #stick, #keys, #dot, #hint, #toast) {
   max-height: 73vh;
   border-radius: 4px;
   box-shadow: 0 6px 36px #0003;
-  font: 14px Arial;font-variant-numeric:tabular-nums;
+  font: 14px Inter;font-variant-numeric:tabular-nums;
 }
 #receipt h2 {
   color: #e46008;
   font:
-    700 25px Arial;
+    700 25px Inter;
 }
 #receipt p {
   padding-top: 10px;
@@ -655,12 +661,12 @@ body.atcar #audio {
   padding: 6px 6px 10px;
   color: white;
   font:
-    bold 14px Arial;
+    bold 14px Inter;
   background: none;
 }
 #mapKey {
   font:
-    600 12px Arial;
+    600 12px Inter;
   color: #ffbd62;
 }
 #storeMap #mapAction {
@@ -760,7 +766,7 @@ body.checkout > canvas:not(#radar) {
   padding: 13px 16px;
   border-radius: 12px;
   font:
-    bold 15px Arial;
+    bold 15px Inter;
   background: #fff8ed;
   color: #152226;
 }
@@ -769,7 +775,7 @@ body.checkout > canvas:not(#radar) {
 }
 #equipment kbd {
   font:
-    bold 12px Arial;
+    bold 12px Inter;
   padding: 3px 6px;
   border: 1px solid #182b3555;
   border-radius: 5px;
@@ -1100,7 +1106,7 @@ body.street.equipped:not(.paid) #streetKeys {
 }
 #about small {
   font:
-    900 12px Arial;
+    900 12px Inter;
   letter-spacing: 0.16em;
   text-transform: uppercase;
   color: #616161;
@@ -1112,7 +1118,7 @@ body.street.equipped:not(.paid) #streetKeys {
 }
 #about footer {
   font:
-    650 13px/1.45 Arial;
+    650 13px/1.45 Inter;
   color: #716864;
   border-top: 1px solid #dedbd2;
   margin-top: 14px;
@@ -1420,7 +1426,7 @@ body #controls #step:not([hidden]) {
 #step[data-info]:not([data-info=''])::after {
   content: attr(data-info);
   font:
-    800 16px Arial;
+    800 16px Inter;
   vertical-align: middle;
   margin-left: 8px;
 }
@@ -1442,7 +1448,7 @@ body #brake {
 #keys kbd,
 #keys b {
   font:
-    800 13px Arial;
+    800 13px Inter;
   --size: 19px;
 }
 #streetKeys .look,
@@ -2851,7 +2857,7 @@ body.checkout #controls #step:disabled:not([hidden]) {
 body.checkout #controls #step:not([hidden])::after {
   content: attr(data-caption);
   font:
-    850 16px/1.2 Arial;
+    850 16px/1.2 Inter;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -2867,7 +2873,7 @@ body.checkout #controls #step:not(:disabled):hover {
   color: #fff;
   padding: 3px 7px;
   margin: 0 9px 0 5px;
-  font: 800 13px Arial;
+  font: 800 13px Inter;
 }
 #step:disabled ~ #tillKey {
   display: none;
@@ -2908,7 +2914,7 @@ body.checkout #tillTouch:not([hidden]) {
 #receipt {
   box-shadow: 0 15px 60px #140d0540;
   font:
-    600 14px Arial;
+    600 14px Inter;
   background: #fffdf7;
   padding: 22px;
 }
@@ -3012,7 +3018,7 @@ body.checkout #checkoutBar {
   height: 44px;
   gap: 8px;
 }
-body.checkout #checkoutBar::before {content:attr(data-phase);font:800 14px/1 Nunito,Arial}
+body.checkout #checkoutBar::before {content:attr(data-phase);font:800 14px/1 Inter,sans-serif}
 body.checkout #checkoutBar strong {white-space:pre; font-variant-numeric:tabular-nums}
 @media(max-width:600px) {
   body.checkout #checkoutBar {left:8px;top:8px;height:42px;gap:5px}
@@ -3034,7 +3040,7 @@ body.checkout #checkoutBar strong {white-space:pre; font-variant-numeric:tabular
   --focus: #004c78;
   --success: #007550;
   --shadow: 0 2px 8px #0002;
-  --font: Arial, sans-serif;
+  --font: Inter, sans-serif;
 }
 body {
   font: 500 16px/1.5 var(--font);
@@ -4192,7 +4198,7 @@ body:has(#service[open]) > :not(canvas, #service) {
   width: auto;
   padding: 0 9px;
   font:
-    800 14px Arial;
+    800 14px Inter;
   color: #ffbb60;
   font-variant-numeric: tabular-nums;
   --gap: 6px;
@@ -4257,7 +4263,7 @@ body:not(.checkout) #receipt {
   border-top: 1px solid var(--line);
   padding-top: 12px;
   font:
-    800 18px Arial;
+    800 18px Inter;
   font-variant-numeric: tabular-nums;
 }
 #receipt .receiptLines {
@@ -4318,7 +4324,7 @@ body:not(.checkout) #receipt {
 }
 #sayHello kbd {
   font:
-    800 12px Arial;
+    800 12px Inter;
 }
 body:has(dialog[open], #storeMap.expanded) #sayHello {
   visibility: hidden;
@@ -4346,7 +4352,7 @@ body:has(dialog[open], #storeMap.expanded) #sayHello {
   gap: 12px;
   align-items: center;
   font:
-    800 21px Arial;
+    800 21px Inter;
 }
 #localHello {
   color: #ffb567;
@@ -4367,7 +4373,7 @@ body:has(dialog[open], #storeMap.expanded) #sayHello {
   line-height: 1.48;
   margin: 8px 0;
   font:
-    600 16px/1.48 Arial;
+    600 16px/1.48 Inter;
 }
 #neighbour #askLocal {
   padding: 10px 15px;
@@ -4375,7 +4381,7 @@ body:has(dialog[open], #storeMap.expanded) #sayHello {
   color: #171c24;
   border-radius: 12px;
   font:
-    800 15px Arial;
+    800 15px Inter;
   margin-top: 7px;
 }
 @media (max-width: 760px), (pointer: coarse) {
@@ -4695,8 +4701,8 @@ body #interactions #hint:not([hidden]) {
   --focus: #004c78;
   /* Orange Dark keeps small icons above 3:1 on white. */
   --accent: var(--orange-hover);
-  --display: Nunito, Arial, sans-serif;
-  --text: Arial, sans-serif;
+  --display: Inter, sans-serif;
+  --text: Inter, sans-serif;
   --font: var(--text);
   --hud: var(--paper);
   --rim: 0 solid transparent;
@@ -5409,9 +5415,9 @@ body:has(#cafe[open]) > :not(canvas,#cafe), body:has(#cafe[open]) #radar { displ
 #cafeAction:hover {background:#ff922c}
 #cafe output:not(:empty) {display:block;margin:12px 0;font:700 15px/1.4 var(--text)}
 #cafe:not([data-state=order]) .menu {display:none}
-#cafe:is([data-state=sip],[data-state=brew],[data-state=recycle]) {padding:10px 14px}
-#cafe:is([data-state=sip],[data-state=brew],[data-state=recycle]) header {float:right;background:transparent;color:var(--ink);border:0;padding:0;margin:0 0 0 6px}
-#cafe:is([data-state=sip],[data-state=brew],[data-state=recycle]) h2 {display:none}
+#cafe:is([data-state=sip],[data-state=eat],[data-state=brew],[data-state=recycle]) {padding:10px 14px}
+#cafe:is([data-state=sip],[data-state=eat],[data-state=brew],[data-state=recycle]) header {float:right;background:transparent;color:var(--ink);border:0;padding:0;margin:0 0 0 6px}
+#cafe:is([data-state=sip],[data-state=eat],[data-state=brew],[data-state=recycle]) h2 {display:none}
 @media(max-width:640px) {
   #cafe {inset:auto 3vw max(2dvh,env(safe-area-inset-bottom));width:auto;max-height:94dvh}
   #cafe::backdrop {background:linear-gradient(0deg,#18120444,transparent 55%)}
@@ -5456,7 +5462,7 @@ body:has(#cafe[open]) > :not(canvas,#cafe), body:has(#cafe[open]) #radar { displ
   box-shadow: 0 2px 12px #0004;
   white-space: nowrap;
   font:
-    16px/24px Arial,
+    16px/24px Inter,
     sans-serif;
 }
 #busPanel .lineNumber,
@@ -5464,10 +5470,7 @@ body:has(#cafe[open]) > :not(canvas,#cafe), body:has(#cafe[open]) #radar { displ
 #busStop,
 #busLabel {
   font:
-    bold 18px/24px MaryAnn,
-    'Mary Ann',
-    'Trebuchet MS',
-    Arial,
+    bold 18px/24px Inter,
     sans-serif;
 }
 #busPanel .lineNumber {
@@ -5493,7 +5496,7 @@ body:has(#cafe[open]) > :not(canvas,#cafe), body:has(#cafe[open]) #radar { displ
 #busStatus {
   color: #404040;
   font:
-    14px/20px Arial,
+    14px/20px Inter,
     sans-serif;
 }
 #busLine {
@@ -5538,7 +5541,7 @@ body:has(#cafe[open]) > :not(canvas,#cafe), body:has(#cafe[open]) #radar { displ
   border: 1px solid currentColor;
   color: inherit;
   padding: 0 5px;
-  font: bold 14px/20px Arial;
+  font: bold 14px/20px Inter;
 }
 #busAction:hover {
   background: #e55000;
@@ -5636,9 +5639,7 @@ body.atFlat
   min-height: 48px;
   padding: 10px 16px;
   font:
-    bold 16px/22px MaryAnn,
-    'Trebuchet MS',
-    Arial,
+    bold 16px/22px Inter,
     sans-serif;
   color: black;
   background: #f06c00;
@@ -5674,13 +5675,11 @@ body.atFlat
 #pantry h2 {
   margin: 0;
   font:
-    bold 24px/30px MaryAnn,
-    'Trebuchet MS',
-    Arial;
+    bold 24px/30px Inter;
 }
 #pantry p {
   margin: 12px 0 20px;
-  font: 16px/24px Arial;
+  font: 16px/24px Inter;
 }
 #ingredients {
   display: grid;
@@ -5718,8 +5717,7 @@ body.byHome :is(#roam, #shortcuts, #toast) {
   border-radius: 10px;
   gap: 12px;
   font:
-    750 16px/1.22 Nunito,
-    Arial,
+    750 16px/1.22 Inter,
     sans-serif;
   padding: 8px 14px;
   bottom: max(24px, env(safe-area-inset-bottom));
@@ -5758,14 +5756,14 @@ body.byHome :is(#roam, #shortcuts, #toast) {
   box-shadow: 0 2px #8887;
   border-radius: 5px;
   padding: 4px 8px;
-  font: 800 14px Nunito;
+  font: 800 14px Inter, sans-serif;
   color: inherit;
   background: none;
 }
 #flatBar button,
 #pantry button {
   border-radius: 7px;
-  font-family: Nunito, Arial, sans-serif;
+  font-family: Inter, sans-serif;
 }
 #flatTip {
   font-variant-numeric: tabular-nums;
@@ -5777,7 +5775,7 @@ body.byHome :is(#roam, #shortcuts, #toast) {
   border-radius: 14px;
 }
 #pantry h2 {
-  font-family: Nunito, Arial, sans-serif;
+  font-family: Inter, sans-serif;
 }
 #pantry button:focus-visible,
 #enterFlat:focus-visible,
@@ -5821,7 +5819,7 @@ body.byHome :is(#roam, #shortcuts, #toast) {
 #cook::after {
   content: ' E';
   margin-left: 5px;
-  font: 800 13px Nunito;
+  font: 800 13px Inter, sans-serif;
   border: 1px solid #0005;
   padding: 1px 5px;
   border-radius: 4px;
@@ -6467,7 +6465,7 @@ body > canvas:not(#radar) {
       <button id="bigBin"><kbd>2</kbd>Take trolley</button>
       <button id="cancelBin" hidden aria-label="Cancel" title="Cancel"></button>
     </div>
-    <script>globalThis.gamePacks={"packs":[{"src":"models.bin?v=e758ba9050","size":14682046,"files":[["assets/fleet/cars.glb.gz",0,4117231],["assets/fleet/routemaster.glb.gz",4117231,115537],["assets/fleet/street.glb.gz",4232768,1100974],["assets/people/crowd.gz",5333742,5231513],["assets/right.glb",10565255,94004],["assets/shopper.glb",10659259,94500],["assets/surfaces/bakery-display-case.glb.gz",10753759,50068],["assets/surfaces/gazania.glb.gz",10803827,356849],["assets/surfaces/urban_street_01_1k.hdr",11160676,1840705],["assets/trees.gz",13001381,1680665]]},{"src":"images.bin?v=da5fc78093","size":5739020,"files":[["assets/fresh.webp",0,503518],["assets/grocery.webp",503518,503714],["assets/packs/Ru1.webp",1007232,25176],["assets/packs/Ru2.webp",1032408,58474],["assets/packs/Ru3.webp",1090882,51512],["assets/packs/Tw3.webp",1142394,98228],["assets/packs/Tw4.webp",1240622,86054],["assets/packs/Tw7.webp",1326676,131540],["assets/packs/Tw8.webp",1458216,89630],["assets/packs/after0.webp",1547846,5700],["assets/packs/ap2.webp",1553546,58842],["assets/packs/ap3.webp",1612388,67622],["assets/packs/ap6.webp",1680010,66300],["assets/packs/barilla4.webp",1746310,16038],["assets/packs/barilla6.webp",1762348,10768],["assets/packs/barilla7.webp",1773116,12858],["assets/packs/barilla8.webp",1785974,12572],["assets/packs/border1.webp",1798546,9184],["assets/packs/border2.webp",1807730,8878],["assets/packs/border3.webp",1816608,25672],["assets/packs/border5.webp",1842280,13670],["assets/packs/border9.webp",1855950,13144],["assets/packs/cadbury0.webp",1869094,11548],["assets/packs/cadbury4.webp",1880642,12514],["assets/packs/cadbury6.webp",1893156,13822],["assets/packs/dolmio6.webp",1906978,19620],["assets/packs/dolmio8.webp",1926598,24072],["assets/packs/doritos1.webp",1950670,21156],["assets/packs/doritos2.webp",1971826,26734],["assets/packs/heinz2.webp",1998560,19732],["assets/packs/heinz3.webp",2018292,18490],["assets/packs/heinz8.webp",2036782,17656],["assets/packs/heinz9.webp",2054438,17388],["assets/packs/k0.webp",2071826,86962],["assets/packs/k18.webp",2158788,28982],["assets/packs/k2.webp",2187770,38878],["assets/packs/k32.webp",2226648,73676],["assets/packs/k33.webp",2300324,69744],["assets/packs/k4.webp",2370068,43302],["assets/packs/kettle0.webp",2413370,14146],["assets/packs/kettle1.webp",2427516,17310],["assets/packs/kettle2.webp",2444826,13022],["assets/packs/kettle6.webp",2457848,17686],["assets/packs/lindt0.webp",2475534,10704],["assets/packs/lindt1.webp",2486238,10434],["assets/packs/lindt3.webp",2496672,10216],["assets/packs/lindt5.webp",2506888,10442],["assets/packs/nescafe0.webp",2517330,13808],["assets/packs/nescafe7.webp",2531138,15662],["assets/packs/nescafe8.webp",2546800,18692],["assets/packs/or8.webp",2565492,42178],["assets/packs/quaker1.webp",2607670,19998],["assets/packs/quaker3.webp",2627668,22566],["assets/packs/quaker8.webp",2650234,19074],["assets/packs/ready2.webp",2669308,18466],["assets/packs/san2.webp",2687774,19328],["assets/packs/tilda2.webp",2707102,30712],["assets/packs/tilda4.webp",2737814,22984],["assets/packs/toffee2.webp",2760798,21064],["assets/packs/tomato2.webp",2781862,23176],["assets/packs/tomato9.webp",2805038,17992],["assets/surfaces/belfast_sunset_puresky.webp",2823030,29116],["assets/surfaces/brick_wall_001_diffuse_1k.webp",2852146,203536],["assets/surfaces/clean_asphalt_diff_1k.webp",3055682,166266],["assets/surfaces/comfy_cafe.webp",3221948,155030],["assets/surfaces/decor_shop.webp",3376978,224036],["assets/surfaces/gazania-alpha.webp",3601014,50952],["assets/surfaces/gazania.webp",3651966,110196],["assets/surfaces/gear_store.webp",3762162,164128],["assets/surfaces/kloofendal_overcast_puresky.webp",3926290,21904],["assets/surfaces/kloppenheim_03_puresky.webp",3948194,112246],["assets/surfaces/qwantani_dawn_puresky.webp",4060440,13284],["assets/surfaces/qwantani_night_puresky.webp",4073724,72108],["assets/surfaces/rectangular_paving.webp",4145832,76870],["assets/surfaces/red_brick_03.webp",4222702,334414],["assets/surfaces/smooth_concrete_floor_diff_1k.webp",4557116,201142],["assets/surfaces/terrazzo_tiles_diff_1k.webp",4758258,396766],["assets/surfaces/terrazzo_tiles_rough_1k.webp",5155024,28520],["assets/surfaces/urban_street_03.webp",5183544,168098],["assets/surfaces/white_plaster_02_diff_1k.webp",5351642,243900],["assets/surfaces/wood_table_001_diff_1k.webp",5595542,143478]]},{"src":"audio.bin?v=be15b5d16b","size":580784,"files":[["assets/bags.mp3",0,168956],["assets/motor.mp3",168956,241100],["assets/prompts.mp3",410056,150764],["assets/tile.mp3",560820,19964]]}],"game":"game.js?v=e8890b2a89"}</script>
+    <script>globalThis.gamePacks={"packs":[{"src":"models.bin?v=e758ba9050","size":14682046,"files":[["assets/fleet/cars.glb.gz",0,4117231],["assets/fleet/routemaster.glb.gz",4117231,115537],["assets/fleet/street.glb.gz",4232768,1100974],["assets/people/crowd.gz",5333742,5231513],["assets/right.glb",10565255,94004],["assets/shopper.glb",10659259,94500],["assets/surfaces/bakery-display-case.glb.gz",10753759,50068],["assets/surfaces/gazania.glb.gz",10803827,356849],["assets/surfaces/urban_street_01_1k.hdr",11160676,1840705],["assets/trees.gz",13001381,1680665]]},{"src":"images.bin?v=da5fc78093","size":5739020,"files":[["assets/fresh.webp",0,503518],["assets/grocery.webp",503518,503714],["assets/packs/Ru1.webp",1007232,25176],["assets/packs/Ru2.webp",1032408,58474],["assets/packs/Ru3.webp",1090882,51512],["assets/packs/Tw3.webp",1142394,98228],["assets/packs/Tw4.webp",1240622,86054],["assets/packs/Tw7.webp",1326676,131540],["assets/packs/Tw8.webp",1458216,89630],["assets/packs/after0.webp",1547846,5700],["assets/packs/ap2.webp",1553546,58842],["assets/packs/ap3.webp",1612388,67622],["assets/packs/ap6.webp",1680010,66300],["assets/packs/barilla4.webp",1746310,16038],["assets/packs/barilla6.webp",1762348,10768],["assets/packs/barilla7.webp",1773116,12858],["assets/packs/barilla8.webp",1785974,12572],["assets/packs/border1.webp",1798546,9184],["assets/packs/border2.webp",1807730,8878],["assets/packs/border3.webp",1816608,25672],["assets/packs/border5.webp",1842280,13670],["assets/packs/border9.webp",1855950,13144],["assets/packs/cadbury0.webp",1869094,11548],["assets/packs/cadbury4.webp",1880642,12514],["assets/packs/cadbury6.webp",1893156,13822],["assets/packs/dolmio6.webp",1906978,19620],["assets/packs/dolmio8.webp",1926598,24072],["assets/packs/doritos1.webp",1950670,21156],["assets/packs/doritos2.webp",1971826,26734],["assets/packs/heinz2.webp",1998560,19732],["assets/packs/heinz3.webp",2018292,18490],["assets/packs/heinz8.webp",2036782,17656],["assets/packs/heinz9.webp",2054438,17388],["assets/packs/k0.webp",2071826,86962],["assets/packs/k18.webp",2158788,28982],["assets/packs/k2.webp",2187770,38878],["assets/packs/k32.webp",2226648,73676],["assets/packs/k33.webp",2300324,69744],["assets/packs/k4.webp",2370068,43302],["assets/packs/kettle0.webp",2413370,14146],["assets/packs/kettle1.webp",2427516,17310],["assets/packs/kettle2.webp",2444826,13022],["assets/packs/kettle6.webp",2457848,17686],["assets/packs/lindt0.webp",2475534,10704],["assets/packs/lindt1.webp",2486238,10434],["assets/packs/lindt3.webp",2496672,10216],["assets/packs/lindt5.webp",2506888,10442],["assets/packs/nescafe0.webp",2517330,13808],["assets/packs/nescafe7.webp",2531138,15662],["assets/packs/nescafe8.webp",2546800,18692],["assets/packs/or8.webp",2565492,42178],["assets/packs/quaker1.webp",2607670,19998],["assets/packs/quaker3.webp",2627668,22566],["assets/packs/quaker8.webp",2650234,19074],["assets/packs/ready2.webp",2669308,18466],["assets/packs/san2.webp",2687774,19328],["assets/packs/tilda2.webp",2707102,30712],["assets/packs/tilda4.webp",2737814,22984],["assets/packs/toffee2.webp",2760798,21064],["assets/packs/tomato2.webp",2781862,23176],["assets/packs/tomato9.webp",2805038,17992],["assets/surfaces/belfast_sunset_puresky.webp",2823030,29116],["assets/surfaces/brick_wall_001_diffuse_1k.webp",2852146,203536],["assets/surfaces/clean_asphalt_diff_1k.webp",3055682,166266],["assets/surfaces/comfy_cafe.webp",3221948,155030],["assets/surfaces/decor_shop.webp",3376978,224036],["assets/surfaces/gazania-alpha.webp",3601014,50952],["assets/surfaces/gazania.webp",3651966,110196],["assets/surfaces/gear_store.webp",3762162,164128],["assets/surfaces/kloofendal_overcast_puresky.webp",3926290,21904],["assets/surfaces/kloppenheim_03_puresky.webp",3948194,112246],["assets/surfaces/qwantani_dawn_puresky.webp",4060440,13284],["assets/surfaces/qwantani_night_puresky.webp",4073724,72108],["assets/surfaces/rectangular_paving.webp",4145832,76870],["assets/surfaces/red_brick_03.webp",4222702,334414],["assets/surfaces/smooth_concrete_floor_diff_1k.webp",4557116,201142],["assets/surfaces/terrazzo_tiles_diff_1k.webp",4758258,396766],["assets/surfaces/terrazzo_tiles_rough_1k.webp",5155024,28520],["assets/surfaces/urban_street_03.webp",5183544,168098],["assets/surfaces/white_plaster_02_diff_1k.webp",5351642,243900],["assets/surfaces/wood_table_001_diff_1k.webp",5595542,143478]]},{"src":"audio.bin?v=be15b5d16b","size":580784,"files":[["assets/bags.mp3",0,168956],["assets/motor.mp3",168956,241100],["assets/prompts.mp3",410056,150764],["assets/tile.mp3",560820,19964]]}],"game":"game.js?v=e07d48916e"}</script>
     <script>// Runs before the game bundle so the menu is visible while offline packs load.
 ;(() => {
   const get = (id) => document.getElementById(id)
@@ -7023,5 +7021,99 @@ Bakery display case by kernelCAD
 https://kernelcad.com/catalog/retail-store/bakery-display-case/
 CC0 1.0 Universal https://creativecommons.org/publicdomain/zero/1.0/
 Source GLB SHA-256 4253f32ec77e333aa4f7626587bdaaaaea6a3394b9af7dd0881bae15ade3b033
+
+Inter Variable · https://rsms.me/inter/
+Copyright (c) 2016 The Inter Project Authors (https://github.com/rsms/inter)
+
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
+This license is copied below, and is also available with a FAQ at:
+http://scripts.sil.org/OFL
+
+===========================================================
+SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
+===========================================================
+
+PREAMBLE
+The goals of the Open Font License (OFL) are to stimulate worldwide
+development of collaborative font projects, to support the font creation
+efforts of academic and linguistic communities, and to provide a free and
+open framework in which fonts may be shared and improved in partnership
+with others.
+
+The OFL allows the licensed fonts to be used, studied, modified and
+redistributed freely as long as they are not sold by themselves. The
+fonts, including any derivative works, can be bundled, embedded,
+redistributed and/or sold with any software provided that any reserved
+names are not used by derivative works. The fonts and derivatives,
+however, cannot be released under any other type of license. The
+requirement for fonts to remain under this license does not apply
+to any document created using the fonts or their derivatives.
+
+DEFINITIONS
+"Font Software" refers to the set of files released by the Copyright
+Holder(s) under this license and clearly marked as such. This may
+include source files, build scripts and documentation.
+
+"Reserved Font Name" refers to any names specified as such after the
+copyright statement(s).
+
+"Original Version" refers to the collection of Font Software components as
+distributed by the Copyright Holder(s).
+
+"Modified Version" refers to any derivative made by adding to, deleting,
+or substituting == in part or in whole == any of the components of the
+Original Version, by changing formats or by porting the Font Software to a
+new environment.
+
+"Author" refers to any designer, engineer, programmer, technical
+writer or other person who contributed to the Font Software.
+
+PERMISSION AND CONDITIONS
+Permission is hereby granted, free of charge, to any person obtaining
+a copy of the Font Software, to use, study, copy, merge, embed, modify,
+redistribute, and sell modified and unmodified copies of the Font
+Software, subject to the following conditions:
+
+1) Neither the Font Software nor any of its individual components,
+in Original or Modified Versions, may be sold by itself.
+
+2) Original or Modified Versions of the Font Software may be bundled,
+redistributed and/or sold with any software, provided that each copy
+contains the above copyright notice and this license. These can be
+included either as stand-alone text files, human-readable headers or
+in the appropriate machine-readable metadata fields within text or
+binary files as long as those fields can be easily viewed by the user.
+
+3) No Modified Version of the Font Software may use the Reserved Font
+Name(s) unless explicit written permission is granted by the corresponding
+Copyright Holder. This restriction only applies to the primary font name as
+presented to the users.
+
+4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font
+Software shall not be used to promote, endorse or advertise any
+Modified Version, except to acknowledge the contribution(s) of the
+Copyright Holder(s) and the Author(s) or with their explicit written
+permission.
+
+5) The Font Software, modified or unmodified, in part or in whole,
+must be distributed entirely under this license, and must not be
+distributed under any other license. The requirement for fonts to
+remain under this license does not apply to any document created
+using the Font Software.
+
+TERMINATION
+This license becomes null and void if any of the above conditions are
+not met.
+
+DISCLAIMER
+THE FONT SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
+EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF
+MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT
+OF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE
+COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
+INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
+DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
+OTHER DEALINGS IN THE FONT SOFTWARE.
 
 -->

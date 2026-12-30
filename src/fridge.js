@@ -60,18 +60,20 @@ export function refrigerator({
     b(0, y, -0.162, 0.78, 0.026, 0.02, ice)
     for (const s of [-1, 1]) b(0.378 * s, y, -0.4, 0.028, 0.035, 0.49, edge)
   }
-  function label(u, y, v, w, h, title, color, subtitle = '') {
+  function label(u, y, v, w, h, title, color, subtitle = '', curved = false) {
     const mat = surface(256, 128, (c, W, H) => {
       c.fillStyle = color
       c.fillRect(0, 0, W, H)
       c.fillStyle = 'white'
       c.textAlign = 'center'
-      c.font = 'bold 53px sans-serif'
+      c.font = 'bold 53px Inter, sans-serif'
       c.fillText(title, 128, subtitle ? 65 : 82, 232)
-      c.font = 'bold 25px sans-serif'
+      c.font = 'bold 25px Inter, sans-serif'
       c.fillText(subtitle, 128, 104, 221)
     })
-    put(flat, x + u, y, z + v, w, h, 1, mat)
+    if (curved)
+      put(new T.CylinderGeometry(0.068, 0.068, h, 32, 1, true, -1.17, 2.34), x + u, y, z + v, 1, 1, 1, mat)
+    else put(flat, x + u, y, z + v, w, h, 1, mat)
   }
   for (const s of [-1, 1]) {
     const u = s * 0.195
@@ -119,12 +121,13 @@ export function refrigerator({
     label(
       u,
       1.456,
-      -0.24,
+      -0.308,
       0.121,
       0.098,
       ['Milk', 'Milk', 'Orange', 'Apple', 'Lime'][i],
       ['#195894', '#17694f', '#cd6822', '#a42627', '#496d28'][i],
       milk ? 'FRESH' : 'JUICE',
+      true,
     )
   }
   for (let j = 0; j < 5; j++) {
@@ -162,7 +165,7 @@ export function refrigerator({
     c.fillRect(0, 0, 384, 672)
     function text(t, x, y, size, color = '#fff') {
       c.fillStyle = color
-      c.font = 'bold ' + size + 'px Arial'
+      c.font = 'bold ' + size + 'px Inter, sans-serif'
       c.fillText(t, x, y, 334)
     }
     text('KNIGHTSBRIDGE', 26, 48, 21)
@@ -248,7 +251,7 @@ export function refrigerator({
           c.fillStyle = '#1b252e'
           c.fillRect(0, 0, w, h)
           c.fillStyle = '#b3e9ff'
-          c.font = 'bold 25px Arial'
+          c.font = 'bold 25px Inter, sans-serif'
           c.fillText('WATER   •   ICE', 34, 42)
         }),
       )

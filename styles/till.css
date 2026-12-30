@@ -96,7 +96,7 @@ body.checkout #controls #step:disabled:not([hidden]) {
 body.checkout #controls #step:not([hidden])::after {
   content: attr(data-caption);
   font:
-    850 16px/1.2 Arial;
+    850 16px/1.2 Inter;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -112,7 +112,7 @@ body.checkout #controls #step:not(:disabled):hover {
   color: #fff;
   padding: 3px 7px;
   margin: 0 9px 0 5px;
-  font: 800 13px Arial;
+  font: 800 13px Inter;
 }
 #step:disabled ~ #tillKey {
   display: none;
@@ -153,7 +153,7 @@ body.checkout #tillTouch:not([hidden]) {
 #receipt {
   box-shadow: 0 15px 60px #140d0540;
   font:
-    600 14px Arial;
+    600 14px Inter;
   background: #fffdf7;
   padding: 22px;
 }
@@ -257,7 +257,7 @@ body.checkout #checkoutBar {
   height: 44px;
   gap: 8px;
 }
-body.checkout #checkoutBar::before {content:attr(data-phase);font:800 14px/1 Nunito,Arial}
+body.checkout #checkoutBar::before {content:attr(data-phase);font:800 14px/1 Inter,sans-serif}
 body.checkout #checkoutBar strong {white-space:pre; font-variant-numeric:tabular-nums}
 @media(max-width:600px) {
   body.checkout #checkoutBar {left:8px;top:8px;height:42px;gap:5px}

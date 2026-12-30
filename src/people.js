@@ -155,11 +155,12 @@ export function neighbours(scene, asset, moving, open = () => true) {
       if (carry) carry(0)
       if (kid) kid.pose(dt, 0, 0, 0.22 * Math.sin(t))
     }
+    const visitsShop = journeys[id].some(([,z]) => z < 0)
     const route = itinerary(journeys[id], speed)
     let time = offset,
       yieldSide = 0,
       slide = 0
-    paths.push((dt, p, bus, cars, driver) => {
+    paths.push((dt, p, bus, cars, driver, trading) => {
       const previous = time
       let point = route(time + dt)
       const waiting = waitForTraffic(point, bus, cars)
@@ -169,7 +170,7 @@ export function neighbours(scene, asset, moving, open = () => true) {
       const height = footHeight(x, z)
       const angle = yaw + browse
       const range = Math.hypot(x - p.x, z - p.z)
-      const visible = range < 25 && !(z > 3 && p.z < -5)
+      const visible = (trading || !visitsShop) && range < 25 && !(z > 3 && p.z < -5)
       actor.root.visible = visible
       if (kid) kid.root.visible = visible
       if (!visible) {
@@ -339,10 +340,10 @@ export function neighbours(scene, asset, moving, open = () => true) {
   cycle(brompton, 4.45, 22, 0xdb5140)
   cycle(cycleTrack, 3.95, 24, 0x245f81)
   cycle(cycleTrack, 3.95, 24 + cycleTrack.length / 2, 0xe69d1f, 'Female_Adult_09')
-  const tick = (dt, p, bus, cars, vehicle) => {
+  const tick = (dt, p, bus, cars, vehicle, trading = true) => {
     const driver = vehicle && x5(p.x, p.z, vehicle.rotation.y)
     moving.length = 0
-    for (const update of paths) update(dt, p, bus, cars, driver)
+    for (const update of paths) update(dt, p, bus, cars, driver, trading)
   }
   tick.people = people
   return tick

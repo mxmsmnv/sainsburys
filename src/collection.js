@@ -7,10 +7,10 @@ export function deskScreens({ texture, plane, form, box }, x, collection) {
     c.fillRect(0, 0, w, h)
     c.fillStyle = '#552039'
     c.fillRect(0, 0, w, 56)
-    c.font = '700 29px Nunito,Arial'
+    c.font = '700 29px Inter, sans-serif'
     c.fillStyle = 'white'
     c.fillText(collection ? 'Click & Collect' : 'Help & returns', 18, 38)
-    c.font = '700 25px Nunito,Arial'
+    c.font = '700 25px Inter, sans-serif'
     const rows = collection
       ? ['Order  01852', 'Location  B12', 'Check collection code']
       : ['Item lookup', 'Find receipt', 'Return to card']
@@ -29,7 +29,7 @@ export function deskScreens({ texture, plane, form, box }, x, collection) {
     c.fillStyle = '#54203b'
     c.fillRect(0, 0, w, 52)
     c.fillStyle = '#fff'
-    c.font = 'bold 27px Arial'
+    c.font = 'bold 27px Inter, sans-serif'
     c.textAlign = 'center'
     c.fillText('Sainsbury’s', 128, 36)
     c.strokeStyle = '#144638'
@@ -41,7 +41,7 @@ export function deskScreens({ texture, plane, form, box }, x, collection) {
       c.stroke()
     }
     c.fillStyle = '#144638'
-    c.font = 'bold 26px Arial'
+    c.font = 'bold 26px Inter, sans-serif'
     c.fillText('Tap or insert', 128, 185)
   })
   form(plane, x - 0.275, 1.298, -2.453, 0.103, 0.085, 1, reader, 0, 0, -0.4)
@@ -49,7 +49,7 @@ export function deskScreens({ texture, plane, form, box }, x, collection) {
     c.fillStyle = '#17171d'
     c.fillRect(0, 0, w, h)
     c.textAlign = 'center'
-    c.font = 'bold 30px Arial'
+    c.font = 'bold 30px Inter, sans-serif'
     ;['1', '2', '3', '4', '5', '6', '7', '8', '9', '×', '0', '✓'].forEach((n, i) => {
       const u = (i % 3) * 80,
         v = Math.floor(i / 3) * 49
@@ -71,15 +71,15 @@ export function labelParcel(parcel, texture) {
     c.fillStyle = '#fffbf1'
     c.fillRect(0, 0, w, h)
     c.fillStyle = '#1c171a'
-    c.font = 'bold 35px Arial'
+    c.font = 'bold 35px Inter, sans-serif'
     c.fillText('B12', 12, 40)
-    c.font = 'bold 20px Arial'
+    c.font = 'bold 20px Inter, sans-serif'
     c.fillText('COLLECTION', 99, 39)
     c.fillRect(10, 55, 235, 4)
-    c.font = 'bold 24px Arial'
+    c.font = 'bold 24px Inter, sans-serif'
     c.fillText('KNIGHTSBRIDGE', 12, 90)
     for (let x = 13; x < 238; x += 7) c.fillRect(x, 108, 2 + (x % 5), 94)
-    c.font = 'bold 24px monospace'
+    c.font = 'bold 24px Inter, sans-serif'
     c.fillText('KNG 14 / 01852', 16, 233)
   })
   const print = new T.Mesh(new T.PlaneGeometry(0.109, 0.12), label)
@@ -130,7 +130,7 @@ export function serviceVisitors(guest, next, space, scene, texture) {
       c.lineTo(226, h)
       c.lineTo(247, h - 17)
       c.fill()
-      c.font = 'bold 33px Nunito,Arial'
+      c.font = 'bold 33px Inter, sans-serif'
       c.textAlign = 'center'
       c.fillStyle = i % 2 ? '#fff' : '#392333'
       c.fillText(msg, w / 2, 51, w - 26)

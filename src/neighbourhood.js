@@ -156,25 +156,5 @@ export function neighbourhood({ box, sign, cyl, solid, orb, plant, scene }) {
     orb(x, 2.81, z, 0.38, 0.38, 0.38, 0xffac13)
     solid(x, z, 0.12, 0.12)
   }
-  // London bus shelter and stop flag.
-  for (const x of [5, 9]) {
-    box(x, 1.24, 53.8, 0.085, 2.48, 0.085, slate)
-    box(x, 1.24, 52.85, 0.085, 2.48, 0.085, slate)
-    solid(x, 52.85, 0.085, 0.085, 2.48)
-  }
-  solid(7, 53.8, 4.085, 0.12, 2.48)
-  solid(7, 53.51, 3.7, 0.45, 0.6)
-  box(7, 2.5, 53.32, 4.38, 0.17, 1.54, 0xbe202d)
-  box(7, 2.38, 53.32, 4.24, 0.086, 1.42, slate)
-  box(7, 0.54, 53.51, 3.7, 0.12, 0.45, 0xbe202d)
-  box(7, 1.5, 53.81, 3.97, 0.07, 0.08, slate)
-  box(8.55, 1.46, 53.77, 0.81, 1.54, 0.09, cream)
-  sign('HANS CRESCENT', 7, 2.18, 53.73, 3.84, 0.4, '#1b2532', 'white', pi)
-  cyl(10, 1.66, 52.73, 0.094, 3.32, slate)
-  solid(10, 52.73, 0.094, 0.094, 3.32)
-  box(10, 2.97, 52.73, 0.93, 1.09, 0.1, cream)
-  orb(10, 3.12, 52.66, 0.71, 0.71, 0.06, 0xcf1f30)
-  orb(10, 3.12, 52.62, 0.46, 0.46, 0.04, cream)
-  sign('BUS STOP', 10, 3.12, 52.59, 0.85, 0.2, '#bb1526', 'white', pi)
   for (let x of [-39, -31, 14, 25]) plant(scene, x, 14, 1, 0.89)
 }

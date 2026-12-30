@@ -6,7 +6,7 @@ Use **How to play** on the title screen to review controls. The speaker toggles 
 
 ## Your first trip
 
-1. Select **Start shopping** or press **Enter**. Walk through the automatic doors. Choose **1** for a basket or **2** for a trolley. You can swap or return empty equipment at the entrance.
+1. Select **Start shopping** or press **Enter**. The supermarket is open daily from 07:00 until 23:00 in game time. Anyone still inside can check out and leave. Walk through the automatic doors. Choose **1** for a basket or **2** for a trolley. You can swap or return empty equipment at the entrance.
 2. Pick a department on the map. At a shelf, white dots mark nearby choices. The orange ring marks the selected product. Tap **Take** or press **E** to pick it up. Select **Price** or press **L** to read its ticket. Click a price ticket to compare prices. Prices are in pounds and the displayed offer price applies automatically.
 3. Press **B** to check the total. Use the minus button to return one unpaid item. For directions, choose **Services** on the map or turn left just inside the entrance and talk to Maya.
 4. Choose **Find self checkout**. At one of the three kiosks at the back, press **E** to begin. Select an item to scan it. You can also tap the scanner glass or press **E** once per item. A green light confirms each scan. Identical purchases share a receipt line but each unit needs a scan.
@@ -17,6 +17,8 @@ Use **How to play** on the title screen to review controls. The speaker toggles 
 ## Going home
 
 You can carry paid bags past the car park to the orange door at No. 18 or drive to the gold marker. Use **Go upstairs** or **E**. Watch both doors open as you climb the stairs, or press **E** again to skip the climb. Walk straight ahead to the hob, press **E**, then choose a product. Once preparation finishes, **E** eats the meal or drinks the beverage. Press **L** or tap the light bulb to switch the main lights. Look at the fridge, kitchen cupboards, hall wardrobe, bedroom or WC door, TV or floor lamp and press **E** to use it. Look up to reach the cupboards above the worktop.
+
+The bedroom opens off the dining area. The children’s room is past the dining table, and the laundry room is behind the sofa. Face a wall switch and press **E** or tap **Switch off** to toggle the main lights. The floor lamp and TV work independently. Look down at the dishwasher next to the sink or at the washing machine in the laundry room and choose **Start wash** for a 30-second cycle.
 
 The smart fridge shows the time, weather, grocery count and the first three different products at home. Open it with **E**. By the hall mirror, face the thermostat and choose **Adjust**. Use **+**, **−** or the arrow keys to set 15–28°C. **Comfort** restores 21°C. Heating turns on automatically and the room cools naturally.
 
@@ -39,7 +41,7 @@ The fictional **14** loop serves **Sainsbury’s → Sloane Street → Hans Cres
 
 ## A coffee break
 
-Choose **Café** on the store map or follow the chocolate aisle to the back left. At the counter, press **E** or tap the prompt. Pick a coffee and an optional pastry. The café takes a separate in-game card payment so your grocery basket stays unchanged. Once seated, choose **Drink coffee** and recycle the empty cup before returning to the shop.
+Choose **Café** on the store map or follow the chocolate aisle to the back left. At the counter, press **E** or tap the prompt. Pick a coffee and an optional pastry. The café takes a separate in-game card payment so your grocery basket stays unchanged. Once seated, choose **Drink coffee**, then **Eat** if you ordered a pastry. Recycle the empty cup before returning to the shop.
 
 ## Motion controls
 

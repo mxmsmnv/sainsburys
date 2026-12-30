@@ -201,12 +201,12 @@ body.atcar #audio {
   padding: 6px 6px 10px;
   color: white;
   font:
-    bold 14px Arial;
+    bold 14px Inter;
   background: none;
 }
 #mapKey {
   font:
-    600 12px Arial;
+    600 12px Inter;
   color: #ffbd62;
 }
 #storeMap #mapAction {
@@ -306,7 +306,7 @@ body.checkout > canvas:not(#radar) {
   padding: 13px 16px;
   border-radius: 12px;
   font:
-    bold 15px Arial;
+    bold 15px Inter;
   background: #fff8ed;
   color: #152226;
 }
@@ -315,7 +315,7 @@ body.checkout > canvas:not(#radar) {
 }
 #equipment kbd {
   font:
-    bold 12px Arial;
+    bold 12px Inter;
   padding: 3px 6px;
   border: 1px solid #182b3555;
   border-radius: 5px;

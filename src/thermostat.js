@@ -48,13 +48,13 @@ export function thermostat({ box, soft, texture, flat, put, action, motions }) {
     ctx.fillRect(0, 0, 384, 256)
     ctx.textAlign = 'center'
     ctx.fillStyle = heating ? '#ffa64d' : '#82ddd6'
-    ctx.font = 'bold 27px Arial'
+    ctx.font = 'bold 27px Inter, sans-serif'
     ctx.fillText(mode.toUpperCase(), 192, 45)
     ctx.fillStyle = 'white'
-    ctx.font = 'bold 100px Arial'
+    ctx.font = 'bold 100px Inter, sans-serif'
     ctx.fillText(temp, 192, 157)
     ctx.fillStyle = '#acc9cd'
-    ctx.font = 'bold 32px Arial'
+    ctx.font = 'bold 32px Inter, sans-serif'
     ctx.fillText('SET  ' + target + '°C', 192, 223)
     screen.map.needsUpdate = true
   }

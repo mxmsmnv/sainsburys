@@ -14,6 +14,9 @@ export function stopSigns({ sign, box, cyl, orb, solid }) {
     const { x, z } = localPoint(s, s.index === 0 ? 6.79 : 5.82, s.index === 0 ? 2.81 : 2.45)
     const angle = -s.a
     cyl(x, 1.57, z, 0.083, 3.14, 0x242c32)
+    cyl(x, 0.12, z, 0.145, 0.24, 0x30353b)
+    box(x, 2.14, z, 1.39, 0.34, 0.104, 0x242c32, angle)
+    box(x, 1.41, z, 0.46, 0.71, 0.117, 0x58616a, angle)
     solid(x, z, 0.12, 0.12)
     box(x, 2.89, z, 0.92, 1.11, 0.085, 0xffffff, angle)
     for (const side of [-1, 1]) {
@@ -25,6 +28,10 @@ export function stopSigns({ sign, box, cyl, orb, solid }) {
         [0.44, 0.087, 0xffffff],
       ])
         orb(x - s.dz * d * side, 3.01, z + s.dx * d * side, w, w, 0.047, c, angle)
+      panel('Route 14', 1.67, 0.065, 0.42, 0.13, '#bf1532', 'white')
+      stops.forEach((stop, i) =>
+        panel(stop.name, 1.535 - 0.119 * i, 0.065, 0.42, 0.12, '#f5f3e9', stop === s ? '#b51c32' : '#243143'),
+      )
       panel('BUS STOP', 3.01, 0.115, 0.84, 0.2, '#c51533', 'white')
       panel('14', 2.51, 0.057, 0.88, 0.28, '#282828', 'white')
       panel(s.name, 2.14, 0.061, 1.37, 0.32, '#262626', 'white')
@@ -97,7 +104,7 @@ function passengers(scene, avatar, route) {
   })
 }
 
-export function transit(scene, avatar, texture, space) {
+export function transit(scene, avatar, texture, space, arrivals) {
   const route = new BusRoute()
   const animate = busModel(scene, avatar, texture)
   const actors = passengers(scene, avatar, route)
@@ -206,15 +213,21 @@ export function transit(scene, avatar, texture, space) {
       !!(
         api.trafficBlocks?.(b) ||
         (walking && overlaps(b, p.x, p.z, 0, 0.32, 0.32)) ||
-        space.moving.some(t=>overlaps(b,t.x,t.z,0,t.r,t.r)) ||
-        (car && (
-          overlaps(b, car.position.x, car.position.z, car.rotation.y, 2.48, 1.02) ||
-          overlaps({ ...b, x: b.x + 1.6 * b.dx, z: b.z + 1.6 * b.dz },
-            car.position.x, car.position.z, car.rotation.y, 2.48, 1.02)
-        ))
+        space.moving.some((t) => overlaps(b, t.x, t.z, 0, t.r, t.r)) ||
+        (car &&
+          (overlaps(b, car.position.x, car.position.z, car.rotation.y, 2.48, 1.02) ||
+            overlaps(
+              { ...b, x: b.x + 1.6 * b.dx, z: b.z + 1.6 * b.dz },
+              car.position.x,
+              car.position.z,
+              car.rotation.y,
+              2.48,
+              1.02,
+            )))
       )
     route.step(dt, obstacle)
     const observer = riding ? route.pose : (car?.position ?? p)
+    arrivals(route, observer)
     if (doors !== route.open) {
       doors = route.open
       if (distance(observer, route.pose) < 15) fx('busDoors')

@@ -16,7 +16,7 @@
   box-shadow: 0 2px 12px #0004;
   white-space: nowrap;
   font:
-    16px/24px Arial,
+    16px/24px Inter,
     sans-serif;
 }
 #busPanel .lineNumber,
@@ -24,10 +24,7 @@
 #busStop,
 #busLabel {
   font:
-    bold 18px/24px MaryAnn,
-    'Mary Ann',
-    'Trebuchet MS',
-    Arial,
+    bold 18px/24px Inter,
     sans-serif;
 }
 #busPanel .lineNumber {
@@ -53,7 +50,7 @@
 #busStatus {
   color: #404040;
   font:
-    14px/20px Arial,
+    14px/20px Inter,
     sans-serif;
 }
 #busLine {
@@ -98,7 +95,7 @@
   border: 1px solid currentColor;
   color: inherit;
   padding: 0 5px;
-  font: bold 14px/20px Arial;
+  font: bold 14px/20px Inter;
 }
 #busAction:hover {
   background: #e55000;

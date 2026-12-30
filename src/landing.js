@@ -70,7 +70,10 @@ export function landing({ scene, box, oval, texture, walnut, brass, warm, plaste
   box(0, -0.06, 4.879, 2.12, 0.116, 1.761, walnut)
   box(0, -0.005, 4.9, 1.12, 0.02, 1.49, rug)
   box(0, 3.14, 7.64, 2.34, 0.12, 7.08, cream)
-  box(0, 0.68, 11, 8, 2.3, 0.186, brick)
+  box(0, 1.32, 11, 8, 3.58, 0.186, brick)
+  box(0, 1.32, 10.89, 2.09, 3.58, 0.04, plaster)
+  for (const y of [-0.33, 2.96]) box(0, y, 10.84, 2.09, 0.1, 0.08, cream)
+  const opal = new T.MeshBasicMaterial({ color: 0xffedc6 })
   box(0, -0.297, 11.14, 1.44, 0.25, 0.1, green)
   for (let i = -2; i <= 2; i++) box(i * 0.231, -0.296, 11.203, 0.208, 0.195, 0.05, warm)
   box(0, -0.09, 11.14, 1.87, 0.143, 0.41, cream)
@@ -92,11 +95,11 @@ export function landing({ scene, box, oval, texture, walnut, brass, warm, plaste
       [-0.67, 9.48],
     ]) {
       box(s * 1.02, y, z, 0.04, 0.44, 0.128, brass)
-      oval(s * 0.886, y, z, 0.214, 0.287, 0.214, warm)
+      oval(s * 0.886, y, z, 0.214, 0.287, 0.214, opal)
       box(s * 0.942, y - 0.148, z, 0.174, 0.031, 0.118, brass)
       if (s > 0) {
-        const light = new T.PointLight(0xffd397, 2.25, 3.84)
-        light.position.set(0.46, y, z)
+        const light = new T.PointLight(0xffd397, 3.3, 3.84)
+        light.position.set(0, y, z)
         scene.add(light)
       }
     }

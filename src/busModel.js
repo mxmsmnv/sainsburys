@@ -55,17 +55,37 @@ export function busModel(scene, avatar, texture) {
     if (m.name === 'glass')
       Object.assign(m, {
         transparent: true,
-        opacity: 0.49,
+        opacity: 0.74,
         color: new T.Color(0x132538),
-        side: T.FrontSide,
+        side: T.DoubleSide,
+        forceSinglePass: true,
         depthWrite: false,
-        envMapIntensity: 0.47,
+        envMapIntensity: 0.68,
         metalness: 0.28,
       })
     part.castShadow = false
     part.receiveShadow = true
   })
   outside.add(bus)
+  // The asset's enamel band covers the lower strip of the top deck windows.
+  // The shader opens it up, so the exposed strip needs matching glazing.
+  const smoke = new T.MeshStandardMaterial({
+    color: 0x132538,
+    transparent: true,
+    opacity: 0.72,
+    depthWrite: false,
+    roughness: 0.13,
+    metalness: 0.28,
+    envMap: roadSky(),
+    envMapIntensity: 0.58,
+  })
+  const strip = new T.PlaneGeometry(10.24, 0.38)
+  for (const side of [-1, 1]) {
+    const pane = new T.Mesh(strip, smoke)
+    pane.position.set(-0.04, 3.32, 1.226 * side)
+    pane.rotation.y = side < 0 ? Math.PI : 0
+    outside.add(pane)
+  }
   root.visible = false
   // The GLB is an exterior shell. Add a floor, inner wall and handrails
   // behind the open doors so passengers step up into the lower saloon.
@@ -99,7 +119,7 @@ export function busModel(scene, avatar, texture) {
       c.fillStyle = fg
       c.textAlign = 'center'
       c.textBaseline = 'middle'
-      c.font = 'bold 71px Arial'
+      c.font = 'bold 71px Inter, sans-serif'
       c.fillText(text, W / 2, H * 0.54, W * 0.92)
     })
     const mesh = new T.Mesh(plane, mat)
@@ -121,7 +141,7 @@ export function busModel(scene, avatar, texture) {
     ctx.fillStyle = '#fff8e9'
     ctx.fillRect(-106, -20, 212, 40)
     ctx.fillStyle = '#182743'
-    ctx.font = '900 33px Arial'
+    ctx.font = '900 33px Inter, sans-serif'
     ctx.textAlign = 'center'
     ctx.fillText('BUSES', 0, 12)
   })
