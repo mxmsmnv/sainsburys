@@ -19,7 +19,7 @@ Select **How to play** to check the controls or use the speaker icon to mute sou
 
 | Move | Look | Interact | Store map | Help |
 | --- | --- | --- | --- | --- |
-| WASD or click the floor | Drag | E or tap | M | H or ? |
+| WASD | Move mouse · Esc for cursor · Q to resume | E or tap | M | H or ? |
 
 On a phone, move with the stick and swipe to look. Try **G** near a neighbour, **L** at a price ticket or **T** to switch from summer noon to a snowy night.
 

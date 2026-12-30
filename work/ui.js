@@ -36,7 +36,8 @@ export function controlGuide(){
  const touch=matchMedia('(pointer:coarse)').matches
  const groups=[
  ['move','On foot',[
- ['Move','WASD','Left stick'],['Walk to a spot','Click floor','Tap floor'],['Look around','Drag','Swipe'],
+ ['Move','WASD','Left stick'],['Walk to a spot','Esc + click','Tap floor'],['Look around', 'Move mouse', 'Swipe right side'],
+        ['Release / lock cursor', 'Esc / Q', null],
  ['Run','Shift + move','Push stick fully'],['Switch view','V / Wheel','Camera'],['Time & weather','T','Weather icon'],
  ['Orbit in third person','Right drag',null],['Zoom','Shift + wheel',null],['Return to entrance before paying','R',null]]],
  ['shop','Shopping',[

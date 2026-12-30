@@ -23,6 +23,7 @@ async function test(){
  await page.evaluate(()=>window.advance(1))
  await page.waitForSelector('#startShop:enabled')
  await page.keyboard.press('Enter')
+ await page.evaluate(() => document.exitPointerLock?.()) // Exercise cursor and drag controls.
  const go=async(n,k)=>{
   if(k)await page.keyboard.down(k)
   await page.evaluate(n=>window.advance(n),n)

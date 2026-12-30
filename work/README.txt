@@ -1,6 +1,6 @@
 Sainsbury’s | Interactive Three.js shop
 Open docs/index.html from the project root in a browser with WebGL 2. No server or network connection is required.
-WASD to walk, Shift to move faster, drag to look, E or click to pick up, B to inspect the basket, R to return to the entrance. Touch devices can use the virtual stick and tap a product.
+WASD to walk, Shift to move faster, move the mouse to look (Esc for the cursor, Q to resume), E or click to pick up, B to inspect the basket, R to return to the entrance. Touch devices can walk with the left stick, swipe to look with the right thumb and tap a product.
 During the 2.46 second pickup the view stays fixed until your hand releases the item.
 The 3D basket displays the latest six products. Its list tracks every purchase.
 Use the minus button to return an item to the shelf. Checkout is simulated. Shop again resets the shelves after driving away.

@@ -6,6 +6,9 @@
 
 ### Added
 
+- Mouse look while walking, with Esc to release the cursor and Q to resume. Opening a menu, map or checkout restores the cursor.
+- Simultaneous left-stick movement and right-thumb camera control with sensitivity scaled to the touchscreen.
+
 - Evening title screen with sound and control settings, startup progress and a retry action for loading failures.
 - Textured asphalt and road paint, drains, street signs and tactile paving at crossings.
 - Slatted benches, planted beds, clipped hedges and street lamps with pools of light after dark.

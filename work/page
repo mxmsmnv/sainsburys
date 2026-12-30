@@ -82,7 +82,7 @@ body.atcar #stick{display:none}
 </article></form>
 </dialog><script>/*STARTUP*/</script>
 <button id="roam" hidden>Free drive <kbd>F</kbd></button><div id="task" hidden></div><div id="shortcuts" aria-label="Walking controls">
-<span><kbd>WASD</kbd> Move</span><span class="look">Drag to look</span><span><kbd>Shift</kbd> Run</span>
+<span><kbd>WASD</kbd> Move</span><button type="button" id="mouseLook" class="look"><kbd>Q</kbd> Mouse look</button><span><kbd>Shift</kbd> Run</span>
 <button id="mapShortcut"><kbd>M</kbd> Map</button><button id="bagShortcut"><kbd>B</kbd> Items</button>
 </div>
 <dialog id="help" aria-labelledby="helpTitle">

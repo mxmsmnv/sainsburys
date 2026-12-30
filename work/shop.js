@@ -1,3 +1,4 @@
+import { mouseLook } from './mouseLook.js'
 import { DoorDrive, buildEntrance } from './entrance.js'
 import {streetDetails,roadFace} from './streetDetails.js'
 import {greetings} from './locals.js'
@@ -418,7 +419,12 @@ function readPrice(id){
  keys={};endDrag();target=null;joy=[0,0];roll();floorMap.close()
  labels.inspect(id)
 }
-window.onkeydown=e=>{
+window.onkeydown = (e) => {
+    if (e.code === 'KeyQ' && !e.repeat && !e.metaKey && !e.ctrlKey && !e.altKey && canLook()) {
+      e.preventDefault()
+      look.toggle()
+      return
+    }
  if(hello.dialog.open){if(e.code==='KeyG'&&!e.repeat)hello.dialog.close();return}
  if(timePanel.open){if(e.code==='KeyT'&&!e.repeat)timePanel.close();return}
  if(carried.length&&!$('receipt').hidden&&!document.querySelector('dialog[open]')){
@@ -473,6 +479,24 @@ if(k==='KeyR'){
 window.onkeyup=e=>{keys[e.code]=false;journey.key(e.code,false)}
 window.onblur=()=>{roll();journey.blur();keys={};endDrag();joy=[0,0]}
 const el=r.domElement
+function canLook() {
+  return !intro.open && !journey.active && !register.active && !waiting && !desk.open &&
+    $('panel').hidden && $('receipt').hidden && !$('storeMap').classList.contains('expanded') &&
+    !document.querySelector('dialog[open]')
+}
+const look = mouseLook(el, canLook, (dx, dy, buttons) => {
+  if (rig.busy || (!dx && !dy)) return
+  if ((buttons & 2) && chase()) {
+    orbit -= dx * 0.005
+    pitch = T.MathUtils.clamp(pitch - dy * 0.003, -0.77, 0.36)
+  } else {
+    orbit = 0
+    turnFollow = 0.34
+    yaw -= dx * 0.003
+    pitch = T.MathUtils.clamp(pitch - dy * 0.003, -1.32, 1.26)
+  }
+  revision++
+}, note)
 // Keep the view clear when walking with the keyboard or watching an animation.
 let cursorTimer
 function showSceneCursor(event) {
@@ -523,14 +547,24 @@ function endDrag(){
  el.style.cursor=''
 }
 el.onlostpointercapture=e=>{journey.release(e);if(drag?.id===e.pointerId)endDrag()}
-el.onpointerdown=e=>{if(waiting)return
+el.onpointerdown = (e) => {
+    if (look.locked()) {
+      if (e.button === 0 && canLook() && !rig.busy && !$('hint').hidden) $('hint').click()
+      return
+    }
+    if(waiting)return
 if(e.button===2&&chase()&&!register.active&&!journey.active&&!rig.busy&&!drag){
  el.setPointerCapture(e.pointerId);drag={id:e.pointerId,x:e.clientX,y:e.clientY,orbit,pitch};return
 }
 if(e.button!==0||drag)return;if(journey.active){if(!$('receipt').hidden)return toggleBill();el.setPointerCapture(e.pointerId);journey.press(e);return}if(register.active){register.click(e);return}stopAuto();if(carried.length&&!$('receipt').hidden){toggleBill();return}if(rig.busy)return;if(!$('panel').hidden)return toggle();el.setPointerCapture(e.pointerId);drag={id:e.pointerId,x:e.clientX,y:e.clientY,yaw,pitch};target=null}
-el.onpointermove=e=>{if(journey.active&&e.buttons){journey.drag(e);return}if(drag?.id!==e.pointerId)return;let dx=e.clientX-drag.x,dy=e.clientY-drag.y
+el.onpointermove=e=>{if(journey.active&&e.buttons){journey.drag(e);return}if(drag?.id!==e.pointerId)return;let dx = e.clientX - drag.x, dy = e.clientY - drag.y
 if(!drag.moved&&Math.hypot(dx,dy)<=5)return
-drag.moved=true;el.style.cursor='grabbing'
+if (e.pointerType === 'touch') {
+      const scale = T.MathUtils.clamp(700 / Math.min(innerWidth, innerHeight), 1, 2)
+      dx *= scale
+      dy *= scale * 0.8
+    }
+    drag.moved = true;el.style.cursor='grabbing'
 if(drag.orbit!==undefined){orbit=drag.orbit-dx*.008;pitch=T.MathUtils.clamp(drag.pitch-dy*.004,-.77,.36);revision++;return}
 orbit=0;turnFollow=.34
 yaw=drag.yaw-dx*.004;pitch=T.MathUtils.clamp(drag.pitch-dy*.004,-1.32,1.26)
@@ -563,13 +597,20 @@ if(o)walkTo({x:o.pos.x+o.normal.x*1.26,z:o.pos.z+o.normal.z*1.26,face:o.angle,na
 else if(ray.ray.direction.y<-.035){let a=ray.ray.at(-ray.ray.origin.y/ray.ray.direction.y,new T.Vector3());walkTo(p.z>1.25?{x:a.x,z:a.z}:{x:T.MathUtils.clamp(a.x,-10.2,10.2),z:T.MathUtils.clamp(a.z,-22.7,1.75)})}
 else if(p.z>0&&ray.ray.direction.z<0)target={x:0,z:-2}}
 el.onpointercancel=e=>{journey.release(e);endDrag()}
-let stick=$('stick')
+let stick = $('stick'), stickPointer = null
 function joystick(e){let b=stick.getBoundingClientRect(),x=e.clientX-b.left-b.width/2,y=e.clientY-b.top-b.height/2,d=Math.max(34,Math.hypot(x,y));joy=[x/d,y/d];$('knob').style.transform='translate('+joy[0]*32+'px,'+joy[1]*32+'px)'}
-stick.onpointerdown=e=>{stopAuto();target=null;stick.setPointerCapture(e.pointerId);joystick(e)}
+stick.onpointerdown = (e) => {
+    if (stickPointer !== null) return
+    stickPointer = e.pointerId
+    stopAuto();target=null;stick.setPointerCapture(e.pointerId);joystick(e)}
 stick.onpointermove=e=>{if(stick.hasPointerCapture(e.pointerId))joystick(e)}
-stick.onlostpointercapture=()=>{joy=[0,0];$('knob').style.transform=''}
+stick.onlostpointercapture = (e) => {
+    if (e.pointerId !== stickPointer) return
+    stickPointer = null
+    joy=[0,0];$('knob').style.transform=''}
 
-function tick(now){
+function tick(now) {
+  if (look.locked() && !canLook()) look.release()
  if(timePanel.open){
   last=now
   if(previewTime){renderShop(scene,journey.active?cam:streetCam||cam);previewTime=false}
@@ -751,7 +792,11 @@ if(intro.open){
  function launch(driving){
   intro.close();intro.remove();fx('ok')
   if(driving)freeDrive()
-  else if(matchMedia('(pointer:coarse)').matches)note('Tap to walk · Swipe to look')
+  else if(matchMedia('(pointer:coarse)').matches)note('Left stick to move · Swipe right side to look')
+  else {
+    note('Move mouse to look · Esc for cursor · Q to resume')
+    look.start()
+  }
   last=now;revision++;requestAnimationFrame(tick)
  }
  start.onclick=()=>launch(false)

@@ -19,7 +19,8 @@ Use **How to play** on the title screen to review controls. The speaker toggles 
 | Action | Keyboard or mouse |
 | --- | --- |
 | Move and run | WASD, hold Shift to run, or click a destination |
-| Look around | Drag with the left mouse button |
+| Look around | Move the mouse without holding a button. Press Esc to use the cursor and Q to resume mouse look |
+| Cursor mode | Click to walk or drag to look. Menus and checkout release the cursor automatically |
 | Change camera | V or scroll the wheel |
 | Orbit in third person | Right-drag to orbit, Shift + wheel to zoom |
 | Pick up, scan or follow an action prompt | E or click the highlighted object |
@@ -32,7 +33,7 @@ Use **How to play** on the title screen to review controls. The speaker toggles 
 | Time and weather | T or the sun or moon icon |
 | Open the controls guide | H or ? |
 
-On touchscreens, use the stick to walk, push it fully forward to run and swipe to look. Tap products or action markers. At checkout the enlarged screen also advances the current action. When driving, steer with your left thumb and use the pedals with your right.
+On touchscreens, use the stick to walk, push it fully forward to run and swipe with your right thumb to look while moving. Tap products or action markers. At checkout the enlarged screen also advances the current action. When driving, steer with your left thumb and use the pedals with your right.
 
 ## Driving
 
