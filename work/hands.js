@@ -132,7 +132,14 @@ const localPoint=v=>pushing?cam.worldToLocal(bin.localToWorld(v)):bin.localToWor
 const handle=s=>localPoint(V(.099*s,.046,.495)).add(V(.082*s,.031-.17*approach,.022+.11*approach))
 const grip=handle(1)
 const held=pushing?handle(-1):localPoint(V(-.17,.119,0)).add(V(-.082,.031,.022))
-const elbow=s=>pushing?cam.worldToLocal(cam.position.clone().add(V(.42*s,-.64,.01).applyQuaternion(bin.quaternion))):V(.67*s,-.63,.05)
+// Keep the forearm rooted below the camera when looking down or across the cart.
+const elbow=s=>{
+ if(!pushing)return V(.67*s,-.63,.05)
+ const shoulder=cam.worldToLocal(cam.position.clone().add(V(.42*s,-.64,.01).applyQuaternion(bin.quaternion)))
+ shoulder.z=Math.max(.08,shoulder.z)
+ shoulder.y=Math.min(-.54,shoulder.y)
+ return shoulder
+}
 // Mirror the same relaxed hand across the body. Tuck the elbow back on recovery.
 function freeArm(side){
  const forward=side*sway

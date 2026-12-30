@@ -32,7 +32,7 @@ async function test(){
   await page.mouse.move(512+dx,320+dy);await page.mouse.up();await go(1)
  }
  const action=async n=>{await page.keyboard.press('e');await go(n)}
- const click=id=>page.locator(id).click({force:true,timeout:3000})
+ const click=id=>page.locator(id).click({timeout:3000})
  const check=async(id,pattern)=>assert.match(await page.locator(id).innerText(),pattern)
  // The optional practice drive can be exited without starting a purchase.
  await go(1)
@@ -72,8 +72,14 @@ async function test(){
  await go(28,'a');await go(193,'w')
  const view=async(width,height)=>{await page.setViewportSize({width,height});await page.evaluate(()=>window.dispatchEvent(new Event('resize')));await go(3)}
  await shot('Approach')
+ // Looking away and clicking a clear spot must not start the checkout behind us.
+ await pan(400,0);await pan(385,0)
+ await page.mouse.click(512,420);await go(1)
+ assert(await page.locator('#controls').isHidden())
+ await pan(-385,0);await pan(-400,0)
  await action(23);await shot('TillGear')
  await view(390,844);await shot('PhoneTill')
+ assert(await page.locator('#step').evaluate(el=>el.scrollWidth<=el.clientWidth&&el.clientHeight<=64))
  await click('#tillTouch');await go(65);await shot('PhoneScan')
  await click('#tillMini');await go(65);await shot('PhonePay')
  await check('#step',/Pay £3\.40/)

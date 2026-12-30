@@ -294,3 +294,11 @@ body:is(.checkout,.taking) #tools #timeButton:not([hidden]){display:none}
  #timePanel{inset:auto 2vw 2vw auto;max-height:94dvh}
 }
 @media(max-width:370px){body #task{max-width:39vw}}
+
+@media(max-width:820px){
+ body.checkout #controls:not([hidden]){width:max-content}
+ body.checkout #controls #step:not([hidden])::after{
+  white-space:normal;overflow-wrap:anywhere;max-width:48vw;font-size:14px;line-height:1.15;text-align:left
+ }
+ body.checkout #controls #step:not([hidden]){height:auto;min-height:48px;max-width:calc(100vw - 115px)}
+}

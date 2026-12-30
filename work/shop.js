@@ -261,6 +261,7 @@ function setEquipment(kind,point=p){
  document.body.classList.toggle('equipped',!!kind)
  roll();rolling.clear();cartView=false;orbit=0
  if(kind==='trolley')pitch=-.38
+ else if(rig.kind==='trolley'&&pitch===-.38)pitch=.064
  rig.equip(kind);bay.set(kind,point);revision++;r.shadowMap.needsUpdate=true
  const name=kind==='trolley'?'Trolley':kind?'Basket':'Shopping'
  $('bagTitle').textContent=name
@@ -496,7 +497,9 @@ if(!carried.length&&p.z<=1.25&&p.z> -2.24&&desk.hit(ray.ray)){
  if(atDesk())return speak()
  return walkTo({x:-6.49,z:-1.44,face:0,name:'Services'})
 }
-if(near()&&ray.ray.direction.y>-.55)return enter()
+// A click beside a till still belongs to the floor or the product under the cursor.
+const nearbyTill=near()
+if(nearbyTill&&ray.ray.intersectsBox(nearbyTill.clickBounds))return enter()
 if(carried.length)o=null
 if(streetCam&&p.z>2.32)o=null
 if(!bag.length&&!carried.length){
@@ -512,7 +515,7 @@ if(!carried.length&&p.z<-.25){
  if(id!==undefined)return readPrice(id)
 }
 if(o&&p.distanceTo(o.pos)<2.15)return take(o)
-if(o)walkTo({x:o.pos.x+o.normal.x*1.26,z:o.pos.z+o.normal.z*1.26,face:o.angle,name:o.name})
+if(o)walkTo({x:o.pos.x+o.normal.x*1.26,z:o.pos.z+o.normal.z*1.26,face:o.angle,name:o.name,product:o})
 else if(ray.ray.direction.y<-.035){let a=ray.ray.at(-ray.ray.origin.y/ray.ray.direction.y,new T.Vector3());walkTo(p.z>1.25?{x:a.x,z:a.z}:{x:T.MathUtils.clamp(a.x,-10.2,10.2),z:T.MathUtils.clamp(a.z,-22.7,1.75)})}
 else if(p.z>0&&ray.ray.direction.z<0)target={x:0,z:-2}}
 el.onpointercancel=e=>{journey.release(e);endDrag()}

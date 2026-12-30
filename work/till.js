@@ -193,7 +193,7 @@ export function checkout(rig,cam,getBag,done){
  const product=stored.get(inHand)
  a=product.getWorldPosition(V());a.y+=stage==='pack'?.14:.18
  }else{
- const where={pay:[.23,.351,-.184],tap:[.613,.353,-.22],open:[-.245,.15,.21],takeReceipt:[-.461,.717,-.28]}
+ const where={pay:[0,.202,-.154],tap:[.613,.353,-.22],open:[-.245,.15,.21],takeReceipt:[-.461,.717,-.28]}
  a=till.root.localToWorld(V(...where[stage]))
  }
  a.project(cam)
@@ -227,10 +227,15 @@ export function checkout(rig,cam,getBag,done){
  }
  function pose(){
  const parked=rig.kind==='trolley'
+ // Keep the end of the sleeve behind the lower edge of wide-angle views.
+ leftElbow.set(-.64,-.17,parked?1.28:1.16)
  if(cam.aspect<.8){handHome.set(.48,-.63,1.44);elbow.set(.54,-.31,1.72)}
  else{handHome.set(.45,-.43,.993);elbow.set(.545,-.22,1.3)}
- const pos=(parked?V(-.218,.957,1.18):V(0,.82,1.058)).add(till.root.position)
- const orient=new T.Quaternion().setFromEuler(new T.Euler(parked?-.53:-.49,parked?-.11:0,0,'YXZ'))
+ // Frame the parked trolley until the last item moves across the scanner.
+ const scanning=stage==='entry'||stage==='scan'||stage==='moving'
+ const shift=parked&&scanning?(stage==='moving'&&getBag().length===scanned.length?1-ease((t-1.6)/1.25):1):0
+ const pos=(parked?V(-.218-.17*shift,.957,1.18):V(0,.82,1.058)).add(till.root.position)
+ const orient=new T.Quaternion().setFromEuler(new T.Euler(parked?-.53:-.49,parked?-.11+.104*shift:0,0,'YXZ'))
  let a=stage==='entry'?ease(t/.64):1
  cam.position.lerpVectors(before,pos,a);cam.quaternion.copy(origin).slerp(orient,a)
  cam.fov=T.MathUtils.lerp(rest,2*Math.atan(Math.tan(55*pi/360)*Math.max(1,(parked?1.66:1.48)/cam.aspect))*180/pi,a);cam.updateProjectionMatrix();cam.updateMatrixWorld()
