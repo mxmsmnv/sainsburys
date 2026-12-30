@@ -16,14 +16,14 @@ body.checkout #controls:not([hidden]){
 }
 body.checkout #controls button:not([hidden]){height:48px;border-radius:18px;box-shadow:none;margin:0}
 body.checkout #controls :is(#back,#more):not([hidden]){background:#ffffff12;color:white;padding:10px 13px;--size:21px}
-body.checkout #controls #more::after{content:"+";font:800 17px Nunito}
+body.checkout #controls #more::after{content:"+";font:800 17px Mona Sans}
 body.checkout #controls #step:not([hidden]){--size:25px;min-width:120px;background:#ff831e;color:#251a11;max-width:75vw;gap:9px;padding:10px 19px;font-size:0!important}
 body.checkout #controls #step:disabled:not([hidden]){background:#403942;color:white}
 body.checkout #controls #step:not([hidden])::after{
- content:attr(data-caption);font:850 16px/1.2 MaryAnn,"Mary Ann",Nunito,Arial;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:min(47vw,350px);margin:0
+ content:attr(data-caption);font:850 16px/1.2 Mona Sans;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:min(47vw,350px);margin:0
 }
 body.checkout #controls #step:not(:disabled):hover{background:#ffa349}
-#tillKey{border-radius:7px;border:1px solid #ffffff52;color:#fff;padding:3px 7px;margin:0 9px 0 5px;font:800 13px Nunito}
+#tillKey{border-radius:7px;border:1px solid #ffffff52;color:#fff;padding:3px 7px;margin:0 9px 0 5px;font:800 13px Mona Sans}
 #step:disabled~#tillKey{display:none}
 body.checkout #tillTouch:not([hidden]){
  position:absolute;z-index:2;display:grid;place-items:center;transform:translate(-50%,-50%);width:43px;height:43px;
@@ -33,7 +33,7 @@ body.checkout #tillTouch:not([hidden]){
 #tillTouch:hover{filter:brightness(1.1)}
 @keyframes guideRing{from{box-shadow:0 0 0 0 #ff892eb3}to{box-shadow:0 0 0 13px #ff892e00}}
 @media(prefers-reduced-motion:reduce){body.checkout #tillTouch:not([hidden]){animation:none}}
-#receipt{box-shadow:0 15px 60px #140d0540;font:600 14px MaryAnn,"Mary Ann",Nunito,Arial;background:#fffdf7;padding:22px}
+#receipt{box-shadow:0 15px 60px #140d0540;font:600 14px Mona Sans;background:#fffdf7;padding:22px}
 #receipt h2{margin:0 0 15px}
 #receipt div{gap:12px}
 #receipt div span:last-child{font-variant-numeric:tabular-nums}

@@ -22,6 +22,11 @@ async function test() {
     })
     await page.goto(process.env.SITE || pathToFileURL(__dirname + '/../docs/index.html').href)
     await page.waitForSelector('#startShop:enabled', { timeout: 20000 })
+    assert(await page.evaluate(() => ['body', '#opening h1', '#startShop'].every(selector =>
+      getComputedStyle(document.querySelector(selector)).fontFamily.includes('Mona Sans'))))
+    assert(await page.evaluate(() => [...document.fonts].some(face =>
+      face.family.includes('Mona Sans') && face.status === 'loaded')))
+
 
     const stages = await page.evaluate(() => window.stages)
     assert.equal(stages.at(-1), 100)

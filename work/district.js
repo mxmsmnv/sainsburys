@@ -204,7 +204,7 @@ export function navigatorUI(){
  rect(-13,9,26,10,'#57636c')
  rect(-12,-24,24,24,'#a76235');rect(-28.5,31,24,8.4,"#86939b");rect(1.5,31,12,8.4,"#86939b");rect(-4.5,29,6,13,"#697970")
  rect(-27.5,.4,14,12.8,"#4c8688");rect(16,-12,16,24,"#526e88")
- ctx.fillStyle="white";ctx.font="bold 2.1px Arial";ctx.fillText("Library",-24,8);ctx.fillText("P",20,9)
+ ctx.fillStyle="white";ctx.font="bold 2.1px Mona Sans";ctx.fillText("Library",-24,8);ctx.fillText("P",20,9)
  rect(-5.1,0,10.2,9,'#85918d')
  for(let i=-3;i<=3;i++)rect(i*6-9.7,54.5,5.4,15,'#a5a69a')
  rect(-28,84,41,16,'#49765d')
@@ -213,9 +213,9 @@ export function navigatorUI(){
  ctx.strokeRect(west,24,east-west,83)
  for(const z of streets.slice(1,-1)){ctx.beginPath();ctx.moveTo(west,z);ctx.lineTo(east,z);ctx.stroke()}
  ctx.setLineDash([])
- ctx.fillStyle='#f7f7f2';ctx.font='bold 2.4px Arial';ctx.fillText('S',-1,-3)
+ ctx.fillStyle='#f7f7f2';ctx.font='bold 2.4px Mona Sans';ctx.fillText('S',-1,-3)
  if(drivingMap){
-  ctx.font='800 8.2px Nunito,Arial'
+  ctx.font='800 8.2px Mona Sans'
   for(const [z,text] of [[16,'Sainsbury’s'],[35.5,'Broadway'],[62,'Grove'],[92,'Park']]){
    ctx.fillStyle=z===16?'#ffab57':z===92?'#a5d6ac':'#f5f2e9'
    ctx.fillText(text,33,z+2.7)
@@ -233,6 +233,6 @@ export function navigatorUI(){
  ctx.save();ctx.translate(p.x,p.z);ctx.rotate(-yaw);if(drivingMap)ctx.scale(1.92,1.92)
  ctx.beginPath();ctx.moveTo(0,-2.13);ctx.lineTo(1.56,1.55);ctx.lineTo(0,.94);ctx.lineTo(-1.56,1.55);ctx.closePath()
  ctx.fillStyle='#fff';ctx.fill();ctx.strokeStyle='#101416';ctx.stroke();ctx.restore()
- ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle='#fff';ctx.font='bold 20px Arial';ctx.fillText('N ↑',16,30)
+ ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle='#fff';ctx.font='bold 20px Mona Sans';ctx.fillText('N ↑',16,30)
  }
 }

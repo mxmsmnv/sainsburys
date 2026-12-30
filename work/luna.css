@@ -2,7 +2,7 @@
 :root{
  --orange:#f06c00;--orange-hover:#e55000;--ink:#404040;--paper:#fff;--surface:#f6f6f6;
  --line:#d8d8d8;--disabled:#8c8c8c;--focus:#004c78;--success:#007550;
- --shadow:0 2px 8px #0002;--font:MaryAnn,"Mary Ann",Nunito,"Trebuchet MS",Arial,sans-serif
+ --shadow:0 2px 8px #0002;--font:Mona Sans,sans-serif
 }
 body{font:500 16px/1.5 var(--font);color:var(--ink)}
 button{border-radius:2px;touch-action:manipulation;transition:box-shadow .2s}
@@ -257,7 +257,7 @@ body:has(#service[open])>:not(canvas,#service){display:none!important}
 #priceCheck button{background:#ffffff15;border-radius:11px;width:44px;height:44px;--gap:0}
 #priceCheck canvas{width:100%;height:auto;border-radius:4px}
 #priceCheck small{display:block;margin-top:12px;color:#f3f0eb}
-#tools #timeButton:not([hidden]){display:flex;width:auto;padding:0 9px;font:800 14px Nunito,Arial;color:#ffbb60;font-variant-numeric:tabular-nums;--gap:6px;--size:20px}
+#tools #timeButton:not([hidden]){display:flex;width:auto;padding:0 9px;font:800 14px Mona Sans;color:#ffbb60;font-variant-numeric:tabular-nums;--gap:6px;--size:20px}
 body:is(.checkout,.taking) #tools #timeButton:not([hidden]){display:none}
 #timePanel{position:fixed;inset:84px 22px auto auto;margin:0;box-sizing:border-box;width:min(358px,96vw);max-height:calc(100dvh - 96px);padding:0;border:var(--rim);background:#141d27f7;color:white;border-radius:20px;box-shadow:0 18px 58px #07101b55}
 #timePanel::backdrop{background:#12172212}
@@ -270,7 +270,7 @@ body:is(.checkout,.taking) #tools #timeButton:not([hidden]){display:none}
 .seasonGrid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:16px 0}
 #timePanel .seasonGrid button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;--size:23px;--gap:0;font-size:13px;height:70px}
 #timePanel button[aria-pressed=true],#timePanel #timeDone{color:#151c24;background:#ff9137}
-#currentHour{display:block;font:800 34px Nunito,Arial;font-variant-numeric:tabular-nums;text-align:center}
+#currentHour{display:block;font:800 34px Mona Sans;font-variant-numeric:tabular-nums;text-align:center}
 #timePanel input{accent-color:#ff892d;cursor:pointer;margin:0}
 #hourSlider{width:100%;height:26px}
 #timePanel label{font-weight:800;cursor:pointer}
@@ -311,7 +311,7 @@ body:not(.checkout) #receipt{z-index:14}
 }
 #receipt #closeReceipt:hover{background:#ffe7ce}
 
-#bagSummary:not([hidden]){display:block;text-align:right;border-top:1px solid var(--line);padding-top:12px;font:800 18px Nunito,Arial;font-variant-numeric:tabular-nums}
+#bagSummary:not([hidden]){display:block;text-align:right;border-top:1px solid var(--line);padding-top:12px;font:800 18px Mona Sans;font-variant-numeric:tabular-nums}
 #receipt .receiptLines{border-top:1px dashed #938d88;margin-top:12px;padding-top:6px;max-height:max(80px,calc(69dvh - 280px));overflow:auto;touch-action:pan-y}
 #receipt .receiptLines small{display:block;color:#555;font-size:13px}
 #receipt .receiptLines div{align-items:baseline}
@@ -329,17 +329,17 @@ body:not(.checkout) #receipt{z-index:14}
 }
 #sayHello::before{color:#ffad53}
 #sayHello:hover{background:#364451}
-#sayHello kbd{font:800 12px Nunito,Arial}
+#sayHello kbd{font:800 12px Mona Sans}
 body:has(dialog[open],#storeMap.expanded) #sayHello{visibility:hidden}
 #neighbour{position:fixed;inset:auto 0 max(5vh,18px);width:min(425px,94vw);margin:auto;padding:0;
  color:white;background:#18222df7;border:var(--rim);box-shadow:var(--lift);border-radius:19px}
 #neighbour::backdrop{background:linear-gradient(transparent 45%,#10161f88)}
 #neighbour form{padding:15px 20px 19px}
-#neighbour header{display:flex;gap:12px;align-items:center;font:800 21px Nunito,Arial}
+#neighbour header{display:flex;gap:12px;align-items:center;font:800 21px Mona Sans}
 #localHello{color:#ffb567;font-size:16px}
 #neighbour #leaveLocal{margin-left:auto;--size:23px;--gap:0;color:#fff;background:#ffffff16;border-radius:12px;width:42px;height:42px;padding:0}
-#neighbour p{line-height:1.48;margin:8px 0;font:600 16px/1.48 Nunito,Arial}
-#neighbour #askLocal{padding:10px 15px;background:#ff9b42;color:#171c24;border-radius:12px;font:800 15px Nunito,Arial;margin-top:7px}
+#neighbour p{line-height:1.48;margin:8px 0;font:600 16px/1.48 Mona Sans}
+#neighbour #askLocal{padding:10px 15px;background:#ff9b42;color:#171c24;border-radius:12px;font:800 15px Mona Sans;margin-top:7px}
 @media(max-width:760px),(pointer:coarse){
  #sayHello kbd{display:none}
  #sayHello:not([hidden]){--gap:0;min-height:44px}

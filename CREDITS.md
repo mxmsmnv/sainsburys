@@ -41,10 +41,10 @@ Additional [Poly Haven](https://polyhaven.com/license) materials include [terraz
 
 ## Interface and sound
 
-The interface follows the [Luna guidelines](https://dev.luna.js-devops.co.uk/guidelines) for Sainsbury’s orange, grey surfaces, rectangular buttons, type hierarchy and focus states. The local theme prefers installed Mary Ann fonts ([Luna CSS](https://dev.luna.js-devops.co.uk/4.main.fd1fb97911edf2ed40fa.css), Regular 400, Medium 500, ExtraBold 700) and falls back to [Nunito](https://github.com/google/fonts/tree/main/ofl/nunito) under the SIL Open Font License. The wordmark reuses the storefront vector. Controls use [Remix Icon](https://remixicon.com/) 4.9.1 by Remix Design under the Remix Icon License v1.0, with custom boot and pedal symbols.
+The interface follows the [Luna guidelines](https://dev.luna.js-devops.co.uk/guidelines) for Sainsbury’s orange, grey surfaces, rectangular buttons, type hierarchy and focus states. Menus, controls and interactive screens use [Mona Sans](https://github.com/github/mona-sans) under the SIL Open Font License. Store signs and product artwork keep their local Mary Ann and bundled Nunito fonts. The wordmark reuses the storefront vector. Controls use [Remix Icon](https://remixicon.com/) 4.9.1 by Remix Design under the Remix Icon License v1.0, with custom boot and pedal symbols.
 
 The checkout prompts, bag, receipt, footstep, door and vehicle sounds were generated with Sound. The game mixes them with effects synthesised using Web Audio.
 
 ## Software and notices
 
-The game uses [Three.js](https://threejs.org/), [Meshoptimizer](work/MeshoptLicense) and [Nunito](work/NunitoLicense). The standalone build embeds third-party notices at the end of the HTML. See also the [original project notes](work/README.txt). Check the licence for each asset before reusing it. Keep private character files out of shared repositories.
+The game uses [Three.js](https://threejs.org/), [Meshoptimizer](work/MeshoptLicense) and [Mona Sans](work/MonaSansLicense). The standalone build embeds third-party notices at the end of the HTML. See also the [original project notes](work/README.txt). Check the licence for each asset before reusing it. Keep private character files out of shared repositories.

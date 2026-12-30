@@ -74,7 +74,7 @@ async function test(){
  await shot('Portrait')
  await page.mouse.wheel(0,600);await page.waitForTimeout(110);await page.keyboard.up("Shift");assert(await external())
  await go(46,'w')
- assert(await page.evaluate(()=>document.fonts.check('800 24px Nunito')))
+ assert(await page.evaluate(()=>document.fonts.check('800 24px Mona Sans')))
  assert(await page.locator('#bigBin').evaluate(el=>getComputedStyle(el,'::before').maskImage!=='none'))
  await shot('Shopper');await click('#bigBin');await go(14)
  await shot('AtDoor')
