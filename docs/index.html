@@ -4,7 +4,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <title>Grocery Run • Knightsbridge</title>
-    <link rel="preload" as="script" href="game.js?v=0849cb35b9" />
+    <link rel="preload" as="script" href="game.js?v=7cf971c9aa" />
     <link
       rel="icon"
       href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzMiAzMiI+PHJlY3Qgd2lkdGg9IjMyIiBoZWlnaHQ9IjMyIiByeD0iOCIgZmlsbD0iI2VmNjgxMCIvPjxwYXRoIGZpbGw9IndoaXRlIiBkPSJNNSAxM0gyN0wyNCAyNUg4WiIvPjxwYXRoIGQ9Ik0xMCAxNEwxNSA2TTIyIDE0TDE3IDYiIGZpbGw9Im5vbmUiIHN0cm9rZT0id2hpdGUiIHN0cm9rZS13aWR0aD0iMi41Ii8+PC9zdmc+"
@@ -5364,49 +5364,414 @@ body:is(.checkout,.taking) #tools #motionButton { display: none; }
 </style>
     <style>
 body:has(#cafe[open]) > :not(canvas,#cafe), body:has(#cafe[open]) #radar { display:none }
+:root { --cafe-cup: url("data:image/svg+xml;base64,PHN2ZyB2aWV3Qm94PSIwIDAgMjQgMjQiIGZpbGw9ImN1cnJlbnRDb2xvciIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cGF0aCBkPSJNMTYgMTNWNUg2VjEzQzYgMTQuMTA0NiA2Ljg5NTQzIDE1IDggMTVIMTRDMTUuMTA0NiAxNSAxNiAxNC4xMDQ2IDE2IDEzWk01IDNIMjBDMjEuMTA0NiAzIDIyIDMuODk1NDMgMjIgNVY4QzIyIDkuMTA0NTcgMjEuMTA0NiAxMCAyMCAxMEgxOFYxM0MxOCAxNS4yMDkxIDE2LjIwOTEgMTcgMTQgMTdIOEM1Ljc5MDg2IDE3IDQgMTUuMjA5MSA0IDEzVjRDNCAzLjQ0NzcyIDQuNDQ3NzIgMyA1IDNaTTE4IDVWOEgyMFY1SDE4Wk0yIDE5SDIwVjIxSDJWMTlaIi8+PC9zdmc+"); --cafe-recycle: url('data:image/svg+xml;base64,PHN2ZyB2aWV3Qm94PSIwIDAgMjQgMjQiIGZpbGw9ImN1cnJlbnRDb2xvciIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cGF0aCBkPSJNMTkuNTYwNSAxMi4wOTc1TDIxLjA5MiAxNC43NTAxQzIyLjA1ODUgMTYuNDI0MSAyMS40ODQ5IDE4LjU2NDcgMTkuODEwOSAxOS41MzEyQzE5LjI3ODggMTkuODM4NCAxOC42NzUzIDIwLjAwMDEgMTguMDYwOSAyMC4wMDAxTDE1Ljk5ODUgMTkuOTk5NUwxNS45OTg3IDIyLjUwMDFMMTAuOTk4NyAxOS4wMDAxTDE1Ljk5ODcgMTUuNTAwMUwxNS45OTg1IDE3Ljk5OTVMMTguMDYwOSAxOC4wMDAxQzE4LjMyNDIgMTguMDAwMSAxOC41ODI5IDE3LjkzMDggMTguODEwOSAxNy43OTkxQzE5LjUyODMgMTcuMzg0OSAxOS43NzQyIDE2LjQ2NzUgMTkuMzU5OSAxNS43NTAxTDE3LjgyODUgMTMuMDk3NUwxOS41NjA1IDEyLjA5NzVaTTcuMzAyNTcgOS4xMzQwN0w3LjgzMzY2IDE1LjIxNDJMNS42Njg0OCAxMy45NjM1TDQuNjM3NTEgMTUuNzUwMUM0LjUwNTg2IDE1Ljk3ODEgNC40MzY1NSAxNi4yMzY4IDQuNDM2NTUgMTYuNTAwMUM0LjQzNjU1IDE3LjMyODUgNS4xMDgxMiAxOC4wMDAxIDUuOTM2NTUgMTguMDAwMUw4Ljk5OTQ4IDE4LjAwMDJWMjAuMDAwMUg1LjkzNjU1QzQuMDAzNTUgMjAuMDAwMSAyLjQzNjU1IDE4LjQzMzEgMi40MzY1NSAxNi41MDAxQzIuNDM2NTUgMTUuODg1NyAyLjU5ODI3IDE1LjI4MjIgMi45MDU0NiAxNC43NTAxTDMuOTM2NDggMTIuOTYzNUwxLjc3MTQ4IDExLjcxNDJMNy4zMDI1NyA5LjEzNDA3Wk0xMy43NDg3IDIuOTY5MDFDMTQuMjgwOCAzLjI3NjIgMTQuNzIyNiAzLjcxODAzIDE1LjAyOTggNC4yNTAxTDE2LjA2MDUgNi4wMzU1MUwxOC4yMjYgNC43ODU5OUwxNy42OTQ5IDEwLjg2NjFMMTIuMTYzOCA4LjI4NTk5TDE0LjMyODUgNy4wMzU1MUwxMy4yOTc4IDUuMjUwMUMxMy4xNjYxIDUuMDIyMDcgMTIuOTc2OCA0LjgzMjcxIDEyLjc0ODcgNC43MDEwNkMxMi4wMzEzIDQuMjg2ODQgMTEuMTEzOSA0LjUzMjY2IDEwLjY5OTcgNS4yNTAxTDkuMTY4MTggNy45MDI2MUw3LjQzNjE1IDYuOTAyNjZMOC45Njc2NCA0LjI1MDFDOS45MzQxNCAyLjU3NjA3IDEyLjA3NDcgMi4wMDI1MSAxMy43NDg3IDIuOTY5MDFaIi8+PC9zdmc+') }
+#interactions #hint.cafe::before {mask-image:var(--cafe-cup)}
 #cafe {
+  --pine:#153d36;
   position:fixed;
   margin:0;
-  inset:auto auto 5vh 4vw;
-  width:min(345px,92vw);
-  max-height:90dvh;
-  padding:18px;
+  inset:auto auto 4dvh 3vw;
+  width:min(344px,94vw);
+  max-height:92dvh;
+  padding:16px;
   border:0;
-  background:#fffdf8;
+  background:#fffcf6;
   color:var(--ink);
   border-radius:6px;
-  box-shadow:0 10px 28px #1a0e0144;
+  box-shadow:0 12px 44px #180e0255;
+  touch-action:pan-y;
+  overscroll-behavior:contain;
 }
 #cafe::backdrop { background:linear-gradient(90deg,#18120438,transparent 55%) }
-#cafe header {display:flex;align-items:center;justify-content:space-between;gap:8px}
-#cafe h2 {font:800 24px/1.16 var(--display);margin:0;color:#153d36}
-#cafe #leaveCafe {display:grid;place-items:center;background:#efece4;width:40px;height:40px;color:var(--ink)}
-#leaveCafe::before {content:'';width:22px;height:22px;background:currentColor;mask:var(--ri-close) center/contain no-repeat}
-#cafe .menu {display:grid;gap:14px;margin:15px 0}
-#cafe label {font:700 15px/1.3 var(--text)}
-#cafe select {width:100%;padding:0 8px;height:44px;margin-top:5px;background:white;color:#27211d;border:1px solid #b0a38c;font:400 16px var(--text)}
+#cafe header {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+  background:var(--pine);
+  color:#fff9e9;
+  margin:-16px -16px 12px;
+  padding:8px 10px 8px 16px;
+  border-bottom:3px solid #e6ae69;
+}
+#cafe h2 {display:flex;align-items:center;gap:10px;font:800 23px/1.15 var(--display);margin:0}
+#cafe h2::before,#cafeAction::before,#leaveCafe::before {
+  content:'';
+  width:22px;
+  height:22px;
+  background:currentColor;
+  mask:var(--cafe-cup) center/contain no-repeat;
+}
+#cafe h2::before {color:#ffc47b;width:26px;height:26px}
+#cafe #leaveCafe {display:grid;place-items:center;background:#ffffff18;color:inherit;width:40px;height:40px}
+#cafe #leaveCafe:hover {background:#ffffff32}
+#leaveCafe::before {mask-image:var(--ri-close)}
+#cafe .menu {display:grid;gap:12px;margin-bottom:12px}
+#cafe fieldset {padding:0;margin:0;border:0;min-width:0}
+#cafe legend {padding:0;margin-bottom:4px;color:var(--pine);font:800 17px/1.2 var(--display)}
+#cafe label {
+  display:flex;
+  align-items:center;
+  gap:10px;
+  min-height:44px;
+  padding:0 10px;
+  cursor:pointer;
+  border-bottom:1px solid #ede6d8;
+  font:500 15px/1.25 var(--text);
+}
+#cafe label:hover {background:#f6eee1}
+#cafe label:has(:checked) {background:#e2eee7;color:var(--pine);font-weight:700}
+#cafe input {width:18px;height:18px;margin:0;accent-color:var(--pine);cursor:pointer}
+#cafe label b {margin-left:auto;font-variant-numeric:tabular-nums}
 #cafe small {font:500 13px/1.3 var(--text);color:#695e52}
-#cafeAction:not([hidden]) {width:100%;display:block;background:var(--orange);font:800 17px/1.2 var(--display);min-height:46px;color:#241b15}
+#cafeAction:not([hidden]) {
+  width:100%;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:10px;
+  background:var(--orange);
+  font:800 17px/1.2 var(--display);
+  min-height:48px;
+  color:#241b15;
+}
+#cafe[data-state=order] #cafeAction::before {mask-image:var(--ri-bank-card)}
+#cafe[data-state=empty] #cafeAction::before {mask-image:var(--cafe-recycle)}
+#cafe[data-state=done] #cafeAction::before {mask-image:var(--ri-checkbox-circle)}
 #cafeAction:hover {background:#ff922c}
-#cafe output:not(:empty) {display:block;margin:9px 0;font-weight:700;font-size:14px}
+#cafe output:not(:empty) {display:block;margin:12px 0;font:700 15px/1.4 var(--text)}
 #cafe:not([data-state=order]) .menu {display:none}
-#cafe:is([data-state=sip],[data-state=brew]) {padding:8px 14px}
-#cafe:is([data-state=sip],[data-state=brew]) header {float:right}
-#cafe:is([data-state=sip],[data-state=brew]) h2 {display:none}
-@media(max-width:740px) {
-  #cafe {inset:auto 4vw 2.5dvh;width:auto;max-height:94dvh;padding:12px}
-  #cafe .menu {gap:9px;margin:7px 0}
-  #cafe select {height:40px}
+#cafe:is([data-state=sip],[data-state=brew],[data-state=recycle]) {padding:10px 14px}
+#cafe:is([data-state=sip],[data-state=brew],[data-state=recycle]) header {float:right;background:transparent;color:var(--ink);border:0;padding:0;margin:0 0 0 6px}
+#cafe:is([data-state=sip],[data-state=brew],[data-state=recycle]) h2 {display:none}
+@media(max-width:640px) {
+  #cafe {inset:auto 3vw max(2dvh,env(safe-area-inset-bottom));width:auto;max-height:94dvh}
   #cafe::backdrop {background:linear-gradient(0deg,#18120444,transparent 55%)}
-  #cafe:not([data-state=order]) h2 {font-size:18px}
 }
-@media(max-height:510px) and (min-width:540px) {
-  #cafe {inset:auto auto 3dvh 2vw;max-height:94dvh;width:36vw;padding:8px;min-width:244px}
-  #cafe .menu {gap:5px;margin:4px 0}
+@media(max-height:610px) {
+  #cafe .menu {gap:6px;margin-bottom:6px}
+  #cafe label {min-height:36px;font-size:14px}
+  #cafe header {padding-block:3px;margin-bottom:8px}
   #cafe h2 {font-size:19px}
-  #cafe select {height:36px;font-size:14px}
+  #cafe[data-state=order] #cafeAction {position:sticky;bottom:0}
 }
-#interactions #hint.cafe::before {mask-image:url("data:image/svg+xml;base64,PHN2ZyB2aWV3Qm94PSIwIDAgMjQgMjQiIGZpbGw9ImN1cnJlbnRDb2xvciIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cGF0aCBkPSJNMTYgMTNWNUg2VjEzQzYgMTQuMTA0NiA2Ljg5NTQzIDE1IDggMTVIMTRDMTUuMTA0NiAxNSAxNiAxNC4xMDQ2IDE2IDEzWk01IDNIMjBDMjEuMTA0NiAzIDIyIDMuODk1NDMgMjIgNVY4QzIyIDkuMTA0NTcgMjEuMTA0NiAxMCAyMCAxMEgxOFYxM0MxOCAxNS4yMDkxIDE2LjIwOTEgMTcgMTQgMTdIOEM1Ljc5MDg2IDE3IDQgMTUuMjA5MSA0IDEzVjRDNCAzLjQ0NzcyIDQuNDQ3NzIgMyA1IDNaTTE4IDVWOEgyMFY1SDE4Wk0yIDE5SDIwVjIxSDJWMTlaIi8+PC9zdmc+")}
+@media(max-height:500px) and (min-width:560px) {
+  #cafe[data-state=order] {width:506px;inset:auto auto 3dvh 2vw;max-height:94dvh}
+  #cafe .menu {grid-template-columns:1fr 1fr;gap:8px}
+  #cafe small {grid-column:1/-1}
+}
+</style>
+    <style>
+/* Luna colour tokens, display headings and a single primary action. */
+#busPanel:not([hidden]) {
+  position: fixed;
+  z-index: 12;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: max(92px, env(safe-area-inset-bottom));
+  padding: 12px 16px;
+  background: #fff;
+  border-top: 4px solid #f06c00;
+  border-radius: 4px;
+  color: #262626;
+  box-shadow: 0 2px 12px #0004;
+  white-space: nowrap;
+  font:
+    16px/24px Arial,
+    sans-serif;
+}
+#busPanel .lineNumber,
+#busAction,
+#busStop,
+#busLabel {
+  font:
+    bold 18px/24px MaryAnn,
+    'Mary Ann',
+    'Trebuchet MS',
+    Arial,
+    sans-serif;
+}
+#busPanel .lineNumber {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: white;
+  background: #7f0442;
+  padding: 8px;
+  border-radius: 4px;
+}
+#busPanel .lineNumber i {
+  width: 24px;
+  height: 24px;
+  background: currentColor;
+  mask: var(--busIcon) center/contain no-repeat;
+}
+#busPanel .stopInfo {
+  display: grid;
+  min-width: 128px;
+  gap: 2px;
+}
+#busStatus {
+  color: #404040;
+  font:
+    14px/20px Arial,
+    sans-serif;
+}
+#busLine {
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+  margin: 4px 0 2px;
+}
+#busLine::before {
+  content: '';
+  position: absolute;
+  inset: 3px 2px;
+  background: #d8d8d8;
+}
+#busLine i {
+  width: 8px;
+  height: 8px;
+  background: #fff;
+  border: 2px solid #737373;
+  border-radius: 50%;
+  z-index: 1;
+}
+#busLine i.here {
+  background: #f06c00;
+  border-color: #e55000;
+  transform: scale(1.4);
+}
+#busAction:not([hidden]) {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 12px 16px;
+  min-height: 48px;
+  border: none;
+  border-radius: 4px;
+  color: #000;
+  background: #f06c00;
+}
+#busAction kbd {
+  background: none;
+  border: 1px solid currentColor;
+  color: inherit;
+  padding: 0 5px;
+  font: bold 14px/20px Arial;
+}
+#busAction:hover {
+  background: #e55000;
+}
+#busAction:focus-visible {
+  outline: 3px solid #004c78;
+  outline-offset: 3px;
+}
+#busPanel.requested #busStatus {
+  color: #2e7d32;
+  font-weight: bold;
+}
+#busPanel.requested #busAction {
+  color: #7f0442;
+  background: #fff;
+  box-shadow: inset 0 0 0 2px currentColor;
+}
+body.onBus :is(#shortcuts, #roam, #stick, #bag, #interactions, #task, #radar) {
+  display: none !important;
+}
+body.onBus #busPanel {
+  bottom: max(20px, env(safe-area-inset-bottom));
+}
+@media (pointer: coarse), (max-width: 720px) {
+  #busAction kbd {
+    display: none;
+  }
+  #busPanel:not([hidden]) {
+    padding: 8px;
+    gap: 8px;
+    bottom: max(120px, env(safe-area-inset-bottom));
+  }
+  #busPanel .lineNumber {
+    flex-direction: column;
+    padding: 4px 8px;
+    gap: 0;
+  }
+  #busPanel .stopInfo {
+    min-width: 108px;
+  }
+  #busAction:not([hidden]) {
+    padding: 10px;
+  }
+  #busStop,
+  #busLabel {
+    font-size: 16px;
+  }
+  body.onBus #busPanel:not([hidden]) {
+    bottom: max(16px, env(safe-area-inset-bottom));
+  }
+}
+@media (max-width: 360px) {
+  #busPanel .lineNumber {
+    display: none;
+  }
+}
+@media (max-height: 500px) {
+  #busPanel:not([hidden]) {
+    bottom: 12px;
+  }
+}
+#busPanel {
+  --busIcon: url(data:image/svg+xml;base64,PHN2ZyB2aWV3Qm94PSIwIDAgMjQgMjQiIGZpbGw9ImN1cnJlbnRDb2xvciIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cGF0aCBkPSJNMTcgMjBIN1YyMUM3IDIxLjU1MjMgNi41NTIyOCAyMiA2IDIySDRDMy40NDc3MiAyMiAzIDIxLjU1MjMgMyAyMVYxMkgyVjhIM1Y1QzMgMy44OTU0MyAzLjg5NTQzIDMgNSAzSDE5QzIwLjEwNDYgMyAyMSAzLjg5NTQzIDIxIDVWOEgyMlYxMkgyMVYyMUMyMSAyMS41NTIzIDIwLjU1MjMgMjIgMjAgMjJIMThDMTcuNDQ3NyAyMiAxNyAyMS41NTIzIDE3IDIxVjIwWk01IDVWMTFIMTlWNUg1Wk0xOSAxM0g1VjE4SDE5VjEzWk03LjUgMTdDNi42NzE1NyAxNyA2IDE2LjMyODQgNiAxNS41QzYgMTQuNjcxNiA2LjY3MTU3IDE0IDcuNSAxNEM4LjMyODQzIDE0IDkgMTQuNjcxNiA5IDE1LjVDOSAxNi4zMjg0IDguMzI4NDMgMTcgNy41IDE3Wk0xNi41IDE3QzE1LjY3MTYgMTcgMTUgMTYuMzI4NCAxNSAxNS41QzE1IDE0LjY3MTYgMTUuNjcxNiAxNCAxNi41IDE0QzE3LjMyODQgMTQgMTggMTQuNjcxNiAxOCAxNS41QzE4IDE2LjMyODQgMTcuMzI4NCAxNyAxNi41IDE3WiIvPjwvc3ZnPg==);
+}
+body:has(#busPanel:not([hidden])) :is(#roam, #shortcuts) {
+  display: none !important;
+}
+@media (max-height: 500px) and (max-width: 720px) {
+  body:not(.onBus) #busPanel:not([hidden]) {
+    left: auto;
+    right: 12px;
+    transform: none;
+  }
+}
+</style>
+    <style>
+#enterFlat:not([hidden]),
+#flatBar:not([hidden]) {
+  position: fixed;
+  z-index: 18;
+  bottom: 98px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  background: white;
+  color: #262626;
+  border-radius: 4px;
+  box-shadow: 0 3px 16px #0004;
+  font: bold 16px/22px Arial;
+  padding: 8px 12px;
+}
+body.atFlat
+  :is(
+    #shortcuts,
+    #radar,
+    #task,
+    #bag,
+    #switchView,
+    #timeButton,
+    #roam,
+    #interactions,
+    #equipment,
+    #journey,
+    #busPanel
+  ) {
+  display: none !important;
+}
+#flatBar:not([hidden]) {
+  bottom: 24px;
+  border-left: 5px solid #f06c00;
+  white-space: nowrap;
+}
+#enterFlat:not([hidden]),
+#flatBar button,
+#pantry button {
+  min-height: 48px;
+  padding: 10px 16px;
+  font:
+    bold 16px/22px MaryAnn,
+    'Trebuchet MS',
+    Arial,
+    sans-serif;
+  color: black;
+  background: #f06c00;
+  border: none;
+  border-radius: 4px;
+}
+#flatBar #goDown,
+#pantry #shutPantry {
+  background: #fff;
+  color: #7f0442;
+  box-shadow: inset 0 0 0 2px currentColor;
+}
+#pantry {
+  width: min(420px, 94vw);
+  max-height: 85dvh;
+  background: white;
+  color: #262626;
+  padding: 22px;
+  border: 0;
+  border-top: 5px solid #f06c00;
+  border-radius: 5px;
+}
+#pantry::backdrop {
+  background: #201a1a85;
+}
+#pantry header,
+#ingredients button {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+#pantry h2 {
+  margin: 0;
+  font:
+    bold 24px/30px MaryAnn,
+    'Trebuchet MS',
+    Arial;
+}
+#pantry p {
+  margin: 12px 0 20px;
+  font: 16px/24px Arial;
+}
+#ingredients {
+  display: grid;
+  gap: 8px;
+}
+#ingredients button {
+  background: #f2f2f2;
+  text-align: left;
+  border-left: 4px solid #f06c00;
+}
+#ingredients button:hover {
+  background: #ffe5cb;
+}
+#ingredients span {
+  font-size: 14px;
+  line-height: 18px;
+  text-align: right;
+  color: #7f0442;
+}
+@media (max-width: 760px), (pointer: coarse) {
+  #flatBar:not([hidden]) {
+    width: max-content;
+    max-width: 95vw;
+    bottom: 118px;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  #flatBar button {
+    padding: 8px;
+    font-size: 14px;
+  }
+  #enterFlat:not([hidden]) {
+    bottom: 165px;
+  }
+}
+@media (max-height: 510px) {
+  #flatBar:not([hidden]) {
+    bottom: 14px;
+    right: 10px;
+    left: auto;
+    transform: none;
+  }
+}
 </style>
   </head>
   <body>
@@ -5509,6 +5874,26 @@ body:has(#cafe[open]) > :not(canvas,#cafe), body:has(#cafe[open]) #radar { displ
       </form>
     </dialog>
     <button id="roam" hidden>Free drive <kbd>F</kbd></button>
+    <button id="enterFlat" hidden>Go upstairs · E</button>
+    <section id="flatBar" hidden>
+      <span id="flatTip"></span>
+      <button id="cook" hidden>Choose ingredients · E</button>
+      <button id="goDown">Go outside</button>
+    </section>
+    <dialog id="pantry" aria-labelledby="pantryTitle">
+      <header><h2 id="pantryTitle">Kitchen cupboard</h2><button id="shutPantry" aria-label="Close">×</button></header>
+      <p>Choose a product to use with your kitchen staples.</p>
+      <div id="ingredients"></div>
+    </dialog>
+    <section id="busPanel" aria-label="Bus route 14" hidden>
+      <div class="lineNumber"><i aria-hidden="true"></i>14</div>
+      <div class="stopInfo">
+        <strong id="busStop" aria-live="polite"></strong>
+        <span id="busStatus"></span>
+        <span id="busLine" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+      </div>
+      <button id="busAction" type="button"><span id="busLabel"></span><kbd>E</kbd></button>
+    </section>
     <div id="task" hidden></div>
     <div id="shortcuts" aria-label="Walking controls">
       <span><kbd>WASD</kbd> Move</span><button type="button" id="mouseLook" class="look"><kbd>Q</kbd> Mouse look</button><span><kbd>Shift</kbd> Run</span>
@@ -5614,7 +5999,7 @@ body:has(#cafe[open]) > :not(canvas,#cafe), body:has(#cafe[open]) #radar { displ
       <button id="bigBin"><kbd>2</kbd>Take trolley</button>
       <button id="cancelBin" hidden aria-label="Cancel" title="Cancel"></button>
     </div>
-    <script>globalThis.gamePacks={"packs":[{"src":"models.bin?v=bc9ce7c3f7","size":14275129,"files":[["assets/fleet/cars.glb.gz",0,4117231],["assets/fleet/routemaster.glb.gz",4117231,115537],["assets/fleet/street.glb.gz",4232768,1100974],["assets/people/crowd.gz",5333742,5231513],["assets/right.glb",10565255,94004],["assets/shopper.glb",10659259,94500],["assets/surfaces/urban_street_01_1k.hdr",10753759,1840705],["assets/trees.gz",12594464,1680665]]},{"src":"images.bin?v=cab3f3e059","size":5524972,"files":[["assets/fresh.webp",0,503518],["assets/grocery.webp",503518,503714],["assets/packs/Ru1.webp",1007232,25176],["assets/packs/Ru2.webp",1032408,58474],["assets/packs/Ru3.webp",1090882,51512],["assets/packs/Tw3.webp",1142394,98228],["assets/packs/Tw4.webp",1240622,86054],["assets/packs/Tw7.webp",1326676,131540],["assets/packs/Tw8.webp",1458216,89630],["assets/packs/after0.webp",1547846,5700],["assets/packs/ap2.webp",1553546,58842],["assets/packs/ap3.webp",1612388,67622],["assets/packs/ap6.webp",1680010,66300],["assets/packs/barilla4.webp",1746310,16038],["assets/packs/barilla6.webp",1762348,10768],["assets/packs/barilla7.webp",1773116,12858],["assets/packs/barilla8.webp",1785974,12572],["assets/packs/border1.webp",1798546,9184],["assets/packs/border2.webp",1807730,8878],["assets/packs/border3.webp",1816608,25672],["assets/packs/border5.webp",1842280,13670],["assets/packs/border9.webp",1855950,13144],["assets/packs/cadbury0.webp",1869094,11548],["assets/packs/cadbury4.webp",1880642,12514],["assets/packs/cadbury6.webp",1893156,13822],["assets/packs/dolmio6.webp",1906978,19620],["assets/packs/dolmio8.webp",1926598,24072],["assets/packs/doritos1.webp",1950670,21156],["assets/packs/doritos2.webp",1971826,26734],["assets/packs/heinz2.webp",1998560,19732],["assets/packs/heinz3.webp",2018292,18490],["assets/packs/heinz8.webp",2036782,17656],["assets/packs/heinz9.webp",2054438,17388],["assets/packs/k0.webp",2071826,86962],["assets/packs/k18.webp",2158788,28982],["assets/packs/k2.webp",2187770,38878],["assets/packs/k32.webp",2226648,73676],["assets/packs/k33.webp",2300324,69744],["assets/packs/k4.webp",2370068,43302],["assets/packs/kettle0.webp",2413370,14146],["assets/packs/kettle1.webp",2427516,17310],["assets/packs/kettle2.webp",2444826,13022],["assets/packs/kettle6.webp",2457848,17686],["assets/packs/lindt0.webp",2475534,10704],["assets/packs/lindt1.webp",2486238,10434],["assets/packs/lindt3.webp",2496672,10216],["assets/packs/lindt5.webp",2506888,10442],["assets/packs/nescafe0.webp",2517330,13808],["assets/packs/nescafe7.webp",2531138,15662],["assets/packs/nescafe8.webp",2546800,18692],["assets/packs/or8.webp",2565492,42178],["assets/packs/quaker1.webp",2607670,19998],["assets/packs/quaker3.webp",2627668,22566],["assets/packs/quaker8.webp",2650234,19074],["assets/packs/ready2.webp",2669308,18466],["assets/packs/san2.webp",2687774,19328],["assets/packs/tilda2.webp",2707102,30712],["assets/packs/tilda4.webp",2737814,22984],["assets/packs/toffee2.webp",2760798,21064],["assets/packs/tomato2.webp",2781862,23176],["assets/packs/tomato9.webp",2805038,17992],["assets/surfaces/belfast_sunset_puresky.webp",2823030,29116],["assets/surfaces/brick_wall_001_diffuse_1k.webp",2852146,203536],["assets/surfaces/clean_asphalt_diff_1k.webp",3055682,166266],["assets/surfaces/comfy_cafe.webp",3221948,155030],["assets/surfaces/decor_shop.webp",3376978,224036],["assets/surfaces/gear_store.webp",3601014,164128],["assets/surfaces/kloofendal_48d_partly_cloudy_puresky.webp",3765142,59346],["assets/surfaces/kloofendal_overcast_puresky.webp",3824488,21904],["assets/surfaces/qwantani_dawn_puresky.webp",3846392,13284],["assets/surfaces/qwantani_night_puresky.webp",3859676,72108],["assets/surfaces/rectangular_paving.webp",3931784,76870],["assets/surfaces/red_brick_03.webp",4008654,334414],["assets/surfaces/smooth_concrete_floor_diff_1k.webp",4343068,201142],["assets/surfaces/terrazzo_tiles_diff_1k.webp",4544210,396766],["assets/surfaces/terrazzo_tiles_rough_1k.webp",4940976,28520],["assets/surfaces/urban_street_03.webp",4969496,168098],["assets/surfaces/white_plaster_02_diff_1k.webp",5137594,243900],["assets/surfaces/wood_table_001_diff_1k.webp",5381494,143478]]},{"src":"audio.bin?v=ec32363b1e","size":560820,"files":[["assets/bags.mp3",0,168956],["assets/motor.mp3",168956,241100],["assets/prompts.mp3",410056,150764]]}],"game":"game.js?v=0849cb35b9"}</script>
+    <script>globalThis.gamePacks={"packs":[{"src":"models.bin?v=d6864d1f13","size":14631978,"files":[["assets/fleet/cars.glb.gz",0,4117231],["assets/fleet/routemaster.glb.gz",4117231,115537],["assets/fleet/street.glb.gz",4232768,1100974],["assets/people/crowd.gz",5333742,5231513],["assets/right.glb",10565255,94004],["assets/shopper.glb",10659259,94500],["assets/surfaces/gazania.glb.gz",10753759,356849],["assets/surfaces/urban_street_01_1k.hdr",11110608,1840705],["assets/trees.gz",12951313,1680665]]},{"src":"images.bin?v=da5fc78093","size":5739020,"files":[["assets/fresh.webp",0,503518],["assets/grocery.webp",503518,503714],["assets/packs/Ru1.webp",1007232,25176],["assets/packs/Ru2.webp",1032408,58474],["assets/packs/Ru3.webp",1090882,51512],["assets/packs/Tw3.webp",1142394,98228],["assets/packs/Tw4.webp",1240622,86054],["assets/packs/Tw7.webp",1326676,131540],["assets/packs/Tw8.webp",1458216,89630],["assets/packs/after0.webp",1547846,5700],["assets/packs/ap2.webp",1553546,58842],["assets/packs/ap3.webp",1612388,67622],["assets/packs/ap6.webp",1680010,66300],["assets/packs/barilla4.webp",1746310,16038],["assets/packs/barilla6.webp",1762348,10768],["assets/packs/barilla7.webp",1773116,12858],["assets/packs/barilla8.webp",1785974,12572],["assets/packs/border1.webp",1798546,9184],["assets/packs/border2.webp",1807730,8878],["assets/packs/border3.webp",1816608,25672],["assets/packs/border5.webp",1842280,13670],["assets/packs/border9.webp",1855950,13144],["assets/packs/cadbury0.webp",1869094,11548],["assets/packs/cadbury4.webp",1880642,12514],["assets/packs/cadbury6.webp",1893156,13822],["assets/packs/dolmio6.webp",1906978,19620],["assets/packs/dolmio8.webp",1926598,24072],["assets/packs/doritos1.webp",1950670,21156],["assets/packs/doritos2.webp",1971826,26734],["assets/packs/heinz2.webp",1998560,19732],["assets/packs/heinz3.webp",2018292,18490],["assets/packs/heinz8.webp",2036782,17656],["assets/packs/heinz9.webp",2054438,17388],["assets/packs/k0.webp",2071826,86962],["assets/packs/k18.webp",2158788,28982],["assets/packs/k2.webp",2187770,38878],["assets/packs/k32.webp",2226648,73676],["assets/packs/k33.webp",2300324,69744],["assets/packs/k4.webp",2370068,43302],["assets/packs/kettle0.webp",2413370,14146],["assets/packs/kettle1.webp",2427516,17310],["assets/packs/kettle2.webp",2444826,13022],["assets/packs/kettle6.webp",2457848,17686],["assets/packs/lindt0.webp",2475534,10704],["assets/packs/lindt1.webp",2486238,10434],["assets/packs/lindt3.webp",2496672,10216],["assets/packs/lindt5.webp",2506888,10442],["assets/packs/nescafe0.webp",2517330,13808],["assets/packs/nescafe7.webp",2531138,15662],["assets/packs/nescafe8.webp",2546800,18692],["assets/packs/or8.webp",2565492,42178],["assets/packs/quaker1.webp",2607670,19998],["assets/packs/quaker3.webp",2627668,22566],["assets/packs/quaker8.webp",2650234,19074],["assets/packs/ready2.webp",2669308,18466],["assets/packs/san2.webp",2687774,19328],["assets/packs/tilda2.webp",2707102,30712],["assets/packs/tilda4.webp",2737814,22984],["assets/packs/toffee2.webp",2760798,21064],["assets/packs/tomato2.webp",2781862,23176],["assets/packs/tomato9.webp",2805038,17992],["assets/surfaces/belfast_sunset_puresky.webp",2823030,29116],["assets/surfaces/brick_wall_001_diffuse_1k.webp",2852146,203536],["assets/surfaces/clean_asphalt_diff_1k.webp",3055682,166266],["assets/surfaces/comfy_cafe.webp",3221948,155030],["assets/surfaces/decor_shop.webp",3376978,224036],["assets/surfaces/gazania-alpha.webp",3601014,50952],["assets/surfaces/gazania.webp",3651966,110196],["assets/surfaces/gear_store.webp",3762162,164128],["assets/surfaces/kloofendal_overcast_puresky.webp",3926290,21904],["assets/surfaces/kloppenheim_03_puresky.webp",3948194,112246],["assets/surfaces/qwantani_dawn_puresky.webp",4060440,13284],["assets/surfaces/qwantani_night_puresky.webp",4073724,72108],["assets/surfaces/rectangular_paving.webp",4145832,76870],["assets/surfaces/red_brick_03.webp",4222702,334414],["assets/surfaces/smooth_concrete_floor_diff_1k.webp",4557116,201142],["assets/surfaces/terrazzo_tiles_diff_1k.webp",4758258,396766],["assets/surfaces/terrazzo_tiles_rough_1k.webp",5155024,28520],["assets/surfaces/urban_street_03.webp",5183544,168098],["assets/surfaces/white_plaster_02_diff_1k.webp",5351642,243900],["assets/surfaces/wood_table_001_diff_1k.webp",5595542,143478]]},{"src":"audio.bin?v=ec32363b1e","size":560820,"files":[["assets/bags.mp3",0,168956],["assets/motor.mp3",168956,241100],["assets/prompts.mp3",410056,150764]]}],"game":"game.js?v=7cf971c9aa"}</script>
     <script>// Runs before the game bundle so the menu is visible while offline packs load.
 ;(() => {
   const get = (id) => document.getElementById(id)
