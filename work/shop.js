@@ -14,7 +14,8 @@ import {basket} from './hands.js'
 import {equipmentBay,pushCart} from './equipment.js'
 import {findPath,shopMap} from './storemap.js'
 import {woodland} from './trees.js'
-import {daylight,frontage} from './outside.js'
+import {daylight,loadSky} from './sky.js'
+import {frontage} from './outside.js'
 import {district,streetView,navigatorUI} from './district.js'
 import {parking,trip} from './parking.js'
 import {removeBags} from './carriers.js'
@@ -30,7 +31,7 @@ import {surfaces,ambientPass} from './materials.js'
 const intro=document.getElementById('opening')
 document.querySelector('.initial').append(intro.querySelector('.wordmark svg').cloneNode(true))
 intro.oncancel=e=>e.preventDefault()
-Promise.all([loadPrints(),surfaces(),woodland(),loadWalker(),panoramas(),shopFonts()]).then(buildStore).catch(error=>{
+Promise.all([loadPrints(),surfaces(),woodland(),loadWalker(),panoramas(),shopFonts(),loadSky()]).then(buildStore).catch(error=>{
  console.error(error)
  document.querySelector('#startShop span').textContent='Could not load · Check WebGL'
 })

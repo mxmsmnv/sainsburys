@@ -1,42 +1,6 @@
 import * as T from 'three'
 import {SVGLoader} from 'three/addons/loaders/SVGLoader.js'
-import {RGBELoader} from 'three/addons/loaders/RGBELoader.js'
 import brand from './s-logo.svg'
-import {climate,skyLight} from './seasons.js'
-import clouds from './surfaces/clouds.hdr'
-
-export function daylight(scene){
- const {data,width,height,type}=new RGBELoader().parse(clouds.buffer)
- const sky=new T.DataTexture(data,width,height,T.RGBAFormat,type)
- sky.flipY=true;sky.minFilter=sky.magFilter=T.LinearFilter;sky.needsUpdate=true
- const dome=new T.Mesh(new T.SphereGeometry(104,40,22),new T.ShaderMaterial({
- side:T.BackSide,depthWrite:false,uniforms:{climate,skyLight,panorama:{value:sky}},
- vertexShader:'varying vec3 ray;void main(){ray=position;gl_Position=projectionMatrix*vec4(mat3(viewMatrix)*position,1.);}',
- fragmentShader:`varying vec3 ray;
- uniform sampler2D panorama;
- uniform vec4 climate;
- uniform vec3 skyLight;
- void main(){
- vec3 v=normalize(ray);
- vec2 uv=vec2(fract(atan(v.z,v.x)/6.283185+.67),.5+asin(clamp(v.y+.064,0.,.998))/3.141593);
- vec3 sky=texture2D(panorama,uv).rgb;
- vec3 c=sky/(sky+vec3(.62,.55,.48));
- float horizon=1.-smoothstep(-.05,.48,v.y);
- vec3 day=mix(c,vec3(.83,.86,.91),horizon*.68);
- float stars=step(.998,fract(sin(dot(floor(uv*vec2(820.,410.)),vec2(34.5,78.2)))*382.78));
- vec3 night=mix(vec3(.004,.008,.027),vec3(.048,.085,.16),horizon)+c*.019+stars*.56*(1.-horizon);
- float moon=distance(v,normalize(vec3(.32,.45,-1.)));
- night+=vec3(.78,.87,1.)*(1.-smoothstep(.036,.039,moon)+.21*exp(-moon*9.));
- vec3 dusk=mix(vec3(.155,.14,.37),mix(vec3(.98,.545,.497),vec3(1.,.314,.073),step(0.,skyLight.x)),pow(horizon,1.85))*(.6+.86*c);
- vec3 skyColor=mix(mix(night,day,climate.x),dusk,climate.y);
- float d=distance(v,skyLight);
- skyColor+=vec3(1.,.67,.32)*(exp(-d*7.)+1.-smoothstep(.031,.034,d))*smoothstep(-.08,.02,skyLight.y);
- gl_FragColor=vec4(mix(skyColor,vec3(.67,.76,.85),.39*climate.z*climate.x),1.);
- #include <colorspace_fragment>
- }`
- }))
- dome.frustumCulled=false;dome.renderOrder=-5;scene.add(dome)
-}
 export function frontage({scene,box,sign,cyl,solid,light,orb,contact,plant}){
  const white=0xecebe6,graphite=0x292c2e,metal=0x848a89,brick=0xae6849
  const logo=new SVGLoader().parse(brand)

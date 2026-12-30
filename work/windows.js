@@ -1,5 +1,5 @@
 import * as T from 'three'
-import {climate} from './seasons.js'
+import {skyShader,skyUniforms} from './sky.js'
 import street from './surfaces/urban_street_03.jpg'
 import cafe from './surfaces/comfy_cafe.jpg'
 import decor from './surfaces/decor_shop.jpg'
@@ -47,12 +47,12 @@ export async function panoramas(){
   #endif
   gl_Position=projectionMatrix*viewMatrix*vec4(world,1.);
  }`
- const common=`
+ const common=skyShader+`
  varying vec3 world;
  varying vec3 axis;
  varying vec2 st;
  uniform sampler2D london;
- uniform vec4 climate;
+
  vec2 sphere(vec3 ray,float yaw){
   vec3 d=normalize(ray);
   return vec2(.5+yaw+atan(d.x,d.z)/6.2831853,.5+asin(clamp(d.y,-1.,1.))/3.14159265);
@@ -64,7 +64,7 @@ export async function panoramas(){
  `
  const reflection=new T.ShaderMaterial({
   lights:true,vertexShader,transparent:true,depthWrite:false,side:T.DoubleSide,forceSinglePass:true,
-  uniforms:{...T.UniformsUtils.clone(T.UniformsLib.lights),climate,london:{value:london},hall:{value:null},
+  uniforms:{...T.UniformsUtils.clone(T.UniformsLib.lights),...skyUniforms,london:{value:london},hall:{value:null},
    people:{value:people},personCount:count},
   fragmentShader:common+`
   #include <common>
@@ -134,7 +134,7 @@ export async function panoramas(){
     vec3 projected=world-vec3(0.,1.7,0.)+r*20.;
     light=texture2D(london,sphere(projected,.195)).rgb;
     light*=.16+.84*climate.x;
-    light*=1.-.65*smoothstep(.54,.68,r.y);
+    if(r.y>.07) light=mix(light,skyAt(r),smoothstep(.07,.32,r.y));
    }
    vec3 glass=vec3(.043,.088,.106)+light*vec3(.74,.86,.93);
    float opacity=(refrigerator?.118:inside?.17:.315)+.39*glancing;
@@ -151,7 +151,7 @@ export async function panoramas(){
   if(fronts.has(index))return fronts.get(index)
   const room=[1,2,0,1,2,2,0][index]
   const window=new T.ShaderMaterial({
-   vertexShader,uniforms:{climate,london:{value:london},shop:{value:rooms[room]},turn:{value:[.09,-.29,.17,-.21,.2,.06,-.08][index]}},
+   vertexShader,uniforms:{...skyUniforms,london:{value:london},shop:{value:rooms[room]},turn:{value:[.09,-.29,.17,-.21,.2,.06,-.08][index]}},
    fragmentShader:common+`
    uniform sampler2D shop;
    uniform float turn;
@@ -162,7 +162,9 @@ export async function panoramas(){
     vec3 origin=vec3((st.x-.5)*mix(5.38,7.6,abs(axis.x)),(st.y-.56)*2.42,-.12);
     vec3 probe=origin+dir*3.45;
     vec3 interior=texture2D(shop,sphere(probe,turn)).rgb;
-    vec3 sky=texture2D(london,sphere(reflect(v,axis),-.08)).rgb;
+    vec3 reflected=reflect(v,axis);
+    vec3 sky=texture2D(london,sphere(reflected,-.08)).rgb*(.16+.84*climate.x);
+    if(reflected.y>.07) sky=mix(sky,skyAt(reflected),smoothstep(.07,.32,reflected.y));
     float fresnel=pow(1.-abs(dot(v,axis)),3.);
     vec3 color=mix(interior*vec3(.69,.63,.58),sky*vec3(.74,.87,.94),.19+.59*fresnel);
     color*=1.+.55*(1.-climate.x);

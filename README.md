@@ -80,6 +80,8 @@ Press **T** or use the sun or moon button to open [Time & season](outputs/ClockP
 
 **Auto cycle** advances one in-game minute per second of play and changes the season at midnight. Choose a preset or drag the slider to pause the cycle. Day length varies by season. Watch the trees at [autumn dusk](outputs/AutumnDusk.jpg) or try the [winter night drive](outputs/WinterDrive.jpg). These are simulated conditions. Run `node seasontest.cjs` in `work` to test the controls and midnight rollover.
 
+The sky and exterior glass use five CC0 panoramas from Poly Haven. [Qwantani Dawn](https://polyhaven.com/a/qwantani_dawn_puresky) gives way to [Kloofendal clouds](https://polyhaven.com/a/kloofendal_48d_partly_cloudy_puresky) with stronger [overcast](https://polyhaven.com/a/kloofendal_overcast_puresky) in winter. [Belfast Sunset](https://polyhaven.com/a/belfast_sunset_puresky) fades into [Qwantani Night](https://polyhaven.com/a/qwantani_night_puresky). To restore missing sky textures, run `node retail/sky.mjs` from `work` after installing dependencies. The [manifest](work/retail/sky.json) records source and output checksums.
+
 ## BMW X5 · Bay 04
 
 ![Black X5 and neighbouring cars](outputs/X5.jpg)
