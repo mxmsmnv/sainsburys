@@ -65,7 +65,7 @@ export function buildStore(resources, intro) {
     focus,
     last = 0,
     toastTimer
-  const flat = apartment(texture)
+  const flat = apartment(texture,resources.finish.lookup)
   const cart = new ShoppingCart()
   const bag = cart.items
   const cartPanel = new CartView(document, putBack)
@@ -1113,7 +1113,7 @@ export function buildStore(resources, intro) {
     if (!intro.open) {advanceTime(elapsed);cloudTime.value+=dt}
     if(flat.active) {
       yaw+=dt*1.8*((keys.ArrowLeft?1:0)-(keys.ArrowRight?1:0))
-      flat.frame(dt,cam.aspect,yaw,pitch,keys,joy,r)
+      flat.frame(dt,cam.aspect,yaw,pitch,keys,joy,renderShop)
       return
     }
     const underRoof = Math.abs(p.x) < 9.4 && p.z < 3.3 && p.z > 0

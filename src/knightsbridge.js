@@ -1,3 +1,4 @@
+import { terraces, pavements } from './terraces.js'
 import * as T from 'three'
 import { climate } from './seasons.js'
 
@@ -69,6 +70,7 @@ function sashMaterial(street, variant, lit) {
 }
 
 export function knightsbridge({ scene, box, cyl, form, plane, orb, solid, sign, contact, light, windows, furniture }) {
+  pavements({box,cyl})
   const street=windows.windowFor(0).uniforms.london.value.image
   const panes=Array.from({length:6},(_,i)=>sashMaterial(street,i%4,i>3))
   const lamp=light(0xffebba)
@@ -177,6 +179,18 @@ export function knightsbridge({ scene, box, cyl, form, plane, orb, solid, sign, 
         cyl(x+dir*2.67,8.1,z+s*.19,.075,9.2,iron)
       }
       box(x,3.58,z,5.98,.23,.83,stone)
+      // Brass-edged pilasters, kick plates and lamps on the shop arcade.
+      for (const edge of [-1,1]) {
+        const u=x+edge*2.764
+        solid(u,z+s*.24,.36,.31,2.52)
+        box(u,1.36,z+s*.187,.227,2.51,.259,iron)
+        box(u,1.36,z+s*.331,.042,2.41,.044,brass)
+        for (const y of [.266,2.47])box(u,y,z+s*.202,.352,.174,.3,stone)
+        box(u,2.082,z+s*.394,.16,.35,.159,lamp)
+        for(const y of [1.885,2.274])box(u,y,z+s*.394,.209,.044,.212,iron)
+        box(x+edge*1.618, .354,z+s*.144,1.832,.182,.084,iron)
+        box(x+edge*1.618, .457,z+s*.157,1.832,.025,.097,brass)
+      }
       box(x,2.66,z+s*.37,5.77,.047,.09,brass)
     }
   }
@@ -192,16 +206,7 @@ export function knightsbridge({ scene, box, cyl, form, plane, orb, solid, sign, 
     for(const s of [-1,1]){
       const z=s<0?54.43:69.83
       bay(x-1.12,1.74,z+s*.04,1.93,1.98,s,i)
-      const door=x+(s<0?1.25:1.55)
-      const face=s<0?54.46:69.68
-      for(const k of [-1,1]){
-        box(door+k*.71,1.26,face,.18,2.52,.31,stone)
-        for(const y of [.65,2.04]) box(door+k*.275,y,face,.43,.59,.04,0x253539)
-      }
-      box(door,2.51,face,1.72,.18,.37,stone)
-      box(door,.16,face+s*.19,1.78,.13,.71,sandstone)
-      box(door,1.05,face+s*.038,.38,.095,.05,brass)
-      orb(door+.42,1.28,face+s*.059,.105,.105,.105,brass)
+      terraces({box,orb,cyl,sign,contact,light:lamp},x,i,s)
       box(x-1.12,8.84,z,2.73,11.28,.83,red)
       for(let level=0;level<3;level++) {
         const y=5.03+level*3.38

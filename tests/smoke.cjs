@@ -256,7 +256,7 @@ async function test() {
     if (process.env.VISIT_FLAT) {
       await go(2)
       await page.keyboard.press('e')
-      await go(70)
+      await go(134)
       await check('#place', /Flat 18/)
       await go(65, 'w')
       await page.keyboard.press('e')

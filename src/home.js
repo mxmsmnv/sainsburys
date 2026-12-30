@@ -6,59 +6,9 @@ import { foley, fx } from './sound.js'
 const $ = (id) => document.getElementById(id)
 const clamp = T.MathUtils.clamp
 
-function stairwell(texture) {
-  const scene = new T.Scene()
-  const box = (x, y, z, w, h, d, color) => {
-    const m = new T.Mesh(new T.BoxGeometry(w, h, d), new T.MeshStandardMaterial({ color }))
-    m.position.set(x, y, z)
-    scene.add(m)
-    return m
-  }
-  scene.background = new T.Color(0xfff4df)
-  box(0, 6.2, -0.54, 2.2, 0.1, 7, 0xfff4df)
-  scene.add(new T.HemisphereLight(0xfff5db, 0xd3b795, 1.3))
-  for (const z of [1, -2]) {
-    const lamp = new T.PointLight(0xffdc99, 11, 6)
-    lamp.position.set(0.26, z === 1 ? 2.99 : 5, z)
-    scene.add(lamp)
-  }
-  for (let i = 0; i < 16; i++) {
-    const y = i * 0.18,
-      z = 2 - i * 0.281
-    box(0, y - 0.1, z, 2, 0.2, 0.283, 0x6e432a)
-    box(0, y - 0.077, z, 1.14, 0.18, 0.3, 0x364d50)
-    for (const s of [-1, 1]) {
-      box(s * 0.5, y + 0.013, z, 0.027, 0.008, 0.28, 0xcaa869)
-      box(s * 0.88, y + 0.48, z, 0.03, 0.96, 0.03, 0x343633)
-    }
-  }
-  for (const s of [-1, 1]) {
-    box(s * 1.06, 2.8, -0.54, 0.12, 7, 7, 0xf3e4ca)
-    box(s * 0.88, 2.34, -0.1, 0.068, 0.07, 5.35, 0x734324).rotation.x = 0.57
-  }
-  box(0, 2.66, -3.1, 2, 0.1, 1.6, 0x905f3f)
-  box(0, 3, -3.8, 2, 6.6, 0.08, 0xf4e6c6)
-  box(0, 3.88, -3.69, 1.18, 2.35, 0.12, 0x174447)
-  for (const x of [-0.255, 0.255])
-    for (const y of [3.31, 4.44]) box(x, y, -3.61, 0.44, 0.83, 0.053, 0x235454)
-  box(0.437, 3.75, -3.53, 0.095, 0.095, 0.09, 0xc49755)
-  const plate = new T.Mesh(
-    new T.PlaneGeometry(0.29, 0.17),
-    texture(256, 144, (c) => {
-      c.fillStyle = '#b89755'
-      c.fillRect(0, 0, 256, 144)
-      c.fillStyle = '#1b2726'
-      c.font = 'bold 110px Arial'
-      c.fillText('18', 60, 111)
-    }),
-  )
-  plate.position.set(0, 4.36, -3.57)
-  scene.add(plate)
-  return scene
-}
-
 export function dishFor(name) {
-  if (/cola|juice|eager |cawston |coffee|tea\b|peppermint|drink|water|milk$|cocoa/i.test(name)) return 'Drink'
+  if (/cola|juice|eager |cawston |coffee|tea\b|peppermint|drink|water|milk$|cocoa/i.test(name))
+    return 'Drink'
   if (/penne|fusilli|spaghetti|pasta|lasagne|barilla|dolmio|sauce/i.test(name)) return 'Pasta marinara'
   if (/chicken|steak|sausage|salmon|tuna|beef|pork/i.test(name)) return 'Herb skillet'
   if (/cheddar|white|rolls|bread|brioche|butter|toast/i.test(name)) return 'Golden toast'
@@ -151,7 +101,7 @@ function cookware(scene) {
   }
 }
 
-export function apartment(texture) {
+export function apartment(texture, finishes) {
   const pantry = []
   let visited = false
   const cam = new T.PerspectiveCamera(68, 1, 0.02, 85)
@@ -159,7 +109,6 @@ export function apartment(texture) {
     bar = $('flatBar'),
     menu = $('pantry')
   let flat,
-    stairs,
     space,
     draw,
     phase = 'street',
@@ -171,12 +120,13 @@ export function apartment(texture) {
   function offer(p, parked, available) {
     const door = Math.hypot(p.x + 5.75, p.z - 53.53) < 1.98
     entry.hidden = !(parked || (available && door))
+    document.body.classList.toggle('byHome', !entry.hidden)
   }
   function enter(items) {
     if (!flat) {
-      flat = apartmentModel(texture)
+      flat = apartmentModel(texture, finishes)
       space = new WalkingSpace(flat.walls)
-      stairs = stairwell(texture)
+
       draw = cookware(flat.scene)
     }
     flat.setHour?.(Number($('hourSlider').value) / 60)
@@ -184,15 +134,31 @@ export function apartment(texture) {
     if (!pantry.length && !items.length && !visited) pantry.push('Penne', 'Cherry tomatoes', 'Whole milk')
     visited = true
     entry.hidden = true
+    document.body.classList.remove('byHome')
     bar.hidden = true
     document.body.classList.add('atFlat')
     $('place').textContent = 'No. 18'
     phase = 'stairs'
     t = step = 0
     ready = false
-    fx('busDoors')
+    $('skipEntry').hidden = false
+    flat.doors(0)
+    fx('latch')
   }
+  function arrive() {
+    $('skipEntry').hidden = true
+    flat.doors(6.5)
+    pos.set(0, 1.61, 2.92)
+    phase = 'walk'
+    t = step = 0
+    bar.hidden = false
+    $('goDown').disabled = false
+    $('place').textContent = 'Flat 18'
+    fx('latch')
+  }
+  $('skipEntry').onclick = arrive
   function kitchen() {
+    if (phase === 'stairs') return arrive()
     if (phase !== 'walk' || !ready) return
     if (food) {
       food = ''
@@ -234,7 +200,7 @@ export function apartment(texture) {
   $('cook').onclick = kitchen
   $('goDown').onclick = leave
   $('shutPantry').onclick = () => menu.close()
-  function frame(dt, aspect, yaw, pitch, keys, joy, r) {
+  function frame(dt, aspect, yaw, pitch, keys, joy, render) {
     if (menu.open) dt = 0
     t += dt
     if (cam.aspect !== aspect) {
@@ -242,21 +208,23 @@ export function apartment(texture) {
       cam.updateProjectionMatrix()
     }
     if (phase === 'stairs') {
-      const u = clamp(t / 2.9, 0, 1)
-      pos.set(0, 1.58 + 2.72 * u + 0.026 * Math.sin(u * 100), 2.39 - 5.25 * u)
-      cam.rotation.set(-0.16 + 0.42 * Math.sin(u * Math.PI), 0, 0)
-      if (Math.floor(u * 16) > step) {
+      const ease = (start, end) => T.MathUtils.smoothstep(t, start, end)
+      const u = clamp((t - 1.3) / 2.53, 0, 1)
+      const z = 12.66 - 2.64 * ease(0.25, 1.52) - 4.27 * u - 2.83 * ease(4.12, 6.12)
+      pos.set(0, 1.61 - 2.7 * (1 - u) + 0.019 * Math.sin(u * Math.PI * 30), z)
+      cam.rotation.set(
+        -0.11 + 0.34 * ease(0.52, 1.71) - 0.26 * ease(2.8, 3.91) - 0.085 * ease(4.5, 6),
+        0,
+        0,
+      )
+      flat.doors(t)
+      if (Math.floor(u * 15) > step) foley('shoe' + (++step % 4))
+      if (t >= 3.74 && step === 15) {
         step++
-        foley('shoe' + (step % 4))
+        fx('latch')
       }
-      r.render(stairs, cam)
-      if (u >= 1) {
-        pos.set(0, 1.61, 2.92)
-        phase = 'walk'
-        t = step = 0
-        bar.hidden = false
-        $('place').textContent = 'Flat 18'
-      }
+      render(flat.scene, cam)
+      if (t >= 6.4) arrive()
       return
     }
     if (phase === 'walk') {
@@ -277,19 +245,23 @@ export function apartment(texture) {
       pos.y = 1.61
       cam.rotation.set(pitch, yaw, 0, 'YXZ')
       ready = Math.hypot(pos.x, pos.z + 3.55) < 1.94
+      $('goDown').disabled = false
       $('cook').hidden = !ready
-      $('cook').textContent = food
-        ? (food === 'Drink' ? 'Drink' : 'Eat meal') + ' · E'
-        : 'Choose ingredients · E'
-      $('flatTip').textContent = ready ? food || pantry.length + ' in cupboard' : 'Walk to the hob'
+      const action = food ? (food === 'Drink' ? 'Drink' : 'Eat meal') : 'Cook'
+      if ($('cook').textContent !== action) $('cook').textContent = action
+      const tip = ready
+        ? food || pantry.length + ' in cupboard'
+        : 'Kitchen · ' + Math.ceil(Math.hypot(pos.x, pos.z + 3.55)) + ' m'
+      if ($('flatTip').textContent !== tip) $('flatTip').textContent = tip
     } else {
+      $('goDown').disabled = true
       $('cook').hidden = true
       $('flatTip').textContent = food + ' · ' + Math.floor(Math.min(1, t / 3.6) * 100) + '%'
       const hold = pos.clone()
       pos.set(0.04, 1.65, -2.77)
       cam.lookAt(0.13, 1.025, -3.55)
       draw(food, t)
-      r.render(flat.scene, cam)
+      render(flat.scene, cam)
       pos.copy(hold)
       if (t >= 3.6) {
         phase = 'walk'
@@ -297,7 +269,7 @@ export function apartment(texture) {
       }
       return
     }
-    r.render(flat.scene, cam)
+    render(flat.scene, cam)
   }
   const api = {
     enter,

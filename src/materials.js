@@ -78,6 +78,7 @@ export function ambientPass(renderer, camera) {
     beams,
     weather,
     skyLight,
+    indoors: { value: false },
     invView: { value: camera.matrixWorld },
     frame: { value: target.texture },
     depthMap: { value: target.depthTexture },
@@ -97,6 +98,7 @@ export function ambientPass(renderer, camera) {
   quad.frustumCulled = false
   const flat = new T.Camera()
   return (scene, view = camera) => {
+    uniforms.indoors.value = !!scene.userData.apartment
     uniforms.invView.value = view.matrixWorld
     uniforms.invP.value = view.projectionMatrixInverse
     renderer.getDrawingBufferSize(size)

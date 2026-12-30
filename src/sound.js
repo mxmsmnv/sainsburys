@@ -63,6 +63,11 @@ export function fx(id) {
     friction(3.2,.098,4100)
     for(let i=0;i<15;i++) friction(.09,.12,2200+i*180,i*.188)
   }
+  if(id==='latch'){
+    friction(.054,.08,2300)
+    tone(440,.062,.026,0,172,'triangle')
+    tone(113,.13,.068,.075,53)
+  }
   if (id === 'busBell') {
     tone(987, .39, .087)
     tone(1480, .19, .04)

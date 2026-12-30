@@ -1,3 +1,4 @@
+uniform bool indoors;
 uniform sampler2D frame,depthMap;
 uniform vec2 screen;
 uniform mat4 invP,invView;
@@ -25,7 +26,7 @@ void main(){
  }
  vec3 c=texture2D(frame,st).rgb*exp(-.178*occlusion);
  // Preserve the lit interior while adapting outdoor surfaces to the sky.
- if(p.z> -109.8){
+ if(!indoors && p.z> -109.8){
   vec3 w=(invView*vec4(p,1.)).xyz;
   bool store=abs(w.x)<12.15&&w.z<.18&&w.z> -24.4&&w.y<5.6;
   float night=1.-climate.x;
@@ -62,6 +63,10 @@ void main(){
     pool+=exp(-.29*parkX*parkX-.23*parkZ*parkZ);
     pool*=1.-smoothstep(2.2,5.2,w.y);
     float shops=smoothstep(28.,30.,w.z)*(1.-smoothstep(30.,34.,w.z));
+    // Warm pools below the paired lanterns on each residential entrance.
+    float doorX=abs(mod(w.x+8.75,6.)-3.);
+    float porch=exp(-1.35*doorX*doorX-1.2*pow(abs(w.z-54.18),2.));
+    pool+=porch*(1.-smoothstep(2.4,3.4,w.y))*step(-28.,w.x)*step(w.x,14.);
     float lamp=entry*.78+pool*.69+shops*.37;
     vec2 rel=w.xz-beams.xy;
     float f=dot(rel,beams.zw),s=abs(dot(rel,vec2(beams.w,-beams.z)));

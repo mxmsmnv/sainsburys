@@ -6,6 +6,8 @@
 
 ### Added
 
+- Detailed shopfronts, kerbs, residential entrances and illuminated door surrounds. Walk through both opening doors at No. 18 or skip the climb. The apartment now has a furnished entrance, textured finishes and indoor lighting independent of street weather.
+
 - Walk to the residential streets and garden beyond the bus stop. Watch for traffic at crossings. Families stop at shelves and leave the store together.
 - Bring paid groceries upstairs at No. 18, choose an ingredient at the hob and eat or drink at home.
 - Added café pastries, an espresso machine, cup recycling, new drink displays, flower beds, a drifting daytime sky and seated bus passengers.

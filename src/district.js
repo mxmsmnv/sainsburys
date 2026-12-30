@@ -77,7 +77,7 @@ export function district({
     const x = -25.5 + 6 * j,
       c = [0x25564c, 0x2d3540, 0xb36636, 0x40394e, 0x195367, 0xa6242f, 0x3e5946][j]
     box(x, 3.6, 35.34, 5.99, 7.2, 8.38, [0xb48063, 0xcab398, 0xa96b55][j % 3])
-    solid(x, 35.34, 6, 8.38)
+    solid(x, 35.34, 6, 8.92)
     box(x, 7.25, 35.34, 6.04, 0.23, 8.6, iron)
     for (let s of [-1, 1]) {
       const z = 35.34 + s * 4.21
@@ -131,8 +131,6 @@ export function district({
     if (i >= -3 && i <= 3) {
       box(x, 3.12, 58, 5.96, 6.26, 6.64, 0x945336)
       box(x, 6.24, 58, 6.15, 0.25, 7.09, iron)
-      box(x + 1.25, 1.17, 54.59, 1.24, 2.36, 0.23, i ? 0x26463e : 0xf48126)
-      sign(String(18 + i * 2), x + 1.25, 1.53, 54.41, 0.49, 0.33, null, 'white', pi)
     }
     for (let side of [-1, 1]) {
       if (x + 38 > 51 || (side > 0 && i < -3)) continue

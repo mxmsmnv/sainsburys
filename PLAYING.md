@@ -16,7 +16,7 @@ Use **How to play** on the title screen to review controls. The speaker toggles 
 
 ## Going home
 
-You can carry paid bags past the car park to the orange door at No. 18 or drive to the gold marker. Use **Go upstairs** or **E**. Walk straight ahead to the hob, press **E**, then choose a product. Once preparation finishes, **E** eats the meal or drinks the beverage. Press **R** to head outside. The cupboard keeps unused groceries until you reload the game. On a first visit without groceries you’ll find a few ingredients to try.
+You can carry paid bags past the car park to the orange door at No. 18 or drive to the gold marker. Use **Go upstairs** or **E**. Watch both doors open as you climb the stairs, or press **E** again to skip the climb. Walk straight ahead to the hob, press **E**, then choose a product. Once preparation finishes, **E** eats the meal or drinks the beverage. Press **R** to head outside. The cupboard keeps unused groceries until you reload the game. On a first visit without groceries you’ll find a few ingredients to try.
 
 ## Riding the bus
 

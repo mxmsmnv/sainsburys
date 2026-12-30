@@ -1,11 +1,13 @@
+import { landing } from './landing.js'
 import * as T from 'three'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
 
 // Interior is built on first entry. Repeated components share one draw per geometry and finish.
-export function apartmentModel(texture) {
+export function apartmentModel(texture, finishes) {
   const scene = new T.Scene(),
     walls = [],
     batches = new Map()
+  scene.userData.apartment = true
   const cube = new T.BoxGeometry(),
     cushion = new RoundedBoxGeometry(1, 1, 1, 3, 0.13)
   const tube = new T.CylinderGeometry(0.5, 0.5, 1, 32)
@@ -119,10 +121,32 @@ export function apartmentModel(texture) {
     },
     0.27,
   )
+  const plaster = new T.MeshStandardMaterial({
+    color: 0xe3d9c7,
+    bumpMap: finishes.get(0xebe5d7).map,
+    bumpScale: 0.009,
+    roughness: 0.91,
+  })
+  walnut.bumpMap = finishes.get(0x87462a).map
+  walnut.bumpScale = 0.004
+  walnut.roughness = 0.42
+  parquet.bumpMap = parquet.map
+  parquet.bumpScale = 0.007
+  marble.roughnessMap = marble.map
+  const brick = new T.MeshStandardMaterial({
+    map: finishes.get(0x945336).map,
+    color: 0x98492b,
+    roughness: 0.91,
+  })
+  const doors = landing({ scene, box, oval, texture, walnut, brass, warm, plaster, brick })
   put(flat, 0, 0, 0, 10, 8, 1, parquet, 0, -pi / 2)
   box(0, 3.14, 0, 10.4, 0.12, 8.4, chalk)
   for (const s of [-1, 1]) {
-    box(0, 1.54, 4.09 * s, 10.3, 3.08, 0.18, 0xe4dccb)
+    if (s < 0) box(0, 1.54, -4.09, 10.3, 3.08, 0.18, plaster)
+    else {
+      for (const edge of [-1, 1]) box(2.875 * edge, 1.54, 4.09, 4.55, 3.08, 0.18, plaster)
+      box(0, 2.66, 4.09, 1.21, 0.84, 0.18, plaster)
+    }
     solid(0, s * 4.09, 10.3, 0.18)
     solid(5.09 * s, 0, 0.18, 8.3)
     for (const [y, h, d] of [
@@ -130,7 +154,8 @@ export function apartmentModel(texture) {
       [2.92, 0.06, 0.07],
       [3.031, 0.103, 0.17],
     ]) {
-      box(0, y, s * (4 - d / 2), 10, h, d, chalk)
+      if (s > 0 && y < 1) for (const side of [-1, 1]) box(2.81 * side, y, 4 - d / 2, 4.38, h, d, chalk)
+      else box(0, y, s * (4 - d / 2), 10, h, d, chalk)
       box(s * (5 - d / 2), y, 0, d, h, 8, chalk)
     }
     for (const [y, h] of [
@@ -187,16 +212,44 @@ export function apartmentModel(texture) {
         )
     }
   }
-  // Entrance and wall mouldings.
-  box(0, 1.192, 3.944, 1.38, 2.384, 0.106, chalk)
-  box(0, 1.135, 3.875, 1.15, 2.27, 0.084, moss)
-  for (const y of [0.568, 1.665])
-    for (const x of [-0.26, 0.26]) {
-      box(x, y, 3.82, 0.458, 0.961, 0.046, 0x476557)
-      box(x, y, 3.792, 0.379, 0.864, 0.026, moss)
-    }
-  cyl(-0.461, 1.069, 3.74, 0.092, 0.108, brass, 0, pi / 2)
-  box(-0.381, 1.069, 3.691, 0.191, 0.035, 0.028, brass)
+  // Soft light through the sash windows, projected onto the oak boards.
+  const sunlight = texture(512, 512, (ctx, w, h) => {
+    ctx.filter = 'blur(5px)'
+    const fade = ctx.createLinearGradient(0, 0, w, 0)
+    fade.addColorStop(0, '#ffe5ad00')
+    fade.addColorStop(1, '#fff1c3cc')
+    ctx.fillStyle = fade
+    for (let i = 0; i < 4; i++) for (let j = 0; j < 6; j++) ctx.fillRect(12 + i * 121, 18 + j * 79, 111, 72)
+  })
+  sunlight.depthWrite = false
+  sunlight.alphaTest = 0
+  sunlight.blending = T.AdditiveBlending
+  put(flat, -2.76, 0.022, 1.5, 4.46, 2.15, 1, sunlight, 0, -pi / 2, Math.PI - 0.24)
+  put(flat, -2.76, 0.022, -2.53, 4.46, 2.15, 1, sunlight, 0, -pi / 2, Math.PI - 0.24)
+  // Entry console, key tray, framed mirror and coat pegs.
+  box(0, 0.01, 3.58, 1.32, 0.018, 0.74, 0x8c6948)
+  for (const z of [3.27, 3.83]) box(0, 0.022, z, 1.26, 0.005, 0.021, linen)
+  solid(1.85, 3.764, 1.39, 0.406)
+  box(1.85, 0.83, 3.765, 1.38, 0.201, 0.4, walnut)
+  box(1.85, 0.945, 3.764, 1.41, 0.034, 0.427, marble)
+  for (const k of [-1, 1]) {
+    box(1.85 + k * 0.57, 0.374, 3.774, 0.042, 0.75, 0.301, brass)
+    box(1.85 + k * 0.329, 0.822, 3.556, 0.634, 0.16, 0.033, walnut)
+    oval(1.85 + k * 0.329, 0.822, 3.525, 0.044, 0.044, 0.038, brass)
+  }
+  contact(1.85, 3.685, 2, 0.62)
+  cyl(1.625, 0.967, 3.724, 0.264, 0.023, brass)
+  stack(2.242, 0.972, 3.781, 2)
+  oval(1.85, 1.74, 3.945, 0.985, 1.19, 0.081, brass)
+  oval(1.85, 1.74, 3.925, 0.931, 1.132, 0.081, steel)
+  box(-1.696, 1.716, 3.925, 1.18, 0.141, 0.099, walnut)
+  for (let i = 0; i < 4; i++) oval(-2.134 + i * 0.29, 1.72, 3.836, 0.061, 0.061, 0.142, brass)
+  for (let i = 0; i < 8; i++)
+    soft(-2.236 + i * 0.034, 1.249, 3.823, 0.051, 0.924 + 0.082 * Math.sin(i), 0.124, 0xad6138)
+  for (const x of [-4.4, -2.81, -1.37, 1.36, 3.02, 4.27]) {
+    for (const edge of [-1, 1]) box(x + edge * 0.51, 1.52, 3.979, 0.032, 2.395, 0.036, chalk)
+    for (const y of [0.33, 2.7]) box(x, y, 3.979, 1.049, 0.036, 0.036, chalk)
+  }
   // Walnut kitchen and induction hob. Top of the glass is the cooking datum.
   solid(0, -3.56, 4.52, 0.88)
   box(0, 0.45, -3.591, 4.51, 0.899, 0.79, ink)
@@ -452,6 +505,7 @@ export function apartmentModel(texture) {
   })
   function setHour(hour) {
     const day = T.MathUtils.smoothstep(Math.sin(((hour - 6) * pi) / 12), -0.19, 0.39)
+    sunlight.opacity = 0.32 * day
     sky.setHex(0x132136).lerp(new T.Color(0xc5deee), day)
     litWindows.color.setHex(0xffc780).lerp(new T.Color(0x637888), day)
     ambient.intensity = 1.074 + day * 1.25
@@ -459,5 +513,5 @@ export function apartmentModel(texture) {
     for (const { bulb, power } of lights) bulb.intensity = power * (1 - 0.493 * day)
   }
   setHour(12)
-  return { scene, walls, setHour }
+  return { scene, walls, setHour, doors }
 }

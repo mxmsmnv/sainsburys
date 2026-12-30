@@ -167,6 +167,14 @@ export function buildEntrance({ scene, box, form, plane, texture, wordmark, refl
     box(side * 1.627, 1.23, 0.095, 0.016, 0.135, 0.041, edge)
     box(side * 1.617, 1.23, 0.097, 0.005, 0.023, 0.023, led)
   }
+  // Recessed microwave detector and service covers on the automatic header.
+  for (const side of [-1, 1]) {
+    box(0,2.791,side*.286,.388,.105,.076,edge)
+    box(0,2.777,side*.326,.245,.056,.013,0x273e4b)
+    box(.102,2.784,side*.335,.016,.013,.006,led)
+    box(side*1.442,2.792,.286,.391,.136,.02,frame)
+    for(let n=-3;n<=3;n++)box(side*1.442+n*.04,2.792,.298,.016,.064,.005,edge)
+  }
   // Sliding tracks run past the opening so each leaf can park behind the adjacent window.
   box(0, 2.69, railZ, 6.88, 0.129, 0.154, edge)
   box(0, 2.785, -0.116, 6.92, 0.193, 0.213, charcoal)

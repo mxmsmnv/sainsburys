@@ -88,7 +88,6 @@ export function blocks({
     const x = -7 + i * 6,
       brick = 0x945336
     box(x, 3.22, 65.98, 5.97, 6.24, 7.09, brick)
-    box(x + 1.55, 1.32, 69.57, 1.24, 2.47, 0.186, i % 2 ? 0x1e5052 : 0x842735)
     box(x + 1.55, 2.69, 69.81, 1.69, 0.13, 0.8, white)
     contact(x, 0.109, 69.73, 8.9, 2.25)
     box(x - 1, 0.29, 70.45, 3.61, 0.35, 0.69, 0x876047)
@@ -176,7 +175,30 @@ export function blocks({
         angle,
       )
       for (const k of [-2, -1, 0, 1, 2]) box(cx - s * 3.39, 1.46, z + k, 0.13, 2.44, 0.073, iron)
-      box(cx - s * 3.39, 3.05, z, 0.32, 0.78, 5.91, [0x274d40, 0x662836, 0x313d54][i % 3])
+      const fascia = [0x274d40, 0x662836, 0x313d54, 0x423941, 0x354e51, 0x594233][i % 6]
+      const front = cx - s * 3.46
+      box(cx - s * 3.39, 3.05, z, 0.32, 0.78, 5.91, fascia)
+      // A single glazed entrance and separately framed shop windows.
+      const door = z + s * (i % 2 ? 1.5 : -1.5)
+      for (const k of [-1, 1]) {
+        box(front, 1.415, door + k * 0.471, 0.063, 2.456, 0.087, fascia)
+        box(front, 1.424, z + k * 2.788, 0.17, 2.528, 0.213, fascia)
+        box(front, 0.307, z + k * 2.788, 0.208, 0.224, 0.286, stone)
+        box(front - s * 0.064, 2.486, z + k * 1.741, 0.055, 0.029, 1.62, lit)
+      }
+      box(front, 0.249, z, 0.094, 0.198, 5.431, fascia)
+      box(front, 2.241, door, 0.091, 0.079, 1.013, fascia)
+      box(front - s * 0.05, 0.275, door, 0.027, 0.151, 0.854, 0xb38b53)
+      box(front - s * 0.081, 1.212, door + 0.332, 0.042, 0.459, 0.036, 0xcba968)
+      for (const y of [1.014, 1.41])
+        box(front - s * 0.024, y, door + 0.332, 0.135, 0.03, 0.034, 0xb38b53)
+      if (i % 3 !== 1) {
+        for (let n = -7; n <= 7; n++) {
+          const color = n % 2 || i % 3 ? fascia : 0xebe5d7
+          box(front - s * 0.429, 2.572, z + n * 0.351, 0.968, 0.034, 0.352, color, 0, s * 0.217)
+          box(front - s * 0.897, 2.411, z + n * 0.351, 0.027, 0.132, 0.352, color)
+        }
+      }
       sign(
         ['FLORIST', 'OUTDOORS', 'BAKERY', 'HOME', 'MARKET', 'COFFEE'][i % 6],
         cx - s * 3.57,
