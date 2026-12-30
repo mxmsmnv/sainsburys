@@ -126,6 +126,7 @@ export function seasons(scene,sun,renderer,pause,refresh){
   points.geometry.setDrawRange(0,Math.round(count))
   options.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.weather===choice)))
   $('strengthRow').hidden=!rain&&!snow
+  strength.style.setProperty('--level', (Number(strength.value) - 10) / 90 * 100 + '%')
   $('strengthValue').textContent=strength.value+'%'
   if(rain||snow)button.dataset.weather=rain?'rain':'snow'
   else delete button.dataset.weather

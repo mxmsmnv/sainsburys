@@ -43,6 +43,9 @@ async function test(){
  const choose=async name=>click('[data-weather="'+name+'"]')
  await choose('rain')
  await page.locator('#strength').evaluate(el=>{el.value=90;el.dispatchEvent(new Event('input'))})
+ const fits = () => page.locator('#timePanel').evaluate(el =>
+   el.scrollHeight <= el.clientHeight + 1 && el.scrollWidth <= el.clientWidth + 1)
+ assert(await fits(), 'Rain controls fit without scrolling')
  await shot('RainPanel')
  await click('#timeDone')
  await go(7)
@@ -67,6 +70,10 @@ async function test(){
  assert.equal(await current(),'snow')
  await page.setViewportSize({width:390,height:844});await go(2)
  await choose('rain');await shot('RainMobile')
+ for(const [width,height] of [[320,568],[844,390],[390,844]]){
+  await page.setViewportSize({width,height})
+  assert(await fits(), 'Weather controls fit at '+width+' × '+height)
+ }
  await click('#timeDone')
  await page.setViewportSize({width:1280,height:800})
  await page.waitForFunction(()=>document.querySelector('canvas').clientWidth===1280,null,{polling:50,timeout:3000})

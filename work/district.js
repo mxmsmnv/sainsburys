@@ -195,16 +195,27 @@ export function navigatorUI(){
  if(task.dataset.mode!==mode||task.textContent!==value){
  task.dataset.mode=mode;task.title=caption;task.setAttribute('aria-label',caption);task.textContent=value
  }
- ctx.setTransform(1,0,0,1,0,0);rect(0,0,440,288,'#20292f')
- const wide=driving||done||free||p.z>31||Math.abs(p.x)>14
- const drivingMap=free||driving||done
- const scale=drivingMap?2.44:wide?4.55:6.55
- ctx.setTransform(scale,0,0,scale,(drivingMap?167:220)+scale*(wide?7:0),144-scale*(drivingMap?60:wide?28:14))
- for(const [l,r,t,b] of roads)rect(l,t,r-l,b-t,'#57636c')
- rect(-13,9,26,10,'#57636c')
- rect(-12,-24,24,24,'#a76235');rect(-28.5,31,24,8.4,"#86939b");rect(1.5,31,12,8.4,"#86939b");rect(-4.5,29,6,13,"#697970")
- rect(-27.5,.4,14,12.8,"#4c8688");rect(16,-12,16,24,"#526e88")
- ctx.fillStyle="white";ctx.font="bold 2.1px Mona Sans";ctx.fillText("Library",-24,8);ctx.fillText("P",20,9)
+ ctx.setTransform(1,0,0,1,0,0);rect(0,0,440,288,'#1b2936')
+ // Keep the destination and player in frame as the walking distance changes.
+ const drivingMap = free || driving || done
+ const scale = drivingMap ? 2.44 : Math.min(6.55, 350 / (Math.abs(p.x-x)+1), 208 / (Math.abs(p.z-z)+1))
+ const centreX = drivingMap ? 53 / scale - 7 : (p.x + x) / 2
+ const centreZ = drivingMap ? 60 : (p.z + z) / 2
+ ctx.setTransform(scale, 0, 0, scale, 220-scale*centreX, 144-scale*centreZ)
+ for(const [l,r,t,b] of roads)rect(l,t,r-l,b-t,'#526679')
+ rect(-13,9,26,10,'#526679')
+ rect(-12,-24,24,24,'#b65e23');rect(-28.5,31,24,8.4,"#86939b");rect(1.5,31,12,8.4,"#86939b");rect(-4.5,29,6,13,"#697970")
+ rect(-27.5,.4,14,12.8,"#326966");rect(16,-12,16,24,"#345879")
+ if (!drivingMap) {
+   ctx.save()
+   ctx.fillStyle = '#f3f9ff'
+   ctx.textAlign = 'center'
+   ctx.font = '700 2.75px Mona Sans'
+   ctx.fillText('Library', -20.5, 8, 12.5)
+   ctx.font = '800 3.6px Mona Sans'
+   ctx.fillText('P', 24, 4)
+   ctx.restore()
+ }
  rect(-5.1,0,10.2,9,'#85918d')
  for(let i=-3;i<=3;i++)rect(i*6-9.7,54.5,5.4,15,'#a5a69a')
  rect(-28,84,41,16,'#49765d')
@@ -228,11 +239,33 @@ export function navigatorUI(){
  for(const [u,v] of routeHome(p))ctx.lineTo(u,v)
  ctx.lineTo(x,z);ctx.stroke()
  }
- if(!free){ctx.fillStyle='#ffca3a';ctx.beginPath();ctx.arc(x,z,1.45,0,2*pi);ctx.fill()
- ctx.strokeStyle='#3e3022';ctx.lineWidth=.33;ctx.stroke()}
- ctx.save();ctx.translate(p.x,p.z);ctx.rotate(-yaw);if(drivingMap)ctx.scale(1.92,1.92)
+ if(!free){ctx.fillStyle='#ff983e';ctx.beginPath();ctx.arc(x,z,10/scale,0,2*pi);ctx.fill()
+ ctx.strokeStyle='#3e3022';ctx.lineWidth=3/scale;ctx.stroke()}
+ ctx.save();ctx.translate(p.x,p.z);ctx.rotate(-yaw);ctx.scale(10/scale,10/scale)
+ ctx.fillStyle = '#78d8ff55'
+ ctx.beginPath()
+ ctx.moveTo(0,0)
+ ctx.arc(0,0,4.4,-2.14,-1)
+ ctx.fill()
+ ctx.lineWidth = .32
+ ctx.lineJoin = 'round'
  ctx.beginPath();ctx.moveTo(0,-2.13);ctx.lineTo(1.56,1.55);ctx.lineTo(0,.94);ctx.lineTo(-1.56,1.55);ctx.closePath()
  ctx.fillStyle='#fff';ctx.fill();ctx.strokeStyle='#101416';ctx.stroke();ctx.restore()
- ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle='#fff';ctx.font='bold 20px Mona Sans';ctx.fillText('N ↑',16,30)
+ ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle='#fff';ctx.font='bold 20px Mona Sans';ctx.save()
+ ctx.fillStyle='#111d2eee'
+ ctx.beginPath()
+ ctx.arc(32,32,22,0,2*pi)
+ ctx.fill()
+ ctx.fillStyle='#ffffff'
+ ctx.textAlign='center'
+ ctx.textBaseline='middle'
+ ctx.fillText('N',32,34)
+ ctx.fillStyle='#ff973c'
+ ctx.beginPath()
+ ctx.moveTo(25,14)
+ ctx.lineTo(32,5)
+ ctx.lineTo(39,14)
+ ctx.fill()
+ ctx.restore()
  }
 }

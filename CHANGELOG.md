@@ -18,6 +18,9 @@
 
 ### Changed
 
+- Aligned the location, clock, tools, basket, keyboard hints and driving controls. The walking map now keeps the destination and player visible together.
+- Grouped season, time and weather settings with a day-to-night slider and a compact landscape layout.
+
 - Improved the two-sided automatic door stickers with a single high-contrast disc, large arrows and curved lettering.
 - Rebuilt the automatic entrance with sliding glass panels, illuminated signs, safety markings on both sides and an earlier opening trigger for trolleys. The doors reverse if you turn back during closing.
 - Removed the permanent centre dot in first person. The third-person ring still marks a selected product.
