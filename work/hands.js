@@ -1,3 +1,5 @@
+import {trolley} from './equipment.js'
+import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js'
 import {carryPose} from "./carriers.js"
 import * as T from 'three'
 import raw from './right.glb'
@@ -35,8 +37,10 @@ arm.position.copy(pos);arm.quaternion.setFromUnitVectors(V(0,1,0),elbow.clone().
 for(let j of [6,11,16,21])for(let n=0;n<3;n++){let b=bones[j+n];b.quaternion.copy(b.rest);b.rotateX(-(.08+grip*(left?[1.05,1.28,.68]:[.38,.81,.46])[n]+(j-6)*.005))}
 for(let j=1;j<=3;j++){let b=bones[j];b.quaternion.copy(b.rest);b.rotateX(-grip*(j===1?.23:.35));if(j===1)b.rotateY(-.34+grip*.26)}
 }}
-function basket(scene){
-let g=new T.Group();scene.add(g)
+let basketTemplate
+export function basket(){
+if(basketTemplate)return basketTemplate.clone()
+let g=new T.Group()
 rounded(g,0,-.194,0,.435,.016,.294,plastic)
 for(let s of [-1,1]){
 for(let y of [0,-.034,-.11,-.18]){let h=y===0?.028:.014
@@ -51,7 +55,18 @@ rod(g,V(.214,.01,s*.151),V(-.214,.01,s*.151),.009,rubber)
 rod(g,V(-.029,.003,s*.145),V(-.029,.003,s*.16),.017,steel)
 }
 rod(g,V(-.17,.119,-.08),V(-.17,.119,.08),.017,rubber)
-return g}
+basketTemplate=new T.Group()
+for(const m of [plastic,rubber,steel]){
+ const parts=g.children.filter(o=>o.material===m).map(o=>{
+ o.updateMatrix()
+ const geo=o.geometry.index?o.geometry.toNonIndexed():o.geometry
+ return geo.applyMatrix4(o.matrix)
+ })
+ const mesh=add(basketTemplate,mergeGeometries(parts),m)
+ mesh.castShadow=true
+ parts.forEach(part=>part.dispose())
+}
+return basketTemplate.clone()}
 const ease=t=>(t=Math.max(0,Math.min(1,t)),t*t*(3-2*t))
 export function shopper(r,cam,show,complete){
 const scene=new T.Scene(),view=new T.PerspectiveCamera(60,1,.015,12)
@@ -63,7 +78,16 @@ arms.add(regular,mirror);mirror.scale.x=-1;mirror.visible=false
 const normalHand=hand(regular,false),mirrorHand=hand(mirror,true)
 function right(...args){regular.visible=true;mirror.visible=false;normalHand(...args)}
 function gripRight(pt,elbow){regular.visible=false;mirror.visible=true;mirrorHand(V(-pt.x,pt.y,pt.z),V(-elbow.x,elbow.y,elbow.z),1,1,-.045)}
-let left=hand(arms,true),bin=basket(arms),active=null,stored=new Map()
+let left=hand(arms,true),bin=new T.Group(),active=null,stored=new Map()
+const small=basket(),cart=trolley()
+arms.add(bin);bin.add(small,cart)
+let kind=null,arrival=0
+function equip(next){
+ kind=next;arrival=next ? .62 : 0
+ small.visible=kind==='basket';cart.visible=kind==='trolley'
+ bin.visible=!!kind;bin.scale.setScalar(1)
+}
+equip(null)
 function replica(o){
 let g=new T.Group()
 for(let part of o.parts){
@@ -72,10 +96,13 @@ if(part.color)m=new T.MeshLambertMaterial({color:part.color})
 let a=add(g,part.mesh.geometry,m);part.matrix.decompose(a.position,a.quaternion,a.scale);a.position.sub(o.pos)
 }
 return g}
-function slot(i,o){return V((i%3-1)*.129,o.fruit?-.136:-.106,i%6<3?-.069:.068)}
+const slots=()=>kind==='trolley'?12:6
+function slot(i,o){
+ if(kind==='trolley')return V((i%3-1)*.141,o.fruit?-.29:-.19,(Math.floor(i/3)-1.5)*.16)
+ return V((i%3-1)*.129,o.fruit?-.136:-.106,i%6<3?-.069:.068)}
 function sync(items){
 for(let [o,g] of stored)if(!items.includes(o)){g.removeFromParent();stored.delete(o);g.children.forEach(m=>{if(!m.material.map)m.material.dispose()})}
-items.forEach((o,i)=>{let g=stored.get(o);if(!g)return;if(g.parent!==bin)bin.add(g);g.visible=i>=items.length-6;g.position.copy(slot(i%6,o));g.quaternion.setFromAxisAngle(V(0,1,0),-o.angle+.075*Math.sin(i*7));g.scale.setScalar(.48)})}
+items.forEach((o,i)=>{let g=stored.get(o);if(!g)return;if(g.parent!==bin)bin.add(g);g.visible=i>=items.length-slots();g.position.copy(slot(i%slots(),o));g.quaternion.setFromAxisAngle(V(0,1,0),-o.angle+.075*Math.sin(i*7));g.scale.setScalar(kind==="trolley"?.68:.48)})}
 function start(o){
 let local=cam.worldToLocal(o.pos.clone()),q=cam.quaternion.clone().invert()
 active={o,t:0,obj:replica(o),local,q,hidden:false};scene.add(active.obj);active.obj.visible=false}
@@ -88,27 +115,40 @@ bin.position.set(-base+(.08+base*.42)*lift,-.414+.208*lift+bob,-.734-.027*lift)
 bin.rotation.set(.35+.15*lift,-.22+.16*lift,.046-.048*lift)
 if(inspect){bin.position.set(-.145,-.08,-.75);bin.rotation.set(.84,-.04,0)}
 if(slim<1){bin.position.x*=.73;bin.position.y-=.13;bin.position.z-=.14}
+const pushing=kind==='trolley'
+bin.scale.setScalar(1)
+if(pushing){
+ bin.position.set(inspect?-.14:0,(inspect?-.055:-.238)+lift*.095+bob,inspect?-1.02:-1.21)
+ bin.rotation.set(inspect?.84:.215+.14*lift,0,0)
+}
+if(arrival>0){
+ arrival=Math.max(0,arrival-dt)
+ const a=ease(arrival/.62)
+ bin.position.y-=a*.49;bin.position.z-=a*.38;bin.rotation.z+=a*.11
+}
 bin.updateMatrixWorld()
-let held=bin.localToWorld(V(-.17,.119,0))
+let held=bin.localToWorld(pushing?V(-.099,.046,.495):V(-.17,.119,0))
+const grip=V(-held.x+.082,held.y+.031,held.z+.022)
 left(held.clone().add(V(-.082,.031,.022)),V(-.67,-.63,.05),1,1,-.09)
 
 if(state){
 let {o,obj,local,q}=state
 let reach=ease(t/.56),grip=ease((t-.37)/.23)*(1-ease((t-1.67)/.22)),pull=ease((t-.55)/.59),transfer=ease((t-1.05)/.51),lower=ease((t-1.52)/.30),withdraw=ease((t-1.76)/.61)
-let dest=slot(items.length%6,o),above=bin.localToWorld(dest.clone().setY(.198)),end=bin.localToWorld(dest.clone())
-if(t>1.6 && items.length>=6)stored.get(items[items.length-6]).visible=false
-let size=T.MathUtils.lerp(1,.53,pull)-.05*lower
+let dest=slot(items.length%slots(),o),above=bin.localToWorld(dest.clone().setY(.198)),end=bin.localToWorld(dest.clone())
+if(t>1.6 && items.length>=slots())stored.get(items[items.length-slots()]).visible=false
+let size=T.MathUtils.lerp(1,pushing?.73:.53,pull)-.05*lower
 let pt=local.clone().lerp(V(.081,.018,-.57),pull).lerp(above,transfer).lerp(end,lower)
 let rot=q.clone().slerp(Q().setFromAxisAngle(V(0,1,0),-o.angle-(o.packWidth?.32:.16)),pull).slerp(bin.quaternion.clone().multiply(Q().setFromAxisAngle(V(0,1,0),-o.angle)),transfer)
 if(t>=.55&&!state.hidden){show(o,false);state.hidden=true;obj.visible=true}
 pt.y+=.035*Math.sin(Math.PI*pull)+.028*Math.sin(Math.PI*transfer);obj.position.copy(pt);obj.scale.setScalar(size);obj.quaternion.copy(rot)
 let offset=V((o.packWidth?.111+o.packWidth*.5:o.fruit?.112:.146)+.055*(1-grip),-.024,.161).multiplyScalar(size)
 let wrist=offset.applyQuaternion(rot.clone().multiply(Q().setFromAxisAngle(V(0,1,0),o.angle))).add(pt)
-let home=V(.29*slim,-.44,-.34)
+let home=pushing?V(-held.x+.082,held.y+.031,held.z+.022):V(.29*slim,-.44,-.34)
 wrist.lerp(home,1-reach);wrist.lerp(home,withdraw);wrist.y+=.145*Math.sin(Math.PI*withdraw)
 right(wrist,V(.48,-.56,.04),grip,1.04+.29*(1-pull)*reach,-.13*grip)
 if(t>=2.46){bin.add(obj);stored.set(o,obj);active=null;complete(o);sync(items)}
-}else right(V(.34,-.48,-.33),V(.53,-.6,0),.4,1)
+}else if(pushing)gripRight(grip,V(.67,-.63,.05))
+else right(V(.34,-.48,-.33),V(.53,-.6,0),.4,1)
 r.autoClear=false;r.clearDepth();r.render(scene,view);r.autoClear=true
 }
-return {draw,start,sync,stretch(v){armsReach=v},gripRight,carry(bags,phase,lift){view.aspect=cam.aspect;view.fov=cam.fov;view.updateProjectionMatrix();carryPose({bin,right,left,gripRight},bags,cam,phase,lift);r.autoClear=false;r.clearDepth();r.render(scene,view);r.autoClear=true},arms,bin,left,right,stored,detach(){scene.add(arms)},get busy(){return !!active}}}
+return {draw,start,sync,equip,get kind(){return kind},get arriving(){return arrival>0},stretch(v){armsReach=v},gripRight,carry(bags,phase,lift){view.aspect=cam.aspect;view.fov=cam.fov;view.updateProjectionMatrix();carryPose({bin,right,left,gripRight},bags,cam,phase,lift);r.autoClear=false;r.clearDepth();r.render(scene,view);r.autoClear=true},arms,bin,left,right,stored,detach(){scene.add(arms)},get busy(){return !!active}}}

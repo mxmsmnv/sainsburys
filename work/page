@@ -38,10 +38,14 @@ body.atcar #stick{display:none}
 <nav><button id="startShop" disabled><span>Loading</span><kbd>↵</kbd></button><button id="startDrive" disabled>Free drive</button></nav>
 </section></dialog><script>document.getElementById('opening').showModal()</script>
 <button id="roam" hidden>Free drive &nbsp; F</button><div id="task" hidden></div><div id="streetKeys"><b>WASD</b> Move &nbsp; · &nbsp; <b>Shift</b> Run &nbsp; · &nbsp; Drag to turn &nbsp; · &nbsp; <b>V</b> View</div><div id="hud"><div class="pill"><span class="icon">S</span><span id="place">Entrance</span></div><button class="pill" id="bag"><svg width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M2 9h20l-3 11H5zM6 9l4-6m8 6-4-6M10 13v3m4-3v3"/></svg><span id="sum">£0.00</span><span id="count">0</span></button></div>
-<div id="dot"></div><div id="keys">Click to walk<i></i><kbd>M</kbd> Map<i></i> Drag to look<i></i><kbd>E</kbd> Pick up<i></i><kbd>B</kbd> Basket</div>
+<div id="dot"></div><div id="keys">Click to walk<i></i><kbd>M</kbd> Map<i></i> Drag to look<i></i><kbd>E</kbd> Pick up<i></i><kbd>B</kbd> <span id="bagKey">Shopping</span></div>
 <div id="stick"><div id="knob"></div></div><button hidden id="hint"></button><div hidden id="toast"></div>
-<aside hidden id="panel"><button style="float:right" id="closeBag">✕</button><h2>Basket</h2><div id="list"></div><button id="pay">Pay</button></aside>
+<aside hidden id="panel"><button style="float:right" id="closeBag">✕</button><h2 id="bagTitle">Shopping</h2><div id="list"></div><button id="pay">Pay</button></aside>
 <button id="audio" aria-label="Toggle sound">Sound on</button>
 <div id="controls" hidden><button id="back">Leave</button><button id="more" hidden>New bag</button><button id="step">Scan item</button></div>
 <aside id="receipt" hidden></aside>
-<button id="carView" hidden>Cockpit · V</button><div id="journey" hidden><button id="bill">Receipt · B</button><button id="route">Walk to exit</button></div><div id="pedals" hidden><button id="left">A ◀</button><button id="right">▶ D</button><button id="reverse">S · Rev</button><button id="brake">Brake</button><button id="gas">W · Gas</button></div><script>/*BUNDLE*/</script></html>
+<button id="carView" hidden>Cockpit · V</button><div id="journey" hidden><button id="bill">Receipt · B</button><button id="route">Walk to exit</button></div><div id="pedals" hidden><button id="left">A ◀</button><button id="right">▶ D</button><button id="reverse">S · Rev</button><button id="brake">Brake</button><button id="gas">W · Gas</button></div><div id="equipment" hidden>
+<button id="smallBin"><kbd>1</kbd>Take basket</button>
+<button id="bigBin"><kbd>2</kbd>Take trolley</button>
+<button id="cancelBin" hidden aria-label="Cancel">×</button>
+</div><script>/*BUNDLE*/</script></html>

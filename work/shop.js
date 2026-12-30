@@ -1,3 +1,5 @@
+import {basket} from './hands.js'
+import {equipmentBay} from './equipment.js'
 import {findPath,shopMap} from './storemap.js'
 import {woodland} from './trees.js'
 import {daylight,frontage} from './outside.js'
@@ -90,14 +92,6 @@ part(1.52,1.7,3.04,glass);part(1.18,1.7,.15,white,.035);part(.1,1.7,.16,white);p
 box(0,.012,-.5,3.7,.025,2.9,0x323332)
 for(let i=0;i<47;i++)box(0,.026,.9-i*.061,3.68,.005,.019,0x212123)
 box(0,3.02,.23,.57,.095,.15,0x191a1b)
-for(let i=0;i<12;i++){
- let y=.15+i*.089
- box(-2.42,y,-1.34,.59,.14,.427,0x293447)
- box(-2.42,y+.066,-1.34,.618,.025,.456,0x172339)
-}
-solid(-2.42,-1.34,.64,.48)
-for(let i of [-1,1]){box(-2.42+i*.24,.082,-1.34,.08,.15,.33,dark)}
-
 for(let s of [-1,1]){box(s*4.96,2.01,.16,1.62,2.28,.07,white)
 sign(s<0?'Fresh':'Nectar',s*4.96,2.46,.21,1.57,1.28,s<0?'#276747':'#6b2382','white',0,'bold',.35)
 sign(s<0?'Every day':'Prices',s*4.96,1.39,.21,1.57,.88,s<0?'#ffbe39':'#ff8c12','#302437',0,'bold',.34)}
@@ -106,14 +100,6 @@ for(let j=0;j<3;j++){let x=-8+j*1.62;box(x,.34,1.23,1.55,.68,1.36,0x49463e);soli
 for(let a=0;a<5;a++)box(x,.085+a*.132,1.93,1.54,.108,.055,wood)
 for(let a=0;a<4;a++)for(let b=0;b<3;b++){let X=x-.57+a*.38,Z=.8+b*.42;cyl(X,.82,Z,.32,.31,0x9f5234)
 for(let k=0;k<7;k++){let u=X+rand()*.3-.15,v=Z+rand()*.3-.15;orb(u,1.08,v,.17,.39,.19,0x416e37);orb(u,1.23+rand()*.17,v,.15,.15,.15,[0xffbd0c,0xe95068,0xfff0d9][j])}}}
-// Nested trolleys
-for(let j=0;j<6;j++){let x=4.68+j*.59,z=1.56
-for(let s of [-1,1]){for(let a of [-1,1])cyl(x+a*.37,.13,z+s*.28,.105,.2,dark)
-box(x,.28,z+s*.29,1,.045,.05,metal);box(x+.47,.66,z+s*.29,.047,.82,.047,metal)
-for(let k=0;k<6;k++)box(x,.54+k*.075,z+s*.29,1,.023,.025,metal)
-for(let k=0;k<10;k++)box(x-.46+k*.1,.73,z+s*.29,.018,.42,.02,metal)}
-box(x+.48,1.06,z,.08,.08,.73,orange);box(x,.52,z,1,.05,.59,metal)}
-solid(6.2,1.55,4.2,.85)
 const shade=texture(128,128,(p,w,h)=>{let g=p.createRadialGradient(64,64,0,64,64,64);g.addColorStop(0,'#180f05af');g.addColorStop(.64,'#24180665');g.addColorStop(1,'#21160800');p.fillStyle=g;p.fillRect(0,0,w,h)})
 shade.alphaTest=.001;shade.depthWrite=false
 function contact(x,y,z,w,d){return form(plane,x,y,z,w,d,1,shade,0,0,-Math.PI/2)}
@@ -152,6 +138,7 @@ const tills=[-3,0,3].map((x,i)=>{
 sign('Exit  ↑',0,2.76,-.24,2.25,.48,'#187053','white',Math.PI)
 sign('Self checkout',0,2.94,-22.15,5.2,.76,'#e96100')
 for(let x of [-2,2])cyl(x,4,-22.18,.022,1.45,dark)
+const bay=equipmentBay({scene,box,sign,solid,contact,basket})
 frontage({scene,box,sign,cyl,solid,light,orb,contact,plant})
 parking({scene,plant,box,orb,cyl,solid,sign,contact,light})
 const goal=district({plant,box,orb,cyl,solid,sign,light,scene})
@@ -204,12 +191,46 @@ $('list').innerHTML=bag.length?'':'Walk up to a shelf and click a product.'
 for(let name of new Set(bag.map(o=>o.name))){let items=bag.filter(o=>o.name===name),o=items[items.length-1],row=document.createElement('div');row.className='row';row.innerHTML='<span>'+name+' × '+items.length+'</span>'+money(o.price*items.length)+'<button title="Return to shelf">−</button>'
 row.lastChild.onclick=()=>{show(o,true);bag.splice(bag.indexOf(o),1);update()};$('list').append(row)}
 $('pay').hidden=!bag.length;$('pay').textContent='Find self checkout →'}
-function toggle(){if(carried.length)return toggleBill();if(register.active||rig.busy)return;revision++;target=null;drag=null;keys={};$('panel').hidden=!$('panel').hidden;update()}
+function toggle(){if(waiting)return;if(carried.length)return toggleBill();if(register.active||rig.busy)return;revision++;target=null;drag=null;keys={};$('panel').hidden=!$('panel').hidden;update()}
 $('bag').onclick=$('closeBag').onclick=toggle
 $('pay').onclick=()=>{toggle();if(near())enter();else{if(p.z<=1.25)walkTo({x:0,z:-20.42,face:0,name:'Checkout'});else{note('Follow the centre aisle to Self checkout');guide=true;revision++}}}
 const rig=shopper(r,cam,show,o=>{
  fx('place');bag.push(o);update();note(o.name+' added · '+money(o.price));document.body.classList.remove('taking');revision++
 })
+let waiting=null
+const picker=$('equipment'),basketIcon=$('bag').querySelector('path'),normalIcon=basketIcon.getAttribute('d')
+function station(){
+ return p.z>=-1.88&&p.z<=4.35&&p.x>=-3.35&&p.x<=9.45
+}
+function setEquipment(kind,point=p){
+ document.body.classList.toggle('equipped',!!kind)
+ rig.equip(kind);bay.set(kind,point);revision++;r.shadowMap.needsUpdate=true
+ const name=kind==='trolley'?'Trolley':kind?'Basket':'Shopping'
+ $('bagTitle').textContent=name
+ $('bag').setAttribute('aria-label',name)
+ $('bagKey').textContent=name
+ basketIcon.setAttribute('d',kind==='trolley'?'M1 3h3l3 13h12l3-9H5M9 20a1 1 0 1 0 .01 0M18 20a1 1 0 1 0 .01 0M10 8l1 6m5-6-1 6':normalIcon)
+}
+function choose(kind,point=p){
+ if(carried.length||rig.busy||bag.length||register.active||journey.active)return
+ const item=waiting
+ waiting=null
+ if(rig.kind===kind)kind=null
+ setEquipment(kind,point);fx(kind==='trolley'?'cart':'place')
+ if(item&&kind){take(item);return}
+ note(kind==='trolley'?'Trolley ready':kind?'Basket ready':'Returned')
+}
+$('smallBin').onclick=()=>choose('basket')
+$('bigBin').onclick=()=>choose('trolley')
+$('cancelBin').onclick=()=>{waiting=null;revision++}
+function offer(){
+ const visible=!carried.length&&!bag.length&&!rig.busy&&$('panel').hidden&&(station()||!!waiting)
+ picker.hidden=!visible
+ if(!visible)return
+ $('smallBin').lastChild.textContent=rig.kind==='basket'?'Return basket':'Take basket'
+ $('bigBin').lastChild.textContent=rig.kind==='trolley'?'Return trolley':'Take trolley'
+ $('cancelBin').hidden=!waiting
+}
 let guide=false
 let carried=[],outside=false,walkPhase=0,steps=0,lastStep=0,auto=false,doorWasOpen=false
 function toggleBill(){
@@ -233,7 +254,7 @@ const journey=trip(scene,cam,rig,()=>carried,ok,nav,goal,()=>{
 })
 function freeDrive(){
  if(!bag.length&&!journey.active&&!register.active&&!carried.length&&p.z>2.32&&$('panel').hidden){
- keys={};target=drag=null;joy=[0,0];$('roam').hidden=true;journey.roam()
+ waiting=null;picker.hidden=true;setEquipment(null);keys={};target=drag=null;joy=[0,0];$('roam').hidden=true;journey.roam()
  }
 }
 $('roam').onclick=freeDrive
@@ -241,7 +262,7 @@ function stopAuto(){journey.cancel();if(auto){auto=false;$('route').textContent=
 function onFoot(distance){
  if(distance>.00001){
   walkPhase+=distance*3.45;steps+=distance
-  if(steps>.89){steps-=.89;foley('shoe'+(lastStep++%4));if(carried.length&&lastStep%3===0)foley('brush')}
+  if(steps>.89){if(rig.kind==='trolley')fx('wheel');steps-=.89;foley('shoe'+(lastStep++%4));if(carried.length&&lastStep%3===0)foley('brush')}
  }
  const crossing=Math.abs(p.x)<3&&Math.abs(p.z)<3.6
  if(crossing!==doorWasOpen){doorWasOpen=crossing;foley('door')}
@@ -253,7 +274,7 @@ function onFoot(distance){
 }
 const register=checkout(rig,cam,()=>bag,(paid,bags)=>{
  if(paid){
- carried=bags;guide=false;outside=false;auto=false;walkPhase=0;yaw=Math.PI;pitch=-.06
+ setEquipment(null);carried=bags;guide=false;outside=false;auto=false;walkPhase=0;yaw=Math.PI;pitch=-.06
  document.body.classList.add('paid');$('journey').hidden=false
  note('Receipt collected · Follow the aisle to the exit')
  }else update()
@@ -272,7 +293,8 @@ function take(o){
  if(rig.busy||!o||o.taken)return
  if(p.distanceTo(o.pos)>2.15){note('Move closer to the shelf');return}
  keys={};joy=[0,0];target=null;drag=null;focus=null;revision++
- document.body.classList.add('taking');$('toast').hidden=true;rig.start(o)
+ if(!rig.kind){waiting=o;offer();return}
+ picker.hidden=true;document.body.classList.add('taking');$('toast').hidden=true;rig.start(o)
 }
 function pick(x=0,y=0){
  ray.setFromCamera({x,y},cam)
@@ -289,9 +311,12 @@ window.onkeydown=e=>{if(intro.open){
  return
 }
 if(rig.busy||e.repeat)return;let k=e.code;if(journey.active){if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Enter'].includes(k))e.preventDefault();if(k==='KeyB'&&carried.length)toggleBill();else journey.key(k,true);return}if(register.active){if(k==='KeyE'||k==='Enter'||k==='Space'){e.preventDefault();register.step()}if(k==='Escape')register.leave();return}
+if(!picker.hidden&&(k==='Digit1'||k==='Digit2'))return choose(k==='Digit1'?'basket':'trolley')
+if(waiting){if(k==='Escape'){waiting=null;revision++}return}
 if(k==='KeyM'){floorMap.toggle();return}
 if(k==='Escape'){floorMap.close();target=null;revision++}
 if(k==='KeyF')return freeDrive()
+if(k==='KeyV'&&rig.kind)return note('Return your '+rig.kind+' for third-person view')
 if(k==='KeyV'){third=!third;revision++;return}
 if(carried.length){
  if(k==='KeyB'||k==='Escape'&&!$('receipt').hidden)return toggleBill()
@@ -313,7 +338,7 @@ function endDrag(){
  el.style.cursor=''
 }
 el.onlostpointercapture=e=>{if(drag?.id===e.pointerId)endDrag()}
-el.onpointerdown=e=>{if(e.button!==0||drag)return;if(journey.active){el.setPointerCapture(e.pointerId);if(!$('receipt').hidden)toggleBill();return}if(register.active){register.click(e);return}stopAuto();if(carried.length&&!$('receipt').hidden){toggleBill();return}if(rig.busy)return;if(!$('panel').hidden)return toggle();el.setPointerCapture(e.pointerId);drag={id:e.pointerId,x:e.clientX,y:e.clientY,yaw,pitch};target=null}
+el.onpointerdown=e=>{if(waiting)return;if(e.button!==0||drag)return;if(journey.active){el.setPointerCapture(e.pointerId);if(!$('receipt').hidden)toggleBill();return}if(register.active){register.click(e);return}stopAuto();if(carried.length&&!$('receipt').hidden){toggleBill();return}if(rig.busy)return;if(!$('panel').hidden)return toggle();el.setPointerCapture(e.pointerId);drag={id:e.pointerId,x:e.clientX,y:e.clientY,yaw,pitch};target=null}
 el.onpointermove=e=>{if(journey.active&&e.buttons){journey.lookAround(e.movementX,e.movementY);return}if(drag?.id!==e.pointerId)return;let dx=e.clientX-drag.x,dy=e.clientY-drag.y
 if(!drag.moved&&Math.hypot(dx,dy)<=5)return
 drag.moved=true;el.style.cursor='grabbing';turnFollow=.34
@@ -324,6 +349,10 @@ let o=pick(2*e.clientX/innerWidth-1,1-2*e.clientY/innerHeight)
 if(near()&&ray.ray.direction.y>-.55)return enter()
 if(carried.length)o=null
 if(streetCam){ray.setFromCamera({x:2*e.clientX/innerWidth-1,y:1-2*e.clientY/innerHeight},streetCam);o=null}
+if(!bag.length&&!carried.length){
+ const hit=bay.pick(ray.ray,p)
+ if(hit){target=null;return choose(hit.kind,hit.point)}
+}
 if(o&&p.distanceTo(o.pos)<2.15)return take(o)
 if(o)walkTo({x:o.pos.x+o.normal.x*1.26,z:o.pos.z+o.normal.z*1.26,face:o.angle,name:o.name})
 else if(ray.ray.direction.y<-.035){let a=ray.ray.at(-ray.ray.origin.y/ray.ray.direction.y,new T.Vector3());walkTo(p.z>1.25?{x:a.x,z:a.z}:{x:T.MathUtils.clamp(a.x,-10.2,10.2),z:T.MathUtils.clamp(a.z,-22.7,1.75)})}
@@ -343,7 +372,8 @@ if(p.z>1.25&&!journey.active&&!target&&!journey.walking&&!auto&&!drag&&!Object.v
 let dt=Math.min(.05,(now-last)/1000);last=now;clock.value=now*.001
 if(journey.active){street(dt,p,yaw,pitch,0,0,0,null);if(!journey.driving)nav(p,yaw,'hidden');if(journey.frame(dt)){journey.mirror(r);renderShop(scene)};requestAnimationFrame(tick);return}
 if(register.active){nav(p,yaw,'hidden');if(register.frame(dt)){renderShop(scene);register.overlay()}requestAnimationFrame(tick);return}
-if(rig.busy){revision++}else if($('panel').hidden){
+if(rig.arriving)revision++
+if(rig.busy){revision++}else if(!waiting&&$('panel').hidden){
 let a=(keys.KeyD?1:0)-(keys.KeyA?1:0)+joy[0],b=(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0)-joy[1]
 yaw+=dt*1.8*((keys.ArrowLeft?1:0)-(keys.ArrowRight?1:0))
 let dx=a*Math.cos(yaw)-b*Math.sin(yaw),dz=-a*Math.sin(yaw)-b*Math.cos(yaw)
@@ -396,7 +426,7 @@ if(target?.path&&p.x===ox&&p.z===oz&&Math.hypot(dx,dz)>.012){target=null;note('C
  }
 onFoot(Math.hypot(p.x-ox,p.z-oz))
 turnFollow=Math.max(0,turnFollow-dt)
-streetCam=street(dt,p,yaw,pitch,p.x-ox,p.z-oz,carried.length,third&&p.z>2.32?{aspect:cam.aspect,phase:walkPhase,tracking:!!drag?.moved||turnFollow>0}:null)
+streetCam=street(dt,p,yaw,pitch,p.x-ox,p.z-oz,carried.length,third&&!rig.kind&&p.z>2.32?{aspect:cam.aspect,phase:walkPhase,tracking:!!drag?.moved||turnFollow>0}:null)
 if(p.z>1.25)revision++
 cam.rotation.set(pitch,yaw,0,'YXZ');cam.updateMatrixWorld()
 open=T.MathUtils.damp(open,Math.abs(p.x)<3&&Math.abs(p.z)<3.6?1:0,8,dt)
@@ -409,6 +439,7 @@ const indoors=p.z<=1.25&&$('panel').hidden&&$('receipt').hidden
 document.body.classList.toggle('shopping',indoors)
 floorMap.update(indoors,p,yaw,target)
 if(previous===state)return requestAnimationFrame(tick)
+offer()
 previous=state
 for(let {g,s} of doors)g.position.set(s*(.85+1.64*open),0,.015)
 $('place').textContent=p.z>19?'West Ealing':p.z>0?'Entrance':p.z< -20?'Checkouts':'Shop floor'
@@ -419,7 +450,8 @@ if(carried.length){
 if(outside)journey.hud()
 focus=!carried.length&&p.z< -1?pick():null;if(focus&&p.distanceTo(focus.pos)>2.15)focus=null
 $('hint').hidden=!focus
-if(near()){$('hint').hidden=false;$('hint').innerHTML='Self checkout <b>Start [E]</b>'}
+if(waiting)$('hint').hidden=true
+else if(near()){$('hint').hidden=false;$('hint').innerHTML='Self checkout <b>Start [E]</b>'}
 else if(focus)$('hint').innerHTML=focus.name+' · '+money(focus.price)+' <b>Pick up <span class="desktop">[E]</span></b>'
 }else {
 $('hint').hidden=true
@@ -442,7 +474,7 @@ if(intro.open){
 }
 if(streetCam&&$('panel').hidden)return requestAnimationFrame(tick)
 if(carried.length)rig.carry(carried,walkPhase,!$('receipt').hidden?.6:0)
-else if(p.z<.2||bag.length||rig.busy||!$("panel").hidden)rig.draw(dt,bag,p.z<.2,rig.busy?0:.006*Math.sin(3.2*p.z+3*p.x),!$("panel").hidden)
+else if(rig.kind)rig.draw(dt,bag,true,rig.busy?0:.006*Math.sin(3.2*p.z+3*p.x),!$("panel").hidden)
 requestAnimationFrame(tick)}
 requestAnimationFrame(tick)
 

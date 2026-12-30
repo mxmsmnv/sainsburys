@@ -123,7 +123,10 @@ export function checkout(rig,cam,getBag,done){
  bags=[];packed=[];activeBag=null;oldBag=null;till=k;scanned=[];paid=false;before=cam.position.clone();origin=cam.quaternion.clone()
  rest=cam.fov;document.body.classList.add('checkout');$('controls').hidden=false
  till.root.add(arms);bin.visible=true
- change('entry','Setting down basket…',true)
+ const cart=rig.kind==='trolley'
+ bin.scale.setScalar(cart?.77:1)
+ endBin.set(cart?-.65:-.55,cart?.284:.226,cart?.22:.055)
+ change('entry',cart?'Parking trolley…':'Setting down basket…',true)
  till.refresh([],getBag().length,'scan');say(0)
  }
  function pose(){
@@ -189,7 +192,7 @@ export function checkout(rig,cam,getBag,done){
  if(t>=3){
  const pool=remaining(),free=from.clone()
  const next=pool.findLast(o=>!stored.get(o).visible)
- if(next){const g=stored.get(next);g.position.copy(bin.worldToLocal(arms.localToWorld(free)));g.position.y=next.fruit?-.136:-.106;g.visible=true}
+ if(next){const g=stored.get(next);g.position.copy(bin.worldToLocal(arms.localToWorld(free)));g.position.y=rig.kind==="trolley"?(next.fruit?-.29:-.19):(next.fruit?-.136:-.106);g.visible=true}
  ready()
  }
  }
@@ -319,7 +322,7 @@ export function checkout(rig,cam,getBag,done){
  lastSize=size;dirty=false;t+=dt;pose()
  let a=stage==='entry'?ease((t-.18)/.78):1
  bin.position.lerpVectors(startBin,endBin,a);bin.rotation.set(.3*(1-a),-.1*(1-a),0)
- const wrist=bin.position.clone().add(V(-.25,.148,.02))
+ const wrist=bin.position.clone().add(rig.kind==='trolley'?V(-.157,.07,.398):V(-.25,.148,.02))
  left(wrist,V(-.7,-.24,.92),1,1,-.09)
  right(handHome,elbow,.28,1)
  if(stage==='entry'&&t>=.98){fx('place');ready()}

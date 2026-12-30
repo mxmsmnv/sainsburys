@@ -57,7 +57,7 @@ async function test(){
  await shot('BreakfastMap')
  await check('#mapAction',/Click to walk/)
  await check('#hint',/Pick up/)
- await action(56);await check('#count',/1/)
+ await action(1);await click('#smallBin');await go(56);await check('#count',/1/)
  for(const [n,x,y] of [[7,169,79],[0,73,190],[12,28,63],[3,169,165],[10,178,204],[8,120,36]]){
  await click('[data-zone="'+n+'"]')
  await go(185)

@@ -30,3 +30,12 @@ body.checkout #storeMap,body.taking #storeMap,body.atcar #storeMap{display:none}
 @media(max-width:1040px){#storeMap{left:10px;bottom:76px;width:177px}}
 @media(pointer:coarse),(max-width:720px){#storeMap{left:auto;right:10px;bottom:12px;width:144px}#storeMap button{font-size:12px}#mapKey{font-size:10px}}
 @media(max-height:490px){#storeMap:not(.expanded){width:135px;bottom:8px}#storeMap.expanded{width:min(94vw,68vh)}}
+#equipment:not([hidden]){position:absolute;z-index:6;left:50%;transform:translateX(-50%);top:22%;display:flex;gap:6px;background:#101c21eb;padding:6px;border-radius:17px;box-shadow:0 6px 20px #07101c44}
+#equipment button{white-space:nowrap;padding:13px 16px;border-radius:12px;font:bold 15px Arial;background:#fff8ed;color:#152226}
+#equipment #bigBin{background:#ff912e}
+#equipment kbd{font:bold 12px Arial;padding:3px 6px;border:1px solid #182b3555;border-radius:5px;margin-right:10px}
+body:has(#equipment:not([hidden])) #keys{display:none}
+@media(pointer:coarse),(max-width:800px){#equipment kbd{display:none}#equipment button{font-size:13px;padding:12px}#equipment:not([hidden]){bottom:auto;top:26%}}
+body.equipped #keys{display:none}
+
+body.street.equipped:not(.paid) #streetKeys{display:none}

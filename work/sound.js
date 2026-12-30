@@ -25,6 +25,8 @@ function friction(d,vol,freq,delay=0){
 }
 export function fx(id){
  if(!ctx||!enabled)return
+ if(id==='cart'){friction(.28,.044,1300);tone(880,.09,.038);tone(1340,.15,.024,.074);tone(430,.16,.03,.122)}
+ if(id==='wheel'){friction(.25,.026,365);friction(.047,.017,2100,.08);tone(731,.037,.005,.13,702)}
  if(id==='scan'){tone(2430,.112,.13);tone(4860,.084,.021);tone(2410,.086,.014,.065)}
  if(id==='tap'){tone(1740,.155,.11);tone(3490,.11,.017)}
  if(id==='ok'){tone(1140,.092,.095);tone(1620,.15,.095,.105)}

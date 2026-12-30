@@ -20,6 +20,12 @@ The [West Ealing store walk-through](https://www.youtube.com/watch?v=7-gR8LvsU3w
 
 [Storefront](outputs/Storefront.jpg) · [Fruit and veg](outputs/Produce.jpg) · [Drinks aisle](outputs/Shelves.jpg) · [Chilled cabinets](outputs/Chilled.jpg)
 
+## Baskets and trolleys
+
+![Trolleys and hand baskets at the entrance](outputs/Bay.jpg)
+
+Choose at the entrance or when picking your first item. Use the entrance controls again to exchange or return empty equipment. The view switches to first person while carrying a [basket](outputs/FruitBasket.jpg) or pushing a [trolley](outputs/CartFull.jpg). Up to six basket items or twelve trolley items are shown at once. The list and checkout include every product.
+
 ## BMW X5 · Bay 04
 
 ![Black X5 and neighbouring cars](outputs/X5.jpg)
@@ -37,7 +43,8 @@ The hand-modelled vehicle is a stylised interpretation based on [BMW UK’s X5 g
 | Store map | Press M inside to expand the map. Click a department or drag the destination marker and release to walk there. Press Esc or select Stop to cancel. |
 | Walk and look | Click the floor to walk or use WASD, hold the left mouse button and drag to turn, Shift to hurry |
 | Pick up a product | Click a nearby item or aim at it and press E |
-| Inspect basket or receipt | B |
+| Take or return empty equipment at the entrance | Click the basket stack or a trolley, or press 1 for a basket or 2 for a trolley |
+| Inspect basket, trolley or receipt | B |
 | Return an unpaid item | Minus button in the basket |
 | Start checkout | Approach the kiosks at the rear and press E |
 | Scan a product | Click the item or press E for the next one |
