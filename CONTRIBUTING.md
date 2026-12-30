@@ -4,7 +4,7 @@
 
 ## Set up
 
-This is the source of the [GitHub project](https://github.com/mxmsmnv/sainsburys). Use its root for npm commands. The published site is served from `docs/index.html`, which `npm run build` does not update. Verify your current directory and Git root before sharing changes.
+This is the source of the [GitHub project](https://github.com/mxmsmnv/sainsburys). Use its root for npm commands. The published site is served from `docs/index.html`, which only `npm run site` updates. Pushing that file to `main` publishes it. Verify your current directory and Git root before sharing changes.
 
 Use Node.js 22.13 or later and npm. On a fresh installation, run `npm ci` once from the project root. It replaces the local dependency tree. Reuse an existing compatible installation. Chrome is required only for browser tests.
 
@@ -27,6 +27,7 @@ Run these commands from the project root.
 | Command | What it checks or produces |
 | --- | --- |
 | `npm run build` | Creates `dist/game.js`, `dist/models.js`, `dist/images.js` and `dist/audio.js` |
+| `npm run site` | Builds the game and packs it into `docs/index.html` for GitHub Pages |
 | `npm test` | Basket accounting, entrance sensors, movement collisions, animation scheduling and scratch cleanup |
 | `npm run test:play` | Title screen, checkout through delivery, store map, families, conversations and customer services |
 | `npm run clean` | Removes abandoned, marked task folders on this machine |

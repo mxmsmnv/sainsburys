@@ -34,6 +34,7 @@
 - Removed the Mini from the parked cars.
 - Removed the permanent centre dot in first person. The third-person ring still marks a selected product.
 - Replaced the single-folder `work/` source with this modular layout. The earlier source and screenshots remain in the Git history.
+- Pack the published page with `npm run site`.
 - Build with the public fallback player when the private character is missing.
 - Stage generated files before replacing the current build. Keep fixed filenames across runs.
 - Run the browser suite in an isolated folder so temporary screenshots disappear after the tests.
