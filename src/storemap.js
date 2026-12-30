@@ -72,42 +72,42 @@ export function shopMap(go) {
     name,
     w: 7.2,
     h: 1.86,
-    fill: i === 0 ? '#30634f' : '#465661',
+    fill: i === 0 ? '#2e7d32' : '#404040',
     face: 0,
   }))
   function area(name, x, z, w, h, fill, face) {
     zones.push({ name, x, z, w, h, fill, face })
   }
-  area('Checkout', 0, -21.87, 9.5, 2.05, '#cc581b', 0)
-  area('Services', -6.96, -3.09, 5.9, 2.16, '#6f6273', 0)
-  area('Produce', 5.76, -2.15, 5.85, 1.85, '#30634f', 0)
+  area('Checkout', 0, -21.87, 9.5, 2.05, '#f06c00', 0)
+  area('Services', -6.96, -3.09, 5.9, 2.16, '#7f0442', 0)
+  area('Produce', 5.76, -2.15, 5.85, 1.85, '#2e7d32', 0)
   area('Bakery', -10.91, -7.06, 1.56, 12.93, '#846244', Math.PI / 2)
-  area('Dairy', -10.91, -17.7, 1.56, 8.05, '#345e79', Math.PI / 2)
+  area('Dairy', -10.91, -17.7, 1.56, 8.05, '#004c78', Math.PI / 2)
   area('Meat & fish', 10.91, -18.15, 1.56, 8.9, '#8b5256', -Math.PI / 2)
-  area('Dairy', 10.91, -10.19, 1.56, 6.38, '#345e79', -Math.PI / 2)
-  area('Veg', 10.91, -3.61, 1.56, 6.21, '#30634f', -Math.PI / 2)
-  area('Exit', 0, -0.46, 4.5, 1.55, '#25735b', Math.PI)
+  area('Dairy', 10.91, -10.19, 1.56, 6.38, '#004c78', -Math.PI / 2)
+  area('Veg', 10.91, -3.61, 1.56, 6.21, '#2e7d32', -Math.PI / 2)
+  area('Exit', 0, -0.46, 4.5, 1.55, '#2e7d32', Math.PI)
   const X = (x) => 120 + x * 10,
     Z = (z) => 240 + z * 10
   panel.innerHTML = `<button id="mapSize" aria-expanded="false"><span>Store map</span><span id="mapKey">M</span></button>
  <svg id="floorPlan" viewBox="-3 -2 246 250" aria-label="Choose a department or drag your destination">
- <rect x="0" y="0" width="240" height="240" rx="9" fill="#f3f0e6"/>
- <path d="M120 28V220" stroke="#dcd8cc" stroke-width="15"/>
+ <rect x="0" y="0" width="240" height="240" rx="2" fill="#f2f2f2"/>
+ <path d="M120 28V220" stroke="#ffffff" stroke-width="15"/>
  ${zones
    .map(
      (
        { x, z, name, w, h, fill },
        i,
      ) => `<g data-zone="${i}" transform="translate(${X(x)} ${Z(z)}) rotate(${h > w ? -90 : 0})">
- <rect x="${-Math.max(w, h) * 5}" y="${-Math.min(w, h) * 5}" width="${Math.max(w, h) * 10}" height="${Math.min(w, h) * 10}" rx="3" fill="${fill}"/>
- <text y="3.5" fill="white" font-size="${i < 8 ? 9 : 10}" text-anchor="middle" font-weight="bold">${i < 8 ? i + 1 + ' · ' : ''}${name}</text></g>`,
+ <rect x="${-Math.max(w, h) * 5}" y="${-Math.min(w, h) * 5}" width="${Math.max(w, h) * 10}" height="${Math.min(w, h) * 10}" rx="2" fill="${fill}"/>
+ <text y="3.5" fill="${name === 'Checkout' ? 'black' : 'white'}" font-size="${i < 8 ? 9 : 10}" text-anchor="middle" font-weight="bold">${i < 8 ? i + 1 + ' · ' : ''}${name}</text></g>`,
    )
    .join('')}
  <g pointer-events="none">
- <path id="walkLine" fill="none" stroke="#ff8718" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
- <circle id="waypoint" r="5.8" fill="#ff831b" stroke="white" stroke-width="2"/>
- <g id="shopperDot"><path d="M0 0L-10 -17Q0 -23 10 -17Z" fill="#088da6" opacity=".43"/>
- <circle r="6.2" fill="#006c82" stroke="white" stroke-width="2.2"/><circle r="2" fill="white"/></g>
+ <path id="walkLine" fill="none" stroke="#e55000" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+ <circle id="waypoint" r="5.8" fill="#e55000" stroke="white" stroke-width="2"/>
+ <g id="shopperDot"><path d="M0 0L-10 -17Q0 -23 10 -17Z" fill="#004c78" opacity=".43"/>
+ <circle r="6.2" fill="#004c78" stroke="white" stroke-width="2.2"/><circle r="2" fill="white"/></g>
  </g></svg><button id="mapAction">Click to walk</button>`
   document.body.append(panel)
   const get = (id) => panel.querySelector('#' + id),

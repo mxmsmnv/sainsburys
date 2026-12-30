@@ -343,37 +343,37 @@ export function navigatorUI() {
       task.textContent = value
     }
     ctx.setTransform(1, 0, 0, 1, 0, 0)
-    rect(0, 0, 440, 288, '#1b2936')
+    rect(0, 0, 440, 288, '#f2f2f2')
     // Keep the destination and player in frame as the walking distance changes.
     const drivingMap = free || driving || done
     const scale = drivingMap ? 2.44 : Math.min(6.55, 350 / (Math.abs(p.x-x)+1), 208 / (Math.abs(p.z-z)+1))
     const centreX = drivingMap ? 53 / scale - 7 : (p.x + x) / 2
     const centreZ = drivingMap ? 60 : (p.z + z) / 2
     ctx.setTransform(scale, 0, 0, scale, 220-scale*centreX, 144-scale*centreZ)
-    for (const [l, r, t, b] of roads) rect(l, t, r - l, b - t, '#526679')
-    rect(-13, 9, 26, 10, '#526679')
-    rect(-12, -24, 24, 24, '#b65e23')
-    rect(-28.5, 31, 24, 8.4, '#86939b')
-    rect(1.5, 31, 12, 8.4, '#86939b')
-    rect(-4.5, 29, 6, 13, '#697970')
-    rect(-27.5, 0.4, 14, 12.8, '#326966')
-    rect(16, -12, 16, 24, '#345879')
+    for (const [l, r, t, b] of roads) rect(l, t, r - l, b - t, '#ffffff')
+    rect(-13, 9, 26, 10, '#ffffff')
+    rect(-12, -24, 24, 24, '#f06c00')
+    rect(-28.5, 31, 24, 8.4, '#d8d8d8')
+    rect(1.5, 31, 12, 8.4, '#d8d8d8')
+    rect(-4.5, 29, 6, 13, '#ffffff')
+    rect(-27.5, 0.4, 14, 12.8, '#2e7d32')
+    rect(16, -12, 16, 24, '#004c78')
     if (!drivingMap) {
       ctx.save()
-      ctx.fillStyle = '#f3f9ff'
+      ctx.fillStyle = '#ffffff'
       ctx.textAlign = 'center'
-      ctx.font = '700 2.75px Mona Sans'
+      ctx.font = '700 2.75px Arial'
       ctx.fillText('Library', -20.5, 8, 12.5)
-      ctx.font = '800 3.6px Mona Sans'
+      ctx.font = '800 3.6px Arial'
       ctx.fillText('P', 24, 4)
       ctx.restore()
     }
-    rect(-5.1, 0, 10.2, 9, '#85918d')
-    for (let i = -3; i <= 3; i++) rect(i * 6 - 9.7, 54.5, 5.4, 15, '#a5a69a')
-    rect(-28, 84, 41, 16, '#49765d')
-    rect(-8.3, 84, 1.6, 16, '#99b19d')
-    rect(-28, 91, 41, 1.6, '#99b19d')
-    ctx.strokeStyle = '#a7b3b5'
+    rect(-5.1, 0, 10.2, 9, '#ffffff')
+    for (let i = -3; i <= 3; i++) rect(i * 6 - 9.7, 54.5, 5.4, 15, '#d8d8d8')
+    rect(-28, 84, 41, 16, '#a9cfab')
+    rect(-8.3, 84, 1.6, 16, '#ffffff')
+    rect(-28, 91, 41, 1.6, '#ffffff')
+    ctx.strokeStyle = '#8c8c8c'
     ctx.lineWidth = 0.17
     ctx.setLineDash([1, 1])
     ctx.strokeRect(west, 24, east - west, 83)
@@ -384,25 +384,25 @@ export function navigatorUI() {
       ctx.stroke()
     }
     ctx.setLineDash([])
-    ctx.fillStyle = '#f7f7f2'
-    ctx.font = 'bold 2.4px Mona Sans'
+    ctx.fillStyle = '#ffffff'
+    ctx.font = 'bold 2.4px Arial'
     ctx.fillText('S', -1, -3)
     if (drivingMap) {
-      ctx.font = '800 8.2px Mona Sans'
+      ctx.font = '800 8.2px Arial'
       for (const [z, text] of [
         [16, 'Sainsbury’s'],
         [35.5, 'Broadway'],
         [62, 'Grove'],
         [92, 'Park'],
       ]) {
-        ctx.fillStyle = z === 16 ? '#ffab57' : z === 92 ? '#a5d6ac' : '#f5f2e9'
+        ctx.fillStyle = z === 92 ? '#1f5a23' : '#404040'
         ctx.fillText(text, 33, z + 2.7)
       }
-      ctx.fillStyle = '#ff982e'
+      ctx.fillStyle = '#e55000'
       ctx.fillRect(-13, 4, 15, 4)
     }
     if (driving) {
-      ctx.strokeStyle = '#ffc546'
+      ctx.strokeStyle = '#e55000'
       ctx.lineWidth = 1.24
       ctx.beginPath()
       ctx.moveTo(p.x, p.z)
@@ -411,11 +411,11 @@ export function navigatorUI() {
       ctx.stroke()
     }
     if (!free) {
-      ctx.fillStyle = '#ff983e'
+      ctx.fillStyle = '#e55000'
       ctx.beginPath()
       ctx.arc(x, z, 10/scale, 0, 2 * pi)
       ctx.fill()
-      ctx.strokeStyle = '#3e3022'
+      ctx.strokeStyle = '#ffffff'
       ctx.lineWidth = 3/scale
       ctx.stroke()
     }
@@ -423,7 +423,7 @@ export function navigatorUI() {
     ctx.translate(p.x, p.z)
     ctx.rotate(-yaw)
     ctx.scale(10/scale,10/scale)
-    ctx.fillStyle = '#78d8ff55'
+    ctx.fillStyle = '#004c7855'
     ctx.beginPath()
     ctx.moveTo(0,0)
     ctx.arc(0,0,4.4,-2.14,-1)
@@ -436,24 +436,24 @@ export function navigatorUI() {
     ctx.lineTo(0, 0.94)
     ctx.lineTo(-1.56, 1.55)
     ctx.closePath()
-    ctx.fillStyle = '#fff'
+    ctx.fillStyle = '#262626'
     ctx.fill()
-    ctx.strokeStyle = '#101416'
+    ctx.strokeStyle = '#ffffff'
     ctx.stroke()
     ctx.restore()
     ctx.setTransform(1, 0, 0, 1, 0, 0)
     ctx.fillStyle = '#fff'
-    ctx.font = 'bold 20px Mona Sans'
+    ctx.font = 'bold 20px Arial'
     ctx.save()
-    ctx.fillStyle='#111d2eee'
+    ctx.fillStyle='#ffffff'
     ctx.beginPath()
     ctx.arc(32,32,22,0,2*pi)
     ctx.fill()
-    ctx.fillStyle='#ffffff'
+    ctx.fillStyle='#262626'
     ctx.textAlign='center'
     ctx.textBaseline='middle'
     ctx.fillText('N',32,34)
-    ctx.fillStyle='#ff973c'
+    ctx.fillStyle='#e55000'
     ctx.beginPath()
     ctx.moveTo(25,14)
     ctx.lineTo(32,5)

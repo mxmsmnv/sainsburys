@@ -1,3 +1,4 @@
+@layer game {
 #bag,
 #mapKey,
 #closeBag,
@@ -149,7 +150,7 @@ body #controls #step:not([hidden]) {
 #step[data-info]:not([data-info=''])::after {
   content: attr(data-info);
   font:
-    800 16px Mona Sans;
+    800 16px Arial;
   vertical-align: middle;
   margin-left: 8px;
 }
@@ -171,7 +172,7 @@ body #brake {
 #keys kbd,
 #keys b {
   font:
-    800 13px Mona Sans;
+    800 13px Arial;
   --size: 19px;
 }
 #streetKeys .look,
@@ -1417,4 +1418,5 @@ body.cart #bagTitle::before,
 }
 :root {
   --ri-corner-down-left: url('data:image/svg+xml;base64,PHN2ZyB2aWV3Qm94PSIwIDAgMjQgMjQiIGZpbGw9ImN1cnJlbnRDb2xvciIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cGF0aCBkPSJNMTkuMDAwMSAxMy45OTk5TDE5LjAwMDIgNUwxNy4wMDAyIDQuOTk5OTdMMTcuMDAwMSAxMS45OTk5TDYuODI4MyAxMkwxMC43NzggOC4wNTAyNEw5LjM2MzgyIDYuNjM2MDNMMi45OTk4NiAxM0w5LjM2MzgyIDE5LjM2NEwxMC43NzggMTcuOTQ5N0w2LjgyODI2IDE0TDE5LjAwMDEgMTMuOTk5OVoiLz48L3N2Zz4=');
+}
 }

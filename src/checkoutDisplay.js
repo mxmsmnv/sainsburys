@@ -15,9 +15,9 @@ for (const [name, svg] of Object.entries({ scan, pay, bag, receipt, done, cart, 
 }
 const ink = '#404040',
   accent = '#f06c00',
-  green = '#007550',
+  green = '#2e7d32',
   white = '#ffffff',
-  muted = '#616161'
+  muted = '#737373'
 export function glyph(p, key, x, y, size, c = white) {
   p.save()
   p.translate(x - size / 2, y - size / 2)
@@ -33,7 +33,7 @@ function box(p, x, y, w, h, c, r = 0) {
   p.fill()
 }
 function text(p, label, x, y, size, c = ink, weight = 800, align = 'left', width = 960) {
-  p.font = weight + ' ' + size + 'px Mona Sans'
+  p.font = weight + ' ' + size + 'px Nunito, Arial'
   p.fillStyle = c
   p.textAlign = align
   p.textBaseline = 'middle'
@@ -53,10 +53,10 @@ export function screenArt(p, n, items, all, phase, next, packed = 0) {
   box(p, 0, 0, 1000, 106, accent)
   wordmark(p, 33, 21, 331)
   text(p, 'Self checkout', 831, 56, 39, white, 800, 'right')
-  box(p, 857, 17, 113, 72, '#cc4900', 20)
+  box(p, 857, 17, 113, 72, '#e55000', 4)
   text(p, '0' + n, 913, 55, 45, white, 900, 'center')
   if (idle) {
-    box(p, 47, 154, 199, 199, '#fff0dd', 100)
+    box(p, 47, 154, 199, 199, '#f2f2f2', 100)
     glyph(p, 'scan', 146, 254, 124, accent)
     text(p, 'Welcome', 294, 209, 84)
     text(p, 'Scan an item to start', 298, 301, 53, muted, 650)
@@ -68,21 +68,21 @@ export function screenArt(p, n, items, all, phase, next, packed = 0) {
   const step = scan ? 0 : pay ? 1 : phase === 'receipt' || phase === 'collect' ? 3 : 2
   for (let i = 0; i < 4; i++) {
     const x = 46 + i * 236
-    box(p, x, 135, 204, 11, i <= step ? accent2 : '#e8e2de', 6)
+    box(p, x, 135, 204, 11, i <= step ? accent2 : '#d8d8d8', 6)
   }
   if (scan || phase === 'ready') {
     glyph(p, scan ? 'scan' : 'done', 74, 208, 66, scan ? accent : green)
     text(p, scan ? 'Scan item' : 'Ready to pay', 128, 211, 54)
     text(p, count + ' / ' + all, 948, 211, 51, muted, 800, 'right')
     if (!count) {
-      box(p, 40, 275, 920, 155, '#fff0de', 26)
-      text(p, 'Next item', 70, 316, 36, '#974106')
+      box(p, 40, 275, 920, 155, '#f2f2f2', 4)
+      text(p, 'Next item', 70, 316, 36, muted)
       text(p, next?.name || 'Place barcode over scanner', 70, 383, 47, ink, 800, 'left', 857)
     } else {
       const list = items.slice(-3)
       list.forEach((o, i) => {
         const y = 294 + 64 * i
-        if (i === list.length - 1) box(p, 39, y - 32, 922, 63, '#e5f5ee', 15)
+        if (i === list.length - 1) box(p, 39, y - 32, 922, 63, '#f2f2f2', 4)
         glyph(p, 'done', 79, y, 41, green)
         text(p, o.name, 119, y + 2, 40, ink, 760, 'left', 635)
         text(p, money(o.price), 931, y + 2, 42, ink, 850, 'right')
@@ -97,18 +97,18 @@ export function screenArt(p, n, items, all, phase, next, packed = 0) {
       receipt: ['receipt', 'Take your receipt', 'Printer on the left'],
       collect: ['done', 'Thank you', 'Collect your bags'],
     }[phase]
-    box(p, 47, 211, 170, 170, paid ? '#def3eb' : '#ffecd8', 85)
+    box(p, 47, 211, 170, 170, '#f2f2f2', 85)
     glyph(p, symbol, 132, 296, 103, accent2)
     text(p, title, 250, 251, 63, ink, 900, 'left', 720)
     text(p, sub, 253, 346, 46, muted, 700, 'left', 702)
-    if (packing) box(p, 253, 406, 675, 9, '#e8e2de', 5)
+    if (packing) box(p, 253, 406, 675, 9, '#d8d8d8', 5)
     if (packing && packed) box(p, 253, 406, (675 * packed) / count, 9, green, 5)
   }
   box(p, 0, 479, 1000, 121, paid ? green : ink)
   text(p, paid ? 'Paid' : phase === 'ready' ? 'Pay by card' : 'Total', 44, 543, 53, white)
   text(p, sum, phase === 'ready' ? 819 : 952, 545, 73, white, 900, 'right')
   if (phase === 'ready') {
-    box(p, 848, 494, 119, 91, accent, 20)
+    box(p, 848, 494, 119, 91, accent, 4)
     glyph(p, 'arrow', 907, 539, 68)
   }
 }

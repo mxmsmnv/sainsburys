@@ -1,3 +1,4 @@
+@layer game {
 .wordmark svg {
   display: block;
   width: 100%;
@@ -21,4 +22,5 @@
   .initial {
     transform: scale(0.83);
   }
+}
 }

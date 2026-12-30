@@ -51,7 +51,7 @@ export function dashboard(parent) {
   const panel = new T.Mesh(plane, new T.MeshBasicMaterial({ map }))
   panel.position.set(0.169, 1.006, -0.588)
   parent.add(panel)
-  const face = '"Mona Sans",Arial,sans-serif'
+  const face = 'Nunito,Arial,sans-serif'
   function text(s, x, y, size, color = '#eef4f9', align = 'center', weight = 500) {
     p.textAlign = align
     p.fillStyle = color

@@ -16,6 +16,7 @@
     <link rel="stylesheet" href="styles/till.css" />
     <link rel="stylesheet" href="styles/luna.css" />
     <link rel="stylesheet" href="styles/hud.css" />
+    <link rel="stylesheet" href="styles/theme.css" />
   </head>
   <body>
     <dialog id="opening" aria-labelledby="gameTitle" aria-busy="true" data-state="loading">
@@ -35,15 +36,15 @@
 <div class="welcome">
 <div class="location">West Ealing, London</div>
 <h1 id="gameTitle">Grocery <em>Run</em></h1>
-<p class="tagline">Fill a trolley, scan it through the till and get your shopping home.</p>
+<p class="tagline">Fill a trolley, scan it through the till and get your shopping home. Or just take the X5 around town.</p>
 <div id="loadPanel">
 <div class="loadLine"><span id="loadStatus" role="status">Preparing the game</span><span id="loadPercent">0%</span></div>
 <progress id="loadMeter" max="100" value="0" aria-label="Game preparation"></progress>
 <button id="retryLoad" hidden>Try again</button>
 </div>
 <nav id="modes" aria-label="Game modes" hidden>
-<button id="startShop" disabled><span><b>Start shopping</b> <small>Shop, pay and drive home</small></span></button>
-<button id="startDrive" disabled><span><b>Free drive</b> <small>Take the X5 around town</small></span></button>
+<button id="startShop" disabled>Start shopping</button>
+<button id="startDrive" disabled>Free drive</button>
 </nav>
 </div>
 <footer><button id="menuHelp" aria-haspopup="dialog" disabled>How to play</button>
@@ -211,11 +212,11 @@
     <button id="carView" hidden>Cockpit · V</button>
     <div id="journey" hidden><button id="bill">Receipt · B</button><button id="route">Walk to exit</button></div>
     <div id="pedals" hidden>
-      <button id="left" aria-label="Steer left" title="Steer left">A</button
-      ><button id="right" aria-label="Steer right" title="Steer right">D</button
-      ><button id="reverse" title="Reverse" aria-label="Reverse">S</button
-      ><button id="brake" aria-label="Brake" title="Brake"></button
-      ><button id="gas" aria-label="Accelerate" title="Accelerate">W</button>
+      <button id="left" aria-label="Steer left" title="Steer left"><kbd>A</kbd></button
+      ><button id="right" aria-label="Steer right" title="Steer right"><kbd>D</kbd></button
+      ><button id="reverse" title="Reverse" aria-label="Reverse"><kbd>S</kbd></button
+      ><button id="brake" aria-label="Brake" title="Brake"><kbd>Space</kbd></button
+      ><button id="gas" aria-label="Accelerate" title="Accelerate"><kbd>W</kbd></button>
     </div>
     <div id="equipment" hidden>
       <button id="smallBin"><kbd>1</kbd>Take basket</button>

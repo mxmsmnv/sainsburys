@@ -41,10 +41,10 @@ Additional [Poly Haven](https://polyhaven.com/license) materials include [terraz
 
 ## Interface and sound
 
-The interface follows the [Luna guidelines](https://dev.luna.js-devops.co.uk/guidelines) for Sainsbury’s orange, grey surfaces, rectangular buttons, type hierarchy and focus states. Menus, controls and interactive screens use [Mona Sans](https://github.com/github/mona-sans) under the SIL Open Font License. Store signs and product artwork keep their local Mary Ann and bundled Nunito fonts. The wordmark reuses the storefront vector. Controls use [Remix Icon](https://remixicon.com/) 4.9.1 by Remix Design under the Remix Icon License v1.0, with custom boot and pedal symbols.
+The interface follows Sainsbury’s published [Luna guidance](https://dev.luna.js-devops.co.uk/guidelines) for brand and monochrome colours, 2px and 4px corners, spacing, 48px targets and button emphasis. Labels use Arial. Headings, store signs, checkout screens and the car display use [Nunito](https://github.com/googlefonts/nunito) under the SIL Open Font License in place of the Mary Ann brand font. Signs use a local copy of Mary Ann when one is installed. The wordmark reuses the storefront vector. Controls use [Remix Icon](https://remixicon.com/) 4.9.1 by Remix Design under the Remix Icon License v1.0, with custom boot and pedal symbols.
 
 The checkout prompts, bag, receipt, footstep, door and vehicle sounds were generated with Sound. The game mixes them with effects synthesised using Web Audio.
 
 ## Software and notices
 
-The game uses [Three.js](https://threejs.org/), [Meshoptimizer](https://github.com/mxmsmnv/sainsburys/blob/d9ba95f91d575d1493781c9b4af2bbab0b9d60ac/work/MeshoptLicense) and [Mona Sans](LICENSES.txt). See [LICENSES.txt](LICENSES.txt) for bundled notices. Manifest links above point to the source repository. Check the licence for each asset before reusing it. Keep private character files out of shared repositories.
+The game uses [Three.js](https://threejs.org/), [Meshoptimizer](https://github.com/mxmsmnv/sainsburys/blob/d9ba95f91d575d1493781c9b4af2bbab0b9d60ac/work/MeshoptLicense) and [Nunito](LICENSES.txt). See [LICENSES.txt](LICENSES.txt) for bundled notices. Manifest links above point to the source repository. Check the licence for each asset before reusing it. Keep private character files out of shared repositories.

@@ -8,7 +8,7 @@
 
 - First-person arms with bending elbows and fingers that wrap round the steering wheel, trolley bar, basket handle, bag straps, bank card and car doors.
 - A seated driver, visible when you look down in the X5.
-- A new title screen with an evening view of the store, a separate portrait picture for phones and a short description of each mode.
+- A new title screen with an evening view of the store, a separate portrait picture for phones.
 - Eighteen detailed characters for pedestrians, families, cyclists, customers and shop staff.
 - Compact, hatchback and minivan models in the car park, with UK number plates and glossier paint.
 - Contextual action prompts for nearby products, customer services and self checkout. Shelf markers show which item you can take or inspect.
@@ -27,6 +27,7 @@
 
 ### Changed
 
+- One interface style from the title screen to the shelves, checkout and car, based on Sainsbury’s Luna guidance: white panels, orange for the main action, matching key caps and the same map panel on foot, in store and while driving. The rules live in `styles/theme.css`.
 - Removed unused models, the unplaced saloon, the old player mesh and the JPEG and PNG originals of shipped pictures.
 - The player is now a Microsoft Rocketbox shopper in a grey jacket and jeans, with matching first-person sleeves. A fresh clone builds the same game as the published site.
 - Rebuilt the store front with an illuminated sign over the entrance, a timber canopy with downlights, brick wings and pale panels for the Argos sign and opening hours.

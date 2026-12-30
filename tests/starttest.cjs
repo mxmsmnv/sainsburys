@@ -22,10 +22,10 @@ async function test() {
     })
     await page.goto(process.env.SITE || pathToFileURL(__dirname + '/../index.html').href)
     await page.waitForSelector('#startShop:enabled', { timeout: 20000 })
-    assert(await page.evaluate(() => ['body', '#opening h1', '#startShop'].every(selector =>
-      getComputedStyle(document.querySelector(selector)).fontFamily.includes('Mona Sans'))))
+    assert(await page.evaluate(() => [['body', 'Arial'], ['#opening h1', 'Nunito'], ['#startShop', 'Arial']].every(([selector, font]) =>
+      getComputedStyle(document.querySelector(selector)).fontFamily.includes(font))))
     assert(await page.evaluate(() => [...document.fonts].some(face =>
-      face.family.includes('Mona Sans') && face.status === 'loaded')))
+      face.family.includes('Nunito') && face.status === 'loaded')))
 
 
     const stages = await page.evaluate(() => window.stages)
@@ -59,7 +59,7 @@ async function test() {
         const css = getComputedStyle(el)
         return [css.backgroundColor, css.borderRadius, el.getBoundingClientRect().height >= 48]
       })
-      assert.deepEqual(styles, ['rgb(255, 133, 43)', '13px', true])
+      assert.deepEqual(styles, ['rgb(240, 108, 0)', '2px', true])
       if (process.env.SHOTS) await page.screenshot({ path: name + '.jpg', quality: 92 })
       await page.locator('#aboutButton').tap()
       assert.match(await page.locator('#about').innerText(), /Maxim Semenov/)

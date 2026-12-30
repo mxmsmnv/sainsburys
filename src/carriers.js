@@ -28,9 +28,9 @@ function print() {
   wordmark(p, 172, 205, 680, '#fffaf2')
   p.fillStyle = '#fffaf2'
   p.textAlign = 'center'
-  p.font = '800 50px Mona Sans, Arial'
+  p.font = '800 50px Nunito, Arial'
   p.fillText('Bag for life', 512, 472)
-  p.font = '600 25px Mona Sans, Arial'
+  p.font = '600 25px Nunito, Arial'
   p.fillText('Reuse me. Replace me free when I wear out.', 512, 522)
   // Folded hem and edge seams.
   p.fillStyle = 'rgba(120,42,0,.2)'

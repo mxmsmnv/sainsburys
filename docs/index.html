@@ -4,25 +4,18 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <title>Grocery Run • West Ealing</title>
-    <link rel="preload" as="script" href="game.js?v=336d984453" />
+    <link rel="preload" as="script" href="game.js?v=24562344c9" />
     <link
       rel="icon"
       href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzMiAzMiI+PHJlY3Qgd2lkdGg9IjMyIiBoZWlnaHQ9IjMyIiByeD0iOCIgZmlsbD0iI2VmNjgxMCIvPjxwYXRoIGZpbGw9IndoaXRlIiBkPSJNNSAxM0gyN0wyNCAyNUg4WiIvPjxwYXRoIGQ9Ik0xMCAxNEwxNSA2TTIyIDE0TDE3IDYiIGZpbGw9Im5vbmUiIHN0cm9rZT0id2hpdGUiIHN0cm9rZS13aWR0aD0iMi41Ii8+PC9zdmc+"
     />
     <style>
+@layer game {
 @font-face {
   font-family: Nunito;
   font-style: normal;
   font-weight: 200 1000;
   src: url(Nunito.ttf?v=bb55a5ca5c) format('truetype');
-  font-display: swap;
-}
-
-@font-face {
-  font-family: Mona Sans;
-  font-style: normal;
-  font-weight: 200 900;
-  src: url(MonaSans.woff2?v=62e40f6e14) format('woff2');
   font-display: swap;
 }
 
@@ -34,7 +27,7 @@ body {
   margin: 0;
   overflow: hidden;
   font:
-    15px Mona Sans,
+    15px Arial,
     sans-serif;
   color: #26211f;
   background: #b7def4;
@@ -84,7 +77,7 @@ aside {
   width: 36px;
   height: 36px;
   border-radius: 50%;
-  font: bold 28px Mona Sans;
+  font: bold 28px Arial;
 }
 #bag {
   padding: 0 10px 0 18px;
@@ -145,7 +138,7 @@ kbd {
   border: 1px solid #ffffff42;
   border-radius: 6px;
   font:
-    bold 12px Mona Sans;
+    bold 12px Arial;
 }
 #hint b {
   color: #d25400;
@@ -332,12 +325,12 @@ body.checkout :is(#bag, #stick, #keys, #dot, #hint, #toast) {
   max-height: 73vh;
   border-radius: 4px;
   box-shadow: 0 6px 36px #0003;
-  font: 14px Mona Sans;font-variant-numeric:tabular-nums;
+  font: 14px Arial;font-variant-numeric:tabular-nums;
 }
 #receipt h2 {
   color: #e46008;
   font:
-    700 25px Mona Sans;
+    700 25px Arial;
 }
 #receipt p {
   padding-top: 10px;
@@ -445,8 +438,10 @@ body.atcar #stick {
     bottom: 78px;
   }
 }
+}
 </style>
     <style>
+@layer game {
 #radar,
 #task {
   position: absolute;
@@ -649,12 +644,12 @@ body.atcar #audio {
   padding: 6px 6px 10px;
   color: white;
   font:
-    bold 14px Mona Sans;
+    bold 14px Arial;
   background: none;
 }
 #mapKey {
   font:
-    600 12px Mona Sans;
+    600 12px Arial;
   color: #ffbd62;
 }
 #storeMap #mapAction {
@@ -754,7 +749,7 @@ body.checkout > canvas:not(#radar) {
   padding: 13px 16px;
   border-radius: 12px;
   font:
-    bold 15px Mona Sans;
+    bold 15px Arial;
   background: #fff8ed;
   color: #152226;
 }
@@ -763,7 +758,7 @@ body.checkout > canvas:not(#radar) {
 }
 #equipment kbd {
   font:
-    bold 12px Mona Sans;
+    bold 12px Arial;
   padding: 3px 6px;
   border: 1px solid #182b3555;
   border-radius: 5px;
@@ -816,11 +811,12 @@ body.street.equipped:not(.paid) #streetKeys {
   background: #ff8216;
   box-shadow: 0 2px 6px #0005;
 }
+}
 </style>
     <style>
+@layer game {
 #opening {
-  --accent: #ff852b;
-  --pad: clamp(20px, 5vw, 88px);
+  --pad: clamp(16px, 5vw, 80px);
   position: fixed;
   inset: 0;
   width: 100%;
@@ -830,14 +826,14 @@ body.street.equipped:not(.paid) #streetKeys {
   padding: 0;
   margin: 0;
   border: 0;
-  background: #17131f;
-  color: white;
+  background: #262626;
+  color: var(--ink);
   isolation: isolate;
   overflow: hidden auto;
   overscroll-behavior: contain;
 }
 #opening::backdrop {
-  background: #17131f;
+  background: #262626;
 }
 #opening::before,
 #opening::after {
@@ -851,19 +847,17 @@ body.street.equipped:not(.paid) #streetKeys {
   background: url(arrival.webp?v=e7239377bb) 70% center / cover no-repeat;
   transform-origin: 72% 40%;
 }
-/* Shade only the side that carries text. The lit shopfront stays clear. */
+/* Shade the top edge for the white wordmark. The text sits on a white card. */
 #opening::after {
-  background:
-    linear-gradient(90deg, #120d1af2, #120d1abf 24%, #120d1a4d 44%, transparent 60%),
-    linear-gradient(0deg, #120d1acc, transparent 26%);
+  background: linear-gradient(#000000b3, transparent 24%);
 }
 #opening section {
   min-height: 100%;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  padding: max(4vh, env(safe-area-inset-top)) var(--pad) max(3.6vh, env(safe-area-inset-bottom));
-  gap: 20px;
+  padding: max(32px, env(safe-area-inset-top)) var(--pad) max(32px, env(safe-area-inset-bottom));
+  gap: 16px;
 }
 #opening section:focus {
   outline: none;
@@ -875,53 +869,37 @@ body.street.equipped:not(.paid) #streetKeys {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: 8px;
 }
 #opening .wordmark {
   width: clamp(124px, 11vw, 176px);
+  color: white;
 }
 #opening button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 10px;
-  color: white;
-  background: #1a1424b8;
-  border: 1px solid #ffffff38;
-  min-height: 46px;
-  border-radius: 13px;
-  padding: 0 17px;
-  font: 700 15px/1.1 var(--font);
-  cursor: pointer;
-  backdrop-filter: blur(14px);
-  transition:
-    background 0.16s,
-    transform 0.16s,
-    border-color 0.16s;
+  gap: 8px;
+  color: var(--ink);
+  background: white;
+  border: 0;
+  min-height: 48px;
+  padding: 0 16px;
+  font: 700 16px/1.25 var(--text);
 }
 #opening button:enabled:hover {
-  filter: none;
-  background: #372c47f2;
-  border-color: #ffffff9e;
-}
-#opening button:enabled:active {
-  transform: scale(0.98);
-}
-#opening button:focus-visible {
-  outline: 3px solid #fff;
-  outline-offset: 3px;
-  box-shadow: 0 0 0 7px #120d1a;
+  background: var(--surface);
 }
 #opening #menuSound {
-  width: 46px;
+  width: 48px;
   padding: 0;
 }
 #opening #menuSound::before,
 #opening #menuHelp::before,
 #opening .location::before {
   content: '';
-  width: 20px;
-  height: 20px;
+  width: 24px;
+  height: 24px;
   background: currentColor;
   mask: var(--ri-volume-up) center/contain no-repeat;
 }
@@ -930,88 +908,66 @@ body.street.equipped:not(.paid) #streetKeys {
 }
 #opening #menuHelp::before {
   mask-image: var(--ri-gamepad);
-  width: 23px;
-  height: 23px;
 }
 #opening #menuHelp:disabled {
   visibility: hidden;
 }
 #opening .welcome {
-  width: min(560px, 100%);
+  width: min(472px, 100%);
+  padding: 32px;
+  background: white;
 }
 #opening .location {
   display: flex;
   align-items: center;
   gap: 8px;
-  font: 700 clamp(14px, 1.1vw, 17px) / 1.25 var(--font);
+  font: 700 16px/1.5 var(--text);
 }
 #opening .location::before {
   mask-image: var(--ri-map-pin-2);
   color: var(--accent);
 }
 #opening h1 {
-  font: 900 clamp(64px, min(7.6vw, 15vh), 148px) / 0.88 var(--font);
-  letter-spacing: -0.045em;
-  margin: 0.2em 0 0.24em -0.04em;
+  font: 800 60px/1.267 var(--display);
+  letter-spacing: -0.02em;
+  margin: 8px 0;
+  white-space: nowrap;
 }
 #opening h1 em {
-  display: block;
   font-style: normal;
-  color: var(--accent);
+  color: var(--orange);
 }
 #opening .tagline {
-  max-width: 25em;
-  margin: 0 0 clamp(18px, 3.4vh, 34px);
-  font: 500 clamp(16px, 1.25vw, 20px) / 1.45 var(--font);
-  color: #ebe4f0;
-  text-wrap: balance;
+  margin: 0 0 24px;
+  font: 400 16px/1.5 var(--text);
 }
 #opening #modes {
   display: grid;
-  grid-template-columns: 1.14fr 1fr;
-  gap: 12px;
+  gap: 16px;
 }
 #opening #modes button {
-  justify-content: flex-start;
-  min-height: 82px;
-  padding: 0 18px;
-  gap: 14px;
-  text-align: left;
-  --size: 28px;
+  min-height: 56px;
+  font-size: 19px;
+  --size: 24px;
   --gap: 0;
-}
-#opening #modes span {
-  flex: 1;
-}
-#opening #modes b,
-#opening #modes small {
-  display: block;
-  font: 800 19px/1.2 var(--font);
-  letter-spacing: -0.015em;
-}
-#opening #modes small {
-  margin-top: 4px;
-  font-size: 14px;
-  font-weight: 600;
-  letter-spacing: 0;
-  opacity: 0.86;
 }
 #opening #startShop,
 #opening #retryLoad {
-  color: #201507;
-  background: var(--accent);
-  border-color: transparent;
+  color: white;
+  background: var(--orange);
+  font-size: 19px;
 }
-#opening #startShop:enabled:hover,
-#opening #retryLoad:enabled:hover {
-  background: #ffa04a;
+#opening :is(#startShop, #retryLoad):enabled:hover {
+  background: var(--orange-hover);
+}
+#opening #startDrive {
+  border: 2px solid var(--orange);
 }
 #opening #loadPanel {
-  width: min(420px, 100%);
-  min-height: 82px;
+  min-height: 128px;
 }
 #opening .loadLine {
-  font: 700 16px/1.4 var(--font);
+  font: 700 16px/1.5 var(--text);
 }
 #loadPercent {
   font-variant-numeric: tabular-nums;
@@ -1022,107 +978,61 @@ body.street.equipped:not(.paid) #streetKeys {
   width: 100%;
   height: 8px;
   border: none;
-  background: #ffffff38;
-  border-radius: 8px;
-  margin-top: 12px;
+  background: var(--line);
+  margin-top: 8px;
   overflow: hidden;
-  accent-color: var(--accent);
 }
 #loadMeter::-webkit-progress-bar {
   background: transparent;
 }
 #loadMeter::-webkit-progress-value {
-  background: var(--accent);
-  border-radius: 8px;
+  background: var(--orange);
   transition: width 0.25s ease-out;
 }
 #loadMeter::-moz-progress-bar {
-  background: var(--accent);
-  border-radius: 8px;
+  background: var(--orange);
 }
 #opening #retryLoad {
-  margin-top: 14px;
-  min-height: 48px;
+  margin-top: 16px;
 }
 #opening .keys {
   display: flex;
-  gap: 20px;
+  gap: 16px;
   margin: 0;
-  padding: 0;
+  padding: 0 16px;
+  min-height: 48px;
+  align-items: center;
   list-style: none;
-  font: 600 14px/1 var(--font);
-  text-shadow: 0 1px 4px #120d1a;
+  background: white;
+  font: 400 14px/1 var(--text);
 }
 #opening .keys li {
   display: flex;
   align-items: center;
   gap: 8px;
 }
-#opening .keys kbd {
-  padding: 6px 8px;
-  border: 0;
-  border-radius: 7px;
-  background: #120d1ab8;
-  color: white;
-  font: 700 13px/1 var(--font);
-  box-shadow: none;
-}
 #opening [hidden] {
   display: none !important;
 }
-@media (pointer: coarse) {
+@media (pointer: coarse), (max-width: 760px) {
   #opening .keys {
     display: none;
   }
 }
-@media (max-width: 760px) {
-  #opening .keys {
-    display: none;
-  }
-}
-/* Portrait screens use their own picture, with the controls underneath. */
+/* Portrait screens use their own picture above the card. */
 @media (max-aspect-ratio: 1/1) {
   #opening::before {
     background-image: url(arrival-tall.webp?v=37bc1b2161);
     bottom: 26%;
     background-position: 50% 70%;
   }
-  #opening::after {
-    background: linear-gradient(#120d1a99, transparent 17%, transparent 36%, #17131fd9 56%, #17131f 73%);
-  }
   #opening .welcome {
     width: 100%;
     margin-top: auto;
+    padding: 24px;
   }
   #opening h1 {
-    font-size: clamp(50px, min(15.4vw, 10vh), 112px);
-    line-height: 0.95;
-    margin: 0.16em 0 0.18em -0.04em;
-    white-space: nowrap;
-  }
-  #opening h1 em {
-    display: inline;
-  }
-  #opening .tagline {
-    margin-bottom: 20px;
-  }
-  #opening #modes {
-    grid-template-columns: 1fr;
-  }
-  #opening #modes button {
-    min-height: 68px;
-  }
-  @media (min-width: 700px) {
-    #opening #modes {
-      grid-template-columns: 1fr 1fr;
-    }
-    #opening #loadPanel {
-      min-height: 82px;
-    }
-  }
-  #opening #loadPanel {
-    width: 100%;
-    min-height: 148px;
+    font-size: clamp(36px, 12vw, 60px);
   }
   #opening footer {
     justify-content: center;
@@ -1130,11 +1040,11 @@ body.street.equipped:not(.paid) #streetKeys {
 }
 @media (max-width: 420px) {
   #opening #aboutButton {
-    width: 46px;
+    width: 48px;
     font-size: 0;
     gap: 0;
     --gap: 0;
-    --size: 21px;
+    --size: 24px;
     padding: 0;
   }
 }
@@ -1142,62 +1052,37 @@ body.street.equipped:not(.paid) #streetKeys {
   #opening .tagline {
     display: none;
   }
-  #opening #modes button {
-    min-height: 56px;
-  }
-  #opening #loadPanel {
-    min-height: 124px;
+  #opening .welcome {
+    padding: 16px;
   }
 }
 @media (max-height: 540px) and (min-aspect-ratio: 1/1) {
-  #opening::after {
-    background: linear-gradient(90deg, #120d1af2, #120d1ad9 45%, #120d1a59 68%, transparent 85%);
-  }
   #opening section {
     padding-block: 12px;
-    gap: 6px;
-  }
-  #opening .wordmark {
-    width: 112px;
-  }
-  #opening h1 {
-    font-size: min(15vh, 9vw);
-    margin: 0.12em 0 0.2em -0.04em;
-  }
-  #opening h1 em {
-    display: inline;
-  }
-  #opening .location {
-    font-size: 13px;
-  }
-  #opening .tagline {
-    font-size: 14px;
-    margin-bottom: 12px;
+    gap: 8px;
   }
   #opening .welcome {
     width: min(460px, 72vw);
+    padding: 12px 16px;
+  }
+  #opening h1 {
+    font-size: 30px;
+    margin: 0;
+  }
+  #opening .tagline {
+    display: none;
   }
   #opening #modes {
+    grid-template-columns: 1fr 1fr;
     gap: 8px;
+    margin-top: 8px;
   }
   #opening #modes button {
-    min-height: 58px;
-    padding: 0 13px;
-    gap: 10px;
-    --size: 22px;
-  }
-  #opening #modes b {
-    font-size: 16px;
-  }
-  #opening #modes small {
-    font-size: 12px;
-    margin-top: 2px;
+    min-height: 48px;
+    padding: 0 8px;
   }
   #opening #loadPanel {
-    min-height: 58px;
-  }
-  #opening button {
-    min-height: 42px;
+    min-height: 56px;
   }
 }
 @media (prefers-reduced-motion: no-preference) {
@@ -1217,11 +1102,6 @@ body.street.equipped:not(.paid) #streetKeys {
       opacity: 0;
       transform: translateY(8px);
     }
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  #opening button {
-    transition: none;
   }
 }
 
@@ -1256,7 +1136,7 @@ body.street.equipped:not(.paid) #streetKeys {
 }
 #about small {
   font:
-    900 12px Mona Sans;
+    900 12px Arial;
   letter-spacing: 0.16em;
   text-transform: uppercase;
   color: #616161;
@@ -1268,7 +1148,7 @@ body.street.equipped:not(.paid) #streetKeys {
 }
 #about footer {
   font:
-    650 13px/1.45 Mona Sans;
+    650 13px/1.45 Arial;
   color: #716864;
   border-top: 1px solid #dedbd2;
   margin-top: 14px;
@@ -1385,47 +1265,6 @@ body.street.equipped:not(.paid) #streetKeys {
   padding: 6px 9px;
   text-decoration: underline;
 }
-body #about {
-  background: #151f2a;
-  color: white;
-  border: 1px solid #ffffff2b;
-  border-radius: 22px;
-  --ink: #ecf1f6;
-  --orange: #ff852b;
-  --surface: #24313e;
-  --orange-hover: #ffa24a;
-}
-#about header {
-  background: #151f2a;
-}
-#about small,
-#about footer {
-  color: #bbc7d2;
-  border-color: #ffffff2b;
-}
-#about a,
-#about #aboutDone,
-#about #aboutClose {
-  border-radius: 12px;
-}
-#about a strong {
-  background: #394d61;
-  color: white;
-  border-radius: 11px;
-}
-#about a:hover,
-#about #aboutClose:hover {
-  background: #344559;
-}
-#about #aboutClose {
-  color: white;
-}
-#about a::after {
-  background: #dde6ef;
-}
-#about #aboutDone {
-  color: #201507;
-}
 @media (min-width: 560px) and (max-height: 800px) {
   #about article { padding-bottom: 16px; }
   #about h2 { font-size: 32px; margin: 0 0 8px; }
@@ -1434,8 +1273,10 @@ body #about {
   #about footer { margin-top: 8px; padding-top: 8px; }
   #about #aboutDone { margin-top: 10px; }
 }
+}
 </style>
     <style>
+@layer game {
 .wordmark svg {
   display: block;
   width: 100%;
@@ -1460,8 +1301,10 @@ body #about {
     transform: scale(0.83);
   }
 }
+}
 </style>
     <style>
+@layer game {
 #bag,
 #mapKey,
 #closeBag,
@@ -1613,7 +1456,7 @@ body #controls #step:not([hidden]) {
 #step[data-info]:not([data-info=''])::after {
   content: attr(data-info);
   font:
-    800 16px Mona Sans;
+    800 16px Arial;
   vertical-align: middle;
   margin-left: 8px;
 }
@@ -1635,7 +1478,7 @@ body #brake {
 #keys kbd,
 #keys b {
   font:
-    800 13px Mona Sans;
+    800 13px Arial;
   --size: 19px;
 }
 #streetKeys .look,
@@ -2882,8 +2725,10 @@ body.cart #bagTitle::before,
 :root {
   --ri-corner-down-left: url('data:image/svg+xml;base64,PHN2ZyB2aWV3Qm94PSIwIDAgMjQgMjQiIGZpbGw9ImN1cnJlbnRDb2xvciIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cGF0aCBkPSJNMTkuMDAwMSAxMy45OTk5TDE5LjAwMDIgNUwxNy4wMDAyIDQuOTk5OTdMMTcuMDAwMSAxMS45OTk5TDYuODI4MyAxMkwxMC43NzggOC4wNTAyNEw5LjM2MzgyIDYuNjM2MDNMMi45OTk4NiAxM0w5LjM2MzgyIDE5LjM2NEwxMC43NzggMTcuOTQ5N0w2LjgyODI2IDE0TDE5LjAwMDEgMTMuOTk5OVoiLz48L3N2Zz4=');
 }
+}
 </style>
     <style>
+@layer game {
 body.checkout #hud {
   display: none;
 }
@@ -2963,7 +2808,7 @@ body.checkout #controls :is(#back, #more):not([hidden]) {
 }
 body.checkout #controls #more::after {
   content: '+';
-  font: 800 17px Mona Sans;
+  font: 800 17px Arial;
 }
 body.checkout #controls #step:not([hidden]) {
   --size: 25px;
@@ -2982,7 +2827,7 @@ body.checkout #controls #step:disabled:not([hidden]) {
 body.checkout #controls #step:not([hidden])::after {
   content: attr(data-caption);
   font:
-    850 16px/1.2 Mona Sans;
+    850 16px/1.2 Arial;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -2998,7 +2843,7 @@ body.checkout #controls #step:not(:disabled):hover {
   color: #fff;
   padding: 3px 7px;
   margin: 0 9px 0 5px;
-  font: 800 13px Mona Sans;
+  font: 800 13px Arial;
 }
 #step:disabled ~ #tillKey {
   display: none;
@@ -3039,7 +2884,7 @@ body.checkout #tillTouch:not([hidden]) {
 #receipt {
   box-shadow: 0 15px 60px #140d0540;
   font:
-    600 14px Mona Sans;
+    600 14px Arial;
   background: #fffdf7;
   padding: 22px;
 }
@@ -3136,8 +2981,10 @@ body.checkout #tillTouch:not([hidden]) {
     min-height: 40px !important;
   }
 }
+}
 </style>
     <style>
+@layer game {
 /* Local Sainsbury's theme based on Luna's public guidelines. */
 :root {
   --orange: #f06c00;
@@ -3150,7 +2997,7 @@ body.checkout #tillTouch:not([hidden]) {
   --focus: #004c78;
   --success: #007550;
   --shadow: 0 2px 8px #0002;
-  --font: Mona Sans, sans-serif;
+  --font: Arial, sans-serif;
 }
 body {
   font: 500 16px/1.5 var(--font);
@@ -3715,7 +3562,7 @@ body #equipment :is(#smallBin, #bigBin, #cancelBin):not([hidden]) {
   border: 0;
   color: white;
   border-radius: 11px;
-  font-size: 15px !important;
+  font-size: 16px !important;
   --gap: 9px;
   --size: 23px;
   gap: 2px;
@@ -3817,11 +3664,11 @@ body #journey button {
 }
 #journey button[data-key]:not([data-key=''])::after,
 #carView[data-key]:not([data-key=''])::after {
-  content: attr(data-label) '  ·  ' attr(data-key) !important;
+  content: attr(data-label);
 }
 #panel #pay:not([hidden]),
 #controls #more:not([hidden]) {
-  font-size: 14px !important;
+  font-size: 16px !important;
   --gap: 8px;
   border-radius: 10px;
 }
@@ -3906,7 +3753,7 @@ body.checkout #controls #step:not([hidden]) {
   }
   body #journey button[data-key]:not([data-key=''])::after,
   body #carView[data-key]:not([data-key=''])::after {
-    content: attr(data-label) !important;
+    content: attr(data-label);
   }
 }
 @media (max-width: 760px), (pointer: coarse) {
@@ -3957,7 +3804,7 @@ body.checkout #controls #step:not([hidden]) {
     padding: 5px;
   }
   body #equipment :is(#smallBin, #bigBin, #cancelBin):not([hidden]) {
-    font-size: 13px !important;
+    font-size: 16px !important;
     padding: 8px;
     --gap: 4px;
     --size: 20px;
@@ -4010,8 +3857,10 @@ body:is(.checkout, .atcar, .taking) #tools #switchView:not([hidden]),
 body.atcar #journey #bill:not([hidden]) {
   display: none;
 }
-body.atcar #task[data-mode='free'] {
-  display: none;
+@media (max-width: 940px), (pointer: coarse), (max-height: 520px) {
+  body.atcar #task[data-mode='free'] {
+    display: none;
+  }
 }
 body #pedals button {
   border-radius: 15px;
@@ -4306,7 +4155,7 @@ body:has(#service[open]) > :not(canvas, #service) {
   width: auto;
   padding: 0 9px;
   font:
-    800 14px Mona Sans;
+    800 14px Arial;
   color: #ffbb60;
   font-variant-numeric: tabular-nums;
   --gap: 6px;
@@ -4371,7 +4220,7 @@ body:not(.checkout) #receipt {
   border-top: 1px solid var(--line);
   padding-top: 12px;
   font:
-    800 18px Mona Sans;
+    800 18px Arial;
   font-variant-numeric: tabular-nums;
 }
 #receipt .receiptLines {
@@ -4432,7 +4281,7 @@ body:not(.checkout) #receipt {
 }
 #sayHello kbd {
   font:
-    800 12px Mona Sans;
+    800 12px Arial;
 }
 body:has(dialog[open], #storeMap.expanded) #sayHello {
   visibility: hidden;
@@ -4460,7 +4309,7 @@ body:has(dialog[open], #storeMap.expanded) #sayHello {
   gap: 12px;
   align-items: center;
   font:
-    800 21px Mona Sans;
+    800 21px Arial;
 }
 #localHello {
   color: #ffb567;
@@ -4481,7 +4330,7 @@ body:has(dialog[open], #storeMap.expanded) #sayHello {
   line-height: 1.48;
   margin: 8px 0;
   font:
-    600 16px/1.48 Mona Sans;
+    600 16px/1.48 Arial;
 }
 #neighbour #askLocal {
   padding: 10px 15px;
@@ -4489,7 +4338,7 @@ body:has(dialog[open], #storeMap.expanded) #sayHello {
   color: #171c24;
   border-radius: 12px;
   font:
-    800 15px Mona Sans;
+    800 15px Arial;
   margin-top: 7px;
 }
 @media (max-width: 760px), (pointer: coarse) {
@@ -4522,8 +4371,10 @@ body:has(#neighbour[open]) > :not(canvas, dialog, script) {
     margin: 3px 0;
   }
 }
+}
 </style>
     <style>
+@layer game {
 /* Shared edges and optical centres for the in-game overlay. */
 :root {
   --edge: clamp(16px, 1.65vw, 28px);
@@ -4598,7 +4449,7 @@ body #storeMap:not(.expanded) { border-radius:14px; }
     height:calc(var(--map-width) * .655); bottom:var(--edge); opacity:1;
     border:2px solid #152333; border-radius:0 0 14px 14px;
   }
-  body #task:not([hidden]):not([data-mode=free]) {
+  body #task:not([hidden]) {
     display:flex; align-items:center; gap:8px; padding:0 13px; height:39px;
     bottom:calc(var(--edge) + var(--map-width) * .655 - 1px); line-height:1;
     border-radius:14px 14px 0 0; border:var(--rim); border-bottom:0;
@@ -4610,8 +4461,8 @@ body #storeMap:not(.expanded) { border-radius:14px; }
   #task[data-mode=boot]::after { content:'Car park'; }
   #task[data-mode=drive]::after { content:'Home'; }
   #task[data-mode=done]::after { content:'Arrived'; }
-  body:has(#task[data-mode=free]) #radar { border-radius:14px; }
-  body:has(#panel:not([hidden])) #task:not([hidden]):not([data-mode=free]) { display:none; }
+  #task[data-mode=free]::after { content:'Free drive'; }
+  body:has(#panel:not([hidden])) #task:not([hidden]) { display:none; }
 }
 @media(max-width:1120px) {
   body #shortcuts > * { padding-inline:8px; gap:6px; }
@@ -4784,6 +4635,588 @@ body #interactions #hint:not([hidden]) {
 @media(max-height:520px) {
   #interactions .actionBar { top:98px!important; left:50%!important; }
 }
+}
+</style>
+    <style>
+/*
+ * Sainsbury's look, from the published Luna guidance: brand and monochrome
+ * colours, 2px and 4px corners, an 8px rhythm, 48px targets and one primary
+ * action per view. The other sheets sit in the "game" layer and own the
+ * layout, so these rules win without extra specificity.
+ */
+:root {
+  --orange: #f06c00;
+  --orange-hover: #e55000;
+  --plum: #7f0442;
+  --ink: #404040;
+  --darker: #262626;
+  --muted: #737373;
+  --line: #d8d8d8;
+  --surface: #f2f2f2;
+  --paper: #fff;
+  --success: #2e7d32;
+  --focus: #004c78;
+  /* Orange Dark keeps small icons above 3:1 on white. */
+  --accent: var(--orange-hover);
+  --display: Nunito, Arial, sans-serif;
+  --text: Arial, sans-serif;
+  --font: var(--text);
+  --hud: var(--paper);
+  --rim: 0 solid transparent;
+  --lift: 0 2px 8px #0000004d;
+  --bar: 48px;
+}
+
+/* Type and corners */
+body,
+body *,
+body *::before,
+body *::after {
+  font-family: var(--text);
+}
+:is(#opening h1, #help h2, #timePanel h2, #service h2, #about h2, #bagTitle, #receipt h2, #localName) {
+  font-family: var(--display);
+  font-weight: 800;
+  letter-spacing: 0;
+}
+#opening h1 * {
+  font-family: inherit;
+}
+body * {
+  border-radius: 2px;
+}
+:is(#panel, #service, #help, #timePanel, #neighbour, #priceCheck, #about, #receipt, #opening .welcome) {
+  border-radius: 4px;
+}
+:is(#dot, #interactions > i, #stick, #knob, #drivePad, #drivePad span, #tillTouch, #cycleTime, #cycleTime::before) {
+  border-radius: 50%;
+}
+#cycleTime {
+  border-radius: 24px;
+}
+
+/* Focus and states */
+:is(button, a, input, summary):focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 2px white;
+}
+button:hover {
+  filter: none;
+}
+
+/* White surfaces over the scene */
+:is(#hud .pill, #tools, #shortcuts, #storeMap, #task, #sayHello, #roam, #carView, #journey, #equipment, #controls,
+    #checkoutBar, #interactions .actionBar, #service, #help, #timePanel, #neighbour, #priceCheck, #panel, #about) {
+  background: var(--paper);
+  color: var(--ink);
+  border: 0;
+  box-shadow: var(--lift);
+}
+:is(#hud #bag, #tools button, #shortcuts button, #roam, #carView, #sayHello):hover {
+  background: var(--surface);
+  color: var(--ink);
+}
+:is(#service, #help, #timePanel, #neighbour, #priceCheck, #about)::backdrop {
+  backdrop-filter: none;
+}
+:is(#help, #priceCheck, #about)::backdrop {
+  background: #000000b3;
+}
+#toast {
+  background: var(--darker);
+  color: white;
+  border: 0;
+  font-weight: 700;
+}
+#radar {
+  border: 4px solid white;
+  box-shadow: var(--lift);
+}
+kbd,
+#hint b::after {
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  box-shadow: none;
+}
+
+/* Top bar */
+#hud .pill {
+  padding: 0 16px 0 0;
+  font-size: 16px;
+  font-weight: 700;
+}
+body #hud #aboutLink {
+  width: 48px;
+  height: 48px;
+  background: var(--orange);
+  color: white;
+}
+#hud #bag {
+  padding: 0 8px 0 12px;
+}
+#hud #bag #count {
+  min-width: 32px;
+  height: 32px;
+  font-size: 19px;
+  font-weight: 700;
+  background: var(--orange);
+  color: white;
+}
+#tools {
+  padding: 0;
+  gap: 0;
+}
+#tools button {
+  height: 48px;
+  color: var(--ink);
+}
+#tools button:not(#timeButton) {
+  width: 48px;
+}
+body #tools #timeButton {
+  color: var(--ink);
+}
+#tools #timeButton::after {
+  background: var(--line);
+}
+#tools #switchView[aria-pressed='true'] {
+  color: var(--accent);
+  background: none;
+}
+#shortcuts {
+  padding: 0;
+  height: 48px;
+}
+#shortcuts > * {
+  min-height: 48px;
+}
+#shortcuts > * + *::after {
+  background: var(--line);
+}
+#shortcuts .look::before {
+  color: var(--accent);
+}
+#task::after {
+  color: var(--ink);
+}
+
+/* Primary: one main action in each view */
+:is(#panel #pay, #controls #step, #equipment #bigBin, #journey #route, #hint b, #help #resume, #timePanel #timeDone,
+    #neighbour #askLocal, #about #aboutDone):not(:disabled) {
+  background: var(--orange);
+  color: white;
+  font-size: 19px;
+  font-weight: 700;
+}
+:is(#panel #pay, #controls #step, #equipment #bigBin, #journey #route, #help #resume, #timePanel #timeDone,
+    #neighbour #askLocal, #about #aboutDone):not(:disabled):hover,
+#hint:hover b {
+  background: var(--orange-hover);
+  color: white;
+}
+:is(#controls #step, #journey #route)::after {
+  font-size: 19px;
+  font-weight: 700;
+}
+:is(#help #resume, #timePanel #timeDone, #about #aboutDone, #panel #pay) {
+  height: 48px;
+  min-height: 48px;
+}
+:is(#controls #step, #journey #route):disabled {
+  background: var(--muted);
+  color: white;
+  opacity: 1;
+}
+
+/* Secondary */
+:is(#equipment #smallBin, #equipment #cancelBin, #journey #bill, #controls #back, #controls #more, #service button,
+    #interactions .actionBar button:not(#hint), #timePanel .seasonGrid button) {
+  background: var(--paper);
+  color: var(--ink);
+  border: 1px solid var(--muted);
+  font-weight: 700;
+}
+:is(#equipment #smallBin, #equipment #cancelBin, #journey #bill, #controls #back, #controls #more, #service button,
+    #interactions .actionBar button:not(#hint), #timePanel .seasonGrid button):hover {
+  background: var(--surface);
+  color: var(--ink);
+}
+
+/* Close buttons */
+:is(#panel #closeBag, #help #helpClose, #timePanel #timeClose, #service .exitDesk, #neighbour #leaveLocal, #priceCheck button,
+    #about #aboutClose, #receipt #closeReceipt) {
+  width: 48px;
+  height: 48px;
+  min-width: 48px;
+  background: none;
+  border: 0;
+  color: var(--ink);
+}
+:is(#panel #closeBag, #help #helpClose, #timePanel #timeClose, #service .exitDesk, #neighbour #leaveLocal, #priceCheck button,
+    #about #aboutClose, #receipt #closeReceipt):hover {
+  background: var(--surface);
+}
+
+#service button.exitDesk.exitDesk.exitDesk:not(#hint) {
+  border: 0;
+}
+
+/* Shelf prompt */
+body #interactions #hint {
+  background: none;
+  color: var(--ink);
+}
+#hint span {
+  color: var(--ink);
+  font-weight: 700;
+}
+#interactions .actionBar {
+  max-width: min(440px, 94vw);
+}
+#hud #place {
+  white-space: nowrap;
+}
+#interactions .actionBar button {
+  height: 48px;
+  font-size: 14px;
+}
+#interactions #hint b {
+  min-height: 48px;
+}
+#equipment button kbd {
+  font-size: 12px;
+}
+
+/* Store map */
+#storeMap.expanded {
+  box-shadow: 0 0 0 100vmax #000000b3;
+}
+#storeMap :is(#mapSize, #mapKey, #mapAction) {
+  color: var(--ink);
+}
+
+/* Checkout */
+#checkoutBar span {
+  color: var(--muted);
+}
+body.checkout #checkoutBar .past {
+  color: var(--success);
+}
+body.checkout #checkoutBar .current {
+  color: var(--accent);
+}
+#checkoutBar strong {
+  border-color: var(--line);
+}
+#tillTouch {
+  background: var(--orange);
+  color: white;
+}
+#receipt {
+  background: var(--paper);
+}
+#receipt .approved {
+  color: var(--success);
+}
+
+/* Driving */
+#pedals button {
+  background: var(--paper);
+  color: var(--ink);
+  border: 0;
+  box-shadow: var(--lift);
+}
+#pedals :is(button:active, button.held) {
+  background: var(--orange);
+  color: white;
+  box-shadow: none;
+}
+#stick {
+  background: #ffffff80;
+  border: 2px solid white;
+  box-shadow: var(--lift);
+}
+#knob {
+  background: var(--orange);
+  border: 4px solid white;
+}
+#drivePad {
+  background: #ffffff80;
+}
+#drivePad span {
+  background: var(--orange);
+}
+
+/* Dialogs */
+#help header {
+  background: var(--paper);
+}
+#bindings h3 {
+  color: var(--ink);
+}
+#bindings section div {
+  border-color: var(--line);
+}
+#service header,
+#localHello {
+  color: var(--muted);
+}
+#service input {
+  background: var(--paper);
+  color: var(--ink);
+  border: 1px solid var(--muted);
+}
+#service button,
+#service input {
+  min-height: 48px;
+  font-size: 16px;
+}
+#service button::before,
+#sayHello::before {
+  color: var(--accent);
+}
+#service button.exitDesk::before {
+  color: var(--ink);
+}
+#neighbour p {
+  font-weight: 400;
+}
+#priceCheck small {
+  color: var(--ink);
+}
+
+/* Time and weather */
+#timePanel h3 {
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--ink);
+}
+#timePanel .seasonGrid button::before {
+  background: var(--ink);
+}
+#timePanel .seasonGrid button[aria-pressed='true'] {
+  background: var(--paper);
+  color: var(--ink);
+  border-color: var(--orange);
+  box-shadow: inset 0 0 0 1px var(--orange);
+}
+#timePanel .seasonGrid button[aria-pressed='true']::before {
+  background: var(--accent);
+}
+#timePanel .cycle {
+  border-color: var(--line);
+}
+#timePanel .cycle small {
+  color: var(--muted);
+}
+#strengthValue {
+  color: var(--ink);
+}
+#timePanel #strength {
+  background: linear-gradient(90deg, var(--orange) var(--level), var(--line) var(--level)) center / 100% 4px no-repeat;
+}
+#timePanel input[type='range']::-webkit-slider-thumb {
+  border-color: var(--ink);
+  box-shadow: 0 0 0 1px var(--ink);
+}
+#timePanel input[type='range']::-moz-range-thumb {
+  border-color: var(--ink);
+  box-shadow: 0 0 0 1px var(--ink);
+}
+#cycleTime {
+  background: var(--muted);
+}
+#cycleTime:checked {
+  background: var(--orange);
+}
+#cycleTime:checked::before {
+  background: white;
+}
+
+/* About */
+#about a {
+  color: var(--ink);
+}
+#about a strong {
+  background: var(--ink);
+  color: white;
+}
+#about :is(small, footer) {
+  color: var(--muted);
+  border-color: var(--line);
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+/* Key caps look the same on every control */
+#journey button[data-key]::after,
+#carView[data-key]::after {
+  content: attr(data-label);
+  order: 1;
+  font-weight: 700;
+}
+#journey button kbd,
+#carView kbd {
+  order: 2;
+}
+#journey button kbd::before,
+#carView kbd::before {
+  content: attr(data-key);
+}
+#journey button:not([data-key=''])[data-key] kbd,
+#carView kbd,
+#equipment button kbd,
+#shortcuts kbd,
+#roam kbd,
+#sayHello kbd,
+#pedals kbd,
+#interactions kbd,
+#hint b::after,
+#tillKey {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 24px;
+  height: 24px;
+  margin: 0;
+  padding: 0 6px;
+  box-sizing: border-box;
+  font: 700 12px/1 var(--text);
+}
+#journey button[data-key=''] kbd,
+#pedals #brake::after {
+  display: none;
+}
+:is(#carView, #roam, #journey button, #pedals button, #equipment button):not([hidden]) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  --gap: 0;
+}
+body.atcar #journey #bill,
+body:has(#panel:not([hidden])) :is(#roam, #equipment) {
+  display: none;
+}
+:is(#equipment, #journey) button,
+#carView,
+#pedals button {
+  height: 48px;
+}
+#equipment button.returning {
+  box-shadow: none;
+}
+/* Both choices share one size, large enough for white on orange */
+#panel #pay,
+#equipment button {
+  font-size: 19px;
+}
+#more::after {
+  margin-left: 6px;
+}
+
+/* One grid: the same edge, gap and map width on foot, in store and in the car */
+#carView {
+  right: var(--edge);
+  top: calc(var(--edge) + 56px);
+}
+body.atcar:has(#pedals:not([hidden])) #journey {
+  right: var(--edge);
+  top: calc(var(--edge) + 112px);
+  background: none;
+  box-shadow: none;
+}
+body.atcar:has(#pedals:not([hidden])) #journey #route {
+  box-shadow: var(--lift);
+}
+@media (min-width: 941px) and (pointer: fine) and (min-height: 521px) {
+  #pedals {
+    right: var(--edge);
+    bottom: var(--edge);
+    gap: 8px;
+  }
+  #task:not([hidden]),
+  #storeMap:not(.expanded) #mapSize {
+    height: 40px;
+    min-height: 40px;
+    padding: 0 12px;
+    font-size: 14px;
+    font-weight: 700;
+  }
+  #storeMap:not(.expanded) {
+    width: var(--map-width);
+    padding: 0 4px 4px;
+  }
+  #storeMap:not(.expanded) #mapSize span:first-child {
+    font-size: 14px;
+    --size: 18px;
+    --gap: 8px;
+  }
+  #task:not([hidden]) {
+    box-shadow: 0 -1px 4px #00000026;
+    border-radius: 4px 4px 0 0;
+  }
+  #radar {
+    border-radius: 0 0 4px 4px;
+  }
+  #storeMap {
+    border-radius: 4px;
+  }
+  /* The key sits inside the main checkout button, as it does elsewhere */
+  #controls #step:not(:disabled) {
+    padding-right: 48px;
+  }
+  #controls #tillKey {
+    margin-left: -48px;
+    margin-right: 12px;
+    pointer-events: none;
+  }
+}
+@media (max-width: 940px), (pointer: coarse), (max-height: 520px) {
+  :is(#journey, #pedals, #equipment, #roam, #interactions) kbd,
+  #carView kbd,
+  #journey button:not([data-key=''])[data-key] kbd,
+  #hint b::after {
+    display: none !important;
+  }
+}
+@media (max-width: 820px) and (min-height: 521px) {
+  #toast {
+    top: 296px;
+  }
+  body.atcar #place {
+    font-size: 14px;
+  }
+}
+@media (max-width: 590px) {
+  #task {
+    max-width: calc(100vw - 228px);
+  }
+  #carView {
+    top: 122px;
+  }
+  body.atcar:has(#pedals:not([hidden])) #journey {
+    top: 178px;
+  }
+}
+@media (max-width: 380px) {
+  #equipment button::before {
+    display: none;
+  }
+}
+/* No basket in the car, so the speed can use the full width */
+body.atcar #hud .pill {
+  max-width: none;
+}
+@media (min-width: 591px) {
+  body.atcar #tools {
+    top: var(--edge);
+  }
+}
 </style>
   </head>
   <body>
@@ -4804,15 +5237,15 @@ body #interactions #hint:not([hidden]) {
 <div class="welcome">
 <div class="location">West Ealing, London</div>
 <h1 id="gameTitle">Grocery <em>Run</em></h1>
-<p class="tagline">Fill a trolley, scan it through the till and get your shopping home.</p>
+<p class="tagline">Fill a trolley, scan it through the till and get your shopping home. Or just take the X5 around town.</p>
 <div id="loadPanel">
 <div class="loadLine"><span id="loadStatus" role="status">Preparing the game</span><span id="loadPercent">0%</span></div>
 <progress id="loadMeter" max="100" value="0" aria-label="Game preparation"></progress>
 <button id="retryLoad" hidden>Try again</button>
 </div>
 <nav id="modes" aria-label="Game modes" hidden>
-<button id="startShop" disabled><span><b>Start shopping</b> <small>Shop, pay and drive home</small></span></button>
-<button id="startDrive" disabled><span><b>Free drive</b> <small>Take the X5 around town</small></span></button>
+<button id="startShop" disabled>Start shopping</button>
+<button id="startDrive" disabled>Free drive</button>
 </nav>
 </div>
 <footer><button id="menuHelp" aria-haspopup="dialog" disabled>How to play</button>
@@ -4980,18 +5413,18 @@ body #interactions #hint:not([hidden]) {
     <button id="carView" hidden>Cockpit · V</button>
     <div id="journey" hidden><button id="bill">Receipt · B</button><button id="route">Walk to exit</button></div>
     <div id="pedals" hidden>
-      <button id="left" aria-label="Steer left" title="Steer left">A</button
-      ><button id="right" aria-label="Steer right" title="Steer right">D</button
-      ><button id="reverse" title="Reverse" aria-label="Reverse">S</button
-      ><button id="brake" aria-label="Brake" title="Brake"></button
-      ><button id="gas" aria-label="Accelerate" title="Accelerate">W</button>
+      <button id="left" aria-label="Steer left" title="Steer left"><kbd>A</kbd></button
+      ><button id="right" aria-label="Steer right" title="Steer right"><kbd>D</kbd></button
+      ><button id="reverse" title="Reverse" aria-label="Reverse"><kbd>S</kbd></button
+      ><button id="brake" aria-label="Brake" title="Brake"><kbd>Space</kbd></button
+      ><button id="gas" aria-label="Accelerate" title="Accelerate"><kbd>W</kbd></button>
     </div>
     <div id="equipment" hidden>
       <button id="smallBin"><kbd>1</kbd>Take basket</button>
       <button id="bigBin"><kbd>2</kbd>Take trolley</button>
       <button id="cancelBin" hidden aria-label="Cancel" title="Cancel"></button>
     </div>
-    <script>globalThis.gamePacks={"packs":[{"src":"models.bin?v=dce95a8182","size":14159592,"files":[["assets/fleet/cars.glb.gz",0,4117231],["assets/fleet/street.glb.gz",4117231,1100974],["assets/people/crowd.gz",5218205,5231513],["assets/right.glb",10449718,94004],["assets/shopper.glb",10543722,94500],["assets/surfaces/urban_street_01_1k.hdr",10638222,1840705],["assets/trees.gz",12478927,1680665]]},{"src":"images.bin?v=5768856133","size":4826274,"files":[["assets/fresh.webp",0,503518],["assets/grocery.webp",503518,503714],["assets/packs/Ru1.webp",1007232,25176],["assets/packs/Ru2.webp",1032408,58474],["assets/packs/Ru3.webp",1090882,51512],["assets/packs/Tw3.webp",1142394,98228],["assets/packs/Tw4.webp",1240622,86054],["assets/packs/Tw7.webp",1326676,131540],["assets/packs/Tw8.webp",1458216,89630],["assets/packs/ap2.webp",1547846,58842],["assets/packs/ap3.webp",1606688,67622],["assets/packs/ap6.webp",1674310,66300],["assets/packs/k0.webp",1740610,86962],["assets/packs/k18.webp",1827572,28982],["assets/packs/k2.webp",1856554,38878],["assets/packs/k32.webp",1895432,73676],["assets/packs/k33.webp",1969108,69744],["assets/packs/k4.webp",2038852,43302],["assets/packs/or8.webp",2082154,42178],["assets/surfaces/belfast_sunset_puresky.webp",2124332,29116],["assets/surfaces/brick_wall_001_diffuse_1k.webp",2153448,203536],["assets/surfaces/clean_asphalt_diff_1k.webp",2356984,166266],["assets/surfaces/comfy_cafe.webp",2523250,155030],["assets/surfaces/decor_shop.webp",2678280,224036],["assets/surfaces/gear_store.webp",2902316,164128],["assets/surfaces/kloofendal_48d_partly_cloudy_puresky.webp",3066444,59346],["assets/surfaces/kloofendal_overcast_puresky.webp",3125790,21904],["assets/surfaces/qwantani_dawn_puresky.webp",3147694,13284],["assets/surfaces/qwantani_night_puresky.webp",3160978,72108],["assets/surfaces/rectangular_paving.webp",3233086,76870],["assets/surfaces/red_brick_03.webp",3309956,334414],["assets/surfaces/smooth_concrete_floor_diff_1k.webp",3644370,201142],["assets/surfaces/terrazzo_tiles_diff_1k.webp",3845512,396766],["assets/surfaces/terrazzo_tiles_rough_1k.webp",4242278,28520],["assets/surfaces/urban_street_03.webp",4270798,168098],["assets/surfaces/white_plaster_02_diff_1k.webp",4438896,243900],["assets/surfaces/wood_table_001_diff_1k.webp",4682796,143478]]},{"src":"audio.bin?v=ec32363b1e","size":560820,"files":[["assets/bags.mp3",0,168956],["assets/motor.mp3",168956,241100],["assets/prompts.mp3",410056,150764]]}],"game":"game.js?v=336d984453"}</script>
+    <script>globalThis.gamePacks={"packs":[{"src":"models.bin?v=dce95a8182","size":14159592,"files":[["assets/fleet/cars.glb.gz",0,4117231],["assets/fleet/street.glb.gz",4117231,1100974],["assets/people/crowd.gz",5218205,5231513],["assets/right.glb",10449718,94004],["assets/shopper.glb",10543722,94500],["assets/surfaces/urban_street_01_1k.hdr",10638222,1840705],["assets/trees.gz",12478927,1680665]]},{"src":"images.bin?v=5768856133","size":4826274,"files":[["assets/fresh.webp",0,503518],["assets/grocery.webp",503518,503714],["assets/packs/Ru1.webp",1007232,25176],["assets/packs/Ru2.webp",1032408,58474],["assets/packs/Ru3.webp",1090882,51512],["assets/packs/Tw3.webp",1142394,98228],["assets/packs/Tw4.webp",1240622,86054],["assets/packs/Tw7.webp",1326676,131540],["assets/packs/Tw8.webp",1458216,89630],["assets/packs/ap2.webp",1547846,58842],["assets/packs/ap3.webp",1606688,67622],["assets/packs/ap6.webp",1674310,66300],["assets/packs/k0.webp",1740610,86962],["assets/packs/k18.webp",1827572,28982],["assets/packs/k2.webp",1856554,38878],["assets/packs/k32.webp",1895432,73676],["assets/packs/k33.webp",1969108,69744],["assets/packs/k4.webp",2038852,43302],["assets/packs/or8.webp",2082154,42178],["assets/surfaces/belfast_sunset_puresky.webp",2124332,29116],["assets/surfaces/brick_wall_001_diffuse_1k.webp",2153448,203536],["assets/surfaces/clean_asphalt_diff_1k.webp",2356984,166266],["assets/surfaces/comfy_cafe.webp",2523250,155030],["assets/surfaces/decor_shop.webp",2678280,224036],["assets/surfaces/gear_store.webp",2902316,164128],["assets/surfaces/kloofendal_48d_partly_cloudy_puresky.webp",3066444,59346],["assets/surfaces/kloofendal_overcast_puresky.webp",3125790,21904],["assets/surfaces/qwantani_dawn_puresky.webp",3147694,13284],["assets/surfaces/qwantani_night_puresky.webp",3160978,72108],["assets/surfaces/rectangular_paving.webp",3233086,76870],["assets/surfaces/red_brick_03.webp",3309956,334414],["assets/surfaces/smooth_concrete_floor_diff_1k.webp",3644370,201142],["assets/surfaces/terrazzo_tiles_diff_1k.webp",3845512,396766],["assets/surfaces/terrazzo_tiles_rough_1k.webp",4242278,28520],["assets/surfaces/urban_street_03.webp",4270798,168098],["assets/surfaces/white_plaster_02_diff_1k.webp",4438896,243900],["assets/surfaces/wood_table_001_diff_1k.webp",4682796,143478]]},{"src":"audio.bin?v=ec32363b1e","size":560820,"files":[["assets/bags.mp3",0,168956],["assets/motor.mp3",168956,241100],["assets/prompts.mp3",410056,150764]]}],"game":"game.js?v=24562344c9"}</script>
     <script>// Runs before the game bundle so the menu is visible while offline packs load.
 ;(() => {
   const get = (id) => document.getElementById(id)
@@ -5351,102 +5784,6 @@ INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
 DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
 FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
 OTHER DEALINGS IN THE FONT SOFTWARE.
-
-Mona Sans
-Copyright 2022 The Mona Sans Project Authors (https://github.com/github/mona-sans), with Reserved Font Name "Mona"
-
-This Font Software is licensed under the SIL Open Font License, Version 1.1.
-This license is copied below, and is also available with a FAQ at:
-https://openfontlicense.org
-
-
-===========================================================
-SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
-===========================================================
-
-PREAMBLE
-The goals of the Open Font License (OFL) are to stimulate worldwide
-development of collaborative font projects, to support the font creation
-efforts of academic and linguistic communities, and to provide a free and
-open framework in which fonts may be shared and improved in partnership
-with others.
-
-The OFL allows the licensed fonts to be used, studied, modified and
-redistributed freely as long as they are not sold by themselves. The
-fonts, including any derivative works, can be bundled, embedded, 
-redistributed and/or sold with any software provided that any reserved
-names are not used by derivative works. The fonts and derivatives,
-however, cannot be released under any other type of license. The
-requirement for fonts to remain under this license does not apply
-to any document created using the fonts or their derivatives.
-
-DEFINITIONS
-"Font Software" refers to the set of files released by the Copyright
-Holder(s) under this license and clearly marked as such. This may
-include source files, build scripts and documentation.
-
-"Reserved Font Name" refers to any names specified as such after the
-copyright statement(s).
-
-"Original Version" refers to the collection of Font Software components as
-distributed by the Copyright Holder(s).
-
-"Modified Version" refers to any derivative made by adding to, deleting,
-or substituting == in part or in whole == any of the components of the
-Original Version, by changing formats or by porting the Font Software to a
-new environment.
-
-"Author" refers to any designer, engineer, programmer, technical
-writer or other person who contributed to the Font Software.
-
-PERMISSION & CONDITIONS
-Permission is hereby granted, free of charge, to any person obtaining
-a copy of the Font Software, to use, study, copy, merge, embed, modify,
-redistribute, and sell modified and unmodified copies of the Font
-Software, subject to the following conditions:
-
-1) Neither the Font Software nor any of its individual components,
-in Original or Modified Versions, may be sold by itself.
-
-2) Original or Modified Versions of the Font Software may be bundled,
-redistributed and/or sold with any software, provided that each copy
-contains the above copyright notice and this license. These can be
-included either as stand-alone text files, human-readable headers or
-in the appropriate machine-readable metadata fields within text or
-binary files as long as those fields can be easily viewed by the user.
-
-3) No Modified Version of the Font Software may use the Reserved Font
-Name(s) unless explicit written permission is granted by the corresponding
-Copyright Holder. This restriction only applies to the primary font name as
-presented to the users.
-
-4) The name(s) of the Copyright Holder(s) or the Author(s) of the Font
-Software shall not be used to promote, endorse or advertise any
-Modified Version, except to acknowledge the contribution(s) of the
-Copyright Holder(s) and the Author(s) or with their explicit written
-permission.
-
-5) The Font Software, modified or unmodified, in part or in whole,
-must be distributed entirely under this license, and must not be
-distributed under any other license. The requirement for fonts to
-remain under this license does not apply to any document created
-using the Font Software.
-
-TERMINATION
-This license becomes null and void if any of the above conditions are
-not met.
-
-DISCLAIMER
-THE FONT SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND,
-EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO ANY WARRANTIES OF
-MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT
-OF COPYRIGHT, PATENT, TRADEMARK, OR OTHER RIGHT. IN NO EVENT SHALL THE
-COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY,
-INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
-DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
-FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
-OTHER DEALINGS IN THE FONT SOFTWARE.
-
 
 Remix Icon License v1.0
 Version 1.0 – January 2026

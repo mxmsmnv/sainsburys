@@ -1,3 +1,4 @@
+@layer game {
 /* Local Sainsbury's theme based on Luna's public guidelines. */
 :root {
   --orange: #f06c00;
@@ -10,7 +11,7 @@
   --focus: #004c78;
   --success: #007550;
   --shadow: 0 2px 8px #0002;
-  --font: Mona Sans, sans-serif;
+  --font: Arial, sans-serif;
 }
 body {
   font: 500 16px/1.5 var(--font);
@@ -575,7 +576,7 @@ body #equipment :is(#smallBin, #bigBin, #cancelBin):not([hidden]) {
   border: 0;
   color: white;
   border-radius: 11px;
-  font-size: 15px !important;
+  font-size: 16px !important;
   --gap: 9px;
   --size: 23px;
   gap: 2px;
@@ -677,11 +678,11 @@ body #journey button {
 }
 #journey button[data-key]:not([data-key=''])::after,
 #carView[data-key]:not([data-key=''])::after {
-  content: attr(data-label) '  ·  ' attr(data-key) !important;
+  content: attr(data-label);
 }
 #panel #pay:not([hidden]),
 #controls #more:not([hidden]) {
-  font-size: 14px !important;
+  font-size: 16px !important;
   --gap: 8px;
   border-radius: 10px;
 }
@@ -766,7 +767,7 @@ body.checkout #controls #step:not([hidden]) {
   }
   body #journey button[data-key]:not([data-key=''])::after,
   body #carView[data-key]:not([data-key=''])::after {
-    content: attr(data-label) !important;
+    content: attr(data-label);
   }
 }
 @media (max-width: 760px), (pointer: coarse) {
@@ -817,7 +818,7 @@ body.checkout #controls #step:not([hidden]) {
     padding: 5px;
   }
   body #equipment :is(#smallBin, #bigBin, #cancelBin):not([hidden]) {
-    font-size: 13px !important;
+    font-size: 16px !important;
     padding: 8px;
     --gap: 4px;
     --size: 20px;
@@ -870,8 +871,10 @@ body:is(.checkout, .atcar, .taking) #tools #switchView:not([hidden]),
 body.atcar #journey #bill:not([hidden]) {
   display: none;
 }
-body.atcar #task[data-mode='free'] {
-  display: none;
+@media (max-width: 940px), (pointer: coarse), (max-height: 520px) {
+  body.atcar #task[data-mode='free'] {
+    display: none;
+  }
 }
 body #pedals button {
   border-radius: 15px;
@@ -1166,7 +1169,7 @@ body:has(#service[open]) > :not(canvas, #service) {
   width: auto;
   padding: 0 9px;
   font:
-    800 14px Mona Sans;
+    800 14px Arial;
   color: #ffbb60;
   font-variant-numeric: tabular-nums;
   --gap: 6px;
@@ -1231,7 +1234,7 @@ body:not(.checkout) #receipt {
   border-top: 1px solid var(--line);
   padding-top: 12px;
   font:
-    800 18px Mona Sans;
+    800 18px Arial;
   font-variant-numeric: tabular-nums;
 }
 #receipt .receiptLines {
@@ -1292,7 +1295,7 @@ body:not(.checkout) #receipt {
 }
 #sayHello kbd {
   font:
-    800 12px Mona Sans;
+    800 12px Arial;
 }
 body:has(dialog[open], #storeMap.expanded) #sayHello {
   visibility: hidden;
@@ -1320,7 +1323,7 @@ body:has(dialog[open], #storeMap.expanded) #sayHello {
   gap: 12px;
   align-items: center;
   font:
-    800 21px Mona Sans;
+    800 21px Arial;
 }
 #localHello {
   color: #ffb567;
@@ -1341,7 +1344,7 @@ body:has(dialog[open], #storeMap.expanded) #sayHello {
   line-height: 1.48;
   margin: 8px 0;
   font:
-    600 16px/1.48 Mona Sans;
+    600 16px/1.48 Arial;
 }
 #neighbour #askLocal {
   padding: 10px 15px;
@@ -1349,7 +1352,7 @@ body:has(dialog[open], #storeMap.expanded) #sayHello {
   color: #171c24;
   border-radius: 12px;
   font:
-    800 15px Mona Sans;
+    800 15px Arial;
   margin-top: 7px;
 }
 @media (max-width: 760px), (pointer: coarse) {
@@ -1381,4 +1384,5 @@ body:has(#neighbour[open]) > :not(canvas, dialog, script) {
     font-size: 14px;
     margin: 3px 0;
   }
+}
 }

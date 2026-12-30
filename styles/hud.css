@@ -1,3 +1,4 @@
+@layer game {
 /* Shared edges and optical centres for the in-game overlay. */
 :root {
   --edge: clamp(16px, 1.65vw, 28px);
@@ -72,7 +73,7 @@ body #storeMap:not(.expanded) { border-radius:14px; }
     height:calc(var(--map-width) * .655); bottom:var(--edge); opacity:1;
     border:2px solid #152333; border-radius:0 0 14px 14px;
   }
-  body #task:not([hidden]):not([data-mode=free]) {
+  body #task:not([hidden]) {
     display:flex; align-items:center; gap:8px; padding:0 13px; height:39px;
     bottom:calc(var(--edge) + var(--map-width) * .655 - 1px); line-height:1;
     border-radius:14px 14px 0 0; border:var(--rim); border-bottom:0;
@@ -84,8 +85,8 @@ body #storeMap:not(.expanded) { border-radius:14px; }
   #task[data-mode=boot]::after { content:'Car park'; }
   #task[data-mode=drive]::after { content:'Home'; }
   #task[data-mode=done]::after { content:'Arrived'; }
-  body:has(#task[data-mode=free]) #radar { border-radius:14px; }
-  body:has(#panel:not([hidden])) #task:not([hidden]):not([data-mode=free]) { display:none; }
+  #task[data-mode=free]::after { content:'Free drive'; }
+  body:has(#panel:not([hidden])) #task:not([hidden]) { display:none; }
 }
 @media(max-width:1120px) {
   body #shortcuts > * { padding-inline:8px; gap:6px; }
@@ -257,4 +258,5 @@ body #interactions #hint:not([hidden]) {
 }
 @media(max-height:520px) {
   #interactions .actionBar { top:98px!important; left:50%!important; }
+}
 }

@@ -1,16 +1,9 @@
+@layer game {
 @font-face {
   font-family: Nunito;
   font-style: normal;
   font-weight: 200 1000;
   src: url(../assets/Nunito.ttf) format('truetype');
-  font-display: swap;
-}
-
-@font-face {
-  font-family: Mona Sans;
-  font-style: normal;
-  font-weight: 200 900;
-  src: url(../assets/MonaSans.woff2) format('woff2');
   font-display: swap;
 }
 
@@ -22,7 +15,7 @@ body {
   margin: 0;
   overflow: hidden;
   font:
-    15px Mona Sans,
+    15px Arial,
     sans-serif;
   color: #26211f;
   background: #b7def4;
@@ -72,7 +65,7 @@ aside {
   width: 36px;
   height: 36px;
   border-radius: 50%;
-  font: bold 28px Mona Sans;
+  font: bold 28px Arial;
 }
 #bag {
   padding: 0 10px 0 18px;
@@ -133,7 +126,7 @@ kbd {
   border: 1px solid #ffffff42;
   border-radius: 6px;
   font:
-    bold 12px Mona Sans;
+    bold 12px Arial;
 }
 #hint b {
   color: #d25400;
@@ -320,12 +313,12 @@ body.checkout :is(#bag, #stick, #keys, #dot, #hint, #toast) {
   max-height: 73vh;
   border-radius: 4px;
   box-shadow: 0 6px 36px #0003;
-  font: 14px Mona Sans;font-variant-numeric:tabular-nums;
+  font: 14px Arial;font-variant-numeric:tabular-nums;
 }
 #receipt h2 {
   color: #e46008;
   font:
-    700 25px Mona Sans;
+    700 25px Arial;
 }
 #receipt p {
   padding-top: 10px;
@@ -432,4 +425,5 @@ body.atcar #stick {
   body.atcar #journey {
     bottom: 78px;
   }
+}
 }

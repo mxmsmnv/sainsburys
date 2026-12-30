@@ -19,8 +19,7 @@ export async function shopFonts(){
  const font=new FontFace('MaryAnn','local("'+postscript+'"),local("'+full+'")',{weight:String(weight),display:'swap'})
  try{await font.load();document.fonts.add(font)}catch{/* Optional local face. */}
  }))
- await Promise.all(['Nunito', 'Mona Sans'].flatMap(family =>
-   [400,700,900].map(weight => document.fonts.load(weight+' 24px '+family))))
+ await Promise.all([400,700,900].map(weight => document.fonts.load(weight+' 24px Nunito')))
 }
 let plate
 export function badge(parent, x, y, z, width, angle = 0) {

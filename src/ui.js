@@ -35,6 +35,12 @@ export function controls() {
   ]) {
     const el = get(id)
     const reflect = () => {
+      // Shows the shortcut as a key cap. The label itself comes from data-label.
+      if (/^(route|carView|bill)$/.test(id) && !el.querySelector('kbd')) {
+        const cap = document.createElement('kbd')
+        cap.dataset.key = el.dataset.key || ''
+        el.append(cap)
+      }
       const name = el.textContent
         .replace(/^[12](?=Take|Return)/, '')
         .trim()
@@ -47,7 +53,7 @@ export function controls() {
       if (id === 'step') el.dataset.info = name.match(/£[.\d]+/)?.[0] || ''
       if (id === 'route' || id === 'carView' || id === 'bill') {
         el.dataset.label = name.replace(/ · [BEFV]$/, '')
-        el.dataset.key = name.match(/ · ([BEFV])$/)?.[1] || ''
+        el.dataset.key = el.querySelector('kbd').dataset.key = name.match(/ · ([BEFV])$/)?.[1] || ''
       }
     }
     reflect()

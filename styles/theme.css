@@ -1,0 +1,579 @@
+/*
+ * Sainsbury's look, from the published Luna guidance: brand and monochrome
+ * colours, 2px and 4px corners, an 8px rhythm, 48px targets and one primary
+ * action per view. The other sheets sit in the "game" layer and own the
+ * layout, so these rules win without extra specificity.
+ */
+:root {
+  --orange: #f06c00;
+  --orange-hover: #e55000;
+  --plum: #7f0442;
+  --ink: #404040;
+  --darker: #262626;
+  --muted: #737373;
+  --line: #d8d8d8;
+  --surface: #f2f2f2;
+  --paper: #fff;
+  --success: #2e7d32;
+  --focus: #004c78;
+  /* Orange Dark keeps small icons above 3:1 on white. */
+  --accent: var(--orange-hover);
+  --display: Nunito, Arial, sans-serif;
+  --text: Arial, sans-serif;
+  --font: var(--text);
+  --hud: var(--paper);
+  --rim: 0 solid transparent;
+  --lift: 0 2px 8px #0000004d;
+  --bar: 48px;
+}
+
+/* Type and corners */
+body,
+body *,
+body *::before,
+body *::after {
+  font-family: var(--text);
+}
+:is(#opening h1, #help h2, #timePanel h2, #service h2, #about h2, #bagTitle, #receipt h2, #localName) {
+  font-family: var(--display);
+  font-weight: 800;
+  letter-spacing: 0;
+}
+#opening h1 * {
+  font-family: inherit;
+}
+body * {
+  border-radius: 2px;
+}
+:is(#panel, #service, #help, #timePanel, #neighbour, #priceCheck, #about, #receipt, #opening .welcome) {
+  border-radius: 4px;
+}
+:is(#dot, #interactions > i, #stick, #knob, #drivePad, #drivePad span, #tillTouch, #cycleTime, #cycleTime::before) {
+  border-radius: 50%;
+}
+#cycleTime {
+  border-radius: 24px;
+}
+
+/* Focus and states */
+:is(button, a, input, summary):focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 2px white;
+}
+button:hover {
+  filter: none;
+}
+
+/* White surfaces over the scene */
+:is(#hud .pill, #tools, #shortcuts, #storeMap, #task, #sayHello, #roam, #carView, #journey, #equipment, #controls,
+    #checkoutBar, #interactions .actionBar, #service, #help, #timePanel, #neighbour, #priceCheck, #panel, #about) {
+  background: var(--paper);
+  color: var(--ink);
+  border: 0;
+  box-shadow: var(--lift);
+}
+:is(#hud #bag, #tools button, #shortcuts button, #roam, #carView, #sayHello):hover {
+  background: var(--surface);
+  color: var(--ink);
+}
+:is(#service, #help, #timePanel, #neighbour, #priceCheck, #about)::backdrop {
+  backdrop-filter: none;
+}
+:is(#help, #priceCheck, #about)::backdrop {
+  background: #000000b3;
+}
+#toast {
+  background: var(--darker);
+  color: white;
+  border: 0;
+  font-weight: 700;
+}
+#radar {
+  border: 4px solid white;
+  box-shadow: var(--lift);
+}
+kbd,
+#hint b::after {
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  box-shadow: none;
+}
+
+/* Top bar */
+#hud .pill {
+  padding: 0 16px 0 0;
+  font-size: 16px;
+  font-weight: 700;
+}
+body #hud #aboutLink {
+  width: 48px;
+  height: 48px;
+  background: var(--orange);
+  color: white;
+}
+#hud #bag {
+  padding: 0 8px 0 12px;
+}
+#hud #bag #count {
+  min-width: 32px;
+  height: 32px;
+  font-size: 19px;
+  font-weight: 700;
+  background: var(--orange);
+  color: white;
+}
+#tools {
+  padding: 0;
+  gap: 0;
+}
+#tools button {
+  height: 48px;
+  color: var(--ink);
+}
+#tools button:not(#timeButton) {
+  width: 48px;
+}
+body #tools #timeButton {
+  color: var(--ink);
+}
+#tools #timeButton::after {
+  background: var(--line);
+}
+#tools #switchView[aria-pressed='true'] {
+  color: var(--accent);
+  background: none;
+}
+#shortcuts {
+  padding: 0;
+  height: 48px;
+}
+#shortcuts > * {
+  min-height: 48px;
+}
+#shortcuts > * + *::after {
+  background: var(--line);
+}
+#shortcuts .look::before {
+  color: var(--accent);
+}
+#task::after {
+  color: var(--ink);
+}
+
+/* Primary: one main action in each view */
+:is(#panel #pay, #controls #step, #equipment #bigBin, #journey #route, #hint b, #help #resume, #timePanel #timeDone,
+    #neighbour #askLocal, #about #aboutDone):not(:disabled) {
+  background: var(--orange);
+  color: white;
+  font-size: 19px;
+  font-weight: 700;
+}
+:is(#panel #pay, #controls #step, #equipment #bigBin, #journey #route, #help #resume, #timePanel #timeDone,
+    #neighbour #askLocal, #about #aboutDone):not(:disabled):hover,
+#hint:hover b {
+  background: var(--orange-hover);
+  color: white;
+}
+:is(#controls #step, #journey #route)::after {
+  font-size: 19px;
+  font-weight: 700;
+}
+:is(#help #resume, #timePanel #timeDone, #about #aboutDone, #panel #pay) {
+  height: 48px;
+  min-height: 48px;
+}
+:is(#controls #step, #journey #route):disabled {
+  background: var(--muted);
+  color: white;
+  opacity: 1;
+}
+
+/* Secondary */
+:is(#equipment #smallBin, #equipment #cancelBin, #journey #bill, #controls #back, #controls #more, #service button,
+    #interactions .actionBar button:not(#hint), #timePanel .seasonGrid button) {
+  background: var(--paper);
+  color: var(--ink);
+  border: 1px solid var(--muted);
+  font-weight: 700;
+}
+:is(#equipment #smallBin, #equipment #cancelBin, #journey #bill, #controls #back, #controls #more, #service button,
+    #interactions .actionBar button:not(#hint), #timePanel .seasonGrid button):hover {
+  background: var(--surface);
+  color: var(--ink);
+}
+
+/* Close buttons */
+:is(#panel #closeBag, #help #helpClose, #timePanel #timeClose, #service .exitDesk, #neighbour #leaveLocal, #priceCheck button,
+    #about #aboutClose, #receipt #closeReceipt) {
+  width: 48px;
+  height: 48px;
+  min-width: 48px;
+  background: none;
+  border: 0;
+  color: var(--ink);
+}
+:is(#panel #closeBag, #help #helpClose, #timePanel #timeClose, #service .exitDesk, #neighbour #leaveLocal, #priceCheck button,
+    #about #aboutClose, #receipt #closeReceipt):hover {
+  background: var(--surface);
+}
+
+#service button.exitDesk.exitDesk.exitDesk:not(#hint) {
+  border: 0;
+}
+
+/* Shelf prompt */
+body #interactions #hint {
+  background: none;
+  color: var(--ink);
+}
+#hint span {
+  color: var(--ink);
+  font-weight: 700;
+}
+#interactions .actionBar {
+  max-width: min(440px, 94vw);
+}
+#hud #place {
+  white-space: nowrap;
+}
+#interactions .actionBar button {
+  height: 48px;
+  font-size: 14px;
+}
+#interactions #hint b {
+  min-height: 48px;
+}
+#equipment button kbd {
+  font-size: 12px;
+}
+
+/* Store map */
+#storeMap.expanded {
+  box-shadow: 0 0 0 100vmax #000000b3;
+}
+#storeMap :is(#mapSize, #mapKey, #mapAction) {
+  color: var(--ink);
+}
+
+/* Checkout */
+#checkoutBar span {
+  color: var(--muted);
+}
+body.checkout #checkoutBar .past {
+  color: var(--success);
+}
+body.checkout #checkoutBar .current {
+  color: var(--accent);
+}
+#checkoutBar strong {
+  border-color: var(--line);
+}
+#tillTouch {
+  background: var(--orange);
+  color: white;
+}
+#receipt {
+  background: var(--paper);
+}
+#receipt .approved {
+  color: var(--success);
+}
+
+/* Driving */
+#pedals button {
+  background: var(--paper);
+  color: var(--ink);
+  border: 0;
+  box-shadow: var(--lift);
+}
+#pedals :is(button:active, button.held) {
+  background: var(--orange);
+  color: white;
+  box-shadow: none;
+}
+#stick {
+  background: #ffffff80;
+  border: 2px solid white;
+  box-shadow: var(--lift);
+}
+#knob {
+  background: var(--orange);
+  border: 4px solid white;
+}
+#drivePad {
+  background: #ffffff80;
+}
+#drivePad span {
+  background: var(--orange);
+}
+
+/* Dialogs */
+#help header {
+  background: var(--paper);
+}
+#bindings h3 {
+  color: var(--ink);
+}
+#bindings section div {
+  border-color: var(--line);
+}
+#service header,
+#localHello {
+  color: var(--muted);
+}
+#service input {
+  background: var(--paper);
+  color: var(--ink);
+  border: 1px solid var(--muted);
+}
+#service button,
+#service input {
+  min-height: 48px;
+  font-size: 16px;
+}
+#service button::before,
+#sayHello::before {
+  color: var(--accent);
+}
+#service button.exitDesk::before {
+  color: var(--ink);
+}
+#neighbour p {
+  font-weight: 400;
+}
+#priceCheck small {
+  color: var(--ink);
+}
+
+/* Time and weather */
+#timePanel h3 {
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--ink);
+}
+#timePanel .seasonGrid button::before {
+  background: var(--ink);
+}
+#timePanel .seasonGrid button[aria-pressed='true'] {
+  background: var(--paper);
+  color: var(--ink);
+  border-color: var(--orange);
+  box-shadow: inset 0 0 0 1px var(--orange);
+}
+#timePanel .seasonGrid button[aria-pressed='true']::before {
+  background: var(--accent);
+}
+#timePanel .cycle {
+  border-color: var(--line);
+}
+#timePanel .cycle small {
+  color: var(--muted);
+}
+#strengthValue {
+  color: var(--ink);
+}
+#timePanel #strength {
+  background: linear-gradient(90deg, var(--orange) var(--level), var(--line) var(--level)) center / 100% 4px no-repeat;
+}
+#timePanel input[type='range']::-webkit-slider-thumb {
+  border-color: var(--ink);
+  box-shadow: 0 0 0 1px var(--ink);
+}
+#timePanel input[type='range']::-moz-range-thumb {
+  border-color: var(--ink);
+  box-shadow: 0 0 0 1px var(--ink);
+}
+#cycleTime {
+  background: var(--muted);
+}
+#cycleTime:checked {
+  background: var(--orange);
+}
+#cycleTime:checked::before {
+  background: white;
+}
+
+/* About */
+#about a {
+  color: var(--ink);
+}
+#about a strong {
+  background: var(--ink);
+  color: white;
+}
+#about :is(small, footer) {
+  color: var(--muted);
+  border-color: var(--line);
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+/* Key caps look the same on every control */
+#journey button[data-key]::after,
+#carView[data-key]::after {
+  content: attr(data-label);
+  order: 1;
+  font-weight: 700;
+}
+#journey button kbd,
+#carView kbd {
+  order: 2;
+}
+#journey button kbd::before,
+#carView kbd::before {
+  content: attr(data-key);
+}
+#journey button:not([data-key=''])[data-key] kbd,
+#carView kbd,
+#equipment button kbd,
+#shortcuts kbd,
+#roam kbd,
+#sayHello kbd,
+#pedals kbd,
+#interactions kbd,
+#hint b::after,
+#tillKey {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 24px;
+  height: 24px;
+  margin: 0;
+  padding: 0 6px;
+  box-sizing: border-box;
+  font: 700 12px/1 var(--text);
+}
+#journey button[data-key=''] kbd,
+#pedals #brake::after {
+  display: none;
+}
+:is(#carView, #roam, #journey button, #pedals button, #equipment button):not([hidden]) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  --gap: 0;
+}
+body.atcar #journey #bill,
+body:has(#panel:not([hidden])) :is(#roam, #equipment) {
+  display: none;
+}
+:is(#equipment, #journey) button,
+#carView,
+#pedals button {
+  height: 48px;
+}
+#equipment button.returning {
+  box-shadow: none;
+}
+/* Both choices share one size, large enough for white on orange */
+#panel #pay,
+#equipment button {
+  font-size: 19px;
+}
+#more::after {
+  margin-left: 6px;
+}
+
+/* One grid: the same edge, gap and map width on foot, in store and in the car */
+#carView {
+  right: var(--edge);
+  top: calc(var(--edge) + 56px);
+}
+body.atcar:has(#pedals:not([hidden])) #journey {
+  right: var(--edge);
+  top: calc(var(--edge) + 112px);
+  background: none;
+  box-shadow: none;
+}
+body.atcar:has(#pedals:not([hidden])) #journey #route {
+  box-shadow: var(--lift);
+}
+@media (min-width: 941px) and (pointer: fine) and (min-height: 521px) {
+  #pedals {
+    right: var(--edge);
+    bottom: var(--edge);
+    gap: 8px;
+  }
+  #task:not([hidden]),
+  #storeMap:not(.expanded) #mapSize {
+    height: 40px;
+    min-height: 40px;
+    padding: 0 12px;
+    font-size: 14px;
+    font-weight: 700;
+  }
+  #storeMap:not(.expanded) {
+    width: var(--map-width);
+    padding: 0 4px 4px;
+  }
+  #storeMap:not(.expanded) #mapSize span:first-child {
+    font-size: 14px;
+    --size: 18px;
+    --gap: 8px;
+  }
+  #task:not([hidden]) {
+    box-shadow: 0 -1px 4px #00000026;
+    border-radius: 4px 4px 0 0;
+  }
+  #radar {
+    border-radius: 0 0 4px 4px;
+  }
+  #storeMap {
+    border-radius: 4px;
+  }
+  /* The key sits inside the main checkout button, as it does elsewhere */
+  #controls #step:not(:disabled) {
+    padding-right: 48px;
+  }
+  #controls #tillKey {
+    margin-left: -48px;
+    margin-right: 12px;
+    pointer-events: none;
+  }
+}
+@media (max-width: 940px), (pointer: coarse), (max-height: 520px) {
+  :is(#journey, #pedals, #equipment, #roam, #interactions) kbd,
+  #carView kbd,
+  #journey button:not([data-key=''])[data-key] kbd,
+  #hint b::after {
+    display: none !important;
+  }
+}
+@media (max-width: 820px) and (min-height: 521px) {
+  #toast {
+    top: 296px;
+  }
+  body.atcar #place {
+    font-size: 14px;
+  }
+}
+@media (max-width: 590px) {
+  #task {
+    max-width: calc(100vw - 228px);
+  }
+  #carView {
+    top: 122px;
+  }
+  body.atcar:has(#pedals:not([hidden])) #journey {
+    top: 178px;
+  }
+}
+@media (max-width: 380px) {
+  #equipment button::before {
+    display: none;
+  }
+}
+/* No basket in the car, so the speed can use the full width */
+body.atcar #hud .pill {
+  max-width: none;
+}
+@media (min-width: 591px) {
+  body.atcar #tools {
+    top: var(--edge);
+  }
+}
