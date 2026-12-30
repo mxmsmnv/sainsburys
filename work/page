@@ -28,8 +28,9 @@ body.atcar #stick{display:none}
 #pedals button:active{background:#d66315}
 #route:disabled{background:#30343a;cursor:default}
 @media(max-width:760px){#pedals{bottom:22px;left:50%;transform:translateX(-50%)}body.atcar #journey{bottom:78px}}
-/*DISTRICT*/</style>
-<button id="roam" hidden>Free drive &nbsp; F</button><div id="task" hidden></div><div id="streetKeys"><b>WASD</b> Move &nbsp; · &nbsp; <b>Shift</b> Run &nbsp; · &nbsp; Drag to look &nbsp; · &nbsp; <b>V</b> View</div><div id="hud"><div class="pill"><span class="icon">S</span><span id="place">Entrance</span></div><button class="pill" id="bag"><svg width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M2 9h20l-3 11H5zM6 9l4-6m8 6-4-6M10 13v3m4-3v3"/></svg><span id="sum">£0.00</span><span id="count">0</span></button></div>
+/*DISTRICT*/#opening{position:fixed;inset:0;display:grid;place-content:center;text-align:center;background:#16252b;color:#fff;z-index:10;pointer-events:none;font:700 28px Arial}#opening small{color:#ffb355;font:700 12px Arial;letter-spacing:3px;margin-top:12px}
+</style><div id="opening">Grocery Run<small>LOADING WEST EALING</small></div>
+<button id="roam" hidden>Free drive &nbsp; F</button><div id="task" hidden></div><div id="streetKeys"><b>WASD</b> Move &nbsp; · &nbsp; <b>Shift</b> Run &nbsp; · &nbsp; Drag to turn &nbsp; · &nbsp; <b>V</b> View</div><div id="hud"><div class="pill"><span class="icon">S</span><span id="place">Entrance</span></div><button class="pill" id="bag"><svg width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M2 9h20l-3 11H5zM6 9l4-6m8 6-4-6M10 13v3m4-3v3"/></svg><span id="sum">£0.00</span><span id="count">0</span></button></div>
 <div id="dot"></div><div id="keys"><kbd>W A S D</kbd> Walk<i></i> Drag to look<i></i><kbd>E</kbd> Pick up<i></i><kbd>B</kbd> Basket</div>
 <div id="stick"><div id="knob"></div></div><button hidden id="hint"></button><div hidden id="toast"></div>
 <aside hidden id="panel"><button style="float:right" id="closeBag">✕</button><h2>Basket</h2><div id="list"></div><button id="pay">Pay</button></aside>

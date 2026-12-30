@@ -11,7 +11,7 @@ export function drivable(x,z,angle){
  }
  return true
 }
-export function district({box,solid,sign,cyl,orb,light,scene}){
+export function district({plant,box,solid,sign,cyl,orb,light,scene}){
  const white=0xfff9e8,stone=0xcac5bc,iron=0x30343a,glass=0x3f525d
  box(-6,-.17,45,116,.18,46,0x777976)
  box(-7.5,-.052,47,65,.1,10,0x55565a)
@@ -67,9 +67,8 @@ export function district({box,solid,sign,cyl,orb,light,scene}){
  }
  }
  for(let x of [-28,-18,-10,1,12,26])for(let z of [40.7,53.4]){
- cyl(x,1.53,z,.26,3.06,0x714730)
+ plant(scene,x,z,x===1?0:z<50?1:2,.704+(x%3)*.053,.1)
  solid(x,z,.34,.34)
- for(let k=0;k<5;k++)orb(x+Math.cos(k*2),3.7+.36*k,z+.8*Math.sin(k*2),2.51,3.05,2.65,[0x456738,0x5d7c3b,0x799339][k%3])
  }
  for(let x of [-40.6,25.7])for(let z of [27,37,48]){
  cyl(x,2.72,z,.12,5.44,iron);box(x,5.4,z,1.2,.19,.45,iron);box(x,5.29,z,1.1,.04,.39,light(0xfff1b7))
@@ -156,9 +155,11 @@ function person(scene,colour,player=false){
  }
  const shadow=new T.Mesh(new T.CircleGeometry(.35,24),new T.MeshBasicMaterial({color:0x211910,transparent:true,opacity:.29,depthWrite:false}))
  shadow.rotation.x=-pi/2;shadow.scale.y=.66;shadow.position.y=.026;root.add(shadow)
- return {root,pose(t,amount,loads=0){
+ return {root,pose(t,amount,loads=0,twist=0,look=0){
  body.position.y=.873+.039*Math.abs(Math.sin(t))*amount
- chest.rotation.y=Math.sin(t)*amount*.12
+ chest.rotation.y=Math.sin(t)*amount*.12+twist*.74
+ head.rotation.y=twist*.26
+ head.rotation.x=clamp(look*.52,-.35,.31)
  chest.rotation.x=-.072*amount
  for(const {s,thigh,knee,upper,elbow,carrier} of limbs){
  const swing=Math.sin(t)*s,loaded=loads>0&&(s===1||loads>1)
@@ -190,12 +191,15 @@ export function streetView(scene,walls){
  if(!enabled)return null
  const moved=Math.hypot(dx,dz)
  gait=T.MathUtils.damp(gait,clamp(moved/Math.max(dt,.001)/4,0,1),13,dt)
- const angle=moved>.0001?Math.atan2(-dx,-dz):yaw
+ // Turn the shoulders with the pointer, letting the hips follow the stride.
+ const delta=a=>Math.atan2(Math.sin(a),Math.cos(a))
+ const bearing=moved>.0001?Math.atan2(-dx,-dz):yaw
+ const angle=enabled.tracking?yaw+clamp(delta(bearing-yaw),-.4,.4):bearing
  heading+=Math.atan2(Math.sin(angle-heading),Math.cos(angle-heading))*(1-Math.exp(-dt*14))
  const pavement=p.z>=28.6&&p.z<42&&p.x> -30&&p.x<15||p.z>52
  hero.root.position.set(p.x,pavement?.104:0,p.z)
  hero.root.rotation.y=heading
- hero.pose(enabled.phase,gait,loads)
+ hero.pose(enabled.phase,gait,loads,clamp(delta(yaw-heading),-.91,.91),pitch)
  const a=clamp(.17-pitch,-.15,.96)
  let d=3.46
  const x=Math.sin(yaw),z=Math.cos(yaw)

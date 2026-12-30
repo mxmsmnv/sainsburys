@@ -41,3 +41,12 @@ Smooth concrete floor — Dimitrios Savva, https://polyhaven.com/a/smooth_concre
 Clean asphalt — Dimitrios Savva, https://polyhaven.com/a/clean_asphalt
 Urban street 01, London HDR panorama for window reflections — Andreas Mischok, https://polyhaven.com/a/urban_street_01
 The scene uses adjusted colours and scale. These materials are not scans of the specific branch.
+
+Outdoor environment
+The baked trees use the MIT-licensed TreeGen Studio v2.33.0 by SamG-Coder and contributors (see TreeLicense).
+https://samg-coder.github.io/ProcThreeTree/
+Optional regeneration from work/ with the locked Three.js dependency installed: download https://github.com/SamG-Coder/ProcThreeTree/releases/download/v2.33.0/threejs-tree-gen-2.33.0.tgz, unpack it under grove/ so grove/package/src/index.js exists, and run node bakeTrees.mjs. The regular build uses trees.gz.
+The sky and masonry are CC0 assets from Poly Haven.
+https://polyhaven.com/a/kloofendal_48d_partly_cloudy_puresky — Greg Zaal and Jarod Guest
+https://polyhaven.com/a/brick_wall_001 — Dimitrios Savva and Rob Tuytel
+Sainsbury's wordmark from https://commons.wikimedia.org/wiki/File:Sainsbury%27s_Logo.svg. Trademarks belong to their owners. Unofficial simulation.

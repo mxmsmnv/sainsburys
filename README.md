@@ -1,5 +1,7 @@
 # Grocery Run · West Ealing
 
+[Play Grocery Run](https://mxmsmnv.github.io/sainsburys-threejs/)
+
 An unofficial supermarket game set in a compact fictional neighbourhood. Explore on foot in third person, then enter the shop for a first-person view. Shop for groceries, scan each item at a self checkout, pay with a simulated contactless card, pack your bags, load your car and drive home to No. 18. The layout and prices are illustrative.
 
 [Download the offline shop](https://github.com/mxmsmnv/sainsburys-threejs/raw/refs/heads/main/outputs/Sainsburys.html) and open the downloaded file in a WebGL 2 browser. No web server, account or payment details are needed to run it.
@@ -28,7 +30,7 @@ The hand-modelled vehicle is a stylised interpretation based on [BMW UK’s X5 g
 
 | Action | Control |
 | --- | --- |
-| Walk and look | WASD, drag to turn, Shift to hurry |
+| Walk and look | WASD, hold the left mouse button and drag to turn, Shift to hurry |
 | Pick up a product | Click a nearby item or aim at it and press E |
 | Inspect basket or receipt | B |
 | Return an unpaid item | Minus button in the basket |
@@ -53,6 +55,12 @@ On a touch screen use the virtual stick and drag to look. Sound starts after use
 
 Use either end of the high street to reach the residential road. The gold marker on the map shows your destination. Stop the SUV in the circle beside the orange front door. Delivery completes automatically.
 
+## Outdoors
+
+The entrance has a raised sign, a lit canopy and a landscaped forecourt. The trees are generated with [TreeGen Studio](https://samg-coder.github.io/ProcThreeTree/) and stored as compact meshes. See [credits](work/README.txt) and the [TreeGen licence](work/TreeLicense).
+
+![Storefront](outputs/Storefront.jpg)
+
 ## Build
 
 From the repository root, run:
@@ -63,6 +71,6 @@ npm ci
 node build.cjs
 ```
 
-The build embeds the scripts, graphics, hand mesh and sound into a single HTML file. For the end-to-end test, install Google Chrome and run `node smoke.cjs` in `work`. Set `CHROME_PATH` for a custom executable. See [project notes and credits](work/README.txt).
+The build writes the offline HTML and the matching GitHub Pages entry in docs/index.html. It embeds the scripts, graphics, hand mesh and sound into a single HTML file. For the end-to-end test, install Google Chrome and run `node smoke.cjs` in `work`. Set `CHROME_PATH` for a custom executable. See [project notes and credits](work/README.txt).
 
 The default smoke test follows the west road. Run `RUN_ROUTE=east node smoke.cjs` to test the other route.

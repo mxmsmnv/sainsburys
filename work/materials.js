@@ -5,13 +5,14 @@ import plaster from './surfaces/white_plaster_02_diff_1k.jpg'
 import timber from './surfaces/wood_table_001_diff_1k.jpg'
 import paving from './surfaces/smooth_concrete_floor_diff_1k.jpg'
 import road from './surfaces/clean_asphalt_diff_1k.jpg'
+import brick from './surfaces/brick_wall_001_diffuse_1k.jpg'
 import ambient from './ambient.glsl'
 
 // Sample the original JPEG values before applying the store's paint and finish.
 export async function surfaces(){
  const loader=new T.TextureLoader()
- const [stone,grain,wall,wood,concrete,asphalt]=await Promise.all(
-  [tiles,rough,plaster,timber,paving,road].map(async src=>{
+ const [stone,grain,wall,wood,concrete,asphalt,masonry]=await Promise.all(
+  [tiles,rough,plaster,timber,paving,road,brick].map(async src=>{
    const map=await loader.loadAsync(src)
    map.wrapS=map.wrapT=T.RepeatWrapping
    map.anisotropy=4
@@ -36,6 +37,8 @@ export async function surfaces(){
   return mat
  }
  const lookup=new Map()
+ const masonryMat=finish(masonry,3,.44,2.6)
+ for(const c of [0xae6849,0xb08570,0xb37450,0xa96b55,0x9e624b,0xbb8974,0xb48063,0xbb8466,0xbb9375,0xb7977a,0xc39476])lookup.set(c,masonryMat)
  const apply=(m,...colors)=>colors.forEach(c=>lookup.set(c,m))
  apply(finish(asphalt,2.8,.27,3.9),0x55565a,0x777976)
  apply(finish(concrete,2.2,.254,2.7),0xc5bfb3,0xcac4b9,0xcac5bc,0xc1bdb4,0xb3ad9f)

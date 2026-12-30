@@ -5,7 +5,7 @@ import {car,V,pi} from './vehicle.js'
 import {foley,motor,rpm} from './sound.js'
 import * as T from 'three'
 const $=id=>document.getElementById(id),ease=t=>(t=Math.min(1,Math.max(0,t)),t*t*(3-2*t))
-export function parking({scene,box,orb,cyl,solid,sign,contact,light}){
+export function parking({scene,plant,box,orb,cyl,solid,sign,contact,light}){
  const chalk=0xf9f2df,grey=0x313639
  box(-7,-.056,23.6,84,.101,10.4,0x55565a)
  for(let j=0;j<17;j++){
@@ -23,7 +23,7 @@ export function parking({scene,box,orb,cyl,solid,sign,contact,light}){
  if(x===-35)continue
  for(let z of [18.99,28.39]){
  cyl(x,1.88,z,.089,3.76,grey);box(x,3.737,z,.761,.13,.309,grey);box(x,3.66,z,.707,.021,.281,light(0xfffaf0))
- if(i%2===0){cyl(x,1.3,z>22?29.81:17.7,.35,2.6,0x6c4e37);for(let a=-1;a<=1;a++)orb(x+a*.884,3.45+.36*a,z>22?29.84:17.68,3.64,3.48,3.47,[0x61913c,0x518341,0x8eac4b][a+1])}
+ if(i%2===0&&z>22)plant(scene,x,29.73,i%3,.87)
  }
  }
  for(let x of [-15,-21]){
@@ -31,6 +31,7 @@ export function parking({scene,box,orb,cyl,solid,sign,contact,light}){
  box(x,2.03,19.66,.116,4.07,.116,grey)
  sign('Way out   ↑',x+.089,3.51,22,4.68,1.1,'#19624c','white',pi/2,'bold',.64)
  }
+ for(const u of [-19,-5,6,13])plant(scene,u,29.85,u===6?1:2,.822)
  // Approach to the street beyond the exit
  box(-62,-.054,23.6,27,.10,10.4,0x55565a)
  for(let i=0;i<9;i++){
@@ -39,7 +40,7 @@ export function parking({scene,box,orb,cyl,solid,sign,contact,light}){
  for(let side of [-1,1]){
  let z=23.6+side*6.2
  box(u,.037,z,3,.13,2,0xc5c2b0)
- cyl(u,1.68,z,.34,3.2,0x73553d);orb(u,3.72,z,3.64,4.3,3.98,i%2?0x648441:0x517139)
+ if(i%2===0)plant(scene,u,z,i%3,.805)
  box(u,2.33,z+side*4.1,3.03,4.74,6.02,i%2?0xc39476:0x9f6752)
  }
  }

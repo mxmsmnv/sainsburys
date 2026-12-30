@@ -1,3 +1,5 @@
+import {woodland} from './trees.js'
+import {daylight,frontage} from './outside.js'
 import {district,streetView,navigatorUI} from './district.js'
 import {parking,trip} from './parking.js'
 import {removeBags} from './carriers.js'
@@ -10,19 +12,18 @@ import {buildHall} from './hall.js'
 import floorShader from './floor.glsl'
 import * as T from 'three'
 import {surfaces,ambientPass,streetGlass} from './materials.js'
-Promise.all([loadPrints(),surfaces()]).then(buildStore)
-function buildStore([images,finish]){
+Promise.all([loadPrints(),surfaces(),woodland()]).then(buildStore)
+function buildStore([images,finish,{plant,clock}]){
 const $=s=>document.getElementById(s), scene=new T.Scene(),cam=new T.PerspectiveCamera(60,1,.035,110),r=new T.WebGLRenderer({antialias:true})
 document.body.append(r.domElement)
 r.shadowMap.enabled=true;r.shadowMap.type=T.PCFSoftShadowMap
 scene.background=new T.Color(0xa2c6df);scene.fog=new T.FogExp2(0xe1e7e9,.009)
-const sky=new T.Mesh(new T.SphereGeometry(83,32,16),new T.ShaderMaterial({side:T.BackSide,vertexShader:'varying vec3 v;void main(){v=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',fragmentShader:'varying vec3 v;void main(){gl_FragColor=vec4(mix(vec3(.85,.87,.89),vec3(.155,.402,.756),smoothstep(-.08,.55,normalize(v).y)),1.);}'}))
-scene.add(sky)
-scene.add(new T.HemisphereLight(0xfffaff,0xddd8d4,1.38))
-let sun=new T.DirectionalLight(0xfff1dc,2.32);sun.position.set(-12,21,14);scene.add(sun);sun.castShadow=true
+daylight(scene)
+scene.add(new T.HemisphereLight(0xe2efff,0xd6cabb,1.24))
+let sun=new T.DirectionalLight(0xffedd0,3.38);sun.position.set(-15,18,11);scene.add(sun);sun.castShadow=true
 Object.assign(sun.shadow.camera,{left:-23,right:23,top:22,bottom:-23,near:.5,far:60});sun.shadow.mapSize.set(2048,2048);sun.shadow.normalBias=.018;sun.shadow.bias=-.00015
-let fill=new T.DirectionalLight(0xfffaff,.92);fill.position.set(3,8,-4);scene.add(fill)
-const aisleLight=new T.DirectionalLight(0xfffcf7,1.03)
+let fill=new T.DirectionalLight(0xecf4ff,.74);fill.position.set(3,8,-4);scene.add(fill)
+const aisleLight=new T.DirectionalLight(0xfffcf7,1.19)
 aisleLight.position.set(-3,6,5);scene.add(aisleLight)
 const cube=new T.BoxGeometry(),ball=new T.IcosahedronGeometry(.5,1),tube=new T.CylinderGeometry(.5,.5,1,12),plane=new T.PlaneGeometry(),groups=new Map(),dummy=new T.Object3D(),mats=new Map(),walls=[],goods=[],doors=[]
 const dark=0x343535,orange=0xf36b06,white=0xfffcf1,metal=0x909698,wood=0xb97a49
@@ -55,35 +56,23 @@ for(let s of [-1,1])for(let i=0;i<7;i++)box(s*(4+i*2.8),0,16,.11,.012,5,white)
 for(let i=-7;i<=7;i++){let h=5+rand()*9
 for(let z of [-32,63]){box(i*6,h/2,z,5.95,h,6,[0xb08570,0xc59071,0xe1c49d][Math.floor(rand()*3)])
 for(let a=-1;a<=1;a++)for(let y=2;y<h-1;y+=3)box(i*6+a*1.6,y,z-Math.sign(z)*3,1,1.6,.12,0x516875)}}
-function tree(x,z){
-cyl(x,2,z,.42,4,0x66503b)
-for(let a=0;a<15;a++)orb(x+rand()*3-1.5,4+rand()*3,z+rand()*3-1.5,3,3.2,3,[0x50733b,0x708e36,0x85a947,0x416635][a%4])
-box(x,.3,z,3,.6,2.2,0x888581);box(x,.63,z,2.85,.13,2,0x484334);solid(x,z,3,2.2)}
-for(let s of [-1,1]){for(let i=0;i<7;i++)tree(s*(14+rand()*3),-13+i*5)
-tree(s*10,7);tree(s*7,30)
+for(let s of [-1,1]){
 for(let i=0;i<4;i++){let x=s*(2.9+i*1.82);cyl(x,.49,8.65,.19,.98,dark);cyl(x,.88,8.65,.195,.084,orange);cyl(x,.99,8.65,.19,.025,metal);solid(x,8.65,.22,.22,1)}}
-for(let i=0;i<20;i++)for(let a=0;a<5;a++)orb((i%10-5)*10+rand()*6,9+(i%3)*4+rand(),i<10?-38:40,8,2.6,5,lit)
 // Shell and entrance
 box(0,2.5,-24,24,5,.25,0xebe5d7);box(0,5.1,-12,24,.28,24.3,0xbbb9b2)
 for(let s of [-1,1]){
 box(s*12,2.5,-12,.22,5,24,0xe8dfca)
 box(s*6.85,2,0,10.3,4,.05,glass);solid(s*6.85,0,10.3,.24,4)
-box(s*10.55,2.98,.06,3,5.96,.45,0x87462a)
-for(let j=0;j<19;j++)box(s*(9.14+j*.153),3,.34,.124,6,.17,[wood,0xc58958,0xb17244][j%3])
 for(let j=0;j<5;j++)box(s*(1.72+j*1.84),1.95,.08,.117,3.9,.17,white)
 for(let y of [.15,1.04,3.14,3.86])box(s*5.42,y,.09,7.45,.15,.16,white)
 for(let j=0;j<35;j++)box(s*(1.85+j*.21),1.49,.12,.125,.055,.015,white)
 for(let z of [.55,2.72])box(s*3.18,1.89,z,.2,3.78,.21,dark),solid(s*3.18,z,.2,.21)
 }
 box(0,5.02,.07,18.25,2.34,.54,0xebe7e3)
-for(let j=-4;j<=4;j++)box(j*2.08,5,.345,.012,2.27,.008,0xcfcac7)
-box(0,6.18,0,24.3,.16,.92,0x292c2c)
-for(let i=0;i<5;i++)sign('Sainsbury’s',.057-.012*i,5.112+.009*i,.38+i*.023,10.7,1.88,null,i===0?'#191818':'#a4430a',0,'bold',.86)
-sign('Sainsbury’s',0,5.16,.51,10.7,1.88,null,'#f35813',0,'bold',.86)
 const reflection=streetGlass()
 for(let s of [-1,1])for(let i=0;i<4;i++)form(plane,s*(2.64+1.84*i),1.99,.064,1.75,3.6,1,reflection)
 box(0,3.8,1.45,18.5,.23,3.3,white);box(0,3.85,3.11,18.55,.17,.06,0x464c55)
-for(let j=-8;j<=8;j++)box(j,3.67,1.5,.08,.04,2.64,lit)
+for(let j=-5;j<=5;j++)box(j*1.445-.26,3.659,1.5,.047,.018,2.61,lit)
 box(0,3.36,.08,3.4,.66,.18,white)
 for(let s of [-1,1]){
 let g=new T.Group();scene.add(g);doors.push({g,s})
@@ -157,8 +146,9 @@ const tills=[-3,0,3].map((x,i)=>{
 sign('Exit  ↑',0,2.76,-.24,2.25,.48,'#187053','white',Math.PI)
 sign('Self checkout',0,2.94,-22.15,5.2,.76,'#e96100')
 for(let x of [-2,2])cyl(x,4,-22.18,.022,1.45,dark)
-parking({scene,box,orb,cyl,solid,sign,contact,light})
-const goal=district({box,orb,cyl,solid,sign,light,scene})
+frontage({scene,box,sign,cyl,solid,light,orb,contact,plant})
+parking({scene,plant,box,orb,cyl,solid,sign,contact,light})
+const goal=district({plant,box,orb,cyl,solid,sign,light,scene})
 const street=streetView(scene,walls),nav=navigatorUI()
 let third=true,streetCam=null
 
@@ -273,12 +263,21 @@ keys[k]=true;target=null
 if(k==='KeyE')near()?enter():focus?take(focus):note('Aim at a nearby item')
 if(k==='KeyR'){p.set(2.2,1.61,15);yaw=.14;pitch=.064}}
 window.onkeyup=e=>{keys[e.code]=false;journey.key(e.code,false)}
-window.onblur=()=>{journey.blur();keys={};drag=null;joy=[0,0]}
+window.onblur=()=>{journey.blur();keys={};endDrag();joy=[0,0]}
 const el=r.domElement
-el.onpointerdown=e=>{if(journey.active){el.setPointerCapture(e.pointerId);if(!$('receipt').hidden)toggleBill();return}if(register.active){register.click(e);return}stopAuto();if(carried.length&&!$('receipt').hidden){toggleBill();return}if(rig.busy)return;if(!$('panel').hidden)return toggle();el.setPointerCapture(e.pointerId);drag={id:e.pointerId,x:e.clientX,y:e.clientY,yaw,pitch};target=null}
+let turnFollow=0
+function endDrag(){
+ drag=null
+ el.style.cursor=''
+}
+el.onlostpointercapture=e=>{if(drag?.id===e.pointerId)endDrag()}
+el.onpointerdown=e=>{if(e.button!==0||drag)return;if(journey.active){el.setPointerCapture(e.pointerId);if(!$('receipt').hidden)toggleBill();return}if(register.active){register.click(e);return}stopAuto();if(carried.length&&!$('receipt').hidden){toggleBill();return}if(rig.busy)return;if(!$('panel').hidden)return toggle();el.setPointerCapture(e.pointerId);drag={id:e.pointerId,x:e.clientX,y:e.clientY,yaw,pitch};target=null}
 el.onpointermove=e=>{if(journey.active&&e.buttons){journey.lookAround(e.movementX,e.movementY);return}if(drag?.id!==e.pointerId)return;let dx=e.clientX-drag.x,dy=e.clientY-drag.y
-yaw=drag.yaw-dx*.004;pitch=T.MathUtils.clamp(drag.pitch-dy*.004,-1.32,1.26);if(Math.hypot(dx,dy)>5)drag.moved=true}
-el.onpointerup=e=>{if(drag?.id!==e.pointerId)return;let click=!drag.moved;drag=null;if(!click)return
+if(!drag.moved&&Math.hypot(dx,dy)<=5)return
+drag.moved=true;el.style.cursor='grabbing';turnFollow=.34
+yaw=drag.yaw-dx*.004;pitch=T.MathUtils.clamp(drag.pitch-dy*.004,-1.32,1.26)
+}
+el.onpointerup=e=>{if(drag?.id!==e.pointerId)return;let click=!drag.moved;endDrag();if(!click)return
 let o=pick(2*e.clientX/innerWidth-1,1-2*e.clientY/innerHeight)
 if(near())return enter()
 if(carried.length)o=null
@@ -287,7 +286,7 @@ if(o&&p.distanceTo(o.pos)<2.15)return take(o)
 if(o)target={x:o.pos.x+o.normal.x*1.26,z:o.pos.z+o.normal.z*1.26}
 else if(ray.ray.direction.y<-.035){let a=ray.ray.at(-ray.ray.origin.y/ray.ray.direction.y,new T.Vector3());target={x:a.x,z:a.z}}
 else if(p.z>0&&ray.ray.direction.z<0)target={x:0,z:-2}}
-el.onpointercancel=()=>drag=null
+el.onpointercancel=endDrag
 let stick=$('stick')
 function joystick(e){let b=stick.getBoundingClientRect(),x=e.clientX-b.left-b.width/2,y=e.clientY-b.top-b.height/2,d=Math.max(34,Math.hypot(x,y));joy=[x/d,y/d];$('knob').style.transform='translate('+joy[0]*32+'px,'+joy[1]*32+'px)'}
 stick.onpointerdown=e=>{stopAuto();target=null;stick.setPointerCapture(e.pointerId);joystick(e)}
@@ -299,7 +298,7 @@ function tick(now){
 if(p.z>1.25&&!journey.active&&!target&&!journey.walking&&!auto&&!drag&&!Object.values(keys).some(Boolean)&&!joy[0]&&!joy[1]&&now-last<32){
  requestAnimationFrame(tick);return
 }
-let dt=Math.min(.05,(now-last)/1000);last=now
+let dt=Math.min(.05,(now-last)/1000);last=now;clock.value=now*.001
 if(journey.active){street(dt,p,yaw,pitch,0,0,0,null);if(!journey.driving)nav(p,yaw,'hidden');if(journey.frame(dt)){journey.mirror(r);renderShop(scene)};requestAnimationFrame(tick);return}
 if(register.active){nav(p,yaw,'hidden');if(register.frame(dt)){renderShop(scene);register.overlay()}requestAnimationFrame(tick);return}
 if(rig.busy){revision++}else if($('panel').hidden){
@@ -335,7 +334,8 @@ let step=dt*(keys.ShiftLeft?5:3.15)/Math.max(target ? .16 : 1,Math.hypot(dx,dz))
 if(ok(p.x+dx*step,p.z))p.x+=dx*step
 if(ok(p.x,p.z+dz*step))p.z+=dz*step
 onFoot(Math.hypot(p.x-ox,p.z-oz))
-streetCam=street(dt,p,yaw,pitch,p.x-ox,p.z-oz,carried.length,third&&p.z>2.32?{aspect:cam.aspect,phase:walkPhase}:null)
+turnFollow=Math.max(0,turnFollow-dt)
+streetCam=street(dt,p,yaw,pitch,p.x-ox,p.z-oz,carried.length,third&&p.z>2.32?{aspect:cam.aspect,phase:walkPhase,tracking:!!drag?.moved||turnFollow>0}:null)
 if(p.z>1.25)revision++
 cam.rotation.set(pitch,yaw,0,'YXZ');cam.updateMatrixWorld()
 open=T.MathUtils.damp(open,Math.abs(p.x)<3&&Math.abs(p.z)<3.6?1:0,8,dt)
@@ -363,6 +363,7 @@ if(previous==='basket'+revision)return requestAnimationFrame(tick)
 previous='basket'+revision
 }
 renderShop(scene,streetCam||cam);r.shadowMap.autoUpdate=false
+ $('opening')?.remove()
 if(streetCam&&$('panel').hidden)return requestAnimationFrame(tick)
 if(carried.length)rig.carry(carried,walkPhase,!$('receipt').hidden?.6:0)
 else if(p.z<.2||bag.length||rig.busy||!$("panel").hidden)rig.draw(dt,bag,p.z<.2,rig.busy?0:.006*Math.sin(3.2*p.z+3*p.x),!$("panel").hidden)

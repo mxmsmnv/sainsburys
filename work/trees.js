@@ -1,0 +1,55 @@
+import * as T from 'three'
+import packed from './trees.gz'
+
+// Read the six compact mesh buffers baked by TreeGen. Keep alpha-cutout foliage
+// in the depth pass so the sun shines through gaps between individual leaves.
+export async function woodland(){
+ const stream=new Blob([packed]).stream().pipeThrough(new DecompressionStream('gzip'))
+ const bytes=await new Response(stream).arrayBuffer()
+ let cursor=0
+ function take(type,n){
+ const end=cursor+type.BYTES_PER_ELEMENT*n
+ const chunk=new type(bytes.slice(cursor,end));cursor=end
+ return chunk
+ }
+ const clock={value:0},models=[]
+ for(let i=0;i<6;i++){
+ const leaf=i%2===1
+ const [n,count,w,h]=take(Uint32Array,4)
+ const map=new T.DataTexture(take(Uint8Array,w*h*4),w,h)
+ map.colorSpace=T.SRGBColorSpace
+ if(!leaf)map.wrapT=map.wrapS=T.RepeatWrapping
+ map.generateMipmaps=true;map.magFilter=T.LinearFilter;map.minFilter=T.LinearMipmapLinearFilter;map.needsUpdate=true
+ const geo=new T.BufferGeometry()
+ geo.setAttribute('position',new T.BufferAttribute(Float32Array.from(take(Int16Array,n*3),v=>v/1700),3))
+ geo.setAttribute('uv',new T.BufferAttribute(Float32Array.from(take(Int16Array,n*2),v=>v/(leaf?30000:800)),2))
+ geo.setIndex(new T.BufferAttribute(take(Uint16Array,count),1))
+ geo.setAttribute('normal',new T.BufferAttribute(take(Int8Array,n*3),3,true))
+ geo.setAttribute('color',new T.BufferAttribute(take(Uint8Array,n*3),3,true))
+ const mat=new T.MeshLambertMaterial({map,vertexColors:true,side:leaf?T.DoubleSide:T.FrontSide,alphaTest:leaf?.33:0})
+ if(leaf){
+ mat.color.setRGB(1.38,1.26,1.09)
+ mat.onBeforeCompile=shader=>{
+ shader.uniforms.windTime=clock
+ shader.vertexShader='uniform float windTime;\n'+shader.vertexShader.replace('#include <begin_vertex>',`
+ #include <begin_vertex>
+ float phase=position.x*1.7+position.z*1.15+modelMatrix[3].x;
+ transformed.x+=sin(phase+windTime*1.5)*.039+sin(windTime*.81+phase*.25)*.061;
+ transformed.z+=.034*sin(windTime*2.2+position.y*3.+phase);
+ `)
+ }
+ }
+ models.push([geo,mat])
+ }
+ let seed=317
+ const rand=()=>((seed=seed*16807%2147483647)/2147483647)
+ function plant(scene,x,z,variant,scale,y=0){
+ const tree=new T.Group();tree.position.set(x,y,z);tree.rotation.y=rand()*6.28
+ tree.scale.set(scale*(.58+.19*rand()),scale,scale*(.63+.17*rand()))
+ for(const [geo,mat] of models.slice(2*variant,2*variant+2)){
+ const mesh=new T.Mesh(geo,mat);mesh.castShadow=mesh.receiveShadow=true;tree.add(mesh)
+ }
+ scene.add(tree)
+ }
+ return {plant,clock}
+}
