@@ -1,3 +1,4 @@
+import { interactions } from './interactions.js'
 import { mouseLook } from './mouseLook.js'
 import { DoorDrive, buildEntrance } from './entrance.js'
 import {streetDetails,roadFace} from './streetDetails.js'
@@ -396,6 +397,7 @@ function pick(x=0,y=0,camera=cam){
  const item=ray.intersectObjects(nearby,false)[0]?.object.userData.item
  return item?.above&&!item.above.taken?item.above:item
 }
+const prompts = interactions(targets, $('hint'), $('dot'), money, readPrice)
 $('hint').onclick=()=>atDesk()?speak():near()?enter():take(focus)
 $('aboutLink').onclick=()=>{
  keys={};drag=null;target=null;joy=[0,0];roll();journey.blur();$('about').showModal()
@@ -738,38 +740,14 @@ if(carried.length){
  $('place').textContent=outside?'Outside · '+carried.length+(carried.length===1?' bag':' bags'):'Exit · '+Math.ceil(Math.hypot(p.x,p.z-1.25))+' m'
 }
 if(outside)journey.hud()
-focus=!atDesk()&&!rig.busy&&!carried.length&&p.z< -1?pick():null;if(focus&&p.distanceTo(focus.pos)>2.15)focus=null
-// In chase view mark the actual shelf selection, not Eric's back.
-const dot=$('dot')
-document.body.classList.toggle('chaseView',!!streetCam)
-if(streetCam&&focus){
- streetCam.updateMatrixWorld()
- const screen=focus.pos.clone().project(streetCam)
- if(Math.abs(screen.x)>.98||Math.abs(screen.y)>.98||Math.abs(screen.z)>1)focus=null
- else{
-  dot.style.left=(screen.x+1)*50+'%'
-  dot.style.top=(1-screen.y)*50+'%'
- }
-}
-dot.hidden = !streetCam || !focus || waiting !== null || !!near()
-if(!streetCam){dot.style.left='';dot.style.top=''}
-$('hint').hidden=!focus;$('hint').classList.toggle('service',atDesk());$('hint').classList.toggle('atTill',!!near())
-if(waiting)$('hint').hidden=true
-else if(atDesk()||near()||focus){
- const till=!!near(),service=atDesk(),label=service?'Customer services':till?'Self checkout':focus.name,price=till||service?'':money(focus.price)
- const hint=$('hint'),key=label+price
- hint.hidden=false
- if(hint.dataset.item!==key){
-  hint.dataset.item=key
-  const title=document.createElement('strong'),detail=document.createElement('span'),button=document.createElement('b')
-  title.textContent=label
-  detail.textContent=price
-  button.textContent=service?'Talk':till?'Start':'Take'
-  hint.replaceChildren(title,detail,button)
- }
-}
-}else {
-$('hint').hidden=true
+document.body.classList.toggle('chaseView', !!streetCam)
+const deskNearby = atDesk(), tillNearby = near()
+const browsing = !rig.busy && !carried.length && !waiting && p.z < -1
+focus = deskNearby || tillNearby || browsing
+  ? prompts.update(p, streetCam || cam, deskNearby || tillNearby ? null : pick(), deskNearby, tillNearby)
+  : prompts.hide()
+} else {
+  focus = prompts.hide()
 if(previous==='basket'+revision)return requestAnimationFrame(tick)
 previous='basket'+revision
 }

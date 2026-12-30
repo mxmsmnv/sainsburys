@@ -7,7 +7,7 @@ Use **How to play** on the title screen to review controls. The speaker toggles 
 ## Your first trip
 
 1. Select **Start shopping** or press **Enter**. Walk through the automatic doors. Choose **1** for a basket or **2** for a trolley. You can swap or return empty equipment at the entrance.
-2. Pick a department on the map. Approach a shelf and click the product, or aim at it and press **E**. Click a price ticket to compare prices. Prices are in pounds and the displayed offer price applies automatically.
+2. Pick a department on the map. At a shelf, white dots mark nearby choices. The orange ring marks the selected product. Tap **Take** or press **E** to pick it up. Select **Price** or press **L** to read its ticket. Click a price ticket to compare prices. Prices are in pounds and the displayed offer price applies automatically.
 3. Press **B** to check the total. Use the minus button to return one unpaid item. For directions, choose **Services** on the map or turn left just inside the entrance and talk to Maya.
 4. Choose **Find self checkout**. At one of the three kiosks at the back, press **E** to begin. Click an item to scan it, or press **E** once per item. Identical purchases share a receipt line but each unit needs a scan.
 5. Select **Pay by card** and tap the virtual reader. Open a bag, pack the items and start a new bag after six. Take the receipt, then pick up the bags. You can leave checkout with **Esc** before payment.

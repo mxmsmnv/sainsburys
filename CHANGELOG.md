@@ -6,6 +6,8 @@
 
 ### Added
 
+- Contextual action prompts for nearby products, customer services and self checkout. Shelf markers show which item you can take or inspect.
+
 - Mouse look while walking, with Esc to release the cursor and Q to resume. Opening a menu, map or checkout restores the cursor.
 - Simultaneous left-stick movement and right-thumb camera control with sensitivity scaled to the touchscreen.
 
