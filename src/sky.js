@@ -1,10 +1,10 @@
 import * as T from 'three'
 import { climate, skyLight, weather } from './seasons.js'
-import skyDay from '../assets/surfaces/kloofendal_48d_partly_cloudy_puresky.jpg'
-import skyGrey from '../assets/surfaces/kloofendal_overcast_puresky.jpg'
-import skyRise from '../assets/surfaces/qwantani_dawn_puresky.jpg'
-import skySet from '../assets/surfaces/belfast_sunset_puresky.jpg'
-import skyNight from '../assets/surfaces/qwantani_night_puresky.jpg'
+import skyDay from '../assets/surfaces/kloofendal_48d_partly_cloudy_puresky.webp'
+import skyGrey from '../assets/surfaces/kloofendal_overcast_puresky.webp'
+import skyRise from '../assets/surfaces/qwantani_dawn_puresky.webp'
+import skySet from '../assets/surfaces/belfast_sunset_puresky.webp'
+import skyNight from '../assets/surfaces/qwantani_night_puresky.webp'
 
 export const skyUniforms = { climate, skyLight, weather }
 export async function loadSky() {

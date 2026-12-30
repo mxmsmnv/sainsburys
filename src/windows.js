@@ -1,9 +1,9 @@
 import * as T from 'three'
 import { skyShader, skyUniforms } from './sky.js'
-import street from '../assets/surfaces/urban_street_03.jpg'
-import cafe from '../assets/surfaces/comfy_cafe.jpg'
-import decor from '../assets/surfaces/decor_shop.jpg'
-import stores from '../assets/surfaces/gear_store.jpg'
+import street from '../assets/surfaces/urban_street_03.webp'
+import cafe from '../assets/surfaces/comfy_cafe.webp'
+import decor from '../assets/surfaces/decor_shop.webp'
+import stores from '../assets/surfaces/gear_store.webp'
 
 export async function panoramas() {
   const loader = new T.TextureLoader()

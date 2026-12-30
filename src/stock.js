@@ -1,7 +1,7 @@
 import * as T from 'three'
 import { real } from './real.js'
-import groceries from '../assets/grocery.png'
-import chilled from '../assets/fresh.png'
+import groceries from '../assets/grocery.webp'
+import chilled from '../assets/fresh.webp'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
 
 export async function loadPrints() {

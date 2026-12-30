@@ -6,13 +6,10 @@ const packs = { models: {}, images: {}, audio: {} }
 const assets = {
   name: 'offline-assets',
   setup(build) {
-    build.onLoad({ filter: /\.(glb|gz|hdr|mp3|jpg|png)$/ }, ({ path: original }) => {
-      // Ship the smaller WebP copy when one sits beside the original picture.
-      const compact = original.replace(/\.(jpg|png)$/, '.webp')
-      const file = fs.existsSync(compact) ? compact : original
+    build.onLoad({ filter: /\.(glb|gz|hdr|mp3|webp)$/ }, ({ path: file }) => {
       const key = path.relative(__dirname, file).split(path.sep).join('/')
       const ext = path.extname(file).slice(1)
-      const type = { jpg: 'image/jpeg', png: 'image/png', webp: 'image/webp' }[ext]
+      const type = ext === 'webp' && 'image/webp'
       const group = type ? 'images' : ext === 'mp3' ? 'audio' : 'models'
       packs[group][key] = fs.readFileSync(file)
       // An ES export keeps esbuild from copying every byte of a typed array as a property.

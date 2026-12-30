@@ -4,7 +4,7 @@
 
 Take a trolley through a West Ealing supermarket, scan every item at the self checkout and drive your shopping home. Grocery Run is a single-player Three.js game for desktop and touch browsers.
 
-[![West Ealing supermarket in Grocery Run](assets/arrival.jpg)](https://mxmsmnv.github.io/sainsburys/)
+[![West Ealing supermarket in Grocery Run](assets/arrival.webp)](https://mxmsmnv.github.io/sainsburys/)
 
 ## Choose a trip
 

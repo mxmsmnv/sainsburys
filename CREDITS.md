@@ -16,8 +16,6 @@ The locomotion clips and shared skeleton use [Casual Walker v1 by tevy](https://
 
 The player, pedestrians, cyclists, children, customers and shop staff use 18 characters from the [Microsoft Rocketbox Avatar Library](https://github.com/microsoft/Microsoft-Rocketbox), copyright 2020 Microsoft, under the MIT licence. The meshes are rebound to the Casual Walker skeleton, their textures are resized and recompressed, and staff clothing is recoloured in the game. The packed copy is `assets/people/crowd.gz`.
 
-Earlier versions used [Hiker](https://tevy.dev/models/hiker), [Dog Walker](https://tevy.dev/models/dog-walker) and [Cyclist](https://tevy.dev/models/cyclist) by tevy, CC0 1.0. Their GLBs remain in `assets/` but are no longer part of the build. Builds before the current one used Eric Rigged 001 by [Renderpeople](https://renderpeople.com/free-3d-people/) for the player. See [walker preparation](https://github.com/mxmsmnv/sainsburys/blob/d9ba95f91d575d1493781c9b4af2bbab0b9d60ac/work/prepareWalker.cjs) for conversion details.
-
 The hand model adapts the [WebXR generic hand](https://github.com/immersive-web/webxr-input-profiles/tree/main/packages/assets/profiles/generic-hand), copyright 2019 Amazon, under the [MIT licence](https://github.com/mxmsmnv/sainsburys/blob/d9ba95f91d575d1493781c9b4af2bbab0b9d60ac/work/HandLicense).
 
 ## Vehicles
@@ -27,7 +25,7 @@ Adapted from the following Sketchfab models under [CC BY 4.0](https://creativeco
 - [BMW X5](https://sketchfab.com/3d-models/bmw-x5-f504f8723c5a468ebf0f594295dd75af) by luxorg
 - [Audi A4 B5.5 Avant](https://sketchfab.com/3d-models/audi-a4-b55-avant-2f6aea1435bd4ad093146c019c8e0fb6) by Tomaso
 - [Ford Focus ST (MK3)](https://sketchfab.com/3d-models/ford-focus-st-mk3-9a4b0859a3484e2ebfbc9eb54537b5eb) by Savelliy 07
-- [Generic passenger car pack](https://sketchfab.com/3d-models/20f9af9b8a404d5cb022ac6fe87f21f5) by comrade1280, used for the compact, hatchback and minivan. The saloon is packed but not placed in the game
+- [Generic passenger car pack](https://sketchfab.com/3d-models/20f9af9b8a404d5cb022ac6fe87f21f5) by comrade1280, used for the compact, hatchback and minivan
 
 The [source manifest](https://github.com/mxmsmnv/sainsburys/blob/d9ba95f91d575d1493781c9b4af2bbab0b9d60ac/work/fleet/sources.json) covers the BMW, Audi and Ford and includes Objaverse download URLs, authors, dates and SHA-256 checksums. The game uses the packed GLBs directly.
 

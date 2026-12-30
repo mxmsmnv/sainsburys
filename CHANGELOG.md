@@ -27,6 +27,7 @@
 
 ### Changed
 
+- Removed unused models, the unplaced saloon, the old player mesh and the JPEG and PNG originals of shipped pictures.
 - The player is now a Microsoft Rocketbox shopper in a grey jacket and jeans, with matching first-person sleeves. A fresh clone builds the same game as the published site.
 - Rebuilt the store front with an illuminated sign over the entrance, a timber canopy with downlights, brick wings and pale panels for the Argos sign and opening hours.
 - Remodelled the basket, trolley, bag for life, self checkout, payment terminal and bank card at real sizes.

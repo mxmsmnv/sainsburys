@@ -34,7 +34,7 @@ Run these commands from the project root.
 
 For a quick manual check, open `index.html` from disk. Take one product and return it. Scan two identical products, check the receipt total, then load the bags and finish the drive. Repeat the changed interaction at phone width.
 
-Pictures under `assets/` can have a smaller `.webp` copy beside the original. The build ships the copy when it exists. After replacing a picture, recreate its copy with `cwebp -q 84 -m 6 -sharp_yuv picture.jpg -o picture.webp`, or delete the old one.
+Pictures under `assets/` are WebP. Convert a new one with `cwebp -q 84 -m 6 -sharp_yuv picture.jpg -o picture.webp` and commit only the result. Keep no unused models or originals in `assets/`.
 
 ## Work with an AI assistant
 

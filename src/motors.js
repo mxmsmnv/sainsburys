@@ -180,7 +180,7 @@ export function installX5(body, door, hatch) {
   fit('bmw', parts, 0x0a0d13)
   return wheels
 }
-export const lengths = { ford: 4.3, audi: 4.44, compact: 3.58, hatch: 3.96, saloon: 4.36, minivan: 4.47 }
+export const lengths = { ford: 4.3, audi: 4.44, compact: 3.58, hatch: 3.96, minivan: 4.47 }
 export const lineup = [
   [-11, 0xffffff, 'compact'],
   [-8.56, 0xe9edf1, 'ford'],
