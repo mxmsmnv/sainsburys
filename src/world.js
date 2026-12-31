@@ -3,6 +3,7 @@ import { cafe } from './cafe.js'
 import { DoorDrive, buildEntrance } from './entrance.js'
 import { streetDetails, roadFace } from './streetDetails.js'
 import { WalkingSpace } from './collision.js'
+import { signals } from './signals.js'
 import { neighbours as crowdSystem } from './people.js'
 import { displays } from './displays.js'
 import { shelfLabels } from './signage.js'
@@ -316,15 +317,16 @@ export async function buildWorld(
   pontMews({ scene, plant, box, cyl, orb, sign, form, plane, windows, light, contact, solid, furniture })
   extensions({ scene, plant, box, cyl, orb, sign, form, plane, windows, light, contact, solid, furniture, texture, panes })
   stopSigns({ sign, box, cyl, orb, solid })
+  signals({scene,box,cyl,solid,light})
   furniture.glow()
   const arrivals = hansShelter({box, cyl, solid, form, plane, texture, contact, light})
   const bus = transit(scene, avatar, texture, space, arrivals)
-  streetFixtures({ box, sign, solid, cyl, texture, form, plane })
+  streetFixtures({ box, solid })
   for(const side of [-1,1]) gazanias(scene,side*10.51,6.69)
   const traffic = roadTraffic(scene,space,bus,texture,avatar)
   const crowd = crowdSystem(scene, avatar, space.moving, space.open)
   const street = streetView(scene, walls, avatar),
-    nav = navigatorUI(bus.route)
+    nav = navigatorUI(bus.routes)
 
   for (let { g, m, a } of groups.values()) {
     let mesh = new T.InstancedMesh(g, m, a.length)

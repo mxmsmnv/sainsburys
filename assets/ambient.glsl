@@ -1,5 +1,5 @@
 uniform bool indoors;
-uniform sampler2D frame,depthMap;
+uniform sampler2D frame,depthMap,lampField;
 uniform vec2 screen;
 uniform mat4 invP,invView;
 uniform vec4 climate,beams;
@@ -29,14 +29,14 @@ void main(){
  if(!indoors && p.z> -109.8){
   vec3 w=(invView*vec4(p,1.)).xyz;
   bool store=abs(w.x)<12.15&&w.z<.18&&w.z> -24.4&&w.y<5.6;
-  float night=1.-climate.x;
+  float night=max(1.-climate.x,.35*weather.x+.22*weather.y);
   if(store){
    c*=1.+night*.27;
   }else{
-   float ground=1.-smoothstep(.18,.34,w.y);
+   float ground=sheltered(w)?0.:1.-smoothstep(.18,.34,w.y);
    float pavement=max(1.-smoothstep(8.8,9.55,w.z),smoothstep(.02,.08,w.y));
    float level=smoothstep(.88,.99,(mat3(invView)*n).y);
-   float frost=climate.z*ground*level*mix(.145,.78,pavement)*(1.-smoothstep(.12,.155,w.y));
+   float frost=max(climate.z*(1.-weather.x),weather.y*.85)*ground*level*mix(.145,.78,pavement)*(1.-smoothstep(.12,.155,w.y));
    c=mix(c,vec3(.71,.8,.92)*(.48+.74*c.g),frost);
    c*=mix(vec3(1.),mix(vec3(1.09,.94,1.19),vec3(1.26,.75,.53),step(0.,skyLight.x)),climate.y*.69);
    if(weather.x>0.&&ground*level>0.&&(abs(w.x)>9.4||w.z>3.3||w.z< -24.5)){
@@ -53,22 +53,17 @@ void main(){
    if(night>.001){
     float entry=(1.-smoothstep(3.3,9.,w.z))*(1.-smoothstep(7.8,11.,abs(w.x)));
     float lit=step(.5,w.y)*smoothstep(.56,.99,max(c.r,max(c.g,c.b)));
-    // Match the actual lamp positions on both pavements and the car park.
-    float poleX=min(abs(w.x+39.42),abs(w.x-24.52));
-    float poleZ=min(abs(w.z-27.),min(abs(w.z-37.),abs(w.z-48.)));
-    float farZ=min(min(abs(w.z-54.),abs(w.z-69.)),min(abs(w.z-83.),min(abs(w.z-99.),abs(w.z-110.))));
-    float parkX=min(abs(w.x-clamp(5.*floor(w.x/5.+.5),-30.,-10.)),min(abs(w.x+40.),abs(w.x+45.)));
-    float parkZ=min(abs(w.z-19.51),abs(w.z-27.87));
-    float pool=exp(-.069*poleX*poleX-.103*pow(min(poleZ,farZ),2.));
-    pool+=exp(-.29*parkX*parkX-.23*parkZ*parkZ);
-    pool*=1.-smoothstep(2.2,5.2,w.y);
+    float pool=texture2D(lampField,(w.xz+96.)/256.).a*(1.-smoothstep(2.2,5.2,w.y));
     // Warm spill from the glazed fronts on both sides of each retail street.
     float crossStreet=abs(abs(w.z-35.34)-4.57);
     float retailRow=step(-28.5,w.x)*step(w.x,13.5)*step(3.,abs(w.x+1.5));
     float sideStreet=abs(abs(w.x+7.5)-34.55);
-    float sideRow=step(54.,w.z)*step(w.z,114.);
+    float sideRow=step(0.,w.x)*step(54.,w.z)*step(w.z,114.)
+      *(1.-step(72.,w.z)*step(w.z,84.))*(1.-step(96.,w.z)*step(w.z,108.));
     float shops=(retailRow*exp(-.57*crossStreet*crossStreet)
       +sideRow*exp(-.72*sideStreet*sideStreet))*(1.-smoothstep(2.54,3.48,w.y));
+    float arcade=step(34.,w.x)*step(w.x,89.)*(1.-step(57.,w.x)*step(w.x,66.));
+    shops+=arcade*exp(-.145*pow(abs(w.z-90.),2.))*(1.-smoothstep(3.,4.,w.y));
     // Warm pools below the paired lanterns on each residential entrance.
     float doorX=abs(mod(w.x+8.75,6.)-3.);
     float porch=exp(-1.35*doorX*doorX-1.2*pow(abs(w.z-54.18),2.));

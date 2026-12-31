@@ -1,5 +1,7 @@
+import { scooterRide, pram, elder } from './pavement.js'
+import { climate, weather } from './seasons.js'
 import { dress } from './wardrobe.js'
-import { circuit, cycleTrack, nearBody, x5 } from './traffic.js'
+import { phaseAt, circuit, cycleTrack, nearBody, x5 } from './traffic.js'
 import { journeys, itinerary, footHeight, waitForTraffic } from './pedestrianRoutes.js'
 import { neighbours as stories } from './locals.js'
 import { touches } from './collision.js'
@@ -182,9 +184,13 @@ function ride(actor, color) {
 export function neighbours(scene, asset, moving, open = () => true) {
   const paths = [],
     people = []
+  let previousX,previousZ,playerVX=0,playerVZ=0
   function walk(id, figure, offset, options = {}) {
     const { child, bag, scale = 1, speed = 1.08 } = options
     const actor = person(scene, asset, figure, { scale })
+    const accessory = options.pram ? pram(actor,options.pram) : options.elder ? elder(actor) : null
+    const temperament = (id.charCodeAt(0)*13+id.length*17)%11 / 10
+    actor.root.name = id
     actor.lines = stories[id]
     people.push(actor)
     const kid = child && person(scene, asset, child, { scale: 0.84 })
@@ -195,18 +201,24 @@ export function neighbours(scene, asset, moving, open = () => true) {
       actor.bones.head.rotateX(0.095 * Math.sin(t * 5) * Math.exp(-t * 0.91))
       if (carry) carry(0)
       if (camera) camera(0)
+      accessory?.(0)
       if (kid) kid.pose(dt, 0, 0, 0.22 * Math.sin(t))
     }
     const visitsShop = journeys[id].some(([,z]) => z < 0)
     const route = itinerary(journeys[id], speed)
     let time = offset,
       yieldSide = 0,
-      slide = 0
+      slide = 0, lateral = 0, stride = 0, facing = 0, slowing = 1, seen = false
     paths.push((dt, p, bus, cars, driver, trading) => {
       const previous = time
-      let point = route(time + dt)
-      const waiting = waitForTraffic(point, bus, cars)
-      if (!waiting) time += dt
+      let point = route(time + dt * slowing)
+      const crossing = Math.abs(point.z-65)<1 && Math.abs(Math.sin(point.yaw))>.95 &&
+        (Math.sin(point.yaw)<0 ? [-40,15] : [-30,25]).some(edge => {
+          const gap = (point.x-edge)*Math.sin(point.yaw)
+          return gap>.25 && gap<.87
+        })
+      const waiting = crossing ? !phaseAt(bus?.seconds||0,point.x>0).walk : (bus?.services || [bus]).some(b=>waitForTraffic(point,b,cars))
+      if (!waiting) time += dt * slowing
       else point = route(time)
       const { x, z, yaw, distance, pace, pause, turn: browse } = point
       const height = footHeight(x, z)
@@ -214,37 +226,41 @@ export function neighbours(scene, asset, moving, open = () => true) {
       const photo = camera && z === 36 ? pause : 0
       const angle = yaw + browse + pi * smooth(photo * 1.8)
       const range = Math.hypot(x - p.x, z - p.z)
-      const visible = (trading || !visitsShop) && range < 25 && !(z > 3 && p.z < -5)
+      const schoolAge = id==='kit'||id==='jay'||id==='nina'
+      const visible = (!schoolAge || climate.value.x>.16) && (trading || !visitsShop) && range < 25 && !(z > 3 && p.z < -5)
       actor.root.visible = visible
       if (kid) kid.root.visible = visible
       if (!visible) {
-        yieldSide = slide = 0
+        yieldSide = slide = lateral = 0
+        seen = false
+        slowing = 1
         return
       }
       const weight = waiting ? 0 : smooth(pace / 0.23)
       const lift = smooth((photo - 0.42) * 2.3)
       const turn = (Math.sin(time * 1.71) * 0.14 + (1 - weight) * 0.24) * (1 - lift)
       const side = kid ? 0.306 : 0
-      // Both members of a family yield together so their hands stay joined.
-      let avoid = p, separation = range
-      // Give the player priority, then step around earlier groups on this path.
-      if (range > 2.24) {
-        for (const body of moving) {
-          const gap = Math.hypot(body.x - x, body.z - z)
-          if (gap < separation) {
-            avoid = body
-            separation = gap
-          }
-        }
+      // Look ahead along the walking direction. Someone behind or just
+      // beside us should never push the whole crowd sideways.
+      const tx = Math.cos(yaw), tz = -Math.sin(yaw)
+      const lookAhead = 1.75 + temperament*.94 + (options.pram ? .95 : 0)
+      const width = kid ? 1.02 : options.pram ? .88 : .71
+      let ahead = lookAhead, cross = 0
+      const consider = body => {
+        const dx = body.x-x, dz = body.z-z
+        const forward = dx*tz-dz*tx
+        const across = -dx*tx-dz*tz
+        // Make room for a faster walker overtaking, without reacting to
+        // someone standing behind us or moving away from our path.
+        const passing = body===p && forward<-.25 &&
+          (playerVX*tz-playerVZ*tx>speed+.18 || (yieldSide && forward>-.92))
+        if (forward < (passing ? -1.8 : -.25) || forward >= ahead || Math.abs(across+slide)>width+.19) return
+        if (body !== p && forward>1 && (body.vx*tz-body.vz*tx)>speed-.1) return
+        ahead = passing ? Math.abs(forward) : forward
+        cross = across
       }
-      const cross = (x - avoid.x) * Math.cos(yaw) - (z - avoid.z) * Math.sin(yaw)
-      // Keep to the same side until the player has passed, even if they turn.
-      if (separation > 2.24) yieldSide = 0
-      else if (!yieldSide || yieldSide * (cross + slide) < -0.1)
-        yieldSide = Math.sign(cross + slide) || 1
-      const clearance =
-        yieldSide * smooth((2.22 - separation) / 1.32) * Math.max(0, (kid ? 1.02 : 0.73) - cross * yieldSide)
-      let shift = slide + T.MathUtils.clamp(clearance - slide, -dt * 1.68, dt * 1.68)
+      consider(p)
+      for (const body of moving) consider(body)
       const sx = side * Math.cos(angle),
         sz = -side * Math.sin(angle)
       // Do not sidestep through a shelf, shop window or entrance pillar.
@@ -252,8 +268,36 @@ export function neighbours(scene, asset, moving, open = () => true) {
         const u = x + Math.cos(yaw) * offset, v = z - Math.sin(yaw) * offset
         return open(u - sx, v - sz) && (!kid || open(u + sx, v + sz))
       }
-      while (Math.abs(shift) > 0.01 && !clear(shift)) shift *= 0.7
-      if (!clear(shift)) shift = 0
+      if (ahead === lookAhead && Math.abs(slide)<.08) yieldSide=0
+      if (!yieldSide && ahead < lookAhead && !waiting && weight>.08) {
+        const preferred = Math.abs(cross)>.08 ? Math.sign(cross) : temperament>.7 ? -1 : 1
+        for (const sign of [preferred,-preferred]) {
+          const candidate = sign*width-cross
+          if (Math.abs(candidate)<=width+.35 && clear(candidate) && clear(candidate*.5)) {
+            yieldSide=sign
+            break
+          }
+        }
+      }
+      const response = smooth((lookAhead-ahead)/(lookAhead-.62))
+      // Return to the route before reaching the next wall, not in a
+      // single frame when the offset would already be inside the wall.
+      const probe=slide || yieldSide ? route(time+.52*slowing) : point
+      const freeAhead = d => {
+        const a=probe.yaw, l=Math.cos(a), n=-Math.sin(a)
+        return open(probe.x+(d-side)*l,probe.z+(d-side)*n)
+          && (!kid || open(probe.x+(d+side)*l,probe.z+(d+side)*n))
+      }
+      const wanted=yieldSide*response*T.MathUtils.clamp(width-cross*yieldSide,0,width+.17)
+      const goal = wanted && freeAhead(wanted) ? wanted : 0
+      const desired = waiting || !weight ? 0 : T.MathUtils.clamp((goal-slide)*2.6,-.89,.89)
+      lateral = T.MathUtils.damp(lateral,desired,5+temperament*2,dt)
+      let shift = slide+dt*lateral
+      if (!clear(shift)) {
+        shift = clear(slide) ? slide : 0
+        lateral = 0
+      }
+      slowing = T.MathUtils.damp(slowing,1-response*(yieldSide ? .23 : .76),5,dt)
       const px = x + Math.cos(yaw) * shift,
         pz = z - Math.sin(yaw) * shift
       const occupied = (x, z, r) => {
@@ -261,36 +305,31 @@ export function neighbours(scene, asset, moving, open = () => true) {
         return (driver ? nearBody(driver, point, r + 0.16) : touches(p, x, z, r)) ||
           (z > 38 && cars?.some(car => nearBody(car, point, r + 0.12)))
       }
-      const blocked = occupied(px - sx, pz - sz, 0.295) || (kid && occupied(px + sx, pz + sz, 0.206))
+      const blocked = seen && (occupied(px - sx, pz - sz, 0.295) || (kid && occupied(px + sx, pz + sz, 0.206)) ||
+        (options.pram && occupied(px-.82*Math.sin(angle), pz-.82*Math.cos(angle),.4)))
       if (blocked) {
         time = previous
-        // Pause forward progress but keep yielding sideways when approached head-on.
-        const step = shift - slide,
-          dx = step * Math.cos(yaw),
-          dz = -step * Math.sin(yaw)
-        const safe = (who, r) => {
-          const pos = who.root.position
-          return open(pos.x + dx, pos.z + dz) && !occupied(pos.x + dx, pos.z + dz, r)
-        }
-        if (safe(actor, 0.295) && (!kid || safe(kid, 0.206))) {
-          for (const who of kid ? [actor, kid] : [actor]) {
-            who.root.position.x += dx
-            who.root.position.z += dz
-          }
-          slide = shift
-        }
+        lateral=0
       } else slide = shift
+      const actual = actor.root.position
+      const travel = !seen || blocked ? 0 : Math.min(dt*2.2,Math.hypot(px-sx-actual.x,pz-sz-actual.z))
+      stride += travel
+      const target = angle - (blocked ? 0 : Math.atan2(lateral,Math.max(.88,speed*slowing))*.93)
+      const diff = target-facing
+      facing = seen ? facing+Math.atan2(Math.sin(diff),Math.cos(diff))*(1-Math.exp(-dt*8)) : angle
       const place = (who, s, r) => {
         const pos = who.root.position
-        if (!blocked) {
-          pos.set(px + s * sx, height, pz + s * sz)
-          who.root.rotation.y = angle
-        }
-        const velocity = blocked ? 0 : speed * weight
-        moving.push({ x: pos.x, z: pos.z, r, vx: -Math.sin(yaw) * velocity, vz: -Math.cos(yaw) * velocity })
-        who.pose(dt, distance, blocked ? 0 : weight, kid ? s * turn + pause * 0.35 : turn)
+        const ox=pos.x, oz=pos.z
+        if (!blocked) pos.set(px+s*sx,height,pz+s*sz)
+        who.root.rotation.y = facing
+        const rate = seen && dt>0 ? 1/dt : 0
+        moving.push({ x: pos.x,z:pos.z,r,vx:(pos.x-ox)*rate,vz:(pos.z-oz)*rate })
+        who.pose(dt,stride,smooth(travel*rate/.68),kid ? s*turn+pause*.35 : turn)
       }
       place(actor, -1, 0.295)
+      seen=true
+      accessory?.(stride)
+      if (options.pram) moving.push({x:actual.x-.8*Math.sin(facing),z:actual.z-.8*Math.cos(facing),r:.38})
       if (camera) camera(lift)
       if (kid) {
         place(kid, 1, 0.206)
@@ -310,39 +349,42 @@ export function neighbours(scene, asset, moving, open = () => true) {
       }
     })
   }
+  walk('kit','Male_Child_01',3,{scale:.9,speed:1.32})
+  walk('nina','Female_Adult_17',7,{scale:.92,speed:1.36})
+  walk('jay','Male_Adult_04',11,{scale:.91,speed:1.23})
   walk('kasia', 'Female_Adult_01', 1.2, { child: 'Male_Child_01', speed: 0.82 })
   walk('samuel', 'Male_Adult_12', 0, { child: 'Female_Child_01', speed: 0.85 })
   walk('ines', 'Female_Adult_09', 2.4, { bag: true, speed: 0.82 })
   walk('priya', 'Female_Adult_08', 1.7, { bag: true, scale: 0.98 })
   walk('diego', 'Male_Adult_10', 3, { bag: true })
   walk('june', 'Business_Female_01', 6.4)
-  walk('amina', 'Female_Adult_06', 3.2, { child: 'Female_Child_02', speed: 0.94 })
-  walk('adam', 'Male_Adult_16', 3, { child: 'Male_Child_01' })
+  walk('amina', 'Female_Adult_06', 3.2, { speed: 0.94 })
+  walk('adam', 'Male_Adult_16', 3, { speed: 1.18 })
   walk('kenji', 'Business_Male_02', 1.1, { speed: 1.2 })
   walk('elena', 'Female_Adult_14', 17)
   walk('daniel', 'Male_Adult_04', 12, { speed: 1.33 })
   walk('olena', 'Female_Adult_17', 5)
   walk('luca', 'Male_Adult_10', 13, { speed: 1.21 })
   walk('tom', 'Male_Adult_04', 8, { speed: 1.74 })
-  walk('anna', 'Female_Adult_17', 44, { child: 'Female_Child_01', speed: .92 })
+  walk('anna', 'Female_Adult_17', 44, { pram: 0x33675c, speed: .92 })
   walk('noor', 'Female_Adult_14', 10, { speed: 1.12 })
-  walk('ellis', 'Business_Male_02', 5)
+  walk('ellis', 'Business_Male_02', 5, { elder:true, speed:.82 })
   walk('ben', 'Male_Adult_12', 30, { bag: true })
-  walk('iris', 'Female_Adult_08', 4, { child: 'Female_Child_02', speed: .9 })
+  walk('iris', 'Female_Adult_08', 4, { pram: 0x813954, speed: .9 })
   walk('rose', 'Female_Adult_09', 2, { child: 'Male_Child_01', speed: 0.79 })
-  walk('maeve', 'Female_Adult_13', 7)
+  walk('maeve', 'Female_Adult_13', 7, { elder:true, speed:.76 })
   // A circuit with no vertical straight forms a pair of parallel straights and two U-turns.
   const forecourt = circuit(-7.38, 7.38, 6.34, 7.9, .78, false)
   const brompton = circuit(-27.52, 11.52, 23.48, 26.52, 1.52, false)
-  function cycle(track, v, start, color, figure = 'Sports_Male_04') {
+  function cycle(track, v, start, color, figure = 'Sports_Male_04', electric = false) {
     const rider = person(scene, asset, figure, { cyclist: true }),
-      pedal = ride(rider, color)
+      pedal = electric ? scooterRide(rider,color) : ride(rider, color)
     let distance = start,
       rate = 1,
       offset = 0
     paths.push((dt, p, bus, cars, driver) => {
       const previous = distance
-      distance += dt * v * rate
+      distance += dt * v * rate * (1-.18*weather.value.x-.26*weather.value.y-.08*climate.value.z)
       const { x, z: lane, dx, dz } = track.pose(distance)
       // Ease away from an approaching X5 before it reaches the bicycle.
       const previousOffset = offset
@@ -371,7 +413,8 @@ export function neighbours(scene, asset, moving, open = () => true) {
       const offsets = [-0.56, 0, 0.56]
       if (offsets.some(t => {
         const px = x + t * Math.sin(angle), pz = y + t * Math.cos(angle)
-        if (track === cycleTrack && moving.some(body => touches(body, px, pz, body.r))) return true
+        if (moving.some(body => touches(body, px, pz, body.r))) return true
+        if (cars?.some(c => nearBody(c,{x:px,z:pz},.29)) || (bus && (bus.services||[bus]).some(b=>nearBody({...b,l:5.74,w:1.34},{x:px,z:pz},.29)))) return true
         return driver ? nearBody(driver, { x: px, z: pz }, 0.42) : touches(p, px, pz, 0.266)
       })) {
         offset = previousOffset
@@ -385,6 +428,7 @@ export function neighbours(scene, asset, moving, open = () => true) {
         a = rider.root.rotation.y
       for (const t of offsets)
         moving.push({ x: pos.x + t * Math.sin(a), z: pos.z + t * Math.cos(a), r: 0.266 })
+      rider.root.name = electric ? "Scooter" : "Bicycle"
       rider.pose(dt, 0, 0, 0)
       pedal(distance)
     })
@@ -393,8 +437,17 @@ export function neighbours(scene, asset, moving, open = () => true) {
   cycle(brompton, 4.45, 22, 0xdb5140)
   cycle(cycleTrack, 3.95, 24, 0x245f81)
   cycle(cycleTrack, 3.95, 24 + cycleTrack.length / 2, 0xe69d1f, 'Female_Adult_09')
+  cycle(cycleTrack,3.95,24+cycleTrack.length*.25,0x2abba2,'Male_Adult_04',true)
+  cycle(cycleTrack,3.95,24+cycleTrack.length*.75,0xff793e,'Female_Adult_17',true)
   const tick = (dt, p, bus, cars, vehicle, trading = true) => {
     const driver = vehicle && x5(p.x, p.z, vehicle.rotation.y)
+    const dx=p.x-previousX,dz=p.z-previousZ
+    if (dt>0 && Math.hypot(dx,dz)<dt*6) {
+      playerVX=T.MathUtils.damp(playerVX,dx/dt,9,dt)
+      playerVZ=T.MathUtils.damp(playerVZ,dz/dt,9,dt)
+    } else playerVX=playerVZ=0
+    previousX=p.x
+    previousZ=p.z
     moving.length = 0
     for (const update of paths) update(dt, p, bus, cars, driver, trading)
   }

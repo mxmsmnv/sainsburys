@@ -86,7 +86,7 @@ export function bicycle(root, paint) {
   }
 }
 
-function scooter(root, paint) {
+export function scooter(root, paint, riding = false) {
   const { add, bar, part, ring } = frameParts(root, paint)
   const block = (x, y, z, w, h, d, color) => add(new T.BoxGeometry(w, h, d).translate(x, y, z), color)
   for (const z of [-0.425, 0.425]) {
@@ -100,7 +100,7 @@ function scooter(root, paint) {
   block(0, 0.12, 0, 0.156, 0.07, 0.65, paint)
   block(0, 0.16, 0, 0.15, 0.016, 0.63, black)
   for (const x of [-0.049, 0, 0.049]) block(x, 0.17, 0, 0.005, 0.004, 0.57, 0x575b60)
-  bar([-0.06, 0.12, 0.17], [-0.148, 0.006, 0.215], 0.009, black)
+  if (!riding) bar([-0.06, 0.12, 0.17], [-0.148, 0.006, 0.215], 0.009, black)
   for (const s of [-1, 1]) bar([s * 0.047, 0.118, -0.425], [0, 0.306, -0.42], 0.016, black)
   bar([0, 0.119, -0.28], [0, 0.306, -0.42], 0.038)
   bar([0, 0.28, -0.42], [0, 1.145, -0.288], 0.032)

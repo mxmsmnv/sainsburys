@@ -208,6 +208,18 @@ export function streetView(scene, walls, asset) {
   return (dt, p, yaw, pitch, dx, dz, loads, enabled) => {
     hero.root.visible = !!enabled
     if (!enabled) return null
+    if (enabled.seat) {
+      const {x,y,z,face}=enabled.seat
+      hero.root.position.set(x,y,z)
+      hero.root.rotation.y=face>0?Math.PI:0
+      hero.sit(dt,pitch)
+      camera.aspect=enabled.aspect
+      camera.updateProjectionMatrix()
+      const a=yaw+enabled.orbit
+      camera.position.set(x+2.55*Math.sin(a),y+1.62-1.6*clamp(pitch,-.65,.56),z+2.55*Math.cos(a))
+      camera.lookAt(x,y+.92,z)
+      return camera
+    }
     const moved = Math.hypot(dx, dz)
 
     // Turn the shoulders with the pointer, letting the hips follow the stride.
@@ -296,7 +308,7 @@ export function streetView(scene, walls, asset) {
   }
 }
 
-export function navigatorUI(route) {
+export function navigatorUI(routes) {
   const map = document.createElement('canvas')
   map.width = 440
   map.height = 288
@@ -433,6 +445,8 @@ export function navigatorUI(route) {
     ctx.save()
     ctx.fillStyle='#7f0442'
     ctx.fillRect(-6.8,53.1,2.1,1.5)
+    for(const route of routes){
+    ctx.save()
     ctx.translate(route.pose.x, route.pose.z)
     ctx.rotate(route.pose.a)
     ctx.fillStyle = '#bd1831'
@@ -443,6 +457,8 @@ export function navigatorUI(route) {
     ctx.fill()
     ctx.stroke()
     rect(4.45, -.98, .55, 1.96, '#ffffff')
+    ctx.restore()
+    }
     ctx.restore()
     ctx.save()
     ctx.translate(p.x, p.z)

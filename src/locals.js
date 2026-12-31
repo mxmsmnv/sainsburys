@@ -2,6 +2,9 @@ import * as T from 'three'
 
 // These fictional neighbours introduce themselves in their own words.
 export const neighbours = {
+  kit: ['Kit','Hi!','I’ve been counting the ducklings. They never stay still!','The pond is past the swings.'],
+  nina: ['Nina','Hey!','We’re practising for the school badminton tournament.','The courts are by the fountain.'],
+  jay: ['Jay','Hey there!','I’m looking for a new book after school.','The pharmacy is just along this arcade.'],
   kasia: [
     'Kasia',
     'Cześć!',

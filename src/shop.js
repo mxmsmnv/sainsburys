@@ -10,7 +10,8 @@ import { cloudTime } from './sky.js'
 import { seasons, weather } from './seasons.js'
 import { team, helpDesk } from './service.js'
 import { controls, controlGuide } from './ui.js'
-import { roll, rainfall, foley, mute, fx, slidingDoor, hearDoors, tileStep } from './sound.js'
+import { gardens } from './gardens.js'
+import { streetSound, roll, rainfall, foley, mute, fx, slidingDoor, hearDoors, tileStep } from './sound.js'
 import { pushCart } from './equipment.js'
 import { findPath, shopMap } from './storemap.js'
 import { trip } from './parking.js'
@@ -291,6 +292,7 @@ export async function buildStore(resources, intro) {
     $('bigBin').lastChild.textContent = rig.kind === 'trolley' ? 'Return trolley' : 'Take trolley'
     $('cancelBin').hidden = !waiting
   }
+  let exitLane = 0
   let guide = false
   let carried = [],
     outside = false,
@@ -321,6 +323,24 @@ export async function buildStore(resources, intro) {
   $('exploreWalks').onclick = exploreWalks
   const tube = tubeRide(avatar)
   let arrival
+  const park = gardens(scene,avatar)
+  const restButton = $('restBench')
+  let seated = null, bench = null
+  function rest() {
+    if (!seated && (!bench || restButton.hidden)) return
+    seated = seated ? null : bench
+    document.body.classList.toggle('resting',!!seated)
+    keys={}
+    joy=[0,0]
+    orbit=0
+    if(seated) {
+      yaw=seated.face>0 ? .39:Math.PI+.39
+      pitch=-.09
+      roll()
+    } else pitch=.08
+    restButton.textContent=seated?'Stand up · E':'Sit down · E'
+  }
+  restButton.onclick=rest
   const tubeButton = $('rideTube')
   function useTube() {
     if (tubeButton.hidden) return
@@ -830,6 +850,8 @@ export async function buildStore(resources, intro) {
       return
     }
     if (rig.busy || e.repeat) return
+    if (e.code==='KeyE' && !restButton.hidden) return rest()
+    if (seated && /^(Key[WASDFKN]|Escape|Arrow)/.test(e.code)) rest()
     if (e.code === 'KeyK' && !e.metaKey && !e.ctrlKey) return walkLocal()
     if (e.code === 'KeyE' && !tubeButton.hidden) return useTube()
     if (e.code === 'KeyN' && !e.metaKey && !e.ctrlKey) return walkHome()
@@ -1246,6 +1268,8 @@ export async function buildStore(resources, intro) {
     clock.value = now * 0.001
     if (!intro.open) {advanceTime(elapsed);cloudTime.value+=dt}
     if (arrival) {
+      restButton.hidden=true
+      streetSound(null)
       tube.frame(dt, cam.aspect, renderShop)
       if (!tube.active) {
         p.set(arrival.x,1.61,arrival.z+3.2)
@@ -1272,6 +1296,11 @@ export async function buildStore(resources, intro) {
     if (footButton.textContent !== footLabel) footButton.textContent = footLabel
     const listener = flat.active || intro.open || journey.active || bus.riding ? null : p
     hearDoors(listener)
+    streetSound(listener,traffic.cars,bus.routes,weather.value.x,yaw+orbit)
+    bench = !footButton.hidden && !homeward && !target && !auto && tubeButton.hidden &&
+      scene.userData.benches.find(b=>Math.abs(b.x-p.x)<b.length/2+.31 && (p.z-b.z)*b.face>.28 && (p.z-b.z)*b.face<1.68)
+    if(seated && (!listener || target || homeward || !tubeButton.hidden)) rest()
+    restButton.hidden = !seated && !bench
     if(flat.active) {
       rainfall(0, 1)
       yaw+=dt*1.8*((keys.ArrowLeft?1:0)-(keys.ArrowRight?1:0))
@@ -1306,7 +1335,8 @@ export async function buildStore(resources, intro) {
       revision++
     }
     const observer=bus.riding ? bus.route.pose : journey.driving ? journey.vehicle.position : p
-    crowd(dt, observer, bus.route.pose, traffic.cars, journey.driving ? journey.vehicle : null, trading)
+    crowd(dt, observer, {services:bus.routes.map(r=>r.pose),seconds:bus.route.elapsed}, traffic.cars, journey.driving ? journey.vehicle : null, trading)
+    park(observer,space.moving)
     staff(dt,p,false)
     traffic.step(intro.open?0:dt, bus.riding||journey.active?null:p, journey.active?journey.vehicle:null)
     const walking = !journey.active && !bus.riding && !register.active && !intro.open
@@ -1320,6 +1350,14 @@ export async function buildStore(resources, intro) {
       return
     }
     if (doors(dt, p, rig.kind === 'trolley', space.moving, trading)) slidingDoor(listener, 0, -0.115)
+    if (seated && Math.hypot(...joy)>.24) rest()
+    if (seated) {
+      hello.update(cam,p,false)
+      streetCam=street(dt,p,yaw,pitch,0,0,0,{seat:seated,aspect:cam.aspect,orbit})
+      windows.update(p,space.moving)
+      renderShop(scene,streetCam)
+      return
+    }
     if (journey.active) {
       street(dt, p, yaw, pitch, 0, 0, 0, null)
       if (!journey.driving) nav(p, yaw, 'hidden')
@@ -1409,6 +1447,21 @@ export async function buildStore(resources, intro) {
           dx = -p.x
           dz = -1.02 - p.z
         }
+        // Pass slow shoppers in the centre aisle. Hold the selected side
+        // until the family is behind us, then rejoin the entrance line.
+        if (Math.abs(p.x) <= 1.09 && p.z > -19 && p.z < -1.55) {
+          const near = space.moving.filter(b => b.z > p.z-.65 && b.z < p.z+1.65 && Math.abs(b.x)<1.65)
+          const gap = x => near.every(b => Math.abs(b.x-x) > b.r+.33)
+            && space.open(x,p.z) && space.open(x,p.z+.65)
+          if (gap(0)) exitLane = 0
+          else if (!exitLane || !gap(exitLane)) {
+            exitLane = [-.86,.86,-.55,.55].find(gap) ?? exitLane
+          }
+          if (exitLane) {
+            dx = (exitLane-p.x)*3
+            dz = Math.max(.55,2-Math.abs(dx))
+          }
+        } else exitLane = 0
         let angle = Math.atan2(-dx, -dz)
         yaw += Math.atan2(Math.sin(angle - yaw), Math.cos(angle - yaw)) * Math.min(1, dt * 4.8)
         pitch = T.MathUtils.damp(pitch, -0.06, 5, dt)

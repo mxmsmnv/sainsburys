@@ -299,6 +299,8 @@ async function test() {
     }
     // Accelerate, steer through three corners, then brake in the delivery area.
     const east = process.env.RUN_ROUTE === 'east'
+    // Let the second number 14 clear Hans Road before the fixed steering replay.
+    if (!east) await go(310)
     const plan = east ? [19, 17, 36, 13, 32, 13, 39] : [23, 16, 44, 13, 29, 13, 45]
     await page.keyboard.down('w')
     for (let i = 0; i < plan.length; i++) {

@@ -125,7 +125,7 @@ export function hansShelter({ box, cyl, solid, form, plane, texture, contact, li
   cyl(pole, 1.625, 53.02, 0.081, 3.25, steel)
   cyl(pole, 0.201, 53.02, 0.133, 0.4, dark)
   solid(pole, 53.02, 0.14, 0.14, 3.4)
-  box(pole, 2.75, 53.02, 0.795, 1.274, 0.074, dark)
+  box(pole, 2.75, 53.02, 0.795, 1.274, 0.09, dark)
   const flag = texture(384, 640, (c, w, h) => {
     c.fillStyle = 'white'
     c.fillRect(0, 0, w, h)
@@ -150,8 +150,8 @@ export function hansShelter({ box, cyl, solid, form, plane, texture, contact, li
     c.font = '600 26px Inter'
     c.fillText('Towards ' + onward[1].name, 192, 613)
   })
-  face(pole, 2.75, 52.978, 0.762, 1.24, flag)
-  form(plane, pole, 2.75, 53.062, 0.762, 1.24, 1, flag)
+  face(pole, 2.75, 52.969, 0.762, 1.24, flag)
+  form(plane, pole, 2.75, 53.071, 0.762, 1.24, 1, flag)
   // Bay markings face approaching traffic, clear of the zebra to the west.
   const yellow = 0xe8b747
   box(6.84, 0.02, 51.84, 12.4, 0.006, 0.13, yellow)

@@ -9,7 +9,7 @@ export function extensions(kit) {
   const stone = 0xebe5d7, iron = 0x222b2c, brass = 0xb38b53, pi = Math.PI
   westPark(kit)
   box(-42.15, .047, 84, .36, .105, 60, stone)
-  box(60.7,.045,84,66.78,.11,60,0xcac5bc)
+  box(60.7,.045,84,66.78,.11,60,0xb8ae9f)
   // Keep both cross streets open. The existing row now has two public faces.
   for (const z of [63,90,111]) {
     const depth = z === 63 ? 18 : z === 90 ? 12 : 6
@@ -46,6 +46,7 @@ export function extensions(kit) {
   for (const [x,z,name] of [[28,73,'BROMPTON WALK'],[28,97,'CADOGAN COURT'],[62.8,79,'HOOPER’S COURT']]) {
     cyl(x,1.42,z,.09,2.84,iron)
     solid(x,z,.12,.12,3)
+    box(x,2.57,z,2.5,.43,.108,iron)
     for (const a of [0,pi]) sign(name,x,2.57,z+.06*Math.cos(a),2.46,.39,'#fcf6e9','#2b3034',a)
   }
   civic(kit)

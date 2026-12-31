@@ -4,7 +4,7 @@ import { roadSky } from './materials.js'
 import { climate } from './seasons.js'
 import { rider } from './riders.js'
 
-export function busModel(scene, avatar, texture) {
+export function busModel(scene, avatar, texture, plate = 'LT12 GRN') {
   const root = new T.Group(),
     outside = new T.Group(),
     cabin = new T.Group()
@@ -18,6 +18,7 @@ export function busModel(scene, avatar, texture) {
   bus.position.set(-5.712, 0.012, 0)
   bus.traverse((part) => {
     if (!part.isMesh) return
+    if (part.material.name.startsWith('lamp')) part.material=part.material.clone()
     const m = part.material
     if (m.name === 'signText') part.visible = false
     if (m.name === 'body' || m.name === 'glass' || m.name === 'chrome') {
@@ -191,8 +192,8 @@ export function busModel(scene, avatar, texture) {
   panel(outside, '14   Knightsbridge', 5.43, 2.967, 0, 1.77, 0.36, right)
   panel(outside, '14   Knightsbridge', 2.89, 2.315, -1.302, 1.41, 0.23, Math.PI)
   panel(outside, '14', -5.69, 2.844, 0.3, 0.46, 0.38, -right)
-  panel(outside, 'LT12 GRN', 5.54, 0.452, 0, 0.582, 0.143, right, '#f3f3ea', '#191b1e')
-  panel(outside, 'LT12 GRN', -5.75, 0.572, 0.22, 0.582, 0.143, -right, '#f3bf22', '#191b1e')
+  panel(outside, plate, 5.54, 0.452, 0, 0.582, 0.143, right, '#f3f3ea', '#191b1e')
+  panel(outside, plate, -5.75, 0.572, 0.22, 0.582, 0.143, -right, '#f3bf22', '#191b1e')
   const shade = texture(128, 128, (c) => {
     const g = c.createRadialGradient(64, 64, 0, 64, 64, 64)
     g.addColorStop(0, '#130c08b0')

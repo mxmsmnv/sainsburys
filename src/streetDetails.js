@@ -1,6 +1,6 @@
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
 import * as T from 'three'
-import { climate } from './seasons.js'
+import { climate, weather } from './seasons.js'
 
 // A single repeatable wear map for aggregate, weathered paint and cast metal.
 function wearMap(random) {
@@ -152,6 +152,27 @@ export function streetDetails({ scene, box, orb, cyl, form, contact, texture, so
   const grit = wearMap(random)
   const asphalt = finish.lookup.get(0x55565a).map
   finish.lookup.set(0x55565a, roadMaterial(grit, asphalt, false))
+  // Continuous grain across adjacent paths, with wider mottling on turf.
+  for (const colour of [0x75924d, 0x618446, 0xcdb995, 0xd6b978, 0xc2aa82]) {
+    const lawn = colour === 0x75924d || colour === 0x618446
+    const surface = new T.MeshLambertMaterial({ map: grit })
+    surface.customProgramCacheKey = () => lawn ? 'grass' : 'gravel'
+    surface.onBeforeCompile = (shader) => {
+      shader.uniforms.climate = climate
+      shader.vertexShader = shader.vertexShader.replace('#include <uv_vertex>', `
+        #include <uv_vertex>
+        vMapUv=(instanceMatrix*vec4(position,1.)).xz;
+      `)
+      shader.fragmentShader = 'uniform vec4 climate;\n' + shader.fragmentShader.replace('#include <map_fragment>', `
+        vec2 loc=vMapUv;
+        float grain=texture2D(map,loc/2.7).r;
+        float patchTone=texture2D(map,mat2(.8,.6,-.6,.8)*loc/16.).r;
+        diffuseColor.rgb*=clamp(1.+(grain-.535)*2.4+(patchTone-.535)*1.6,.58,1.35);
+        ${lawn ? 'diffuseColor.rgb*=mix(vec3(1.),vec3(1.33,.83,.65),smoothstep(1.,2.,climate.w));' : ''}
+      `)
+    }
+    finish.lookup.set(colour, surface)
+  }
   const paint = roadMaterial(grit, asphalt, true)
   for (const c of [0xe6e3d8, 0xe5b335]) finish.lookup.set(c, paint)
   const iron = new T.MeshStandardMaterial({
@@ -184,7 +205,9 @@ export function streetDetails({ scene, box, orb, cyl, form, contact, texture, so
   )
   const armCap = new RoundedBoxGeometry(0.073, 0.032, 0.346, 1, 0.014)
   const rosette = new T.TorusGeometry(0.072, 0.013, 6, 20)
+  const benches = scene.userData.benches = []
   function bench(x, y, z, face, length) {
+    benches.push({x,y,z,face,length})
     const supports = [-0.39 * length, 0.39 * length]
     const wood = [0x935331, 0xaf7040, 0x9e5f32, 0xa56139]
     for (const c of wood) finish.lookup.set(c, finish.lookup.get(0xb97a49))
@@ -406,7 +429,26 @@ export function streetDetails({ scene, box, orb, cyl, form, contact, texture, so
         )
     }
   }
+  // Bake the footprint of each fitting once. X and Z span -96..160 metres.
   const heads = []
+  const atlas = document.createElement('canvas')
+  atlas.width = atlas.height = 1024
+  const ctx = atlas.getContext('2d')
+  ctx.setTransform(4,0,0,4,384,384)
+  ctx.globalCompositeOperation='lighter'
+  function pool(x,z,r,power=1) {
+    const gradient=ctx.createRadialGradient(x,z,0,x,z,r)
+    gradient.addColorStop(0,'rgba(255,255,255,'+power+')')
+    gradient.addColorStop(.45,'rgba(255,255,255,'+(.54*power)+')')
+    gradient.addColorStop(1,'rgba(255,255,255,0)')
+    ctx.fillStyle=gradient
+    ctx.fillRect(x-r,z-r,2*r,2*r)
+  }
+  function lantern(x,y,z){
+    heads.push(x,y,z)
+    pool(x,z,y*1.35)
+    return led
+  }
   function lamp(x, z, side, parking = false) {
     const y = parking ? 3.74 : 5.4,
       dx = parking ? 0 : side,
@@ -439,29 +481,36 @@ export function streetDetails({ scene, box, orb, cyl, form, contact, texture, so
     for (const t of [-0.17, 0, 0.17]) {
       box(u + dx * t, y - 0.071, v + dz * t, parking ? 0.253 : 0.161, 0.034, parking ? 0.161 : 0.253, led)
     }
-    heads.push(u, y - 0.098, v)
+    lantern(u, y - 0.098, v)
     contact(x, parking ? 0.014 : 0.11, z, 0.79, 0.71)
     if (parking) solid(x, z, 0.17, 0.17, 3.8)
   }
   function glow() {
+    pool(7,53.3,3.8,.87)
+    for(const x of [-46,61.5]) pool(x,55,5)
+    for(const z of [120,126]) for(let x=-15;x<2;x+=4) pool(x,z,4,.55)
+    const field = new T.CanvasTexture(atlas)
+    field.flipY=false
+    scene.userData.lampField=field
+    scene.userData.streetLeds=led
     const geo = new T.BufferGeometry()
     geo.setAttribute('position', new T.Float32BufferAttribute(heads, 3))
     const material = new T.ShaderMaterial({
       transparent: true,
       blending: T.AdditiveBlending,
       depthWrite: false,
-      uniforms: { climate },
+      uniforms: { climate, weather },
       vertexShader: `uniform vec4 climate;
    void main(){
     vec4 p=modelViewMatrix*vec4(position,1.);
     gl_Position=projectionMatrix*p;
     gl_PointSize=clamp(1400.*projectionMatrix[1][1]/max(1.,-p.z),1.,420.);
    }`,
-      fragmentShader: `uniform vec4 climate;
+      fragmentShader: `uniform vec4 climate; uniform vec3 weather;
    void main(){
     float d=length(2.*gl_PointCoord-1.);
     float halo=exp(-d*5.5)*.48+exp(-d*d*160.)*.56;
-    gl_FragColor=vec4(1.,.74,.39,halo*(1.-climate.x)*(1.-smoothstep(.75,1.,d)));
+    gl_FragColor=vec4(1.,.74,.39,halo*max(1.-climate.x,.35*weather.x+.22*weather.y)*(1.-smoothstep(.75,1.,d)));
    }`,
     })
     scene.add(new T.Points(geo, material))
@@ -489,35 +538,52 @@ export function streetDetails({ scene, box, orb, cyl, form, contact, texture, so
       ctx.fill()
     }
     ctx.fillStyle = '#111417'
-    ctx.font = 'bold 208px Arial'
+    ctx.font = '750 200px Inter, sans-serif'
     ctx.textAlign = 'center'
     ctx.fillText('20', 0, 74, 253)
+    for (const y of [-122,122]) {
+      ctx.fillStyle='#80868a'
+      ctx.beginPath()
+      ctx.arc(0,y,5.5,0,Math.PI*2)
+      ctx.fill()
+      ctx.fillStyle='#dce0e2'
+      ctx.fillRect(-3,y-4,6,3)
+    }
   })
   function streetSigns() {
-    for (const [x, z, a] of [
-      [-28, 28.48, Math.PI / 2],
-      [12.4, 19.48, -Math.PI / 2],
-      [-40.36, 34, Math.PI],
-      [25.42, 36, 0],
-      [-29.4, 67, 0],
-      [14.46, 86, Math.PI],
+    // Both faces sit outside the rolled edge, with the post inside the casing.
+    const rim = new T.CylinderGeometry(.38,.38,.094,48).rotateX(Math.PI/2)
+    const zone = texture(512,168,c=>{
+      c.fillStyle='#f8f8ef'
+      c.fillRect(0,0,512,168)
+      c.strokeStyle='#202024'
+      c.lineWidth=7
+      c.strokeRect(9,9,494,150)
+      c.fillStyle='#202024'
+      c.font='750 124px Inter, sans-serif'
+      c.textAlign='center'
+      c.fillText('ZONE',256,130)
+    })
+    const panel = new T.PlaneGeometry()
+    for (const [x,z,a,entry] of [
+      [-28,28.48,Math.PI/2],[12.4,19.48,-Math.PI/2],
+      [-40.36,34,Math.PI],[25.42,36,0],[-29.4,67,0],[14.46,86,Math.PI],
+      [-29.3,57,Math.PI,true],[14.37,66,0,true],[-40.6,96,Math.PI,true],
+      [25.65,86,0,true],[-22,71.4,Math.PI/2,true],[6,82.5,-Math.PI/2,true],
     ]) {
-      cyl(x, 1.38, z, 0.069, 2.76, 0x777f85)
-      cyl(x, 0.24, z, 0.109, 0.48, iron)
-      for (const s of [-1, 1]) {
-        form(
-          disc,
-          x + s * 0.058 * Math.sin(a),
-          2.53,
-          z + s * 0.058 * Math.cos(a),
-          0.745,
-          0.745,
-          1,
-          limit,
-          a + (s < 0 ? Math.PI : 0),
-        )
+      const y=entry?2.81:2.53
+      cyl(x,y/2,z,.07,y,0x777f85)
+      cyl(x,.26,z,.112,.52,iron)
+      cyl(x,.52,z,.128,.045,0xb3bbc1)
+      cyl(x,.12,z,.22,.055,iron)
+      form(rim,x,y,z,1,1,1,iron,a)
+      if(entry) box(x,2.25,z,.75,.26,.096,iron,a)
+      for(const face of [a,a+Math.PI]){
+        const u=x+.052*Math.sin(face),v=z+.052*Math.cos(face)
+        form(disc,u,y,v,.745,.745,1,limit,face)
+        if(entry) form(panel,u,2.25,v,.73,.24,1,zone,face)
       }
-      solid(x, z, 0.11, 0.11)
+      solid(x,z,.11,.11,y+.38)
     }
     const cover = texture(384, 384, (ctx, w) => {
       ctx.translate(w / 2, w / 2)
@@ -572,5 +638,5 @@ export function streetDetails({ scene, box, orb, cyl, form, contact, texture, so
     }
   }
   streetSigns()
-  return { bench, bed, bouquets, lamp, glow, hedge }
+  return { bench, bed, bouquets, lamp, glow, hedge, lantern }
 }

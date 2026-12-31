@@ -50,12 +50,44 @@ export function reach(a, b, c, goal, pole) {
   )
   aim(b, c, goal)
 }
+let portrait
+// Project the frontal photo in bind space so the head can animate freely.
+function personalise(skin) {
+  if (!globalThis.localPortrait) return
+  if (!portrait) {
+    portrait = new T.TextureLoader().load(globalThis.localPortrait)
+    portrait.colorSpace = T.SRGBColorSpace
+  }
+  // Calibrate each local portrait against the same eye line in bind space.
+  const projection = globalThis.studioPortrait
+    ? `vec2 uvFace=vec2(.520,.748)+vec2(d.x*1.92-d.y*.07,d.y*mix(1.265,1.10,smoothstep(-.07,0.,d.y))+d.x*.024);
+       float edge=length((uvFace-vec2(.513,.73))/vec2(.144,.158));`
+    : `vec2 uvFace=vec2(.564,.514)+vec2(d.x*3.57,d.y*2.99-d.x*.17);
+       float edge=length((uvFace-vec2(.55,.48))/vec2(.25,.364));`
+  const head = skin.material[1].clone()
+  skin.material = skin.material.slice()
+  skin.material[1] = head
+  head.onBeforeCompile = shader => {
+    shader.uniforms.portrait = { value: portrait }
+    shader.vertexShader = 'varying vec3 facePoint;\n' + shader.vertexShader.replace(
+      '#include <begin_vertex>', '#include <begin_vertex>\n facePoint=position;')
+    shader.fragmentShader = 'varying vec3 facePoint;uniform sampler2D portrait;\n' + shader.fragmentShader.replace(
+      '#include <map_fragment>', `#include <map_fragment>
+      vec2 d=facePoint.xy-vec2(0.,1.69945);
+      ${projection}
+      float blend=(1.-smoothstep(.82,1.03,edge))*smoothstep(.022,.064,facePoint.z);
+      diffuseColor.rgb=mix(diffuseColor.rgb,texture2D(portrait,uvFace).rgb,blend);
+      `)
+  }
+}
+
 export function adult(scene, asset) {
   const root = new T.Group(),
     { scene: figure, animations } = asset.figures[PLAYER],
     model = clone(figure)
   scene.add(root)
   root.add(model)
+  personalise(model.getObjectByProperty('isSkinnedMesh', true))
   if (!scene.userData.apartment) dress(model.getObjectByProperty('isSkinnedMesh', true), { player: true })
   model.rotation.y = Math.PI
   const bone = (name) => model.getObjectByName(name)
@@ -132,6 +164,7 @@ export function adult(scene, asset) {
     mixer.update(dt)
     joints.forEach((b, i) => saved[i].copy(b.quaternion))
     const running = amount * effort
+    floor.visible = true
     model.position.y = running * (0.028 * Math.cos(phase * 2 + 0.9) - 0.018)
     spine.rotateX(handle ? 0.31 : 0)
     chest.rotateY(twist * 0.55)
@@ -246,7 +279,22 @@ export function adult(scene, asset) {
       }
     }
   }
-  return { root, pose }
+  function sit(dt, look) {
+    pose(dt, 0, 0, 0, 0, look)
+    model.position.y = -.405
+    floor.visible = false
+    root.updateMatrixWorld(true)
+    for (const [i,limb] of sides.entries()) {
+      const s = i ? 1 : -1
+      const goal = (x,y,z) => root.localToWorld(V(s*x,y,z))
+      const pole = V(s*.14,0,-1).applyQuaternion(root.quaternion)
+      const q = limb.foot.getWorldQuaternion(Q())
+      reach(limb.thigh,limb.knee,limb.foot,goal(.139,.093,-.425),pole)
+      limb.foot.quaternion.copy(limb.foot.parent.getWorldQuaternion(Q()).invert().multiply(q))
+      reach(limb.arm,limb.fore,limb.hand,goal(.145,.64,-.29),V(s,-1,.35).applyQuaternion(root.quaternion))
+    }
+  }
+  return { root, pose, sit }
 }
 
 // Keep the clip's fore and aft swing, but let the arm hang with the palm facing the thigh.

@@ -434,3 +434,51 @@ export function rainfall(amount, shelter) {
     shower = null
   }
 }
+
+// All three layers use the existing master gain. No third-party recordings.
+let city
+export function streetSound(p,cars,buses,wet,yaw) {
+  if (!ctx) return
+  if (!p || (p.z<.2 && Math.abs(p.x)<12.3)) {
+    if(city) {
+      for(const layer of city){
+        layer.gain.gain.setTargetAtTime(0,ctx.currentTime,.06)
+        layer.source.stop(ctx.currentTime+.38)
+      }
+      city=null
+    }
+    return
+  }
+  if(!city) {
+    const noise=ctx.createBuffer(1,ctx.sampleRate*3,ctx.sampleRate)
+    const data=noise.getChannelData(0)
+    for(let i=0;i<data.length;i++)data[i]=Math.random()*2-1
+    city=[165,950,3480].map((freq,i)=>{
+      const source=ctx.createBufferSource(), filter=ctx.createBiquadFilter()
+      const gain=ctx.createGain(), pan=ctx.createStereoPanner()
+      source.buffer=noise
+      source.loop=true
+      filter.type=i===2?'bandpass':'lowpass'
+      filter.frequency.value=freq
+      gain.gain.value=0
+      source.connect(filter).connect(gain).connect(pan).connect(out)
+      source.start(0,i*.72)
+      return {source,gain,pan,filter}
+    })
+  }
+  let road=0, side=0
+  for(const car of cars) {
+    const volume=(.1+car.speed*.17)/(1+.04*((p.x-car.x)**2+(p.z-car.z)**2))
+    road+=volume
+    side+=volume*Math.tanh(((car.x-p.x)*Math.cos(yaw)-(car.z-p.z)*Math.sin(yaw))/3)
+  }
+  const motor=buses.reduce((sum,bus)=>sum+(.4+.12*bus.speed)/(1+.026*((p.x-bus.pose.x)**2+(p.z-bus.pose.z)**2)),0)
+  const distance=Math.hypot(p.x+64,p.z-87)
+  const flow=Math.max(0,Math.min(1,(22-distance)/15))**2
+  const now=ctx.currentTime
+  const levels=[.044+motor*.38+Math.min(.22,road*.15),.009+Math.min(.2,road*(.13+.08*wet)),flow*(.18+.023*Math.sin(now*3.24))]
+  city.forEach(({gain},i)=>gain.gain.setTargetAtTime(levels[i],now,.13))
+  city[1].pan.pan.setTargetAtTime(.7*side/(.01+road),now,.16)
+  city[2].pan.pan.setTargetAtTime(.58*((-64-p.x)*Math.cos(yaw)-(87-p.z)*Math.sin(yaw))/Math.max(1,distance),now,.15)
+  city[2].filter.frequency.setTargetAtTime(2870+430*Math.sin(now*2.11),now,.21)
+}

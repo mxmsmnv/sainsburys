@@ -1,7 +1,7 @@
 import * as T from 'three'
 
 // Shared by the first-person sleeves and both views of the player's jacket.
-const playerColours = [0x537065, 0xb1a186, 0x865336, 0x254259]
+const playerColours = [0x23465a, 0x41615b, 0x773f36, 0x20334c]
 const palettes = [
   [0x75989a, 0xc18165, 0x46647c, 0xb8aa80, 0x537463, 0x974c67],
   [],
@@ -123,9 +123,29 @@ export function dress(skin, { cyclist = false, player = false } = {}) {
       shader.fragmentShader.replace(
         '#include <map_fragment>',
         `#include <map_fragment>
-      if(outfitSeason==1. && bikeTrim<-.5 && tailor.y>-.046 && tailor.y<.94 && tailor.z>0.) {
+      if(bikeTrim<-.5) {
         float detail=dot(diffuseColor.rgb,vec3(.299,.587,.114));
-        diffuseColor.rgb=coatColour*(.34+2.3*detail);
+        float x=abs(tailor.x), y=tailor.y;
+        float lightness=.62+1.1*sqrt(detail);
+        if(y< -1.24) {
+          vec3 trainer=y< -1.394 ? vec3(.69,.67,.61) : vec3(.78,.8,.77);
+          if(y> -1.37&&y< -1.33&&tailor.w<.092)trainer=coatColour;
+          diffuseColor.rgb=trainer*lightness;
+        } else if(y< -.12) {
+          float twill=.95+.05*sin(1100.*(tailor.x+tailor.y*.22));
+          diffuseColor.rgb=vec3(.041,.092,.166)*twill*lightness;
+        } else if(y<.996&&tailor.z>.005) {
+          vec3 fabric=coatColour*(.96+.04*sin(740.*tailor.x)*sin(230.*y));
+          if(tailor.w>.028){
+            float lapel=max(0.,(y-.28)*.145);
+            if(x<lapel)fabric=vec3(.81,.77,.66);
+            else if(x<lapel+.046&&y>.28&&y<.93)fabric*=y>.74&&y<.77? .53 : 1.35;
+            if(x<.004&&y<.28)fabric*=.48;
+            if(length(vec2(tailor.x-.014,(mod(y+.05,.16)-.08)*.62))<.007&&y<.28)fabric=vec3(.6,.34,.1);
+            if(tailor.x>.058&&tailor.x<.145&&abs(y-.58)<.012)fabric*=.53;
+          }
+          diffuseColor.rgb=fabric*lightness;
+        }
       }else if(outfitSeason!=1.) {
         float winter=step(2.5,outfitSeason);
         float x=abs(tailor.x),y=tailor.y,wrist=tailor.z;

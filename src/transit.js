@@ -1,5 +1,6 @@
+import { busCover } from './seasons.js'
 import * as T from 'three'
-import { BusRoute, stops, overlaps, localPoint } from './busRoute.js'
+import { BusRoute, sample, stops, overlaps, localPoint } from './busRoute.js'
 import { busModel } from './busModel.js'
 import { person } from './people.js'
 import { fx, rpm } from './sound.js'
@@ -11,7 +12,7 @@ const $ = (id) => document.getElementById(id)
 export function stopSigns({ sign, box, cyl, orb, solid }) {
   for (const s of stops) {
     if (s.index === 2) continue // Existing Hans Crescent shelter.
-    const { x, z } = localPoint(s, s.index === 0 ? 6.79 : 5.82, s.index === 0 ? 2.81 : 2.45)
+    const { x, z } = localPoint(s, s.index === 0 ? 6.79 : 5.82, s.index === 0 ? 2.81 : s.index === 1 ? 2.93 : 2.45)
     const angle = -s.a
     cyl(x, 1.57, z, 0.083, 3.14, 0x242c32)
     cyl(x, 0.12, z, 0.145, 0.24, 0x30353b)
@@ -40,14 +41,15 @@ export function stopSigns({ sign, box, cyl, orb, solid }) {
 }
 
 // The rider who steps off walks to the queue and boards on the following lap.
-function passengers(scene, avatar, route) {
+function passengers(scene, avatar, routes) {
   const cast = ['Female_Adult_08', 'Male_Adult_12', 'Female_Adult_09', 'Business_Male_02']
   return stops.map((s) => {
     let waiting = person(scene, avatar, cast[s.index])
     let arriving = person(scene, avatar, cast[(s.index + 3) % 4])
-    let served = false
-    const kerb = s.index === 0 ? 2.37 : 2.28
-    const queue = s.index === 0 ? 3.9 : 3.45
+    let served = false, route=routes[0]
+    const kerb = s.index === 0 ? 2.37 : s.index === 1 ? 2.84 : 2.28
+    // On Sloane Street the rear swings over the front-door queue on departure.
+    const queue = s.index === 0 ? 3.9 : s.index === 1 ? -.22 : 3.45
     function place(actor, forward, left, motion, walked, heading, dt) {
       const p = localPoint(s, forward, left)
       actor.root.visible = true
@@ -56,6 +58,7 @@ function passengers(scene, avatar, route) {
       actor.pose(dt, walked, motion, 0.045 * Math.sin(route.travel + 0.7))
     }
     return (dt, p, moving) => {
+      route=routes.find(r=>r.stop===s && r.remaining>0) || route
       const here = route.stop === s && route.remaining > 0
       const t = here ? route.dwell - route.remaining : 0
       if (served && !here) {
@@ -105,12 +108,16 @@ function passengers(scene, avatar, route) {
 }
 
 export function transit(scene, avatar, texture, space, arrivals) {
-  const route = new BusRoute()
-  const animate = busModel(scene, avatar, texture)
-  const actors = passengers(scene, avatar, route)
+  const routes = [new BusRoute(),new BusRoute()]
+  Object.assign(routes[1],{stop:stops[2],pose:sample(stops[2],0),dwell:8,remaining:8})
+  const buses = [busModel(scene,avatar,texture),busModel(scene,avatar,texture,'LT14 KBT')]
+  const actors = passengers(scene, avatar, routes)
+  const firstAt = stop => routes[1].estimate(stop)<routes[0].estimate(stop)?routes[1]:routes[0]
+  let route=routes[0]
+  function animate(service,inside) { buses[routes.indexOf(service)](service,inside) }
   const blocked = space.blocked
-  space.blocked = (x, z) => blocked(x, z) || overlaps(route.pose, x, z)
-  const hitsCar = (x, z, angle) => overlaps(route.pose, x, z, angle, 2.48, 1.02)
+  space.blocked = (x, z) => blocked(x, z) || routes.some(r=>overlaps(r.pose,x,z))
+  const hitsCar = (x, z, angle) => routes.some(r=>overlaps(r.pose,x,z,angle,2.48,1.02))
   const view = new T.PerspectiveCamera(70, 1, 0.035, 118)
   const hud = $('busPanel'),
     action = $('busAction')
@@ -118,7 +125,7 @@ export function transit(scene, avatar, texture, space, arrivals) {
     external = false,
     request = false,
     near,
-    doors = false
+    doors = [false,false]
   let previous = '',
     currentStop,
     lastBoarded
@@ -131,6 +138,7 @@ export function transit(scene, avatar, texture, space, arrivals) {
         : null
     hud.hidden = !near && !riding
     if (hud.hidden) return
+    if(near) route=firstAt(near)
     const { stop, remaining, next, open } = route
     const here = near === stop && remaining > 0
     const atStop = riding ? remaining > 0 : here
@@ -225,15 +233,22 @@ export function transit(scene, avatar, texture, space, arrivals) {
               1.02,
             )))
       )
-    route.step(dt, obstacle)
-    const observer = riding ? route.pose : (car?.position ?? p)
-    arrivals(route, observer)
-    if (doors !== route.open) {
-      doors = route.open
-      if (distance(observer, route.pose) < 15) fx('busDoors')
+    for(const service of routes) {
+      const other=routes[service===routes[0]?1:0]
+      service.step(dt,b=>obstacle(b)||overlaps(other.pose,b.x,b.z,Math.PI/2-b.a,6.84,1.34))
     }
+    const observer = riding ? route.pose : (car?.position ?? p)
+    arrivals(firstAt(stops[2]), observer)
+    routes.forEach((service,i)=>{
+      const {x,z,dx,dz}=service.pose
+      busCover.value[i].set(x,z,dx,dz)
+      if(doors[i]!==service.open) {
+        doors[i]=service.open
+        if(distance(observer,service.pose)<15)fx('busDoors')
+      }
+      animate(service,service===route && riding && !external)
+    })
     for (const tick of actors) tick(dt, observer, space.moving)
-    animate(route, riding && !external)
     updateUI(p, enabled)
     if (!riding) return
     if (route.stop !== currentStop) {
@@ -272,7 +287,8 @@ export function transit(scene, avatar, texture, space, arrivals) {
   }
   const api = {
     animate,
-    route,
+    routes,
+    get route(){ return route },
     hitsCar,
     step,
     camera,

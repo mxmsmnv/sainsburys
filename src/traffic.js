@@ -46,9 +46,9 @@ export const parkedCars = [
 export const cycleTrack = circuit(-30.68, 15.68, 81.32, 102.68, 2.58, true)
 
 const lanes = [circuit(-37.4, 22.4, 44.5, 109.45, 8, false), circuit(-32.6, 17.6, 79.45, 104.55, 4.5, true)]
-export function commuter(i, length) {
+export function commuter(i, length, count = 7) {
   const lane = lanes[i % 2]
-  const d = lane.length * (i % 2 ? 0.12 + Math.floor(i / 2) / 3 : 0.06 + i / 8)
+  const d = lane.length * (i % 2 ? 0.12 + Math.floor(i / 2) / Math.floor(count/2) : 0.06 + Math.floor(i/2)/Math.ceil(count/2))
   return {
     d,
     pose: lane.pose,
@@ -137,24 +137,26 @@ export function busBlocked(cars, pose) {
   const coach = large(pose)
   return cars.some((c) => (zone && corner(c) === zone) || intersects(c, coach, 0.04))
 }
-export function advance(cars, dt, bus, player, vehicle, people) {
-  const coach = large(bus)
+export function advance(cars, dt, bus, player, vehicle, people, seconds, grip=1) {
+  const coaches = (Array.isArray(bus)?bus:[bus]).map(large)
   for (const car of cars) {
     const blocked = (d, gap) => {
       const box = { ...car.pose(d), l: car.l, w: car.w }
       const zone = corner(box)
-      if (zone && corner(car) !== zone && (zone === 1 ? bus.x > 6 && bus.z > 30 : bus.x < -17 && bus.z > 31))
+      if (zone && corner(car) !== zone && coaches.some(bus=>zone === 1 ? bus.x > 6 && bus.z > 30 : bus.x < -17 && bus.z > 31))
         return true
       return (
         (player && nearBody(box, player, 0.29 + gap)) ||
         people.some((p) => nearBody(box, p, p.r + gap)) ||
         (vehicle && intersects(box, vehicle, gap)) ||
-        intersects(box, coach, gap) ||
+        coaches.some(coach=>intersects(box,coach,gap)) ||
         cars.some((other) => other !== car && intersects(box, other, gap))
       )
     }
-    const horizon = 0.54 + (car.speed * car.speed) / 9
-    const target = blocked(car.d + horizon, 0.27) ? 0 : car.pose(car.d + 1.75).turn ? 3.9 : car.cruise
+    const horizon = 0.54 + (car.speed * car.speed) / (9*grip)
+    const free = car.pose(car.d + 1.75).turn ? 3.9 : car.cruise
+    const target = blocked(car.d+horizon,.27) ? 0 : Math.min(free*grip, signalLimit(car,seconds))
+    car.braking = target < car.speed-.03 || target===0
     car.speed += Math.max(-5 * dt, Math.min(target - car.speed, 2.35 * dt))
     const next = car.d + car.speed * dt
     if (blocked(next, 0.035)) {
@@ -164,4 +166,36 @@ export function advance(cars, dt, bus, player, vehicle, people) {
     car.d = next
     Object.assign(car, car.pose(next))
   }
+}
+
+// Paired crossings on the approaches to Hans Place. A clearance interval
+// separates the two vehicle directions and the pedestrian release.
+export function phaseAt(seconds, east) {
+  const t = (seconds + (east ? 0 : 11)) % 36
+  return {
+    main: t < 11 ? 'green' : t < 14 ? 'amber' : t >= 35 ? 'ready' : 'red',
+    side: t < 15 ? 'red' : t < 16 ? 'ready' : t < 21 ? 'green' : t < 24 ? 'amber' : 'red',
+    walk: t >= 15 && t < 23,
+  }
+}
+
+export function signalLimit(body, seconds) {
+  if (seconds == null || body.turn) return Infinity
+  const {x,z,dx,dz,l}=body
+  const east=x>-7.5
+  const centre=east?20:-35
+  const phase=phaseAt(seconds,east)
+  let distance, lamp
+  if(Math.abs(dz)>.94 && Math.abs(x-centre)<5.05) {
+    // Two consecutive stop lines: pedestrian crossing and junction.
+    const line = dz>0 ? (z+l<63.1?63:71.5) : (z-l>82.9?83:67)
+    distance=(line-z)*Math.sign(dz)-l
+    lamp=phase.main
+  } else if(Math.abs(dx)>.94 && Math.abs(z-77)<4.9 && dx*(centre-x)>0) {
+    distance=Math.abs(centre-x)-5.65-l
+    lamp=phase.side
+  } else return Infinity
+  if(distance<-.1 || distance>15 || lamp==='green') return Infinity
+  if(lamp==='amber' && distance<(body.speed||0)**2/8+.38) return Infinity
+  return Math.sqrt(8*Math.max(0,distance-.45))
 }

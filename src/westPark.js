@@ -86,7 +86,7 @@ export function westPark({ scene, plant, box, cyl, orb, sign, light, contact, so
     cyl(x, 1.67, z, 0.105, 3.2, iron)
     cyl(x, 0.48, z, 0.25, 0.76, iron)
     cyl(x, 3.22, z, 0.43, 0.09, gold)
-    orb(x, 3.5, z, 0.47, 0.58, 0.47, glow)
+    orb(x, 3.5, z, 0.47, 0.58, 0.47, furniture.lantern(x,3.5,z))
     cyl(x, 3.78, z, 0.46, 0.09, iron)
     orb(x, 3.9, z, 0.17, 0.22, 0.17, gold)
   }
@@ -109,10 +109,7 @@ export function westPark({ scene, plant, box, cyl, orb, sign, light, contact, so
     [1.49,1.68,0.04,0x77b6b5],[1.8,0.25,0.64,green],[2.14,0.92,0.14,stone]])
     cyl(-64, y, 87, w, h, c)
   orb(-64, 2.34, 87, 0.28, 0.32, 0.28, gold)
-  for (let i=0; i<16; i++) {
-    const a = i*Math.PI/8
-    cyl(-64+0.93*Math.cos(a), 0.85, 87+0.93*Math.sin(a), 0.043, 1.25, 0x99cdcf)
-  }
+  // The animated jets and ripples are updated by gardens.js.
   function duck(x, z, s, k, head, body) {
     orb(x, 0.227, z, k*0.76, 0.01, k*0.44, 0x376f71)
     orb(x, 0.22+k*0.115, z, 0.61*k, 0.32*k, 0.34*k, body)

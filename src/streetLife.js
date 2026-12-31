@@ -1,4 +1,7 @@
 import * as T from 'three'
+import { responseCar } from './responseCars.js'
+import { weather, climate } from './seasons.js'
+import { signalLimit } from './traffic.js'
 import { fillCar } from './riders.js'
 import { attachPlates, fit, lengths, wheelRoll } from './motors.js'
 import {
@@ -68,7 +71,7 @@ export function gazanias(scene, x, z) {
   }
 }
 
-export function streetFixtures({ box, sign, solid, cyl, texture, form, plane }) {
+export function streetFixtures({ box, solid }) {
   // Garden fences, planters, steps, and the previously inaccessible terraces.
   solid(-7, 62, 42.62, 15.9, 15)
   for (const x of [-28.9, 13.85]) for (const z of [70.9, 100.93]) solid(x, z, 0.091, 0.091, 2.91)
@@ -89,34 +92,7 @@ export function streetFixtures({ box, sign, solid, cyl, texture, form, plane }) 
   for (let j = -3; j <= 3; j++) solid(-7.5, 92 + j, 2 * Math.sqrt(14 - j * j), 1, 4)
   for (const x of [-35, 20])
     for (const z of [65, 92]) for (let k = -4; k <= 4; k++) box(x + k, 0.014, z, 0.5, 0.01, 1.93, 0xfff9e8)
-  const speed = texture(256, 256, (c) => {
-    c.fillStyle = '#bd1127'
-    c.beginPath()
-    c.arc(128, 128, 126, 0, Math.PI * 2)
-    c.fill()
-    c.fillStyle = '#fff'
-    c.beginPath()
-    c.arc(128, 128, 103, 0, Math.PI * 2)
-    c.fill()
-    c.fillStyle = '#161616'
-    c.font = 'bold 140px Arial'
-    c.textAlign = 'center'
-    c.fillText('20', 128, 178)
-  })
-  for (const [x, z, a] of [
-    [-29.3, 57, Math.PI],
-    [14.37, 68, 0],
-    [-40.6, 96, Math.PI],
-    [25.65, 86, 0],
-    [-22, 71.4, Math.PI / 2],
-    [6, 82.5, -Math.PI / 2],
-  ]) {
-    solid(x, z, 0.09, 0.09, 3.2)
-    cyl(x, 1.56, z, 0.083, 3.12, 0x52606a)
-    form(plane, x, 2.81, z, 0.79, 0.79, 1, speed, a)
-    form(plane, x, 2.81, z, 0.79, 0.79, 1, speed, a + Math.PI)
-    for (const rot of [a, a + Math.PI]) sign('ZONE', x, 2.25, z, 0.73, 0.24, '#f8f8ef', '#202024', rot)
-  }
+
 }
 
 export function roadTraffic(scene, space, bus, texture, avatar) {
@@ -129,10 +105,12 @@ export function roadTraffic(scene, space, bus, texture, avatar) {
     c.fillRect(0, 0, 128, 128)
   })
   shadow.depthWrite = false
-  const cars = ['compact', 'audi', 'ford', 'hatch', 'minivan', 'porsche', 'mini'].map((model, i) => {
+  const fleet = ['compact', 'audi', 'ford', 'hatch', 'minivan', 'porsche', 'mini', 'ford', 'minivan']
+  const cars = fleet.map((model, i) => {
     const body = new T.Group()
-    fit(model, { body }, [0x2f526e, 0xbcbcbc, 0x8b2728, 0xfff9e7, 0x3c414f, 0x356d75, 0xaa823a][i])
-    if (model === 'minivan') {
+    fit(model, { body }, [0x2f526e, 0xbcbcbc, 0x8b2728, 0xfff9e7, 0x3c414f, 0x356d75, 0xaa823a,0xf6f7fa,0xf2fc5c][i])
+    const beacon = i>=7 ? responseCar(body,i===8,texture) : null
+    if (!beacon && model === 'minivan') {
       const top = new T.Box3().setFromObject(body).max.y
       const taxi = new T.Mesh(new T.BoxGeometry(.54,.18,.18), new T.MeshBasicMaterial({color:0xffb523}))
       taxi.position.set(0,top+.076,-.35)
@@ -172,16 +150,17 @@ export function roadTraffic(scene, space, bus, texture, avatar) {
         side: T.FrontSide,
       })
     })
-    const cab = fillCar(body, avatar, model, i)
-    return { body, cab, model, roll: wheelRoll(body), ...commuter(i, lengths[model]) }
+    const cab = fillCar(body, avatar, model, i%7)
+    return { body, cab, model, beacon, roll: wheelRoll(body), ...commuter(i, lengths[model],fleet.length) }
   })
   const blocked = space.blocked
   space.blocked = (x, z) => blocked(x, z) || cars.some((c) => nearBody(c, { x, z }, 0.3))
   bus.speedLimit = (x, z, a, reverse, steering) => {
     const driver = x5(x, z, a)
     return Math.min(
+      reverse ? Infinity : signalLimit({...driver,dx:-driver.dx,dz:-driver.dz},bus.route.elapsed),
       crossingLimit(driver, space.moving, reverse),
-      approachLimit(driver, [...cars, large(bus.route.pose)], reverse, steering),
+      approachLimit(driver, [...cars, ...bus.routes.map(r=>large(r.pose))], reverse, steering),
     )
   }
   const busHit = bus.hitsCar
@@ -196,9 +175,13 @@ export function roadTraffic(scene, space, bus, texture, avatar) {
   bus.trafficBlocks = (pose) => busBlocked(cars, pose)
   function step(dt, p, vehicle) {
     const driver = vehicle && x5(vehicle.position.x, vehicle.position.z, vehicle.rotation.y)
-    advance(cars, dt, bus.route.pose, p, driver, space.moving)
+    const seconds=bus.route.elapsed
+    scene.userData.signals(seconds)
+    const grip=1-.14*weather.value.x-.16*weather.value.y-.08*climate.value.z
+    advance(cars,dt,bus.routes.map(r=>r.pose),p,driver,space.moving,seconds,grip)
     const viewer = driver || p || bus.route.pose
     for (const c of cars) {
+      c.beacon?.(seconds)
       c.roll?.(c.d)
       c.cab.visible = Math.hypot(viewer.x - c.x, viewer.z - c.z) < 34
       c.body.position.set(c.x, 0, c.z)

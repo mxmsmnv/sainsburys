@@ -1,5 +1,5 @@
 // A compact interpretation of the streets off Knightsbridge Brompton Road.
-export function neighbourhood({ box, sign, cyl, solid, orb, plant, scene }) {
+export function neighbourhood({ box, sign, cyl, solid, orb, plant, scene, light }) {
   const pi = Math.PI,
     cream = 0xebe5d7,
     slate = 0x30343a,
@@ -146,6 +146,8 @@ export function neighbourhood({ box, sign, cyl, solid, orb, plant, scene }) {
   }
   for (let k = -4; k <= 4; k++) box(-1.5, 0.015, 47 + k, 3.56, 0.01, 0.49, cream)
   for (let k = -3; k <= 3; k++) box(0, 0.015, 23.55 + k, 3.48, 0.01, 0.49, cream)
+  const amber = light(0xffaf21)
+  scene.userData.crossingBeacons = amber
   for (const [x, z] of [
     [-3.65, 41.65],
     [0.65, 52.45],
@@ -153,7 +155,10 @@ export function neighbourhood({ box, sign, cyl, solid, orb, plant, scene }) {
     [3.12, 18.94],
   ]) {
     for (let k = 0; k < 7; k++) cyl(x, 0.19 + k * 0.38, z, 0.112, 0.38, k % 2 ? cream : slate)
-    orb(x, 2.81, z, 0.38, 0.38, 0.38, 0xffac13)
+    cyl(x,.17,z,.2,.31,slate)
+    cyl(x,2.648,z,.23,.075,slate)
+    orb(x, 2.81, z, 0.38, 0.38, 0.38, amber)
+    cyl(x,3,z,.18,.036,slate)
     solid(x, z, 0.12, 0.12)
   }
   for (let x of [-39, -31, 14, 25]) plant(scene, x, 14, 1, 0.89)

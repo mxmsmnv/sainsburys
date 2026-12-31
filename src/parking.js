@@ -69,36 +69,36 @@ export function parking({ furniture, scene, plant, box, orb, cyl, solid, sign, c
     solid(x, 9, 6.92, 8.88)
     for (let i = -2; i < 3; i++) box(x + 1.2 * i, 2.54, 13.37, 0.836, 2.56, 0.09, 0x566777)
   }
-  neighbourhood({ box, sign, cyl, solid, orb, plant, scene })
+  neighbourhood({ box, sign, cyl, solid, orb, plant, scene, light })
   neighbours(scene, solid, contact, sign)
   for (let s of [-1, 1]) {
     const pole = s < 0 ? -9.84 : 4.02
-    cyl(pole, 1.37, 13.52, 0.066, 2.74, grey)
+    cyl(pole, 1.23, 13.52, 0.066, 2.46, grey)
     cyl(pole, 0.12, 13.52, 0.125, 0.24, grey)
     cyl(pole, 0.025, 13.52, 0.24, 0.05, grey)
-    box(pole, 2.04, 13.52, 0.55, 0.24, 0.055, grey)
+    box(pole, 2.04, 13.52, 0.55, 0.24, 0.084, grey)
     for (const face of [-1, 1])
       sign(
         'Customers only',
         pole,
         2.04,
-        13.52 + face * 0.032,
+        13.52 + face * 0.047,
         0.53,
         0.21,
         '#fff',
         '#14344a',
         face < 0 ? pi : 0,
       )
-    box(s < 0 ? -9.84 : 4.02, 2.47, 13.52, 0.55, 0.55, 0.059, grey)
-    sign('P', s < 0 ? -9.84 : 4.02, 2.47, 13.556, 0.53, 0.53, '#206498', 'white', 0, 'bold', 0.79)
-    sign('P', s < 0 ? -9.84 : 4.02, 2.47, 13.484, 0.53, 0.53, '#206498', 'white', pi, 'bold', 0.79)
+    box(s < 0 ? -9.84 : 4.02, 2.47, 13.52, 0.55, 0.55, 0.084, grey)
+    sign('P', s < 0 ? -9.84 : 4.02, 2.47, 13.567, 0.53, 0.53, '#206498', 'white', 0, 'bold', 0.79)
+    sign('P', s < 0 ? -9.84 : 4.02, 2.47, 13.473, 0.53, 0.53, '#206498', 'white', pi, 'bold', 0.79)
     solid(s < 0 ? -9.84 : 4.02, 13.52, 0.086, 0.086)
   }
   solid(-5.4, 16, 2.22, 5.06)
   cyl(-4.03, 1.26, 17.31, 0.062, 2.52, grey)
-  box(-4.03, 2.43, 17.31, 0.722, 0.561, 0.057, grey)
-  sign('04', -4.03, 2.43, 17.277, 0.683, 0.528, '#ec6500', 'white', pi, 'bold', 0.73)
-  sign('04', -4.03, 2.43, 17.342, 0.683, 0.528, '#ec6500', 'white', 0, 'bold', 0.73)
+  box(-4.03, 2.43, 17.31, 0.722, 0.561, 0.084, grey)
+  sign('04', -4.03, 2.43, 17.263, 0.683, 0.528, '#ec6500', 'white', pi, 'bold', 0.73)
+  sign('04', -4.03, 2.43, 17.357, 0.683, 0.528, '#ec6500', 'white', 0, 'bold', 0.73)
   solid(-4.03, 17.31, 0.123, 0.123)
 }
 export function trip(scene, cam, rig, getBags, ok, nav, goal, reset, transit) {

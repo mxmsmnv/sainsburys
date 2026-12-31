@@ -65,9 +65,9 @@ export function kerbside({ scene, contact, box, solid, sign, cyl }) {
   for (const x of [-21, 5]) {
     cyl(x, 1.32, 70.95, 0.062, 2.52, 0x43484f)
     solid(x, 70.95, 0.08, 0.08)
-    box(x, 2.36, 70.95, 0.44, 0.62, 0.054, 0xe9eaec)
-    sign('P', x, 2.47, 70.981, 0.34, 0.32, '#11508e')
-    sign('Residents', x, 2.19, 70.981, 0.405, 0.11, '#f8f6ef', '#14191f')
+    box(x, 2.36, 70.95, 0.44, 0.62, 0.08, 0xe9eaec)
+    sign('P', x, 2.47, 70.996, 0.34, 0.32, '#11508e')
+    sign('Residents', x, 2.19, 70.996, 0.405, 0.11, '#f8f6ef', '#14191f')
   }
   for (const { x, z, dx, dz, model, color, plate, l, w } of parkedCars) {
     const body = new T.Group()

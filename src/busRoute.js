@@ -17,7 +17,7 @@ function speedLimit(stop, distance) {
 }
 export const stops = [
   { name: 'Sainsbury’s', x: -2.4, z: 21.45 },
-  { name: 'Sloane Street', x: 23.32, z: 35.6 },
+  { name: 'Sloane Street', x: 22.84, z: 35.6 },
   { name: 'Hans Crescent', x: 6.6, z: 50.36 },
   { name: 'Hans Road', x: -38.3, z: 35.7 },
 ].map((stop, index) => {
@@ -37,7 +37,7 @@ for (const s of stops) {
     z = end.z - s.z
   s.first = x * s.dx + z * s.dz - radius
   s.length = s.first + radius * halfPi + x * end.dx + z * end.dz - radius
-  s.door = localPoint(s, 4.47, 2.67)
+  s.door = localPoint(s, 4.47, s.index === 1 ? 3.15 : 2.67)
 }
 
 export function sample(s, distance) {

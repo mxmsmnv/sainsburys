@@ -1,11 +1,22 @@
 import { changeSeason } from './wardrobe.js'
 import * as T from 'three'
+export const cover = `// Share roof footprints between precipitation and ground accumulation.
+bool sheltered(vec3 p){
+ return (p.y<4.&&abs(p.x)<9.4&&p.z>0.&&p.z<3.3)
+   || (p.y<2.55&&abs(p.x-7.)<2.25&&abs(p.z-53.32)<.785)
+   || (p.y<3.7&&distance(p.xz,vec2(-7.5,92.))<3.7)
+   || (p.y<3.&&abs(p.x-83.05)<2.84&&abs(p.z-89.425)<1.375)
+   || (p.y<3.1&&abs(p.x+20.5)<2.05&&abs(p.z-14.1)<.88);
+}
+`
+
 // Rain strength, snow strength and animation time.
 export const weather = { value: new T.Vector3() }
 
 // Daylight, twilight, snow cover, season index.
 export const climate = { value: new T.Vector4(1, 0, 0, 1) }
 export const skyLight = { value: new T.Vector3(-15, 18, 11).normalize() }
+export const busCover = { value: [new T.Vector4(),new T.Vector4()] }
 export const beams = { value: new T.Vector4(0, 0, 0, 0) }
 const names = ['Spring', 'Summer', 'Autumn', 'Winter']
 const format = (m) =>
@@ -21,13 +32,14 @@ export function precipitation(scene) {
   const points = new T.Points(
     g,
     new T.ShaderMaterial({
-      uniforms: { climate, weather, mode, beams },
+      uniforms: { climate, weather, mode, beams, busCover },
       transparent: true,
       depthWrite: false,
       vertexShader: `
   uniform vec4 climate;
   uniform vec3 weather;
-  uniform vec4 beams;
+  uniform vec4 beams,busCover[2];
+  ${cover}
   uniform float mode;
   varying float fade;
   varying float spin;
@@ -43,7 +55,12 @@ export function precipitation(scene) {
    vec3 p=origin+mod(position*span+motion-origin,span);
    float radius=length(p.xz-cameraPosition.xz);
    fade=(1.-smoothstep(12.,17.,radius))*smoothstep(.1,.55,p.y);
-   if((abs(p.x)<12.25&&p.z<.35&&p.z> -24.5)||(abs(p.x)<9.4&&p.z<3.3&&p.z>0.&&p.y<4.))fade=0.;
+   if((abs(p.x)<12.25&&p.z<.35&&p.z> -24.5)||sheltered(p))fade=0.;
+   for(int i=0;i<2;i++){
+   vec2 offsetBus=p.xz-busCover[i].xy;
+   if(p.y<4.3&&dot(busCover[i].zw,busCover[i].zw)>.5&&abs(dot(offsetBus,busCover[i].zw))<5.7
+      &&abs(dot(offsetBus,vec2(busCover[i].w,-busCover[i].z)))<1.22)fade=0.;
+   }
    // The headlight pose follows the car. While parked it is unset.
    vec4 car=dot(beams.zw,beams.zw)>.5?beams:vec4(-5.4,16.,0.,1.);
    vec2 rel=p.xz-car.xy;
@@ -133,9 +150,9 @@ export function seasons(scene, sun, renderer, pause, refresh) {
     const h = minutes / 60,
       half = [6, 8, 5.5, 4][season]
     const altitude = half - Math.abs(h - 12)
-    const day =
+    const day = Math.min(1,
       T.MathUtils.smoothstep(altitude, -0.94, 1.6) +
-      0.25 * Number(h < 12) * (1 - T.MathUtils.smoothstep(Math.abs(altitude), 0, 1.6))
+      0.25 * Number(h < 12) * (1 - T.MathUtils.smoothstep(Math.abs(altitude), 0, 1.6)))
     const glow = 1 - T.MathUtils.smoothstep(Math.abs(altitude), 0, 1.9)
     changeSeason(scene, season)
     climate.value.set(day, glow, season === 3 ? 1 : 0, season)
@@ -158,6 +175,7 @@ export function seasons(scene, sun, renderer, pause, refresh) {
     weather.value.x = rain ? amount : 0
     weather.value.y = snow ? amount : 0
     const cloud = rain ? 0.35 + 0.65 * amount : snow ? 0.25 + 0.5 * amount : 0
+    scene.userData.streetLeds?.color.setHex(0xfff1c9).multiplyScalar(1 - .64 * day * (1 - cloud))
     sun.intensity = (0.12 + 3.26 * day) * (1 - 0.68 * cloud)
     scene.fog.color
       .setHex(0x25344d)
@@ -247,6 +265,7 @@ export function seasons(scene, sun, renderer, pause, refresh) {
   apply()
   return (dt) => {
     weather.value.z += dt
+    scene.userData.crossingBeacons?.color.setHex(weather.value.z % 1 < .5 ? 0xffb321 : 0xa96209)
     if (!cycling) return
     minutes += dt
     if (minutes >= 1440) {

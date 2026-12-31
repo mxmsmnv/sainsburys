@@ -12,7 +12,7 @@ const options = {
 }
 const runs =
   args[0] === '--play'
-    ? ['starttest', 'looktest', 'smoke', 'maptest', 'familytest', 'servicetest', 'cafetest', 'bustest', 'streettest', 'neighbourhood'].map((name) => [
+    ? ['starttest', 'looktest', 'smoke', 'maptest', 'familytest', 'servicetest', 'cafetest', 'bustest', 'streettest', 'neighbourhood', 'weather', 'districtLife'].map((name) => [
         process.execPath,
         path.join(root, 'tests', name + '.cjs'),
       ])

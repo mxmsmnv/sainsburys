@@ -9,7 +9,7 @@ import timber from '../assets/surfaces/wood_table_001_diff_1k.webp'
 import paving from '../assets/surfaces/smooth_concrete_floor_diff_1k.webp'
 import road from '../assets/surfaces/clean_asphalt_diff_1k.webp'
 import brick from '../assets/surfaces/brick_wall_001_diffuse_1k.webp'
-import { climate, beams, weather, skyLight } from './seasons.js'
+import { cover, climate, beams, weather, skyLight } from './seasons.js'
 import ambient from '../assets/ambient.glsl'
 
 // Sample the original JPEG values before applying the store's paint and finish.
@@ -34,7 +34,8 @@ export async function surfaces() {
           `
     #include <uv_vertex>
     vec3 pt=(instanceMatrix*vec4(position,1.)).xyz;
-    vec2 coord=abs(normal.y)>.5?pt.xz:abs(normal.x)>.5?pt.zy:pt.xy;
+    vec3 axis=abs(normalize(mat3(instanceMatrix)*normal));
+    vec2 coord=axis.y>.7?pt.xz:axis.x>axis.z?pt.zy:pt.xy;
     vMapUv=mix(coord,coord.yx,surface.w)/surface.x;
    `,
         )
@@ -80,6 +81,7 @@ export function ambientPass(renderer, camera) {
     weather,
     skyLight,
     indoors: { value: false },
+    lampField: { value: null },
     invView: { value: camera.matrixWorld },
     frame: { value: target.texture },
     depthMap: { value: target.depthTexture },
@@ -93,12 +95,13 @@ export function ambientPass(renderer, camera) {
       depthTest: false,
       depthWrite: false,
       vertexShader: 'void main(){gl_Position=vec4(position.xy,0.,1.);}',
-      fragmentShader: ambient,
+      fragmentShader: cover + ambient,
     }),
   )
   quad.frustumCulled = false
   const flat = new T.Camera()
   return (scene, view = camera) => {
+    uniforms.lampField.value = scene.userData.lampField || null
     uniforms.indoors.value = !!scene.userData.apartment
     uniforms.invView.value = view.matrixWorld
     uniforms.invP.value = view.projectionMatrixInverse

@@ -131,15 +131,7 @@ export function blocks({
       contact(x + 0.55, 0.173, row + 0.35, 7.2, 5.6)
     }
   }
-  for (const x of [-28.12, 14.1]) {
-    const side = x < 0 ? -1 : 1
-    for (const z of [56.45, 59.4, 64.5, 67.45])
-      for (const y of [1.66, 4.57]) {
-        box(x, y, z, 0.28, 1.77, 1.24, white)
-        box(x + side * 0.16, y, z, 0.061, 1.6, 1.06, glass)
-        box(x + side * 0.21, y + 0.26, z, 0.08, 0.06, 1.12, white)
-      }
-  }
+  // Hans Place side windows and sills are built together in knightsbridge.js.
   for (const x of [-27.7, 12.7]) for (const z of [87, 97]) box(x, 0.55, z, 0.76, 0.79, 5.7, 0x375e35)
   for (const x of [-20, 5])
     for (const z of [90, 94]) {
@@ -245,7 +237,7 @@ export function blocks({
     [-28.9, 100.93, 'PONT STREET'],
     [13.85, 100.93, 'PONT STREET'],
   ]) {
-    cyl(x, 1.46, z, 0.091, 2.91, iron)
+    cyl(x, 1.29, z, 0.078, 2.58, iron)
     box(x, 2.58, z, 2.15, 0.42, 0.088, iron)
     for (const s of [-1, 1])
       sign(name + '   SW1X', x, 2.58, z + s * 0.053, 2.07, 0.35, '#fffaf1', '#232526', s < 0 ? pi : 0)

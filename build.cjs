@@ -49,6 +49,11 @@ function offline({ packs, game }) {
     const text = Object.fromEntries(Object.keys(data).sort().map((key) => [key, data[key].toString('base64')]))
     files[group + '.js'] = 'Object.assign(globalThis.gameAssets ??= {},' + JSON.stringify(text) + ');\n'
   }
+  // Only the offline pack can opt in. The Pages builder calls build() directly.
+  const studio = fs.existsSync(path.join(__dirname, '.local/player-studio.jpg'))
+  const personal = path.join(__dirname, studio ? '.local/player-studio.jpg' : '.local/player.jpg')
+  if (fs.existsSync(personal))
+    files['images.js'] += 'globalThis.studioPortrait=' + studio + ';globalThis.localPortrait="data:image/jpeg;base64,' + fs.readFileSync(personal).toString('base64') + '";\n'
   files['game.js'] = game
   require('./tools/publish.cjs')('dist', files)
 }
