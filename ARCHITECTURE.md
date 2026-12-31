@@ -28,6 +28,7 @@
 | Checkout | [till.js](src/till.js), [checkoutDisplay.js](src/checkoutDisplay.js), [carriers.js](src/carriers.js) | Scanning, payment, receipt and bagging |
 | Walking and traffic | [collision.js](src/collision.js), [streetLife.js](src/streetLife.js), [pedestrianRoutes.js](src/pedestrianRoutes.js) | Static clearance, moving bodies, traffic and pedestrian itineraries |
 | Upper floor | [upstairs.js](src/upstairs.js), [spiral.js](src/spiral.js), [library.js](src/library.js), [radio.js](src/radio.js), [television.js](src/television.js) | Bedroom, dressing room, study, balcony, stairs, library and media |
+| Bathrooms and comfort | [bathrooms.js](src/bathrooms.js), [comfort.js](src/comfort.js), [cookware.js](src/cookware.js), [fridge.js](src/fridge.js) | Both bathrooms, air conditioning, radiators, the pan and its dishes, groceries |
 | Car park | [carPark.js](src/carPark.js), [carParkSite.js](src/carParkSite.js), [traffic.js](src/traffic.js) | Bays, round trips, right of way and the site itself |
 | No. 18 | [home.js](src/home.js), [apartmentModel.js](src/apartmentModel.js) | Stairwell, apartment scene, furniture boundaries and session cupboard |
 | Bus 14 | [busRoute.js](src/busRoute.js), [transit.js](src/transit.js), [busModel.js](src/busModel.js) | Loop geometry and collision checks, stops and passengers, moving Routemaster and upper deck |

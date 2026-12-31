@@ -1,4 +1,8 @@
+import { familyBathroom } from './bathrooms.js'
 import { domestic } from './domestic.js'
+import { looseShape } from './greengrocer.js'
+import { shots } from './shots.js'
+import { airCon } from './comfort.js'
 import { television } from './television.js'
 import { radio } from './radio.js'
 import { programme } from './ambience.js'
@@ -57,7 +61,7 @@ export function flatDetails({
     group.add(m)
     return m
   }
-  // Pocket doors leave the clear width of the bedroom and WC usable.
+  // Pocket doors leave the clear width of the bedroom and bathroom usable.
   function partition(x, z, w, d) {
     box(x, 1.54, z, w, 3.08, d, plaster)
     box(x, 0.084, z, w + 0.036, 0.168, d + 0.036, chalk)
@@ -93,9 +97,9 @@ export function flatDetails({
     [-2.985, -0.61, 'Guest bedroom'],
     [-2.94, 4.09, 'Library'],
     [3.07, 4.09, 'Laundry room'],
-    [3.34, -1.81, 'WC'],
+    [3.34, -1.81, 'Bathroom'],
   ]) {
-    const across = name !== 'WC'
+    const across = name !== 'Bathroom'
     if (!across) {
       partition(x, -3.16, 0.126, 1.68)
       partition(x, -0.985, 0.126, 0.75)
@@ -104,52 +108,6 @@ export function flatDetails({
     }
     pocketDoor(doorKit, x, z, name, across)
   }
-  // Porcelain, travertine and a fluted vanity in the cloakroom.
-  const tile = surface(512, 512, (c, w, h) => {
-    c.fillStyle = '#c1bbb0'
-    c.fillRect(0, 0, w, h)
-    for (let i = 0; i < 4; i++)
-      for (let j = 0; j < 4; j++) {
-        c.fillStyle = (i + j) % 2 ? '#ece4d5' : '#52766c'
-        c.fillRect(128 * i + 1, 128 * j + 1, 126, 126)
-      }
-  })
-  put(flat, 4.19, 0.009, -2.334, 1.59, 3.33, 1, tile, 0, -pi / 2)
-  box(4.2, 1.01, -3.955, 1.59, 2.02, 0.06, green)
-  for (let i = 0; i < 12; i++) box(3.46 + i * 0.132, 1, -3.912, 0.015, 2, 0.018, 0x3b6759)
-  solid(4.16, -3.49, 0.57, 0.81)
-  soft(4.16, 0.57, -3.773, 0.493, 0.885, 0.233, chalk)
-  cyl(4.16, 1.024, -3.77, 0.077, 0.018, brass)
-  soft(4.16, 0.197, -3.458, 0.308, 0.391, 0.477, chalk)
-  oval(4.16, 0.35, -3.391, 0.515, 0.291, 0.68, chalk)
-  oval(4.16, 0.462, -3.391, 0.497, 0.069, 0.673, 0xc0bcad)
-  oval(4.16, 0.489, -3.391, 0.507, 0.07, 0.654, chalk)
-  contact(4.16, -3.43, 0.99, 1.15)
-  solid(4.24, -0.934, 1.056, 0.49)
-  box(4.24, 0.567, -0.946, 1.04, 0.556, 0.486, walnut)
-  for (let i = 0; i < 28; i++) box(3.743 + i * 0.037, 0.567, -1.191, 0.021, 0.542, 0.019, 0x8d6146)
-  box(4.24, 0.856, -0.946, 1.083, 0.042, 0.517, marble)
-  oval(4.24, 0.904, -0.982, 0.55, 0.194, 0.344, chalk)
-  oval(4.24, 0.974, -0.982, 0.425, 0.04, 0.263, 0xadb5ad)
-  cyl(4.24, 1.01, -0.757, 0.037, 0.27, brass)
-  cyl(4.24, 1.14, -0.851, 0.039, 0.213, brass, 0, pi / 2)
-  box(4.24, 1.76, -0.709, 0.554, 0.741, 0.041, walnut)
-  const vanity = new Reflector(new T.PlaneGeometry(0.492, 0.68), {
-    textureWidth: 256,
-    textureHeight: 320,
-    multisample: 0,
-    clipBias: 0.002,
-  })
-  vanity.position.set(4.24, 1.76, -0.735)
-  vanity.rotation.y = pi
-  scene.add(vanity)
-  cyl(3.86, 0.975, -0.963, 0.082, 0.18, green)
-  cyl(3.86, 1.084, -0.963, 0.032, 0.047, brass)
-  box(3.89, 1.107, -0.963, 0.095, 0.013, 0.016, brass)
-  cyl(3.55, 0.77, -3.25, 0.026, 0.31, brass, 0, pi / 2)
-  cyl(3.55, 0.77, -3.25, 0.143, 0.134, chalk, 0, pi / 2)
-  box(3.62, 0.687, -3.25, 0.01, 0.16, 0.131, chalk)
-  box(3.48, 0.77, -3.39, 0.16, 0.035, 0.035, brass)
   // Real planar reflection with an avatar present only during the mirror pass.
   const mirror = new Reflector(new T.CircleGeometry(0.5, 60), {
     color: 0x858483,
@@ -180,7 +138,7 @@ export function flatDetails({
     }
   }
   silver(mirror, (p) => p.x <= 0.95)
-  silver(vanity, (p) => p.x >= 3.33 && p.z <= -0.73)
+  familyBathroom({ scene, box, soft, oval, cyl, put, solid, contact, stand, surface, marble, walnut, brass, warm, action, motions, silver })
   scene.add(mirror)
   // Each sash has its own catch and travel. The sill remains a solid boundary.
   for (const s of [-1, 1]) for (const z of [-2.035, 2.035]) {
@@ -234,13 +192,18 @@ export function flatDetails({
         for (let i = 0; i < 7; i++) put(ring, s * 4.8, 2.89, z + edge * (1.049 + i * 0.067), 1, 1, 1, brass)
       }
   }
-  for (const s of [-1, 1]) for (const z of [-2.035, 2.035]) curtains(s, z)
+  for (const s of [-1, 1]) for (const z of [-2.035, 2.035]) if (s < 0 || z > 0) curtains(s, z)
   // Cased shelves with hinged fronts. Leave pantry stock visible behind the panels.
+  const pantry = [['r0', 'r7'], ['r81', 'r82', 'r85', 'r88', 'r81'], ['r5', 'r2'], ['r75', 'r22'], ['r8', 'r9', 'r10', 'r20'], ['r35', 'r39'], ['r82', 'r81', 'r88', 'r85', 'r82'], ['r6', 'r3'], ['r89', 'r44', 'r53'], ['r23', 'r25']]
+  const size = (key) => shots.find((shot) => shot[0] === key).slice(5, 8).map((mm) => mm / 1000)
   function cabinet(x, z, width, bottom, h, name, finish, direction = 1) {
     const back = z - direction * 0.365
     box(x, bottom + h / 2, back, width, h, 0.035, walnut)
     for (const s of [-1, 1])
       box(x + s * (width / 2 - 0.016), bottom + h / 2, z - direction * 0.18, 0.033, h, 0.372, finish)
+    const packs = new T.Group()
+    packs.visible = false
+    scene.add(packs)
     const rows = h > 1.4 ? 4 : 2
     for (let j = 0; j <= rows; j++) {
       const y = bottom + 0.019 + ((h - 0.038) * j) / rows
@@ -253,14 +216,23 @@ export function flatDetails({
         if (name === 'Wardrobe') {
           for (let k = 0; k < 3; k++)
             soft(u, y + 0.067 + k * 0.086, v, width * 0.245, 0.09, 0.247, k % 2 ? c : chalk)
-        } else if (i === 1 || j === 1) {
-          cyl(u, y + 0.126, v, 0.124, 0.214, c)
-          cyl(u, y + 0.127, v, 0.126, 0.086, chalk)
-          cyl(u, y + 0.242, v, 0.121, 0.024, brass)
-        } else {
-          box(u, y + 0.16, v, 0.134, 0.278, 0.133, c)
-          box(u, y + 0.172, v + direction * 0.069, 0.108, 0.099, 0.008, chalk)
-          box(u, y + 0.314, v, 0.134, 0.027, 0.082, c)
+        }
+      }
+      // Real packs from the shop, front to the room, with a second one behind.
+      if (name !== 'Wardrobe') {
+        const row = pantry[(Math.round(x / 0.643) + 3 + j * 4) % pantry.length]
+        let u = x - row.reduce((sum, key) => sum + size(key)[0] + 0.012, -0.012) / 2
+        for (const key of row) {
+          const [pw, ph, pd] = size(key)
+          for (const v of [-0.07, -0.08 - pd]) {
+            if (v - pd < -0.34) continue
+            const pack = new T.Mesh(looseShape(key).geometry, looseShape(key).material)
+            pack.scale.set(pw, ph, pd)
+            pack.position.set(u + pw / 2, y + 0.019 + ph / 2, z + v - pd / 2)
+            pack.rotation.y = 0.05 * Math.sin(u * 40 + v * 9)
+            packs.add(pack)
+          }
+          u += pw + 0.012
         }
       }
     }
@@ -273,6 +245,7 @@ export function flatDetails({
     let open = false
     motions.push((dt) => {
       door.rotation.y = T.MathUtils.damp(door.rotation.y, open ? direction * sign * 1.55 : 0, 8, dt)
+      packs.visible = Math.abs(door.rotation.y) > 0.01
     })
     action(
       x,
@@ -286,7 +259,7 @@ export function flatDetails({
     )
   }
   for (const i of [-3, -2, -1, 1, 2, 3]) cabinet(i * 0.643, -3.548, 0.636, 1.674, 1.015, 'Cupboard', walnut)
-  thermostat({ scene, box, soft, texture, flat, put, action, motions })
+  const cooling = thermostat({ scene, box, soft, texture, flat, put, action, motions })
   const stockFridge = refrigerator({
     scene,
     walls,
@@ -394,8 +367,12 @@ export function flatDetails({
       oval(s * 6, 0.32, z, 0.29, 0.35, 0.29, warm)
     }
   }
+  airCon({ scene, stand, texture, put, flat, motions }, cooling, action, [
+    [3.07, 2.42, 4.005, pi, [3.0, 3.75]],
+    [-2.435, 2.42, -2.0, -pi / 2, [-2.7, -2.0]],
+  ])
   return {
-    kit: { ...doorKit, partition, curtains, silver, rear, fabric },
+    kit: { ...doorKit, partition, curtains, silver, rear, fabric, cooling },
     actions,
     stockFridge,
     lighting(day, on) {

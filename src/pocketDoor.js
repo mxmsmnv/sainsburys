@@ -1,14 +1,35 @@
 import * as T from 'three'
+import { soften } from './interior.js'
+import { bevelBox } from './shapes.js'
 
 // A panelled door that slides into the wall beside it. It takes no floor space and never
 // closes on someone standing in the opening.
-export function pocketDoor({ scene, walls, panel, action, motions, passages, walnut, brass, green }, x, z, name, across, y = 0) {
+export function pocketDoor(kit, x, z, name, across, y = 0) {
+  const { scene, walls, action, motions, passages, brass } = kit
   const door = new T.Group()
   scene.add(door)
-  panel(door, 0, 1.14, 0, 0.07, 2.28, 1.006, walnut)
+  // Six moulded panels in a painted frame, with a turned knob and a finger plate.
+  const part = (shape, x, y, z, w, h, d, m) => {
+    const mesh = new T.Mesh(shape, m)
+    mesh.position.set(x, y, z)
+    mesh.scale.set(w, h, d)
+    mesh.castShadow = mesh.receiveShadow = true
+    door.add(mesh)
+  }
+  kit.block ??= bevelBox()
+  kit.ball ??= new T.SphereGeometry(0.5, 24, 16)
+  kit.frame ??= soften(new T.MeshStandardMaterial({ color: 0x2c4a41, roughness: 0.38, envMapIntensity: 1.2 }))
+  kit.inset ??= soften(new T.MeshStandardMaterial({ color: 0x35564b, roughness: 0.42, envMapIntensity: 1.2 }))
+  part(kit.block, 0, 1.14, 0, 0.056, 2.28, 1.006, kit.frame)
   for (const sign of [-1, 1]) {
-    for (const h of [0.6, 1.69]) panel(door, sign * 0.038, h, 0, 0.016, 0.944, 0.81, green)
-    panel(door, sign * 0.057, 1.08, 0.383, 0.022, 0.227, 0.042, brass)
+    for (const v of [-0.232, 0.232])
+      for (const [h, tall] of [[0.5, 0.62], [1.32, 0.76], [1.965, 0.33]]) {
+        part(kit.block, sign * 0.029, h, v, 0.018, tall, 0.386, kit.inset)
+        part(kit.block, sign * 0.034, h, v, 0.018, tall - 0.045, 0.341, kit.frame)
+        part(kit.block, sign * 0.038, h, v, 0.018, tall - 0.12, 0.266, kit.inset)
+      }
+    part(kit.block, sign * 0.033, 1.06, 0.452, 0.012, 0.24, 0.052, brass)
+    part(kit.ball, sign * 0.062, 1.03, 0.452, 0.05, 0.056, 0.056, brass)
   }
   if (across) door.rotation.y = Math.PI / 2
   const wall = { x, z, w: across ? 1.01 : 0.09, d: across ? 0.09 : 1.01 }

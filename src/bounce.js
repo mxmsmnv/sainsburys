@@ -89,7 +89,7 @@ export function bounce(scene) {
     float bounceInside(){
       vec3 a=step(vec3(-5.12,-.06,-4.05),bounceAt)*step(bounceAt,vec3(5.12,6.5,7.55));
       // The stairs are outside the traced rooms.
-      return a.x*a.y*a.z*(1.-step(bounceAt.x,bounceAt.y>3.19?9.:1.03)*step(-1.03,bounceAt.x)*step(4.18,bounceAt.z));
+      return a.x*a.y*a.z*(1.-step(bounceAt.x,1.03)*step(-1.03,bounceAt.x)*step(4.18,bounceAt.z));
     }
     `
   const done = new WeakSet()

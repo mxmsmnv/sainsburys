@@ -1,5 +1,7 @@
 import * as T from 'three'
 import { Reflector } from 'three/addons/objects/Reflector.js'
+import { airCon, radiators } from './comfort.js'
+import { ensuite } from './bathrooms.js'
 import { childrensRoom } from './childrensRoom.js'
 import { bags, garments, hanger, shoes } from './clothes.js'
 import { mobile } from './mobile.js'
@@ -24,7 +26,7 @@ export function upstairs(tools) {
 
   // Shell. The rear wall and the wall towards the stairwell of the building are blank.
   for (const s of [-1, 1]) {
-    for (const [a, b] of s < 0 ? [[-5.15, 5.15]] : [[-5.15, -3.46], [-2.42, 5.15]]) {
+    for (const [a, b] of s < 0 ? [[-5.15, 5.15]] : [[-5.15, -3.46], [-2.42, 1.41], [2.45, 5.15]]) {
       box((a + b) / 2, 1.54, s * 4.09, b - a, 3.08, 0.18, plaster)
       solid((a + b) / 2, s * 4.09, b - a, 0.18)
       box((a + b) / 2, 0.09, s * 3.9675, b - a - 0.3, 0.18, 0.065, chalk)
@@ -76,11 +78,14 @@ export function upstairs(tools) {
     [1.3, -1.2, 'Dressing room', false],
     [-3, -0.45, 'Study', true],
     [-2.94, 4.09, 'Children’s room', true],
+    [1.93, 4.09, 'Bathroom', true],
   ]) {
     doorway(x, z, across, z > 4 ? 0.18 : 0.126)
     pocketDoor(doorKit, x, z, name, across, STOREY)
+    // An oak threshold covers the joint between the floors of the two wings.
+    if (z > 4) box(x, 0.008, 4.085, 0.985, 0.03, 0.2, walnut)
   }
-  for (const [x, z, ry] of [[0.6, -0.375, 0], [1.375, 1.76, pi / 2], [-2.2, -0.525, pi], [1.225, -0.42, -pi / 2]]) {
+  for (const [x, z, ry] of [[0.6, -0.375, 0], [1.375, 1.76, pi / 2], [-2.2, -0.525, pi], [1.225, -0.42, -pi / 2], [1.215, 4.42, pi / 2]]) {
     const [u, v] = [Math.sin(ry), Math.cos(ry)]
     soft(x, 1.24, z, 0.14, 0.158, 0.026, 0xf7f4e9, ry)
     box(x + u * 0.016, 1.24, z + v * 0.016, 0.06, 0.098, 0.02, 0xeee9de, ry, 0.16)
@@ -120,8 +125,8 @@ export function upstairs(tools) {
       if (y > 1.8) continue
       box(from + i * 0.037, y + h / 2, 3.75, 0.031, h, 0.17, [0x9b4c36, moss, 0xe7dcc6, 0x475c63, 0xb98a3f][(i + n) % 5])
     }
-  stand('vase', -4.6, 1.84, 3.74)
-  stand('philo', -4.02, 1.84, 3.74, 2).scale.setScalar(0.42)
+  stand('vase', -4.6, 1.754, 3.74)
+  stand('philo', -4.02, 1.754, 3.74, 2).scale.setScalar(0.42)
   plant(-1.8, 0, 3.6, 1)
   solid(-1.8, 3.6, 0.46, 0.46)
   box(-0.55, 0.8, 3.79, 1.3, 0.05, 0.34, walnut)
@@ -143,7 +148,16 @@ export function upstairs(tools) {
     lifted.position.y = STOREY
     scene.add(lifted)
     childrensRoom({ scene: lifted, box, soft, oval, cyl, put, flat, brass, solid, action, surface, fabric: kit.fabric, contact, stand })
+    // The bathroom sits over the laundry in the same way.
+    kit.rear(1)
+    ensuite({ ...tools, silver: kit.silver, action, motions, y: STOREY })
   })
+  radiators({ stand, solid }, [[-1, -2.035], [-1, 2.035], [1, -2.035]])
+  airCon({ scene, stand, texture: tools.texture, put, flat, motions, y: STOREY }, kit.cooling, action, [
+    [1.365, 2.42, -2.55, pi / 2, [1.6, -2.55]],
+    [-3.3, 2.48, -4.0, 0, [-3.3, -3.7]],
+    [-1.6, 2.42, 4.18, 0, [-1.6, 4.5]],
+  ])
   const open = balcony()
 
   function bedroom() {
@@ -168,38 +182,38 @@ export function upstairs(tools) {
     solid(3.25, -1.62, 1.4, 0.42)
     contact(3.25, -1.62, 1.8, 0.8)
     // Chest of drawers, round mirror and a few things on top.
-    box(3.35, 0.47, 3.73, 1.7, 0.74, 0.46, walnut)
-    box(3.35, 0.86, 3.72, 1.74, 0.036, 0.5, marble)
+    box(3.62, 0.47, 3.73, 1.7, 0.74, 0.46, walnut)
+    box(3.62, 0.86, 3.72, 1.74, 0.036, 0.5, marble)
     for (let i = 0; i < 3; i++)
       for (let j = 0; j < 2; j++) {
-        const x = 3.35 + (i - 1) * 0.56,
+        const x = 3.62 + (i - 1) * 0.56,
           y = 0.29 + j * 0.355
         box(x, y, 3.489, 0.545, 0.34, 0.03, walnut)
         cyl(x, y, 3.462, 0.03, 0.03, brass, 0, pi / 2)
       }
-    for (const s of [-1, 1]) for (const d of [-1, 1]) cyl(3.35 + s * 0.78, 0.05, 3.73 + d * 0.17, 0.035, 0.1, brass)
-    solid(3.35, 3.73, 1.74, 0.5)
-    contact(3.35, 3.7, 2.2, 0.9)
-    glass(new T.CircleGeometry(0.42, 48), 3.35, 1.62, 3.945, pi, (p) => p.x > 1.4 && p.z < 3.9)
-    cyl(3.35, 1.62, 3.968, 0.9, 0.036, walnut, 0, pi / 2)
-    lamp(2.72, 0.878, 3.74, 0.34)
-    stand('vase', 3.95, 0.878, 3.76)
-    box(3.36, 0.888, 3.66, 0.34, 0.014, 0.2, brass)
-    for (const [x, h, c] of [[3.27, 0.11, 0xd7b9a0], [3.36, 0.075, 0x8fa7a0], [3.44, 0.13, 0xe9dccb]]) {
+    for (const s of [-1, 1]) for (const d of [-1, 1]) cyl(3.62 + s * 0.78, 0.05, 3.73 + d * 0.17, 0.035, 0.1, brass)
+    solid(3.62, 3.73, 1.74, 0.5)
+    contact(3.62, 3.7, 2.2, 0.9)
+    glass(new T.CircleGeometry(0.42, 48), 3.62, 1.62, 3.945, pi, (p) => p.x > 1.4 && p.z < 3.9)
+    cyl(3.62, 1.62, 3.968, 0.9, 0.036, walnut, 0, pi / 2)
+    lamp(2.99, 0.878, 3.74, 0.34)
+    stand('vase', 4.22, 0.878, 3.76)
+    box(3.63, 0.888, 3.66, 0.34, 0.014, 0.2, brass)
+    for (const [x, h, c] of [[3.54, 0.11, 0xd7b9a0], [3.63, 0.075, 0x8fa7a0], [3.71, 0.13, 0xe9dccb]]) {
       soft(x, 0.895 + h / 2, 3.66, 0.052, h, 0.038, c)
       cyl(x, 0.905 + h, 3.66, 0.021, 0.026, brass)
     }
     // Armchair by the balcony.
     put(flat, 2.75, 0.012, 2.1, 2.3, 1.9, 1, weave('#b4a992', '#5f6d5f', 5), 0, -pi / 2)
-    cyl(1.72, 0.5, 1.93, 0.4, 0.022, marble)
-    cyl(1.72, 0.25, 1.93, 0.028, 0.49, brass)
-    cyl(1.72, 0.012, 1.93, 0.26, 0.022, brass)
-    solid(1.72, 1.93, 0.34, 0.34)
-    stand('saucer', 1.72, 0.512, 1.93)
-    stand('cup', 1.72, 0.52, 1.93, 1)
-    stand('lounge', 2.0, 0, 2.55, 0.9)
-    solid(2.0, 2.55, 0.8, 0.86)
-    contact(2.0, 2.55, 1.4, 1.4)
+    cyl(2.62, 0.5, 2.02, 0.4, 0.022, marble)
+    cyl(2.62, 0.25, 2.02, 0.028, 0.49, brass)
+    cyl(2.62, 0.012, 2.02, 0.26, 0.022, brass)
+    solid(2.62, 2.02, 0.34, 0.34)
+    stand('saucer', 2.62, 0.512, 2.02)
+    stand('cup', 2.62, 0.52, 2.02, 1)
+    stand('lounge', 1.95, 0, 2.3, 0.9)
+    solid(1.95, 2.3, 0.8, 0.86)
+    contact(1.95, 2.3, 1.4, 1.4)
     plant(4.55, 0, 0.05, 1)
     solid(4.55, 0.05, 0.42, 0.42)
     contact(4.55, 0.05, 0.9, 0.9)
@@ -584,12 +598,12 @@ export function frontage({ box, cyl, brick, stone, slate, glazing, chalk }) {
     const windows = [-2.035, 2.035].map((z) => [z - 1.17, z + 1.17])
     for (const [base, holes, sill, head] of [
       [0, [...windows, [4.98, 6.62]], 0.56, 2.68],
-      [STOREY, s < 0 ? [...windows, [4.98, 6.62]] : windows, 0.56, 2.68],
+      [STOREY, [...windows, [4.98, 6.62]], 0.56, 2.68],
     ]) {
       let from = -8
       for (const [a, b] of holes) {
         skin(base - 0.2, base + 3.1, from, a)
-        const doors = s > 0 && base && a > 0
+        const doors = s > 0 && base && a > 0 && a < 4
         if (!doors) {
           skin(base - 0.2, base + sill, a, b)
           box(s * 5.25, base + sill, (a + b) / 2, 0.2, 0.09, b - a + 0.16, stone)

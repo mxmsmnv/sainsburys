@@ -18,6 +18,7 @@ export function laundryRoom({
   contact,
   warm,
   plant,
+  stand,
 }) {
   const pi = Math.PI,
     milk = 0xf6f3e7,
@@ -107,24 +108,12 @@ export function laundryRoom({
     box(4.15 + s * 0.367, 0.838, 6.955, 0.03, 0.22, 0.461, milk)
     box(4.15, 0.838, 6.955 + s * 0.221, 0.74, 0.22, 0.024, milk)
   }
-  const arch = new T.CatmullRomCurve3(
-    [
-      [0.945, 7.256],
-      [1.29, 7.256],
-      [1.375, 7.19],
-      [1.375, 7.04],
-      [1.26, 6.988],
-    ].map(([y, z]) => new T.Vector3(4.15, y, z)),
-  )
-  put(new T.TubeGeometry(arch, 28, 0.017, 10), 0, 0, 0, 1, 1, 1, brass)
-  cyl(4.15, 1.012, 7.256, 0.059, 0.145, brass)
-  cyl(4.15, 1.257, 6.988, 0.043, 0.05, brass)
-  box(4.087, 1.061, 7.256, 0.109, 0.015, 0.022, brass)
+  stand('kitchentap', 4.15, 0.939, 7.28, Math.PI)
   const stream = new T.Mesh(
-    new T.CylinderGeometry(0.012, 0.009, 0.49, 10),
+    new T.CylinderGeometry(0.0085, 0.006, 0.45, 10),
     new T.MeshBasicMaterial({ color: 0xb8edff, transparent: true, opacity: 0.68 }),
   )
-  stream.position.set(4.15, 0.989, 6.988)
+  stream.position.set(4.15, 0.975, 7.09)
   stream.visible = false
   scene.add(stream)
   let remaining = 0

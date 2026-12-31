@@ -8,6 +8,9 @@
 - A Market Hall joins the store, with food counters, clothing, homeware and collection points. The aisles carry 122 more photographed packs, and shelves look shopped rather than perfectly filled.
 - Shop windows open onto modelled rooms with goods, lights and people instead of pictures.
 - Flat 18 has a second floor with the main bedroom, a dressing room, a study, the children’s room and a balcony. Downstairs gains a library, a guest bedroom, real appliances, a television and a radio.
+- The main bedroom has its own bathroom, with a claw-foot bath under the window, a walk-in shower and two basins. The cloakroom downstairs is now a full bathroom. Basins and sinks have British two-handle mixers.
+- Real groceries fill the fridge and the cupboards, meals in the pan look like food, and the flat gains air conditioning, radiators and panelled doors.
+- The stairs from the street have patterned wallpaper, pictures, brass lights, a tiled hall and an umbrella stand.
 - A bank, a post office, a hotel, a cinema and the French courtyard Cour des Lilas. A postman does the rounds.
 - A redesigned area map with search, filters and an aerial view.
 - A sixteen-bay car park off Sloane Street. Its cars leave, drive round the district and come back to park.
@@ -19,6 +22,7 @@
 - At the checkout the bag is brought up and opened by hand, and goods stand on the counter at their real size.
 - Traffic no longer locks up when a car returning to the store finds somebody close behind. Passengers no longer wait for the bus in the car park exit, vehicles take turns where the exit meets Hans Crescent, and drivers let the player out of the bay.
 - Furniture in the flat leaves room to reach every window, the guest bedroom, the radio and the laundry room.
+- The armchair and chest in the main bedroom stand clear of the bathroom door, and ornaments rest on their shelves.
 - The hob tells drinks from food, and household goods stay out of the kitchen cupboard.
 - Restored the original start facing the supermarket, with pedestrians, bus 14 and local traffic in the same scene.
 - Added Pont Mews off Pont Street and a two-way guided walk from the forecourt.

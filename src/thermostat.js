@@ -22,6 +22,8 @@ export function thermostat({ box, soft, texture, flat, put, action, motions }) {
     target = comfort,
     heating = true,
     previous = ''
+  // The air conditioning units share this switch.
+  const cooling = { on: false }
   const dialog = document.getElementById('thermostat')
   const field = (selector) => dialog.querySelector(selector)
   const minus = field('[data-step="-1"]'),
@@ -34,10 +36,10 @@ export function thermostat({ box, soft, texture, flat, put, action, motions }) {
   put(flat, 1.013, 1.52, 1.7, 0.21, 0.14, 1, screen, -Math.PI / 2)
   function update() {
     const temp = room.toFixed(1) + '°C'
-    const key = temp + target + heating
+    const key = temp + target + heating + cooling.on
     if (previous === key) return
     previous = key
-    const mode = heating ? 'Heating' : room > target + 0.15 ? 'Cooling naturally' : 'On standby'
+    const mode = cooling.on ? 'Air conditioning' : heating ? 'Heating' : room > target + 0.15 ? 'Cooling naturally' : 'On standby'
     field('#roomTemp').textContent = temp
     field('#heatMode').textContent = mode
     if (field('output').textContent !== target + '°C') field('output').textContent = target + '°C'
@@ -60,6 +62,12 @@ export function thermostat({ box, soft, texture, flat, put, action, motions }) {
     screen.map.needsUpdate = true
   }
   function tick(dt) {
+    if (cooling.on) {
+      // Cold air wins over the boiler, which stays off meanwhile.
+      room += (19 - room) * -Math.expm1(-dt / 45)
+      heating = false
+      return update()
+    }
     const state = heatStep(room, target, heating, dt)
     room = state.room
     heating = state.heating
@@ -90,4 +98,5 @@ export function thermostat({ box, soft, texture, flat, put, action, motions }) {
     () => dialog.showModal(),
     1.55,
   )
+  return cooling
 }

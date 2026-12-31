@@ -85,6 +85,45 @@ Kitchen and laundry appliances:
 | [Toaster](https://sketchfab.com/3d-models/0dd620043178479db6752ab103b1e04e) | temp0.crazy |
 | [Microwave Oven](https://sketchfab.com/3d-models/3421e492257f40959859104f46128304) | Mustafa97 |
 
+Bathrooms, air conditioning, the stairs from the street, and the food in the fridge and the pan:
+
+| Model | Creator |
+| --- | --- |
+| [Toilet Suite Kohler Reach 5233A-0](https://sketchfab.com/3d-models/9ca4dbaced804954922d34d3b31dd6d7) | markstead |
+| [Classic Bathtub](https://sketchfab.com/3d-models/7427e2c0c32c44b89deb058f6583742a) | renderartestudio |
+| [Shower (middlepoly)](https://sketchfab.com/3d-models/c1278c38a0d345219ad3e04ad2fe0007) | knorke |
+| [FREE Shower Tray, 90cm x 90cm](https://sketchfab.com/3d-models/a055f0ffe03d4a1e822e6f52fe79c49d) | marcin_malcherek |
+| [Bathroom Sink](https://sketchfab.com/3d-models/894b6b2178ee4473aa3b3b8c72206c95) | Ali_Army107 |
+| [Ge3d Mod01a - wash basin](https://sketchfab.com/3d-models/796d74f06af34ced92f2085f660c17b7) | vcbh |
+| [Misturador Duplo Comando St. Claire - B02004G](https://sketchfab.com/3d-models/04b89268d6534b329d4abcfdf6e40730) | bracci |
+| [PLAIN TOWEL RAIL cast-iron radiator](https://sketchfab.com/3d-models/4e8cefda91a14aa5b6d56f4a20f0307b) | termagroup |
+| [Towel Rail](https://sketchfab.com/3d-models/c0ec4981fc8a44e3a3ca5fc80633ebde) | lonkplus |
+| [Towel](https://sketchfab.com/3d-models/d33491d3eaf845a78028afa842bf9970) | maestronoov |
+| [White Towel](https://sketchfab.com/3d-models/35b76b90614d49a3aa92eeeb6afec60f) | anezka |
+| [Basic Bathroom Accessories](https://sketchfab.com/3d-models/f64505fbb1954c9b9222bc74e20a560a) | bjohndavid21 |
+| [Actually Shampoo Bottles (V2)](https://sketchfab.com/3d-models/467054cb138243298b97651aedfff0bc) | Kenetics |
+| [Toilet Paper + Holder](https://sketchfab.com/3d-models/43221ead48364d41977ee4e7ebbfcc04) | Ali_Army107 |
+| [Laundry Basket 1  - 3D Scan](https://sketchfab.com/3d-models/34ba28d8a5a24f4ab67fd801ad74e1b6) | albentan2012 |
+| [Kitchen sink](https://sketchfab.com/3d-models/7f0192b9afed4b569b80f5031b9ea598) | atori657 |
+| [faucet kran](https://sketchfab.com/3d-models/db02f47eba9e49999066e1038bda4a4d) | felizchefe |
+| [Frying Pan Ø28cm](https://sketchfab.com/3d-models/127e434667c54313b9a9300404f7f8bd) | Aullwen |
+| [(Game-Ready Free) Broccoli](https://sketchfab.com/3d-models/37831c39556e472cbd722846573b0e38) | HaVe |
+| [Carrot](https://sketchfab.com/3d-models/4cfcef5d26834657a0e1204d2ff32523) | meerschaumdigital |
+| [Red Bell Pepper](https://sketchfab.com/3d-models/7dceb5e3fa574027b6b8c6ffff8c980c) | meerschaumdigital |
+| [Cabbage](https://sketchfab.com/3d-models/654306fc3ae344c7b9e7a9a40faca45b) | meerschaumdigital |
+| [A Tomato](https://sketchfab.com/3d-models/017eaa0c64f749dfbf60e16c67ebd421) | mhutzenbuhler |
+| [Cucumber (Game Ready / 2K PBR)](https://sketchfab.com/3d-models/389e61e3fd1e4eacad0000f2e7c31f83) | meerschaumdigital |
+| [Orange Juice Box - 3D mockup](https://sketchfab.com/3d-models/19f848c62bef44c0a3cbe72fbcd44ec6) | pityafinwe |
+| [PB121 Butter Low](https://sketchfab.com/3d-models/4db1f5be40844a5a8127c4db42c28424) | scanimat |
+| [mavesa butter container](https://sketchfab.com/3d-models/d09f222c97274d7f9789eafc16f6e7c9) | ezaguidark |
+| [Meat raw Rib  game ready model](https://sketchfab.com/3d-models/7239ceff0bbf4510afe08656553978e0) | Eunsung.Kim |
+| [Plastic Box](https://sketchfab.com/3d-models/025247ea296640be8b163361e7aa797e) | topfrank2013 |
+| [Asahi Beer Bottle](https://sketchfab.com/3d-models/59d240f56a7e49f18704e5a6958bdb2d) | FatFreeBeefCake |
+| [Air condition Daikin](https://sketchfab.com/3d-models/26b0f7c8472741f4b85b889cf3b1d870) | maxsbond.work |
+| [Victorian Umbrella Stand](https://sketchfab.com/3d-models/08045f47cdba4206b6895e9f18952821) | cdm21b |
+| [Brass Wall Lamp](https://sketchfab.com/3d-models/9339250362124477a1fce420652db30f) | hectopod |
+| [Radiator](https://sketchfab.com/3d-models/cec6a4d3ac3a426e85cedf2ff80aee20) | yryabchenko |
+
 Groceries and shop fittings:
 
 | Original | Creator |

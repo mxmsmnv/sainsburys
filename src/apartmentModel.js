@@ -1,6 +1,7 @@
 import { flatDetails } from './flatDetails.js'
 import { appliance } from './appliances.js'
 import { bounce, roomReflections } from './bounce.js'
+import { radiators } from './comfort.js'
 import { landing } from './landing.js'
 import { pierced, spiral, STAIR, STOREY } from './spiral.js'
 import { frontage, upstairs } from './upstairs.js'
@@ -167,7 +168,7 @@ export function apartmentModel(texture, finishes, avatar, trees, sash) {
     color: 0x98492b,
     roughness: 0.91,
   })
-  const doors = landing({ scene, box, cyl, oval, put, finishes, texture, walnut, brass, warm, plaster, brick })
+  const doors = landing({ scene, box, cyl, oval, put, finishes, texture, walnut, brass, warm, plaster, brick, stand })
   put(flat, 0, 0, 0, 10, 8, 1, parquet, 0, -pi / 2)
   const deck = pierced(10, 8),
     soffit = pierced(10.4, 8.4).rotateX(pi)
@@ -213,7 +214,7 @@ export function apartmentModel(texture, finishes, avatar, trees, sash) {
         box(5.054 * s, 2.15, z + j * 0.369, 0.072, 1.06, j % 3 ? 0.029 : 0.107, chalk)
       for (let j = 0; j <= 2; j++)
         box(5.054 * s, 1.63 + j * 0.514, z, 0.072, j === 0 ? 0.089 : 0.041, 2.3, chalk)
-      box(4.804 * s, 2.906, z, 0.055, 0.049, 3.07, brass)
+      if (s < 0 || z > 0) box(4.804 * s, 2.906, z, 0.055, 0.049, 3.07, brass)
     }
   }
   // Red brick terraces across the road, in the same materials as the street outside.
@@ -286,15 +287,19 @@ export function apartmentModel(texture, finishes, avatar, trees, sash) {
   // Walnut kitchen and induction hob. Top of the glass is the cooking datum.
   solid(0, -3.56, 4.52, 0.88)
   // Carcasses either side of the built-in oven and the dishwasher bay.
-  for (const [a, b] of [
-    [-2.255, -0.95],
-    [0.312, 2.255],
-  ])
-    box((a + b) / 2, 0.45, -3.591, b - a, 0.899, 0.79, ink)
+  box(-1.6025, 0.38, -3.591, 1.305, 0.76, 0.79, ink)
+  box(-2.245, 0.82, -3.591, 0.02, 0.14, 0.79, ink)
+  box(1.2835, 0.45, -3.591, 1.943, 0.899, 0.79, ink)
   box(-0.323, 0.45, -3.552, 0.048, 0.88, 0.82, ink)
   box(0, 0.45, -3.96, 1.9, 0.88, 0.05, ink)
   box(-0.32, 0.05, -3.42, 1.27, 0.09, 0.45, ink)
-  box(0, 0.907, -3.559, 4.57, 0.046, 0.861, marble)
+  // One slab of stone with the opening for the sink cut out of it.
+  const slab = new T.Shape([[-2.285, -0.43], [2.285, -0.43], [2.285, 0.43], [-2.285, 0.43]].map(([x, y]) => new T.Vector2(x, y)))
+  slab.holes.push(new T.Path([[-1.82, -0.2], [-1.82, 0.187], [-0.85, 0.187], [-0.85, -0.2]].map(([x, y]) => new T.Vector2(x, y))))
+  const stone = new T.ExtrudeGeometry(slab, { depth: 0.038, bevelSize: 0.004, bevelThickness: 0.004, bevelSegments: 2 }).rotateX(-pi / 2),
+    grain = stone.attributes.uv
+  for (let i = 0; i < grain.count; i++) grain.setXY(i, grain.getX(i) / 2.4 + 0.5, grain.getY(i) / 0.9 + 0.5)
+  put(stone, 0, 0.888, -3.559, 1, 1, 1, marble)
   box(0, 1.36, -3.948, 4.52, 0.855, 0.079, marble)
   for (let i = -3; i <= 3; i++) {
     if (i === -1) continue
@@ -320,22 +325,9 @@ export function apartmentModel(texture, finishes, avatar, trees, sash) {
   stand('kettle', 0.66, 0.93, -3.79, -0.6)
   stand('toaster', 1.62, 0.93, -3.71, 0.06)
   stand('microwave', 1.98, 0.93, -3.46)
-  box(-1.31, 0.934, -3.541, 0.841, 0.009, 0.576, steel)
-  soft(-1.31, 0.941, -3.541, 0.751, 0.008, 0.509, 0x4a4c4b)
-  cyl(-1.31, 0.948, -3.541, 0.105, 0.006, steel)
-  for (let j = 0; j < 8; j++)
-    cyl(
-      -1.31 + 0.035 * Math.cos((j * pi) / 4),
-      0.952,
-      -3.541 + 0.035 * Math.sin((j * pi) / 4),
-      0.01,
-      0.003,
-      ink,
-    )
-  for (let i = 0; i < 7; i++) box(-0.827 + i * 0.039, 0.935, -3.53, 0.015, 0.009, 0.44, steel)
-  cyl(-1.31, 1.081, -3.882, 0.041, 0.304, brass)
-  cyl(-1.31, 1.226, -3.776, 0.042, 0.255, brass, 0, pi / 2)
-  cyl(-1.31, 1.186, -3.665, 0.041, 0.103, brass)
+  // A stainless sink let into the worktop, with a two-handle mixer.
+  stand('sink', -1.33, 0.783, -3.55)
+  stand('kitchentap', -1.58, 0.929, -3.83)
   soft(1.12, 0.955, -3.4, 0.56, 0.041, 0.36, walnut, 0.11)
   for (let i = 0; i < 3; i++) {
     const print = surface(256, 128, (c, w, h) => {
@@ -363,22 +355,17 @@ export function apartmentModel(texture, finishes, avatar, trees, sash) {
     cyl(0.95 + i * 0.162, 1.173, -3.78, 0.149, 0.024, oak)
     oval(0.95 + i * 0.162, 1.197, -3.78, 0.04, 0.035, 0.04, brass)
   }
-  for (let i = 0; i < 5; i++)
-    oval(
-      1.1 + 0.082 * Math.cos(i * 2.4),
-      1.023,
-      -3.41 + 0.084 * Math.sin(i * 2.4),
-      0.096,
-      0.089,
-      0.09,
-      i % 2 ? 0xc34824 : 0xe7b338,
-    )
-  for (let i = 0; i < 5; i++) {
-    const x = 1.1 + 0.082 * Math.cos(i * 2.4),
-      z = -3.41 + 0.084 * Math.sin(i * 2.4)
-    cyl(x, 1.068, z, 0.006, 0.028, oak)
-    oval(x + 0.019, 1.078, z, 0.054, 0.01, 0.025, moss, i * 0.9, 0, 0.3)
-  }
+  // Vegetables waiting on the board.
+  for (const [name, x, z, ry, k] of [
+    ['pepper', 0.98, -3.45, 0.6, 1],
+    ['tomato', 1.09, -3.5, 0, 1],
+    ['tomato', 1.155, -3.46, 2, 0.94],
+    ['tomato', 1.1, -3.43, 4, 1.02],
+    ['broccoli', 1.27, -3.47, 1.1, 0.9],
+    ['cucumber', 1.12, -3.33, 0.18, 0.95],
+    ['carrot', 1.33, -3.36, 0.9, 1],
+  ])
+    stand(name, x, 0.976, z, ry).scale.setScalar(k)
   function lamp(x, y, z, size) {
     cyl(x, y + 0.02, z, size * 0.56, 0.04, brass)
     cyl(x, y + size * 0.51, z, 0.029, size, brass)
@@ -406,7 +393,7 @@ export function apartmentModel(texture, finishes, avatar, trees, sash) {
     { paper: '#dfe5e2', sun: '#f3efe2', at: 140, tones: ['#b9c9ca', '#94adb1', '#6f8f98', '#50727e', '#375562', '#223a47'] },
     { paper: '#efe4d3', leaves: true, tones: ['#8f5a3c', '#b98255', '#5f4232'] },
   ]
-  function art(x, z, w, h, ry = 0) {
+  function art(x, z, w, h, ry = 0, y = 1.8) {
     const scheme = prints[printed++ % prints.length]
     const canvas = surface(384, 480, (c, W, H) => {
       c.fillStyle = scheme.paper
@@ -462,10 +449,13 @@ export function apartmentModel(texture, finishes, avatar, trees, sash) {
         c.fillRect(rand() * W, rand() * H, 2, 2)
       }
     })
-    box(x, 1.8, z, w, h, 0.054, oak, ry)
-    box(x, 1.8, z + 0.031 * Math.cos(ry), w - 0.056, h - 0.056, 0.018, chalk, ry)
-    put(flat, x, 1.8, z + 0.042 * Math.cos(ry), w - 0.193, h - 0.193, 1, canvas, ry)
+    const out = (d) => [x + d * Math.sin(ry), y, z + d * Math.cos(ry)]
+    box(x, y, z, w, h, 0.054, oak, ry)
+    box(...out(0.031), w - 0.056, h - 0.056, 0.018, chalk, ry)
+    put(flat, ...out(0.042), w - 0.193, h - 0.193, 1, canvas, ry)
   }
+  // Pictures climb the wall beside the stairs from the street.
+  for (const s of [-1, 1]) for (const [z, y] of [[6.2, 1.62], [8.4, 0.22]]) art(s * 1.02, z, 0.52, 0.64, (-s * pi) / 2, y)
   plant(-2.03, 0.93, -3.64, 0.42)
   // Bed set into the west alcove, with a slatted screen and cotton quilt.
   solid(-3.41, -2.99, 1.72, 1.96)
@@ -518,9 +508,9 @@ export function apartmentModel(texture, finishes, avatar, trees, sash) {
   solid(-4.27, 3.73, 1.16, 0.5)
   contact(-4.27, 3.72, 1.7, 1)
   stand('shelves', -4.27, 0, 3.74, pi)
-  stand('vase', -4.62, 1.84, 3.74)
-  stand('philo', -3.98, 1.84, 3.74, 1).scale.setScalar(0.42)
-  stand('bowl', -4.55, 1.5, 3.73, 0.6)
+  stand('vase', -4.62, 1.754, 3.74)
+  stand('philo', -3.98, 1.754, 3.74, 1).scale.setScalar(0.42)
+  stand('bowl', -4.55, 1.45, 3.73, 0.6)
   stack(-4.0, 1.5, 3.74, 4)
   for (let i = 0; i < 11; i++) {
     const h = 0.19 + 0.05 * Math.abs(Math.sin(i * 2.3))
@@ -593,6 +583,7 @@ export function apartmentModel(texture, finishes, avatar, trees, sash) {
     stand,
   })
   art(1.83, 3.931, 1.04, 1.3, pi)
+  radiators({ stand, solid }, [[-1, -2.035], [-1, 2.035], [1, 1.84]])
   solid(4.57, 3.63, 0.3, 0.3)
   cyl(4.57, 0.041, 3.63, 0.461, 0.071, brass)
   cyl(4.57, 0.661, 3.63, 0.034, 1.291, brass)
@@ -626,6 +617,7 @@ export function apartmentModel(texture, finishes, avatar, trees, sash) {
     [-3.5, 1.8, 1],
     [0.45, 2.4, 1],
     [-3.1, 5.8, 1],
+    [3.1, 5.8, 1],
     [-3.1, 5.8],
     [3.1, 5.8],
     [-3.66, -2.2],

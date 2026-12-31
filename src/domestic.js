@@ -74,6 +74,7 @@ export function domestic({
     contact,
     warm,
     plant,
+    stand,
   })
   function machine(x, z, name, washer) {
     const direction = washer ? -1 : 1

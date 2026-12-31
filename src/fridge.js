@@ -1,6 +1,7 @@
 import { keep } from './release.js'
 import { weather, climate } from './seasons.js'
-import { appliance } from './appliances.js'
+import { appliance, pieces } from './appliances.js'
+import { looseShape } from './greengrocer.js'
 import * as T from 'three'
 
 // A tall fridge freezer. Food sits on the glass shelves of the model and shares the apartment batches.
@@ -22,21 +23,16 @@ export function refrigerator({
 }) {
   const x = 2.76,
     z = -3.055,
-    ice = 0xe5eeef,
     edge = 0x849494,
-    dark = 0x273233,
-    blue = 0x276ba5,
-    green = 0x28664c,
-    red = 0xb33527,
-    gold = 0xf4b038
+    pi = Math.PI
   const glass = new T.MeshStandardMaterial({
     color: 0xbde2ee,
     transparent: true,
     opacity: 0.32,
     depthWrite: false,
   })
-  const light = new T.PointLight(0xe1f5ff, 0, 1.3)
-  light.position.set(x, 1.98, z - 0.24)
+  const light = new T.PointLight(0xe1f5ff, 0, 1.9, 1)
+  light.position.set(x, 1.86, z + 0.12)
   scene.add(light)
   const led = new T.MeshBasicMaterial()
   const b = (u, y, v, w, h, d, c) => box(x + u, y, z + v, w, h, d, c)
@@ -48,81 +44,64 @@ export function refrigerator({
     scene.add(part)
   }
   b(0, 2.13, -0.4, 0.3, 0.008, 0.05, led)
-  function label(u, y, v, w, h, title, color, subtitle = '', curved = false) {
-    const mat = surface(256, 128, (c, W, H) => {
-      c.fillStyle = color
-      c.fillRect(0, 0, W, H)
-      c.fillStyle = 'white'
-      c.textAlign = 'center'
-      c.font = 'bold 53px Inter, sans-serif'
-      c.fillText(title, 128, subtitle ? 65 : 82, 232)
-      c.font = 'bold 25px Inter, sans-serif'
-      c.fillText(subtitle, 128, 104, 221)
-    })
-    if (curved)
-      put(new T.CylinderGeometry(0.0495, 0.0495, h, 32, 1, true, -1.17, 2.34), x + u, y, z + v, 1, 1, 1, mat)
-    else put(flat, x + u, y, z + v, w, h, 1, mat)
+  // Real groceries. Each kind is drawn once for all its copies, and only while the door is open.
+  const food = new T.Group()
+  food.position.set(x, 0, z)
+  food.visible = false
+  scene.add(food)
+  const spot = new T.Object3D()
+  const tally = new Map()
+  // Shop goods fill a unit cube, so they are given a size. The rest are already in metres.
+  const lay = (name, u, y, v, { size, ry = 0, rx = 0, rz = 0, k = 1, parent = food } = {}) => {
+    const loose = size && looseShape(name)
+    const list = loose ? [loose, ...loose.extra] : pieces(name)
+    const key = name + parent.id
+    if (!tally.has(key)) tally.set(key, { list, parent, at: [] })
+    spot.position.set(u, y + (size ? size[1] / 2 : 0), v)
+    spot.rotation.set(rx, ry, rz, 'YXZ')
+    spot.scale.set(...(size || [k, k, k]))
+    spot.updateMatrix()
+    tally.get(key).at.push(spot.matrix.clone())
   }
-  // Loose produce in the two drawers.
-  for (const s of [-1, 1])
-    for (let n = 0; n < 12; n++) {
-      const a = x + s * 0.148 + ((n % 3) - 1) * 0.086,
-        y = 1.112 + 0.075 * Math.floor(n / 9),
-        v = z - 0.3 - (Math.floor(n / 3) % 3) * 0.115
-      oval(
-        a,
-        y,
-        v,
-        0.088,
-        0.088,
-        0.092,
-        s < 0 ? [red, 0xdc5033, 0xe66927][n % 3] : [0x90af41, 0x6d9636, gold][n % 3],
-      )
-      cyl(a, y + 0.044, v, 0.006, 0.02, green)
-    }
-  // Cold cuts, yoghurt pots and spreads on the top shelf.
-  for (let j = 0; j < 2; j++) {
-    soft(x - 0.15, 1.944 + j * 0.055, z - 0.42, 0.25, 0.05, 0.2, j ? 0xdeb962 : ice)
-    b(-0.15, 1.946 + j * 0.055, -0.319, 0.16, 0.03, 0.006, [green, red][j])
+  const pour = () => {
+    for (const { list, parent, at } of tally.values())
+      for (const { geometry, material } of list) {
+        const m = new T.InstancedMesh(geometry, material, at.length)
+        at.forEach((matrix, i) => m.setMatrixAt(i, matrix))
+        m.receiveShadow = true
+        parent.add(m)
+      }
+    tally.clear()
   }
-  for (let j = 0; j < 3; j++) {
-    const a = x + 0.055 + j * 0.088
-    for (let k = 0; k < 2; k++) {
-      const y = 1.955 + k * 0.078
-      cyl(a, y, z - 0.36, 0.076, 0.072, ice)
-      cyl(a, y + 0.035, z - 0.36, 0.08, 0.008, [blue, red, green][j])
-      cyl(a, y - 0.005, z - 0.36, 0.0775, 0.026, [blue, red, green][j])
-    }
-  }
-  // Milk and juice stand on the tall shelf.
-  for (let i = 0; i < 5; i++) {
-    const u = (i - 2) * 0.112,
-      c = [blue, green, gold, red, green][i]
-    const milk = i < 2
-    const body = milk ? ice : c
-    cyl(x + u, 1.44, z - 0.36, 0.098, 0.18, body)
-    oval(x + u, 1.53, z - 0.36, 0.098, 0.09, 0.098, body)
-    cyl(x + u, 1.58, z - 0.36, 0.046, 0.046, body)
-    cyl(x + u, 1.606, z - 0.36, 0.056, 0.02, c)
-    label(
-      u,
-      1.445,
-      -0.36,
-      0.09,
-      0.08,
-      ['Milk', 'Milk', 'Orange', 'Apple', 'Lime'][i],
-      ['#195894', '#17694f', '#cd6822', '#a42627', '#496d28'][i],
-      milk ? 'FRESH' : 'JUICE',
-      true,
-    )
-  }
-  // Jars on the shelf above.
-  for (let j = 0; j < 5; j++) {
-    const a = x - 0.22 + j * 0.11
-    cyl(a, 1.782, z - 0.37, 0.088, 0.13, [red, green, gold, red, green][j])
-    cyl(a, 1.78, z - 0.37, 0.0895, 0.062, ice)
-    cyl(a, 1.853, z - 0.37, 0.092, 0.02, dark)
-  }
+  const jam = [0.074, 0.1, 0.074],
+    ketchup = [0.082, 0.175, 0.052],
+    milk = [0.09, 0.225, 0.09]
+  // Top shelf: butter, spreads and last night's leftovers.
+  lay('butter', -0.17, 1.92, -0.36, { ry: 0.12, k: 0.95 })
+  lay('spread', -0.015, 1.92, -0.33, { ry: 0.5 })
+  lay('spread', -0.01, 1.974, -0.335, { ry: 1.1 })
+  lay('box', 0.17, 1.92, -0.39, { ry: pi / 2, k: 0.82 })
+  lay('box', 0.17, 2.0, -0.39, { ry: pi / 2 + 0.06, k: 0.82 })
+  // Yogurt, eggs and jars.
+  lay('yogurt', -0.19, 1.717, -0.35, { size: [0.135, 0.062, 0.135] })
+  lay('yogurt', -0.19, 1.78, -0.352, { size: [0.135, 0.062, 0.135], ry: 0.05 })
+  lay('eggs', 0.0, 1.717, -0.37, { size: [0.21, 0.07, 0.11], ry: pi / 2 + 0.05 })
+  for (const [u, v] of [[0.12, -0.32], [0.205, -0.33], [0.16, -0.42]]) lay('jam', u, 1.717, v, { size: jam, ry: u * 9 })
+  // Tall shelf: milk, juice, beer and a cut of meat on a plate.
+  for (const [u, v, r] of [[-0.225, -0.33, 0.1], [-0.13, -0.335, -0.08], [-0.18, -0.43, 0.4]]) lay('milk', u, 1.35, v, { size: milk, ry: r })
+  for (const [u, v] of [[-0.03, -0.34], [0.065, -0.345]]) lay('juice', u, 1.35, v, { ry: u * 2 })
+  for (const [u, v] of [[0.155, -0.33], [0.22, -0.34], [0.19, -0.4], [0.13, -0.41]]) lay('beer', u, 1.35, v, { ry: u * 20 })
+  // Drawers: roots and greens on the left, salad and fruit on the right.
+  for (let i = 0; i < 6; i++) lay('carrot', -0.235 + (i % 3) * 0.035, 1.075 + Math.floor(i / 3) * 0.028, -0.4, { ry: 0.08 * (i % 3) - 0.05 })
+  lay('broccoli', -0.09, 1.078, -0.36, { ry: 0.4 })
+  lay('broccoli', -0.1, 1.075, -0.5, { ry: 1.9 })
+  lay('pepper', -0.17, 1.135, -0.34, { ry: 1 })
+  lay('pepper', -0.19, 1.13, -0.47, { ry: 2.4, rz: 0.5 })
+  lay('cabbage', 0.215, 1.07, -0.46, { k: 0.86 })
+  for (let i = 0; i < 7; i++) lay('tomato', 0.07 + (i % 3) * 0.066, 1.075 + (i > 5 ? 0.05 : 0), -0.31 - Math.floor((i % 6) / 3) * 0.066, { ry: i * 2 })
+  lay('cucumber', 0.11, 1.08, -0.47, { ry: 0.12, k: 0.8 })
+  lay('cucumber', 0.11, 1.112, -0.49, { ry: -0.08, k: 0.8 })
+  for (const [u, v] of [[0.08, -0.55], [0.15, -0.56]]) lay('lemon', u, 1.08, v, { size: [0.075, 0.055, 0.055], ry: u * 20 })
   let open = false
   const screen = texture(384, 672, () => {})
   keep(screen.map)
@@ -192,25 +171,19 @@ export function refrigerator({
   door.add(leaf)
   scene.add(door)
   const front = (u, y, v, w, h, d, c) => panel(door, u - hinge, y, v - back, w, h, d, c)
-  const bottle = new T.CylinderGeometry(0.88, 1, 1, 20)
-  const jars = new Map()
-  for (const [y, h, list] of [
-    [1.165, 0.24, [green, blue, gold, ice, green]],
-    [1.915, 0.13, [red, gold, green, red]],
-  ])
-    list.forEach((c, j) => {
-      const u = (j - (list.length - 1) / 2) * 0.105
-      if (!jars.has(c)) jars.set(c, new T.MeshStandardMaterial({ color: c, roughness: 0.35 }))
-      for (const [size, tall, up, m] of [
-        [0.037, h, h / 2, jars.get(c)],
-        [0.017, 0.045, h + 0.02, jars.get(c)],
-      ]) {
-        const jar = new T.Mesh(bottle, m)
-        jar.scale.set(size, tall, size)
-        jar.position.set(u - hinge, y + up, -0.16 - back)
-        door.add(jar)
-      }
-    })
+  // Bottles stand on the shelves of the door and swing with it.
+  const kept = new T.Group()
+  kept.position.set(-hinge, 0, -back)
+  kept.visible = false
+  door.add(kept)
+  lay('water', -0.2, 1.165, -0.16, { size: [0.078, 0.27, 0.078], parent: kept })
+  lay('milk', -0.1, 1.165, -0.16, { size: [0.084, 0.215, 0.084], ry: 3.3, parent: kept })
+  lay('ketchup', 0.0, 1.165, -0.16, { size: ketchup, ry: pi, parent: kept })
+  lay('juice', 0.095, 1.165, -0.16, { ry: pi, k: 0.92, parent: kept })
+  lay('beer', 0.185, 1.165, -0.16, { ry: 2, parent: kept })
+  for (const u of [-0.16, -0.07, 0.02]) lay('jam', u, 1.915, -0.16, { size: jam, ry: u * 30, parent: kept })
+  lay('spread', 0.13, 1.915, -0.16, { ry: 3.4, k: 0.86, parent: kept })
+  pour()
   // Slim family display, flush with the door.
   front(0.02, 1.66, -0.03, 0.25, 0.43, 0.012, 0x101418)
   const meter = new T.Mesh(flat, screen)
@@ -221,10 +194,11 @@ export function refrigerator({
   walls.push(stop)
   motions.push((dt) => {
     door.rotation.y = T.MathUtils.damp(door.rotation.y, open ? 1.66 : 0, 6, dt)
+    food.visible = kept.visible = door.rotation.y > 0.02
     const swing = Math.abs(Math.sin(door.rotation.y))
     stop.d = 0.01 + 0.7 * swing
     stop.z = z + back + stop.d / 2
-    light.intensity = T.MathUtils.smoothstep(door.rotation.y, 0.055, 0.42) * 0.7
+    light.intensity = T.MathUtils.smoothstep(door.rotation.y, 0.055, 0.42) * 0.62
     led.color.set(light.intensity > 0.01 ? 0xf0ffff : edge)
   })
   action(

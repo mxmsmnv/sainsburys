@@ -1,4 +1,5 @@
 import * as T from 'three'
+import { cookware } from './cookware.js'
 import { apartmentModel } from './apartmentModel.js'
 import { findPath } from './storemap.js'
 import { WalkingSpace } from './collision.js'
@@ -34,128 +35,6 @@ export function dishFor(name) {
     return 'Garden rice'
   return 'Breakfast bowl'
 }
-const colours = {
-  'Herb skillet': [0x995437, 0x905233, 0xc4894c, 0x589636],
-  'Golden toast': [0xd59746, 0xf5bc63, 0xc1773d],
-  'Pasta marinara': [0xf0b358, 0xf4c778, 0xac3723, 0xb3401c],
-  'Garden rice': [0xf2d99d, 0xff8932, 0x508142, 0xc84321],
-  'Breakfast bowl': [0xeac280, 0xc68f4b, 0x903339, 0xfff6db],
-  Drink: [0x80412a],
-}
-function cookware(scene) {
-  const pan = new T.Group()
-  pan.position.set(0, 0.95, -3.55)
-  scene.add(pan)
-  const add = (geometry, material, parent = pan) => {
-    const mesh = new T.Mesh(geometry, material)
-    mesh.castShadow = mesh.receiveShadow = true
-    parent.add(mesh)
-    return mesh
-  }
-  const steel = new T.MeshStandardMaterial({ color: 0xc9c8c4, metalness: 0.92, roughness: 0.27 })
-  const enamel = new T.MeshStandardMaterial({ color: 0x24272a, metalness: 0.35, roughness: 0.36 })
-  const coating = new T.MeshStandardMaterial({ color: 0x1b1b1c, metalness: 0.15, roughness: 0.47 })
-  const grip = new T.MeshStandardMaterial({ color: 0x17181a, roughness: 0.62 })
-  const turned = (points) => new T.LatheGeometry(points.map(([x, y]) => new T.Vector2(x, y)), 56)
-  // A 28 cm frying pan: steel disc underneath, flared wall, rolled lip and a coated well.
-  add(turned([[0, 0.006], [0.104, 0.006], [0.107, 0.008], [0.107, 0.013]]), steel)
-  add(turned([[0.106, 0.012], [0.114, 0.015], [0.122, 0.022], [0.13, 0.036], [0.139, 0.054], [0.1425, 0.056]]), enamel)
-  add(turned([[0.1425, 0.056], [0.1432, 0.0575], [0.1425, 0.059], [0.1405, 0.0595], [0.139, 0.058]]), steel)
-  add(turned([[0.139, 0.058], [0.128, 0.037], [0.12, 0.025], [0.112, 0.019], [0.1, 0.0175], [0, 0.0175]]), coating)
-  // The handle rises gently away from the hob, waisted in the middle, with a hanging eye.
-  const handle = new T.Group()
-  handle.position.set(0.137, 0.046, 0)
-  handle.rotation.set(0, 0.42, 0.17)
-  pan.add(handle)
-  const sweep = (rings, material) => {
-    const g = new T.CylinderGeometry(1, 1, 1, 20, rings.length - 1).rotateZ(-Math.PI / 2)
-    const p = g.attributes.position
-    for (let i = 0; i < p.count; i++) {
-      const [x, y, w, h] = rings[Math.round((p.getX(i) + 0.5) * (rings.length - 1))]
-      p.setXYZ(i, x, y + p.getY(i) * h, p.getZ(i) * w)
-    }
-    g.computeVertexNormals()
-    return add(g, material, handle)
-  }
-  sweep([[-0.006, 0, 0.021, 0.0035], [0.012, 0.001, 0.015, 0.004], [0.04, 0.003, 0.0105, 0.0055]], steel)
-  sweep([[0.034, 0.003, 0.0118, 0.0075], [0.04, 0.003, 0.0126, 0.0085], [0.085, 0.004, 0.0112, 0.0082], [0.135, 0.004, 0.0128, 0.0088], [0.172, 0.003, 0.0138, 0.0084], [0.186, 0.002, 0.012, 0.007], [0.191, 0.002, 0.006, 0.004]], grip)
-  const eye = add(new T.TorusGeometry(0.0062, 0.0016, 8, 20).rotateX(Math.PI / 2), steel, handle)
-  eye.position.set(0.176, 0.0112, 0)
-  for (const side of [-1, 1]) {
-    const rivet = add(new T.SphereGeometry(0.0034, 10, 8), steel)
-    rivet.position.set(0.1305, 0.045, -0.054 + side * 0.009)
-  }
-  const heat = add(new T.CylinderGeometry(0.118, 0.118, 0.003, 48), new T.MeshStandardMaterial({ color: 0x251c1b }))
-  heat.position.y = 0.0025
-  // A stoneware mug.
-  const cup = new T.Group()
-  cup.position.set(0.58, 0, 0)
-  pan.add(cup)
-  const glaze = new T.MeshStandardMaterial({ color: 0xb7cfcc, roughness: 0.3, side: T.DoubleSide })
-  add(turned([[0, 0.006], [0.031, 0.006], [0.034, 0.008], [0.04, 0.016], [0.0415, 0.03], [0.0415, 0.092], [0.0405, 0.0945], [0.0385, 0.092], [0.038, 0.03], [0.034, 0.014], [0, 0.013]]), glaze, cup)
-  const ear = add(new T.TorusGeometry(0.024, 0.0052, 10, 24, Math.PI * 1.08), glaze, cup)
-  ear.position.set(0.0395, 0.053, 0)
-  ear.rotation.z = -Math.PI * 0.54
-  const drink = add(new T.CylinderGeometry(0.0384, 0.0384, 0.002, 32), new T.MeshStandardMaterial({ color: 0x703c26, roughness: 0.15 }), cup)
-  drink.position.y = 0.082
-  const geometry = new T.SphereGeometry(1, 9, 7)
-  const shapes = {
-    'Pasta marinara': new T.CylinderGeometry(0.42, 0.42, 2.2, 10).rotateZ(Math.PI / 2),
-    'Garden rice': geometry,
-  }
-  const food = new T.InstancedMesh(geometry, new T.MeshStandardMaterial({ roughness: 0.5 }), 70)
-  food.castShadow = true
-  food.visible = false
-  pan.add(food)
-  const steam = new T.InstancedMesh(
-    geometry,
-    new T.MeshBasicMaterial({ transparent: true, opacity: 0.085, depthWrite: false }),
-    13,
-  )
-  steam.visible = false
-  pan.add(steam)
-  const dummy = new T.Object3D()
-  const mat = (i, obj, x, y, z, s, h, d) => {
-    dummy.position.set(x, y, z)
-    dummy.scale.set(s, h, d)
-    dummy.rotation.y = i * 1.27
-    dummy.updateMatrix()
-    obj.setMatrixAt(i, dummy.matrix)
-  }
-  return (dish, t) => {
-    const beverage = dish === 'Drink'
-    drink.visible = beverage
-    food.visible = !!dish && !beverage
-    const hot = food.visible && t < 3.6 && dish !== 'Breakfast bowl'
-    steam.visible = hot
-    heat.material.emissive.setHex(hot ? 0xc72c09 : 0)
-    if (!food.visible) return
-    const palette = colours[dish]
-    food.geometry = shapes[dish] || geometry
-    for (let i = 0; i < 70; i++) {
-      const r = 0.0128 * Math.sqrt(i),
-        a = i * 2.4
-      mat(
-        i,
-        food,
-        r * Math.cos(a),
-        0.029 + 0.006 * Math.sin(i * 12 + t * 3),
-        r * Math.sin(a),
-        0.019,
-        0.011,
-        0.012,
-      )
-      food.setColorAt(i, new T.Color(palette[i % palette.length]))
-    }
-    food.instanceMatrix.needsUpdate = food.instanceColor.needsUpdate = true
-    for (let i = 0; i < 13; i++) {
-      const v = (i / 13 + t * 0.64) % 1
-      mat(i, steam, 0.08 * Math.sin(i + v), 0.075 + v * 0.34, 0.075 * Math.cos(i), 0.027, 0.046, 0.026)
-    }
-    steam.instanceMatrix.needsUpdate = true
-  }
-}
-
 export function apartment(texture, finishes, avatar, trees, streetView, sash, warm) {
   const pantry = []
   let visited = false
@@ -534,7 +413,9 @@ export function apartment(texture, finishes, avatar, trees, streetView, sash, wa
       if ($('cook').textContent !== action) $('cook').textContent = action
       const room = level
         ? pos.z > 4.09
-          ? 'Children’s room'
+          ? pos.x < 0
+            ? 'Children’s room'
+            : 'Bathroom'
           : pos.x > 5.09
           ? 'Balcony'
           : pos.x > 1.3
@@ -552,7 +433,7 @@ export function apartment(texture, finishes, avatar, trees, streetView, sash, wa
             ? pos.x < -2.37
               ? 'Guest bedroom'
               : pos.x > 3.34
-                ? 'WC'
+                ? 'Bathroom'
                 : 'Kitchen'
             : pos.x > 1.14
               ? 'Living room'
@@ -566,8 +447,8 @@ export function apartment(texture, finishes, avatar, trees, streetView, sash, wa
       $('cook').hidden = true
       $('flatTip').textContent = food + ' · ' + Math.floor(Math.min(1, t / 3.6) * 100) + '%'
       const hold = pos.clone()
-      pos.set(0.04, 1.65, -2.77)
-      cam.lookAt(0.13, 1.025, -3.55)
+      pos.set(0.03, 1.52, -3.02)
+      cam.lookAt(0.07, 0.98, -3.53)
       draw(food, t)
       render(flat.scene, cam)
       pos.copy(hold)

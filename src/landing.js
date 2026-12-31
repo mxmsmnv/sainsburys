@@ -5,7 +5,7 @@ import { joinery } from './terraces.js'
 
 // The stairs and the apartment use the same floor datum. The camera passes
 // through the real doorway, so the kitchen is visible as the hinges turn.
-export function landing({ scene, box, cyl, oval, put, finishes, texture, walnut, brass, warm, plaster, brick }) {
+export function landing({ scene, box, cyl, oval, put, finishes, texture, walnut, brass, warm, plaster, brick, stand }) {
   const cream = 0xeee1c6,
     green = 0x244440
   const cube = bevelBox(),
@@ -70,17 +70,19 @@ export function landing({ scene, box, cyl, oval, put, finishes, texture, walnut,
     }).map,
   })
   box(0, -2.763, 11.65, 2.3, 0.124, 3.22, walnut)
+  hallTiles()
   box(0, -0.06, 4.879, 2.12, 0.116, 1.761, walnut)
   box(0, -0.005, 4.9, 1.12, 0.02, 1.49, rug)
   box(0, 3.14, 7.64, 2.34, 0.12, 7.08, cream)
   box(0, 1.32, 11, 8, 3.58, 0.186, brick)
   box(0, 1.32, 10.89, 2.09, 3.58, 0.04, plaster)
   for (const y of [-0.33, 2.96]) box(0, y, 10.84, 2.09, 0.1, 0.08, cream)
-  const opal = new T.MeshBasicMaterial({ color: 0xffedc6 })
+  const opal = new T.MeshBasicMaterial({ color: 0xfff4df })
+  const chimney = new T.MeshStandardMaterial({ color: 0xffefd2, transparent: true, opacity: 0.24, roughness: 0.05, emissive: 0xffc987, emissiveIntensity: 0.35, depthWrite: false })
   const post = baluster()
-  const oak = timber(finishes, new T.Color(0.95, 0.68, 0.45), 0.5)
-  const cup = new T.CylinderGeometry(0.052, 0.022, 0.05, 24)
-  const collar = new T.TorusGeometry(0.044, 0.008, 8, 28)
+  rug.bumpMap = rug.map
+  rug.bumpScale = 1.2
+  const oak = timber(finishes, new T.Color(0.62, 0.52, 0.44), 0.42)
   const roll = new T.CylinderGeometry(0.0105, 0.0105, 1, 12)
   box(0, -0.297, 11.14, 1.44, 0.25, 0.1, green)
   for (let i = -2; i <= 2; i++) box(i * 0.231, -0.296, 11.203, 0.208, 0.195, 0.05, warm)
@@ -102,15 +104,16 @@ export function landing({ scene, box, cyl, oval, put, finishes, texture, walnut,
       [0.64, 7.33],
       [-0.67, 9.48],
     ]) {
-      // Turned brass wall light: back plate, curved arm, cup and an opal globe.
-      cyl(s * 1.026, y - 0.1, z, 0.15, 0.022, brass, 0, 0, Math.PI / 2)
-      oval(s * 1.012, y - 0.1, z, 0.05, 0.07, 0.07, brass)
-      put(roll, s * 0.955, y - 0.142, z, 1, 0.13, 1, brass, 0, 0, s * 1.2)
-      put(cup, s * 0.9, y - 0.128, z, 1, 1, 1, brass)
-      put(collar, s * 0.9, y - 0.1, z, 1, 1, 1, brass, 0, Math.PI / 2)
-      oval(s * 0.9, y, z, 0.205, 0.205, 0.205, opal)
+      // Brass wall light with a clear glass chimney.
+      const lamp = stand('sconce', s * 0.955, y - 0.2, z, (-s * Math.PI) / 2)
+      lamp.scale.setScalar(1.25)
+      lamp.traverse((m) => {
+        if (m.material?.name === 'sconce1') m.material = chimney
+        m.castShadow = false
+      })
+      oval(s * 0.893, y + 0.04, z, 0.034, 0.12, 0.034, opal)
       if (s > 0) {
-        const light = new T.PointLight(0xffd397, 3.3, 3.84)
+        const light = new T.PointLight(0xffe3c2, 2.7, 4)
         light.position.set(0, y, z)
         scene.add(light)
       }
@@ -147,6 +150,121 @@ export function landing({ scene, box, cyl, oval, put, finishes, texture, walnut,
     for (const s of [-1, 1]) {
       put(post, s * 0.862, y + 0.452, z, 1, 0.905, 1, 0xf3ead6)
     }
+  }
+  wallpaper()
+  furnish()
+  // Victorian encaustic floor: octagons and small dark squares inside a border.
+  function hallTiles() {
+    const tiles = texture(1024, 512, (c, w, h) => {
+      c.fillStyle = '#d9c9a6'
+      c.fillRect(0, 0, w, h)
+      const u = 64
+      for (let j = 0; j <= h / u; j++)
+        for (let i = 0; i <= w / u; i++) {
+          const x = i * u,
+            y = j * u,
+            v = Math.sin(i * 12.9 + j * 78.2) * 5
+          c.fillStyle = `hsl(41 ${40 + v}% ${77 + v / 2}%)`
+          c.fillRect(x + 1, y + 1, u - 2, u - 2)
+          c.save()
+          c.translate(x, y)
+          c.rotate(Math.PI / 4)
+          c.fillStyle = (i + j) % 2 ? '#25302d' : '#8f3f2a'
+          c.fillRect(-15, -15, 30, 30)
+          c.restore()
+        }
+      for (const [e, t, color] of [[0, 40, '#25302d'], [40, 16, '#c9a35c'], [56, 10, '#8f3f2a']]) {
+        c.fillStyle = color
+        c.fillRect(0, e, w, t)
+        c.fillRect(0, h - e - t, w, t)
+        c.fillRect(e, e, t, h - 2 * e)
+        c.fillRect(w - e - t, e, t, h - 2 * e)
+      }
+      for (let i = 0; i < 2600; i++) {
+        c.fillStyle = i % 2 ? '#ffffff18' : '#00000014'
+        c.fillRect((i * 7919) % w, (i * 4271) % h, 2, 2)
+      }
+    })
+    const floor = new T.MeshStandardMaterial({ map: tiles.map, roughness: 0.3, envMapIntensity: 0.9 })
+    put(new T.PlaneGeometry(), 0, -2.6995, 10.44, 2.07, 0.9, 1, floor, 0, -Math.PI / 2)
+  }
+  // Block-printed paper above the dado, a picture rail and a moulded cornice.
+  function wallpaper() {
+    const paper = texture(256, 256, (c, w, h) => {
+      c.fillStyle = '#cfccbb'
+      c.fillRect(0, 0, w, h)
+      for (const [x, y] of [[64, 64], [192, 192]]) {
+        c.save()
+        c.translate(x, y)
+        c.strokeStyle = c.fillStyle = '#b7b9a6'
+        c.lineWidth = 3
+        for (const s of [-1, 1]) {
+          c.beginPath()
+          c.moveTo(0, 62)
+          c.bezierCurveTo(s * 58, 30, s * 50, -22, 0, -58)
+          c.stroke()
+          for (let i = 0; i < 4; i++) {
+            c.save()
+            c.translate(s * (12 + i * 3), 34 - i * 24)
+            c.rotate(s * 0.9)
+            c.beginPath()
+            c.ellipse(0, 0, 5, 14 - i, 0, 0, 7)
+            c.fill()
+            c.restore()
+          }
+        }
+        c.beginPath()
+        c.arc(0, -4, 6, 0, 7)
+        c.fill()
+        c.restore()
+      }
+      for (let i = 0; i < 1400; i++) {
+        c.fillStyle = i % 2 ? '#ffffff22' : '#00000010'
+        c.fillRect((i * 7919) % w, (i * 6271) % h, 1, 2)
+      }
+    }).map
+    paper.wrapS = paper.wrapT = T.RepeatWrapping
+    const covered = new T.MeshStandardMaterial({ map: paper, roughness: 0.92 })
+    for (const s of [-1, 1]) {
+      const sheet = new T.PlaneGeometry(6.65, 5.8),
+        uv = sheet.attributes.uv
+      for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * 22, uv.getY(i) * 19.2)
+      put(sheet, s * 1.0355, 0.2, 7.52, 1, 1, 1, covered, (-s * Math.PI) / 2)
+      for (const [y, h, d] of [[3.03, 0.1, 0.1], [2.95, 0.06, 0.05], [2.6, 0.035, 0.022]]) box(s * (1.037 - d / 2), y, 7.52, d, h, 6.66, cream)
+    }
+  }
+  function furnish() {
+    // Coir mat, umbrellas in a cast-iron stand and the morning's post.
+    const coir = texture(256, 160, (c, w, h) => {
+      c.fillStyle = '#a57b45'
+      c.fillRect(0, 0, w, h)
+      for (let i = 0; i < 9000; i++) {
+        c.fillStyle = ['#6d4a2333', '#d9b27644', '#8a602f55'][i % 3]
+        c.fillRect((i * 7919) % w, (i * 6271) % h, 1, 3)
+      }
+      c.strokeStyle = '#2c2a26'
+      c.lineWidth = 6
+      c.strokeRect(12, 12, w - 24, h - 24)
+      c.fillStyle = '#2c2a26'
+      c.font = 'bold 62px Georgia'
+      c.textAlign = 'center'
+      c.fillText('No. 18', w / 2, 101)
+    })
+    const mat = new T.MeshStandardMaterial({ map: coir.map, bumpMap: coir.map, bumpScale: 2, roughness: 1 })
+    box(0, -2.69, 10.5, 0.86, 0.018, 0.5, 0x8d6a3c)
+    put(new T.PlaneGeometry(), 0, -2.6805, 10.5, 0.86, 0.5, 1, mat, 0, -Math.PI / 2)
+    stand('umbrella', 0.78, -2.7, 10.7, 0.4).scale.setScalar(0.86)
+    const furled = new T.ConeGeometry(0.03, 0.6, 14).rotateX(Math.PI),
+      crook = new T.TorusGeometry(0.036, 0.007, 8, 18, Math.PI)
+    for (const [i, color] of [0x1f2a33, 0x7a2f2b, 0x2f4a3f].entries()) {
+      const a = i * 2.1 + 0.4,
+        x = 0.78 + 0.085 * Math.cos(a),
+        z = 10.7 + 0.085 * Math.sin(a)
+      put(furled, x, -2.33, z, 1, 1, 1, color, 0, 0.07 * Math.sin(a), -0.07 * Math.cos(a))
+      cyl(x, -1.99, z, 0.01, 0.12, brass)
+      put(crook, x + 0.036, -1.93, z, 1, 1, 1, walnut)
+    }
+    for (const [x, z, r] of [[-0.42, 10.28, 0.4], [-0.36, 10.33, -0.5]]) box(x, -2.691, z, 0.22, 0.004, 0.11, 0xf6f1e4, r)
   }
   const swing = (a, b, t) => 1.56 * T.MathUtils.smoothstep(t, a, b)
   return (time) => {
