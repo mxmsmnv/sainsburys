@@ -49,11 +49,11 @@
 <button id="retryLoad" hidden>Try again</button>
 </div>
 <nav id="modes" aria-label="Game modes" hidden>
-<button id="startShop" disabled>Start shopping</button>
+<button id="startLondon" disabled>Walk to store</button>
 <button id="startDrive" disabled>Free drive</button>
 </nav>
 </div>
-<footer><button id="startLondon" disabled>Explore Knightsbridge</button><button id="menuHelp" aria-haspopup="dialog" disabled>How to play</button>
+<footer><button id="startShop" disabled>Start at car park</button><button id="menuHelp" aria-haspopup="dialog" disabled>How to play</button>
 <ul class="keys" aria-hidden="true"><li><kbd>WASD</kbd> Move</li><li><kbd>E</kbd> Use</li><li><kbd>M</kbd> Store map</li><li><kbd>H</kbd> Help</li></ul></footer>
 </section></dialog>
 <dialog id="about" aria-labelledby="aboutTitle">
@@ -65,7 +65,7 @@
         <article>
           <h2 id="aboutTitle">Grocery <span>Run</span></h2>
           <p>
-            Explore Knightsbridge in this 3D shopping game built with Three.js. Pick a basket or trolley, shop the
+            Knightsbridge · Walk to store in this 3D shopping game built with Three.js. Pick a basket or trolley, shop the
             aisles, scan and pack your groceries, then drive home.
           </p>
           <a href="https://github.com/mxmsmnv" target="_blank" rel="noopener noreferrer"
@@ -131,18 +131,19 @@
       <button id="visitLondon" hidden>Explore district · K</button>
       <button id="homeOnFoot" hidden>Walk home · N</button>
     </div>
+    <button hidden id="nearMap" aria-label="Open Knightsbridge map"><span>Store <b id="nearDistance"></b></span></button>
     <section id="districtHud" hidden>
       <button id="districtMap">Map · M</button>
       <button id="districtUse" hidden></button>
       <button id="driveDistrict">Mini · F</button>
-      <button id="backShop">Store · R</button>
+      <button id="backShop">Car park · R</button>
       <small>© OpenStreetMap contributors · Environment Agency LiDAR</small>
     </section>
     <dialog id="borough" aria-label="Knightsbridge map">
       <header><strong>Knightsbridge</strong><button id="closeBorough" aria-label="Close map">×</button></header>
       <template id="planTemplate"><canvas id="boroughPlan" width="1660" height="1280" aria-label="Select a location to visit"></canvas></template>
-      <div><select id="streetPick" aria-label="Destination"></select><button id="jumpStreet">Visit</button></div>
-      <p>Tap the map to travel · Orange marks the store · <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a></p>
+      <div><select id="placeType" aria-label="Place type"><option value="">All places</option></select><select id="streetPick" aria-label="Destination"></select><button id="jumpStreet">Visit</button></div>
+      <p>Select a pin or tap a street · <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a></p>
     </dialog>
     <button id="roam" hidden>Free drive <kbd>F</kbd></button>
     <button id="enterFlat" hidden><svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg"><path d="M19 21H5C4.44772 21 4 20.5523 4 20V11L1 11L11.3273 1.6115C11.7087 1.26475 12.2913 1.26475 12.6727 1.6115L23 11L20 11V20C20 20.5523 19.5523 21 19 21ZM13 19H18V9.15745L12 3.7029L6 9.15745V19H11V13H13V19Z"/></svg><span>Go upstairs<small>Home · No. 18</small></span><kbd>E</kbd></button>

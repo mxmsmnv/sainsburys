@@ -23,7 +23,44 @@ export function displayWindow(c, type) {
     g.addColorStop(1, '#ffb24800')
     rect(x - 105, 0, 210, 167, g)
   }
-  if (supermarket) {
+  if (type >= 4) {
+    const [label, tint] = [
+      ['Health & care', '#006f63'],
+      ['Banking', '#154777'],
+      ['Letters & parcels', '#a72b26'],
+      ['Library', '#4d3a32'],
+    ][type - 4]
+    rect(32, 84, 448, 320, gradient(84, 320, '#293b43', '#b0bfbb'))
+    if (type === 5) {
+      rect(140, 151, 232, 262, '#ced3d2')
+      rect(162, 169, 188, 119, '#163143')
+      rect(177, 184, 158, 89, '#3799ab')
+      rect(185, 316, 140, 15, '#192431')
+      rect(185, 334, 140, 5, '#5ee49c')
+    } else {
+      for (let row = 0; row < 4; row++) {
+        const y = 193 + row * 68
+        for (let x = 52; x < 449; x += type === 6 ? 72 : 26) {
+          const h = 33 + ((x + row * 17) % 30),
+            w = type === 6 ? 62 : 22
+          rect(
+            x,
+            y - h,
+            w,
+            h,
+            type === 6 ? '#bd8a5c' : ['#e3ede6', '#82b6b5', '#ecdd97', tint][(x / 2 + row) % 4],
+          )
+          rect(x + 3, y - h + 9, w - 6, 8, '#fff8e4')
+        }
+        rect(41, y, 430, 7, '#e0e5e7')
+      }
+    }
+    rect(0, 405, 512, 51, tint)
+    c.font = 'bold 31px Inter'
+    c.textAlign = 'center'
+    c.fillStyle = '#fff'
+    c.fillText(label, 256, 440)
+  } else if (supermarket) {
     const palette = ['#8ea448', '#c44f29', '#e8b557', '#f3e3b5', '#5e8666', '#79332c', '#f18a30']
     for (let j = 0; j < 5; j++) {
       const y = 145 + j * 58

@@ -969,7 +969,7 @@ body:has(#panel:not([hidden])) #toast {
   background: currentColor;
   mask: var(--ri-checkbox-circle) center/contain no-repeat;
 }
-#startShop::before {
+#startLondon::before {
   content: '';
   display: inline-block;
   flex: none;

@@ -36,7 +36,7 @@ async function test() {
         setTimeout(() => { Math.random = random }, 0)
       }, { capture: true, once: true })
     })
-    await page.keyboard.press('Enter')
+    await page.locator('#startShop').click()
     await page.evaluate(() => document.exitPointerLock?.()) // Exercise cursor and drag controls.
     const go = async (n, k) => {
       if (k) await page.keyboard.down(k)

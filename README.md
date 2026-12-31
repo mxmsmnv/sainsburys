@@ -8,7 +8,7 @@ Take a trolley through a Knightsbridge supermarket, scan every item at the self 
 
 The modular edition imagines a full-size supermarket in Knightsbridge. Explore three connected blocks, shop for 139 different products or stop for coffee and a pastry. The online link opens the last published version, which may differ from your local build.
 
-**Explore Knightsbridge** opens a separate playable [street map](GEODATA.md) with walking, Mini driving and a two-station Underground ride. Return to the original fictional shopping circuit with **R**.
+**Walk to store** starts on [Brompton Road](GEODATA.md). Walk through the automatic doors into the supermarket. Return to the street empty-handed, tap the mini-map to explore the neighbourhood, drive a Mini or take the Underground. **Start at car park** keeps the original forecourt route available.
 
 ## Choose a trip
 

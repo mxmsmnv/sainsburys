@@ -6,6 +6,10 @@
 
 ### Added
 
+- Walk from Brompton Road through the live supermarket entrance and back out empty-handed. The original car park is available from the title screen.
+- A neighbourhood mini-map, category filters, 30 destinations, school entrances, church architecture and local service windows.
+- Photo-based architectural details along Brompton Road, Exhibition Road and the surrounding streets. Main entrances replace side-wall viewpoints at both museums.
+
 - Walk home to No. 18 with or without shopping. The route starts at checkout or outside the supermarket and can be interrupted.
 - Open and close four sash windows. The bedroom and dining room now have clear paths to the windows.
 

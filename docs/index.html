@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <link rel="preload" href="knightsbridge.webp?v=2320afc6cc" as="image" />
     <title>Grocery Run • Knightsbridge</title>
-    <link rel="preload" as="script" href="game.js?v=93e40bce7c" />
+    <link rel="preload" as="script" href="game.js?v=63c3d7781d" />
     <link
       rel="icon"
       href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzMiAzMiI+PHJlY3Qgd2lkdGg9IjMyIiBoZWlnaHQ9IjMyIiByeD0iOCIgZmlsbD0iI2VmNjgxMCIvPjxwYXRoIGZpbGw9IndoaXRlIiBkPSJNNSAxM0gyN0wyNCAyNUg4WiIvPjxwYXRoIGQ9Ik0xMCAxNEwxNSA2TTIyIDE0TDE3IDYiIGZpbGw9Im5vbmUiIHN0cm9rZT0id2hpdGUiIHN0cm9rZS13aWR0aD0iMi41Ii8+PC9zdmc+"
@@ -971,13 +971,13 @@ body.street.equipped:not(.paid) #streetKeys {
   --size: 1.32em;
   --gap: 0;
 }
-#opening #startShop,
+#opening #startLondon,
 #opening #retryLoad {
   color: #130d06;
   background: var(--orange);
   box-shadow: none;
 }
-#opening :is(#startShop, #retryLoad):enabled:hover {
+#opening :is(#startLondon, #retryLoad):enabled:hover {
   background: #ff9238;
 }
 #opening #loadPanel {
@@ -2245,7 +2245,7 @@ body:has(#panel:not([hidden])) #toast {
   background: currentColor;
   mask: var(--ri-checkbox-circle) center/contain no-repeat;
 }
-#startShop::before {
+#startLondon::before {
   content: '';
   display: inline-block;
   flex: none;
@@ -6128,7 +6128,7 @@ body.byHome #streetTrips,body.inLondon #streetTrips{display:none}
 #borough select{border:1px solid #aaa;flex:1;min-width:0}
 #borough p{font:500 12px Inter;margin:10px 0 0}
 #borough a{color:#175582}
-#opening #startLondon{color:white;border:1px solid #fff9;padding:0 14px;min-height:40px;background:#102135b8}
+#opening #startShop{color:white;border:1px solid #fff9;padding:0 14px;min-height:40px;background:#102135b8}
 @media(max-width:760px),(max-height:520px){
  #streetTrips{top:66px;left:10px;max-width:calc(100vw - 20px)}
  #streetTrips button{font-size:12px;padding-inline:9px}
@@ -6136,7 +6136,7 @@ body.byHome #streetTrips,body.inLondon #streetTrips{display:none}
  #districtHud small{left:auto;right:0;transform:none;font-size:9px}
  #districtHud button{padding:8px;font-size:12px}
  #districtHud #districtUse{position:absolute;bottom:48px;right:0}
- #opening #startLondon{padding:0 9px;font-size:13px}
+ #opening #startShop{padding:0 9px;font-size:13px}
 }
 
 body.inLondon #place { max-width: min(36vw, 280px); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -6148,6 +6148,15 @@ body #journey #walkHome:not([hidden]) {
   border:2px solid white; border-radius:6px; box-shadow:0 2px 8px #0003;
   font:700 14px Inter,sans-serif;
 }
+#nearMap:not([hidden]){position:fixed;bottom:24px;left:20px;z-index:6;width:190px;background:white;color:#222;padding:5px;border:0;border-radius:6px;box-shadow:0 3px 15px #0003;cursor:pointer}
+#nearMap span{display:flex;justify-content:space-between;padding:2px 5px 6px;font:700 12px Inter,sans-serif}
+#nearMap #streetPlan{position:static;display:block;width:100%;height:auto;pointer-events:none}
+#borough #placeType{flex:0 1 138px}
+@media(max-width:950px),(pointer:coarse){
+#nearMap:not([hidden]){bottom:auto;left:auto;top:calc(66px + env(safe-area-inset-top));right:10px;width:118px}
+#borough #placeType{flex-basis:100px;padding:5px}
+}
+@media(max-height:490px){#nearMap:not([hidden]){width:98px;top:62px}}
 </style>
     <style>
 #toolToggle {
@@ -6439,11 +6448,11 @@ body > canvas:not(#radar) {
 <button id="retryLoad" hidden>Try again</button>
 </div>
 <nav id="modes" aria-label="Game modes" hidden>
-<button id="startShop" disabled>Start shopping</button>
+<button id="startLondon" disabled>Walk to store</button>
 <button id="startDrive" disabled>Free drive</button>
 </nav>
 </div>
-<footer><button id="startLondon" disabled>Explore Knightsbridge</button><button id="menuHelp" aria-haspopup="dialog" disabled>How to play</button>
+<footer><button id="startShop" disabled>Start at car park</button><button id="menuHelp" aria-haspopup="dialog" disabled>How to play</button>
 <ul class="keys" aria-hidden="true"><li><kbd>WASD</kbd> Move</li><li><kbd>E</kbd> Use</li><li><kbd>M</kbd> Store map</li><li><kbd>H</kbd> Help</li></ul></footer>
 </section></dialog>
 <dialog id="about" aria-labelledby="aboutTitle">
@@ -6455,7 +6464,7 @@ body > canvas:not(#radar) {
         <article>
           <h2 id="aboutTitle">Grocery <span>Run</span></h2>
           <p>
-            Explore Knightsbridge in this 3D shopping game built with Three.js. Pick a basket or trolley, shop the
+            Knightsbridge · Walk to store in this 3D shopping game built with Three.js. Pick a basket or trolley, shop the
             aisles, scan and pack your groceries, then drive home.
           </p>
           <a href="https://github.com/mxmsmnv" target="_blank" rel="noopener noreferrer"
@@ -6521,18 +6530,19 @@ body > canvas:not(#radar) {
       <button id="visitLondon" hidden>Explore district · K</button>
       <button id="homeOnFoot" hidden>Walk home · N</button>
     </div>
+    <button hidden id="nearMap" aria-label="Open Knightsbridge map"><span>Store <b id="nearDistance"></b></span></button>
     <section id="districtHud" hidden>
       <button id="districtMap">Map · M</button>
       <button id="districtUse" hidden></button>
       <button id="driveDistrict">Mini · F</button>
-      <button id="backShop">Store · R</button>
+      <button id="backShop">Car park · R</button>
       <small>© OpenStreetMap contributors · Environment Agency LiDAR</small>
     </section>
     <dialog id="borough" aria-label="Knightsbridge map">
       <header><strong>Knightsbridge</strong><button id="closeBorough" aria-label="Close map">×</button></header>
       <template id="planTemplate"><canvas id="boroughPlan" width="1660" height="1280" aria-label="Select a location to visit"></canvas></template>
-      <div><select id="streetPick" aria-label="Destination"></select><button id="jumpStreet">Visit</button></div>
-      <p>Tap the map to travel · Orange marks the store · <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a></p>
+      <div><select id="placeType" aria-label="Place type"><option value="">All places</option></select><select id="streetPick" aria-label="Destination"></select><button id="jumpStreet">Visit</button></div>
+      <p>Select a pin or tap a street · <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a></p>
     </dialog>
     <button id="roam" hidden>Free drive <kbd>F</kbd></button>
     <button id="enterFlat" hidden><svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg"><path d="M19 21H5C4.44772 21 4 20.5523 4 20V11L1 11L11.3273 1.6115C11.7087 1.26475 12.2913 1.26475 12.6727 1.6115L23 11L20 11V20C20 20.5523 19.5523 21 19 21ZM13 19H18V9.15745L12 3.7029L6 9.15745V19H11V13H13V19Z"/></svg><span>Go upstairs<small>Home · No. 18</small></span><kbd>E</kbd></button>
@@ -6680,7 +6690,7 @@ body > canvas:not(#radar) {
       <button id="bigBin"><kbd>2</kbd>Take trolley</button>
       <button id="cancelBin" hidden aria-label="Cancel" title="Cancel"></button>
     </div>
-    <script>globalThis.gamePacks={"packs":[{"src":"models.bin?v=01121b7757","size":16434930,"files":[["assets/fleet/cars.glb.gz",0,4117231],["assets/fleet/kensington.glb.gz",4117231,1752884],["assets/fleet/routemaster.glb.gz",5870115,115537],["assets/fleet/street.glb.gz",5985652,1100974],["assets/people/crowd.gz",7086626,5231513],["assets/right.glb",12318139,94004],["assets/shopper.glb",12412143,94500],["assets/surfaces/bakery-display-case.glb.gz",12506643,50068],["assets/surfaces/gazania.glb.gz",12556711,356849],["assets/surfaces/urban_street_01_1k.hdr",12913560,1840705],["assets/trees.gz",14754265,1680665]]},{"src":"images.bin?v=da5fc78093","size":5739020,"files":[["assets/fresh.webp",0,503518],["assets/grocery.webp",503518,503714],["assets/packs/Ru1.webp",1007232,25176],["assets/packs/Ru2.webp",1032408,58474],["assets/packs/Ru3.webp",1090882,51512],["assets/packs/Tw3.webp",1142394,98228],["assets/packs/Tw4.webp",1240622,86054],["assets/packs/Tw7.webp",1326676,131540],["assets/packs/Tw8.webp",1458216,89630],["assets/packs/after0.webp",1547846,5700],["assets/packs/ap2.webp",1553546,58842],["assets/packs/ap3.webp",1612388,67622],["assets/packs/ap6.webp",1680010,66300],["assets/packs/barilla4.webp",1746310,16038],["assets/packs/barilla6.webp",1762348,10768],["assets/packs/barilla7.webp",1773116,12858],["assets/packs/barilla8.webp",1785974,12572],["assets/packs/border1.webp",1798546,9184],["assets/packs/border2.webp",1807730,8878],["assets/packs/border3.webp",1816608,25672],["assets/packs/border5.webp",1842280,13670],["assets/packs/border9.webp",1855950,13144],["assets/packs/cadbury0.webp",1869094,11548],["assets/packs/cadbury4.webp",1880642,12514],["assets/packs/cadbury6.webp",1893156,13822],["assets/packs/dolmio6.webp",1906978,19620],["assets/packs/dolmio8.webp",1926598,24072],["assets/packs/doritos1.webp",1950670,21156],["assets/packs/doritos2.webp",1971826,26734],["assets/packs/heinz2.webp",1998560,19732],["assets/packs/heinz3.webp",2018292,18490],["assets/packs/heinz8.webp",2036782,17656],["assets/packs/heinz9.webp",2054438,17388],["assets/packs/k0.webp",2071826,86962],["assets/packs/k18.webp",2158788,28982],["assets/packs/k2.webp",2187770,38878],["assets/packs/k32.webp",2226648,73676],["assets/packs/k33.webp",2300324,69744],["assets/packs/k4.webp",2370068,43302],["assets/packs/kettle0.webp",2413370,14146],["assets/packs/kettle1.webp",2427516,17310],["assets/packs/kettle2.webp",2444826,13022],["assets/packs/kettle6.webp",2457848,17686],["assets/packs/lindt0.webp",2475534,10704],["assets/packs/lindt1.webp",2486238,10434],["assets/packs/lindt3.webp",2496672,10216],["assets/packs/lindt5.webp",2506888,10442],["assets/packs/nescafe0.webp",2517330,13808],["assets/packs/nescafe7.webp",2531138,15662],["assets/packs/nescafe8.webp",2546800,18692],["assets/packs/or8.webp",2565492,42178],["assets/packs/quaker1.webp",2607670,19998],["assets/packs/quaker3.webp",2627668,22566],["assets/packs/quaker8.webp",2650234,19074],["assets/packs/ready2.webp",2669308,18466],["assets/packs/san2.webp",2687774,19328],["assets/packs/tilda2.webp",2707102,30712],["assets/packs/tilda4.webp",2737814,22984],["assets/packs/toffee2.webp",2760798,21064],["assets/packs/tomato2.webp",2781862,23176],["assets/packs/tomato9.webp",2805038,17992],["assets/surfaces/belfast_sunset_puresky.webp",2823030,29116],["assets/surfaces/brick_wall_001_diffuse_1k.webp",2852146,203536],["assets/surfaces/clean_asphalt_diff_1k.webp",3055682,166266],["assets/surfaces/comfy_cafe.webp",3221948,155030],["assets/surfaces/decor_shop.webp",3376978,224036],["assets/surfaces/gazania-alpha.webp",3601014,50952],["assets/surfaces/gazania.webp",3651966,110196],["assets/surfaces/gear_store.webp",3762162,164128],["assets/surfaces/kloofendal_overcast_puresky.webp",3926290,21904],["assets/surfaces/kloppenheim_03_puresky.webp",3948194,112246],["assets/surfaces/qwantani_dawn_puresky.webp",4060440,13284],["assets/surfaces/qwantani_night_puresky.webp",4073724,72108],["assets/surfaces/rectangular_paving.webp",4145832,76870],["assets/surfaces/red_brick_03.webp",4222702,334414],["assets/surfaces/smooth_concrete_floor_diff_1k.webp",4557116,201142],["assets/surfaces/terrazzo_tiles_diff_1k.webp",4758258,396766],["assets/surfaces/terrazzo_tiles_rough_1k.webp",5155024,28520],["assets/surfaces/urban_street_03.webp",5183544,168098],["assets/surfaces/white_plaster_02_diff_1k.webp",5351642,243900],["assets/surfaces/wood_table_001_diff_1k.webp",5595542,143478]]},{"src":"audio.bin?v=be15b5d16b","size":580784,"files":[["assets/bags.mp3",0,168956],["assets/motor.mp3",168956,241100],["assets/prompts.mp3",410056,150764],["assets/tile.mp3",560820,19964]]}],"game":"game.js?v=93e40bce7c"}</script>
+    <script>globalThis.gamePacks={"packs":[{"src":"models.bin?v=01121b7757","size":16434930,"files":[["assets/fleet/cars.glb.gz",0,4117231],["assets/fleet/kensington.glb.gz",4117231,1752884],["assets/fleet/routemaster.glb.gz",5870115,115537],["assets/fleet/street.glb.gz",5985652,1100974],["assets/people/crowd.gz",7086626,5231513],["assets/right.glb",12318139,94004],["assets/shopper.glb",12412143,94500],["assets/surfaces/bakery-display-case.glb.gz",12506643,50068],["assets/surfaces/gazania.glb.gz",12556711,356849],["assets/surfaces/urban_street_01_1k.hdr",12913560,1840705],["assets/trees.gz",14754265,1680665]]},{"src":"images.bin?v=da5fc78093","size":5739020,"files":[["assets/fresh.webp",0,503518],["assets/grocery.webp",503518,503714],["assets/packs/Ru1.webp",1007232,25176],["assets/packs/Ru2.webp",1032408,58474],["assets/packs/Ru3.webp",1090882,51512],["assets/packs/Tw3.webp",1142394,98228],["assets/packs/Tw4.webp",1240622,86054],["assets/packs/Tw7.webp",1326676,131540],["assets/packs/Tw8.webp",1458216,89630],["assets/packs/after0.webp",1547846,5700],["assets/packs/ap2.webp",1553546,58842],["assets/packs/ap3.webp",1612388,67622],["assets/packs/ap6.webp",1680010,66300],["assets/packs/barilla4.webp",1746310,16038],["assets/packs/barilla6.webp",1762348,10768],["assets/packs/barilla7.webp",1773116,12858],["assets/packs/barilla8.webp",1785974,12572],["assets/packs/border1.webp",1798546,9184],["assets/packs/border2.webp",1807730,8878],["assets/packs/border3.webp",1816608,25672],["assets/packs/border5.webp",1842280,13670],["assets/packs/border9.webp",1855950,13144],["assets/packs/cadbury0.webp",1869094,11548],["assets/packs/cadbury4.webp",1880642,12514],["assets/packs/cadbury6.webp",1893156,13822],["assets/packs/dolmio6.webp",1906978,19620],["assets/packs/dolmio8.webp",1926598,24072],["assets/packs/doritos1.webp",1950670,21156],["assets/packs/doritos2.webp",1971826,26734],["assets/packs/heinz2.webp",1998560,19732],["assets/packs/heinz3.webp",2018292,18490],["assets/packs/heinz8.webp",2036782,17656],["assets/packs/heinz9.webp",2054438,17388],["assets/packs/k0.webp",2071826,86962],["assets/packs/k18.webp",2158788,28982],["assets/packs/k2.webp",2187770,38878],["assets/packs/k32.webp",2226648,73676],["assets/packs/k33.webp",2300324,69744],["assets/packs/k4.webp",2370068,43302],["assets/packs/kettle0.webp",2413370,14146],["assets/packs/kettle1.webp",2427516,17310],["assets/packs/kettle2.webp",2444826,13022],["assets/packs/kettle6.webp",2457848,17686],["assets/packs/lindt0.webp",2475534,10704],["assets/packs/lindt1.webp",2486238,10434],["assets/packs/lindt3.webp",2496672,10216],["assets/packs/lindt5.webp",2506888,10442],["assets/packs/nescafe0.webp",2517330,13808],["assets/packs/nescafe7.webp",2531138,15662],["assets/packs/nescafe8.webp",2546800,18692],["assets/packs/or8.webp",2565492,42178],["assets/packs/quaker1.webp",2607670,19998],["assets/packs/quaker3.webp",2627668,22566],["assets/packs/quaker8.webp",2650234,19074],["assets/packs/ready2.webp",2669308,18466],["assets/packs/san2.webp",2687774,19328],["assets/packs/tilda2.webp",2707102,30712],["assets/packs/tilda4.webp",2737814,22984],["assets/packs/toffee2.webp",2760798,21064],["assets/packs/tomato2.webp",2781862,23176],["assets/packs/tomato9.webp",2805038,17992],["assets/surfaces/belfast_sunset_puresky.webp",2823030,29116],["assets/surfaces/brick_wall_001_diffuse_1k.webp",2852146,203536],["assets/surfaces/clean_asphalt_diff_1k.webp",3055682,166266],["assets/surfaces/comfy_cafe.webp",3221948,155030],["assets/surfaces/decor_shop.webp",3376978,224036],["assets/surfaces/gazania-alpha.webp",3601014,50952],["assets/surfaces/gazania.webp",3651966,110196],["assets/surfaces/gear_store.webp",3762162,164128],["assets/surfaces/kloofendal_overcast_puresky.webp",3926290,21904],["assets/surfaces/kloppenheim_03_puresky.webp",3948194,112246],["assets/surfaces/qwantani_dawn_puresky.webp",4060440,13284],["assets/surfaces/qwantani_night_puresky.webp",4073724,72108],["assets/surfaces/rectangular_paving.webp",4145832,76870],["assets/surfaces/red_brick_03.webp",4222702,334414],["assets/surfaces/smooth_concrete_floor_diff_1k.webp",4557116,201142],["assets/surfaces/terrazzo_tiles_diff_1k.webp",4758258,396766],["assets/surfaces/terrazzo_tiles_rough_1k.webp",5155024,28520],["assets/surfaces/urban_street_03.webp",5183544,168098],["assets/surfaces/white_plaster_02_diff_1k.webp",5351642,243900],["assets/surfaces/wood_table_001_diff_1k.webp",5595542,143478]]},{"src":"audio.bin?v=be15b5d16b","size":580784,"files":[["assets/bags.mp3",0,168956],["assets/motor.mp3",168956,241100],["assets/prompts.mp3",410056,150764],["assets/tile.mp3",560820,19964]]}],"game":"game.js?v=63c3d7781d"}</script>
     <script>// Runs before the game bundle so the menu is visible while offline packs load.
 ;(() => {
   const get = (id) => document.getElementById(id)

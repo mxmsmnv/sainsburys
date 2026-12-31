@@ -690,24 +690,38 @@ export async function buildStore(resources, intro) {
     floorMap.close()
     labels.inspect(id)
   }
-  let district
-  function orient(a){
-    yaw=a;pitch=-.046;keys={};joy=[0,0];target=null;endDrag();revision++
+  let district, streetEntry=false
+  function orient(a, look, preserve=false){
+    if(preserve){yaw=a;pitch=look;target=null;revision++;return}
+    yaw=a;pitch=look??-.046;keys={};joy=[0,0];target=null;endDrag();revision++
   }
   function explore(){
     if (district?.active || journey.active || bus.riding || flat.active || register.active || waiting || rig.busy || rig.kind || bag.length || !$('panel').hidden || p.z<1.25) return
     roll(); stopAuto(); floorMap.close()
     $('toast').hidden=true
     hello.update(cam,p,false)
-    district??=london(avatar,resources.trees,scene,orient,(enter)=>{
+    district??=london(avatar,resources.trees,scene,orient,(enter,crossing)=>{
+      streetEntry=enter
+      streetCam=null
+      r.shadowMap.needsUpdate=true
+      if(crossing){
+        orient(crossing.yaw,crossing.pitch,true)
+        p.set(crossing.side,1.61,crossing.depth)
+        return
+      }
       orient(0)
       const inside = enter && tradingHours(Number($('hourSlider').value))
       const lane = inside ? [0, -0.75, 0.75].find(x => space.available(x, -1.35)) : undefined
       if (lane !== undefined) p.set(lane, 1.61, -1.35)
       else p.set(0, 1.61, inside ? 1.05 : 5.7)
-      streetCam=null
-      r.shadowMap.needsUpdate=true
-    },r,bus)
+    },r,bus,(dt,observer,trolley,people,open)=>{
+      crowd(dt,observer,bus.route.pose,traffic.cars,null,open)
+      staff(dt,observer,false)
+      doors(dt,observer,trolley,people,open)
+    },resources.finish.lookup)
+    bus.step(0,p,null,false,false)
+    coffeeBar.animate(0,p)
+    street(0,p,yaw,pitch,0,0,0,null)
     district.open()
   }
   $('visitLondon').onclick=explore
@@ -772,9 +786,9 @@ export async function buildStore(resources, intro) {
     )
       return
     if (intro.open) {
-      if (e.key === 'Enter' && e.target !== $('startDrive') && e.target !== $('startLondon')) {
+      if (e.key === 'Enter' && e.target !== $('startDrive') && e.target !== $('startShop')) {
         e.preventDefault()
-        $('startShop').click()
+        $('startLondon').click()
       }
       return
     }
@@ -1394,6 +1408,14 @@ export async function buildStore(resources, intro) {
       let step = (dt * pace) / Math.max(target ? 0.16 : 1, Math.hypot(dx, dz))
       if (target) step = Math.min(1, step)
       space.move(p, dx * step, dz * step)
+      if(streetEntry && p.z>=.98){
+        streetEntry=false
+        if(!carried.length && !bag.length && !rig.kind && !waiting && !auto && !homeward){
+          hello.update(cam,p,false)
+          district.open({side:p.x,yaw,pitch})
+          return
+        }
+      }
       if (target) {
         const blocked =
           Math.hypot(p.x - ox, p.z - oz) < 0.2 * step * Math.hypot(dx, dz) && Math.hypot(dx, dz) > 0.012
@@ -1517,6 +1539,7 @@ export async function buildStore(resources, intro) {
     const lean = rig.step
     p.add(lean)
     cam.updateMatrixWorld()
+    district?.viewFromStore(p,streetEntry && !carried.length && !rig.kind && !bag.length,yaw)
     renderShop(scene, ($('panel').hidden && streetCam) || cam)
     r.shadowMap.autoUpdate = false
     hello.update(

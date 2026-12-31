@@ -1,3 +1,7 @@
+import { terraces } from './londonTerraces.js'
+import { architecture } from './londonArchitecture.js'
+import { landmarks } from './londonLandmarks.js'
+import { facades, services } from './londonPlaces.js'
 import { displayWindow } from './londonWindows.js'
 import * as T from 'three'
 import data from './london.json'
@@ -23,7 +27,7 @@ function elevation(i, night) {
       c.fillStyle = col
       c.fillRect(x, y, w, h)
     }
-    rect(0, 0, 512, 1024, ['#9b6755', '#ddceb7', '#926357', '#ab947a', '#ba8b5b'][i])
+    rect(0, 0, 512, 1024, ['#9b6755', '#ddceb7', '#944b38', '#ab947a', '#ba8b5b'][i])
     for (let y = 0; y < 1024; y += 8)
       for (let x = -32; x < 512; x += 32)
         rect(x + (y % 16 ? 16 : 0), y, 31, 7, i === 1 ? '#ffffff10' : rnd() < 0.5 ? '#40120729' : '#ffdda124')
@@ -61,7 +65,7 @@ function elevation(i, night) {
     }
   })
 }
-export function londonMesh(scene, trees) {
+export function londonMesh(scene, trees, finishes) {
   const pi = Math.PI,
     lit = [],
     tiles = new Map(),
@@ -155,11 +159,22 @@ export function londonMesh(scene, trees) {
   }
   const cap = material(0x574f4a),
     trim = material(0xe5d5ba)
+  const terrace = terraces(data, box, material, trim, metal)
   for (const [idx, [name, h, p]] of data.buildings.entries()) {
     const harrods = name === 'Harrods',
       hall = name === 'Royal Albert Hall'
-    const m = walls[harrods ? 4 : hall ? 0 : Math.floor(p[0][0] / 38 + p[0][1] / 42) % 4]
-    const top = hall ? 24 : h
+    const church = facades.some((f) => f[0] === name && f[5] === 'Churches')
+    const style = Math.floor(p[0][0] / 38 + p[0][1] / 42) % 4
+    const special = church
+      ? 0xb7a589
+      : hall
+        ? 0x984e35
+        : name === 'Natural History Museum'
+          ? 0xb99872
+          : name === "Queen's Tower"
+            ? 0xe0d8c7
+            : 0
+    const top = hall ? 21 : name === 'Brompton Oratory' ? 13 : name === "Queen's Tower" ? 66 : h
     poly(p, top, cap)
     for (let i = 0; i < p.length; i++) {
       const [x, z] = p[i],
@@ -167,6 +182,9 @@ export function londonMesh(scene, trees) {
         l = Math.hypot(x - u, z - v)
       if (l < 0.02) continue
       const yaw = Math.atan2(z - v, u - x)
+      const m = special
+        ? material(special)
+        : walls[harrods ? 4 : name ? style : terrace((x + u) / 2, (z + v) / 2, yaw, l, h, style)]
       quad(
         [x, -0.1, z],
         [u, -0.1, v],
@@ -176,7 +194,7 @@ export function londonMesh(scene, trees) {
         Math.max(0.5, Math.round(l / 3.55) / 2),
         Math.max(1, Math.round(top / 3.6)) / 4,
       )
-      if (l > 3.8) {
+      if (l > 3.8 && !special) {
         box((x + u) / 2, top - 0.26, (z + v) / 2, l + 0.14, 0.43, 0.55, trim, yaw)
         box((x + u) / 2, 3.64, (z + v) / 2, l + 0.1, 0.21, 0.35, trim, yaw)
         if (!name && l > 4.3) {
@@ -211,11 +229,8 @@ export function londonMesh(scene, trees) {
     })
   }
   const ball = new T.SphereGeometry(0.5, 32, 16)
-  box(354, 23.5, 417, 87, 30, 91, material(0x707878), 0, ball)
-  for (let i = 0; i < 38; i++) {
-    const a = (i * 2 * pi) / 38
-    box(354 + 43 * Math.sin(a), 14, 417 + 45 * Math.cos(a), 1, 20, 1.3, trim, a)
-  }
+  landmarks(box, material, ball, trim, metal, bulb)
+  architecture(box, material, ball, trim, metal, bulb, data, lit)
   for (const [x, z] of [
     [1314, 555],
     [1363, 516],
@@ -271,15 +286,41 @@ export function londonMesh(scene, trees) {
       box(x + j * Math.sin(a) * 2.8, 0.02, z + j * Math.cos(a) * 2.8, 2, 0.016, 0.083, paint, a)
   }
   // Keep lettering legible at street level without creating a material for every shop.
-  const displays = [0, 1, 2, 3].map((i) => {
+  const displays = [0, 1, 2, 3, 4, 5, 6, 7].map((i) => {
     const map = painted(512, 512, (c) => displayWindow(c, i))
     const m = new T.MeshLambertMaterial({ map, emissive: 0xffffff, emissiveMap: map })
     lit.push(m)
     return m
   })
+  const serviceNames = new Set(services.map((row) => row[0]))
   const signs = [
     ['Sainsbury’s', ...store, 0.72, 14],
-    ...data.shops,
+    ...data.shops.filter(
+      ([name]) =>
+        ![
+          'Royal Albert Hall',
+          'Royal School of Mines',
+          'Mandarin Oriental Hyde Park',
+          'Science Museum',
+          'Natural History Museum',
+          "Queen's Tower",
+          'Imperial College Main Entrance',
+          'Imperial College Business School',
+        ].includes(name) && ![...facades, ...services].some(([n]) => n === name),
+    ),
+    ['Harvey Nichols', 1573.45, 297.1, -2.734, 8, false, true],
+    ['Mandarin Oriental Hyde Park', 1548.05, 275.4, 0.3026, 10, false, true],
+    ['Science Museum', 586.9, 798.05, 1.716, 9, false, true],
+    ['Natural History Museum', 438.8, 981.65, 0.156, 10, false, true],
+    ['Imperial College London', 562.7, 627.4, 1.714, 8, false, true],
+    ['Royal Albert Hall', 346.35, 367.65, -2.986, 8, false, true],
+    ['Royal School of Mines', 477.2, 547.95, -2.9901, 10, false, true],
+    ['Knightsbridge Station', 1385.54, 506.88, -0.69, 9, false, true],
+    ['South Kensington Station', 596.46, 1191.81, -0.286, 9, false, true],
+    ...services,
+    ...facades
+      .filter((row) => row[5] === 'Schools')
+      .map(([name, x, z, a]) => [name, x, z, a, 6, false, true]),
     ...data.roads
       .filter((r) => r[0] && r[2] === 1)
       .map(([n, w, k, p]) => {
@@ -314,9 +355,21 @@ export function londonMesh(scene, trees) {
     })
     const sign = new T.MeshLambertMaterial({ map, emissive: 0xffffff, emissiveMap: map })
     lit.push(sign)
-    rows.forEach(([name, x, z, a, l, street], i) => {
+    rows.forEach(([name, x, z, a, l, street, school], i) => {
       const w = street ? 2.2 : Math.min(8, l * 0.94),
-        y = street ? 2.45 : 3.09,
+        y = street
+          ? 2.45
+          : {
+              'Harvey Nichols': 3.72,
+              'Mandarin Oriental Hyde Park': 3.72,
+              'Science Museum': 6.83,
+              'Royal School of Mines': 6.32,
+              'Knightsbridge Station': 4.66,
+              'South Kensington Station': 5.38,
+              'Natural History Museum': 6.52,
+              'Royal Albert Hall': 5.97,
+              'Imperial College London': 5.56,
+            }[name] || 3.09,
         h = street ? 0.34 : 0.68
       const at = (r, alt, d) => [
         x + Math.cos(a) * r + Math.sin(a) * d,
@@ -325,7 +378,21 @@ export function londonMesh(scene, trees) {
       ]
       const u = (i % 4) / 4 + 0.001,
         v = 1 - Math.floor(i / 4) / 32 - 0.001
-      const point = (s, t) => at((s * w) / 2, y + (t * h) / 2, 0.31)
+      const face =
+        name === 'Knightsbridge Station'
+          ? 2.7
+          : name === 'Harrods'
+            ? 1.35
+            : y > 5
+              ? 2.14
+              : name === 'Sainsbury’s'
+                ? 1.64
+                : school
+                  ? 0.86
+                  : serviceNames.has(name)
+                    ? 0.98
+                    : 0.31
+      const point = (s, t) => at((s * w) / 2, y + (t * h) / 2, face)
       quad(point(-1, -1), point(1, -1), point(1, 1), point(-1, 1), sign, 1, 1, [
         u,
         v - 0.029,
@@ -336,7 +403,8 @@ export function londonMesh(scene, trees) {
         u,
         v,
       ])
-      box(...at(0, y, 0.215), w + 0.052, h + 0.052, 0.18, metal, a)
+      box(...at(0, y, face - 0.095), w + 0.052, h + 0.052, 0.18, metal, a)
+      if (school) return
       if (street) {
         box(x, 1.21, z, 0.076, 2.5, 0.076, metal)
         return
@@ -358,7 +426,19 @@ export function londonMesh(scene, trees) {
             pt(1, 0.18),
             pt(1, 2.73),
             pt(-1, 2.73),
-            displays[grocery ? 0 : 1 + ((i + c) % 3)],
+            displays[
+              grocery || name === 'Little Waitrose'
+                ? 0
+                : serviceNames.has(name)
+                  ? /Bank|HSBC/.test(name)
+                    ? 5
+                    : /Post/.test(name)
+                      ? 6
+                      : /Library/.test(name)
+                        ? 7
+                        : 4
+                  : 1 + ((i + c) % 3)
+            ],
           )
         else {
           for (const side of [-1, 1]) {
@@ -394,7 +474,22 @@ export function londonMesh(scene, trees) {
     c.fillText('UNDERGROUND', 256, 68, 480)
   })
   const label = new T.MeshBasicMaterial({ map: tubeSign })
-  for (const [x, z] of data.tube) {
+  for (const [index, [x, z]] of data.tube.entries()) {
+    if (index === 1 || index === 4) {
+      const south = index === 1,
+        a = south ? -0.286 : -0.69
+      const [cx, cz] = south ? [596.46, 1191.81] : [1385.54, 506.88]
+      const d = south ? 1.61 : 2.96
+      const px = cx - 4.85 * Math.cos(a) + d * Math.sin(a),
+        pz = cz + 4.85 * Math.sin(a) + d * Math.cos(a)
+      box(px, 3.52, pz, 1, 1, 1, red, a, roundel)
+      box(px, 3.52, pz, 1.84, 0.36, 0.34, blue, a)
+      const sign = new T.Mesh(new T.PlaneGeometry(1.81, 0.34), label)
+      sign.rotation.y = a
+      sign.position.set(px + 0.18 * Math.sin(a), 3.52, pz + 0.18 * Math.cos(a))
+      scene.add(sign)
+      continue
+    }
     box(x, 1.49, z, 0.125, 3, 0.125, metal)
     box(x, 3.05, z, 1, 1, 1, red, 0, roundel)
     box(x, 3.05, z, 1.84, 0.36, 0.34, blue)
@@ -420,8 +515,26 @@ export function londonMesh(scene, trees) {
     for (const r of [-1, 1]) box(1362 + side + 0.26 * r, 1.53, 154, 0.024, 1.96, 0.024, rope)
   }
   box(1362, 2.55, 154, 4.38, 0.19, 0.19, wood)
+  // Only instanced meshes have the instanceMatrix used by the shop finish shader.
+  const finishesByMaterial = new Map()
+  for (const [sample, colours] of [
+    [0xae6849, [0x914f37, 0x93493a, 0x994837]],
+    [0xb08570, [0x796957, 0xbb7547]],
+    [0xcac4b9, [0xb99872, 0xc7b392]],
+    [0xebe5d7, [0xe5dcca, 0xe0d8c7, 0xe5d5ba]],
+  ]) {
+    const source = finishes?.get(sample)
+    if (!source) continue
+    for (const colour of colours) {
+      const base = material(colour)
+      const surface = base.clone()
+      surface.map = source.map
+      surface.onBeforeCompile = source.onBeforeCompile
+      finishesByMaterial.set(base, surface)
+    }
+  }
   for (const { m, geometry, parts } of group.values()) {
-    const mesh = new T.InstancedMesh(geometry, m, parts.length)
+    const mesh = new T.InstancedMesh(geometry, finishesByMaterial.get(m) ?? m, parts.length)
     parts.forEach((matrix, i) => mesh.setMatrixAt(i, matrix))
     scene.add(mesh)
   }

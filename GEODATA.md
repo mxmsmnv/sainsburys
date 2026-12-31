@@ -10,6 +10,10 @@ Environment Agency LiDAR Composite Last Return DSM and DTM, 2022, 1 m. © Enviro
 
 OpenStreetMap ways provide street centre lines, building outlines, paths and green spaces. Coordinates use British National Grid metres with x = E − 526250 and z = 180000 − N. For each footprint, take the 75th percentile of surface height minus terrain height. This gives 1,890 height estimates for 1,911 footprints. The remaining buildings use storey counts or defaults. Passage cuts allow walking beneath buildings. The ground is flat. Roofs, windows, signs, some planting, parking, traffic, children at play and the Tube ride are visual approximations. The fictional store near Brompton Road connects to the original shopping scene.
 
+## Neighbourhood destinations
+
+The additional [place list](src/londonPlaces.js) uses © OpenStreetMap contributors under the same ODbL 1.0 licence. Positions are adjusted to nearby walkable viewpoints. The fictional supermarket is the only shop with a playable interior. The [churches and school façades](src/londonLandmarks.js) use hand-built architectural details. Towers, roof shapes, colours, window spacing and shop displays are illustrative. The museum, concert hall, department store, campus and station details in src/londonArchitecture.js use street photographs as visual references. Residential terraces share designs based on neighbourhood streets. They are not individual surveys. No photographs, panorama pixels, photogrammetry or proprietary map tiles are bundled.
+
 ## Input manifest
 
 Retrieved 2026-12-30. The OSM endpoint returns current data, so later exports can differ.

@@ -1,3 +1,6 @@
+import { bearing, pavement, doorway, passage } from './storePassage.js'
+import { places } from './londonPlaces.js'
+import { boroughMap } from './boroughMap.js'
 import { tradingHours } from './entrance.js'
 import { londonDrive } from './londonDrive.js'
 import * as T from 'three'
@@ -12,7 +15,7 @@ import { adult } from './avatar.js'
 import { tubeRide } from './tubeRide.js'
 
 const $ = (id) => document.getElementById(id)
-export function london(avatar, trees, world, turn, leave, renderer, bus) {
+export function london(avatar, trees, world, turn, leave, renderer, bus, doors, finishes) {
   const scene = new T.Scene(),
     cam = new T.PerspectiveCamera(65, 1, 0.065, 205)
   const space = londonSpace(),
@@ -30,9 +33,10 @@ export function london(avatar, trees, world, turn, leave, renderer, bus) {
   scene.add(sky, sun, sun.target)
   const rain = precipitation(scene),
     original = world.getObjectByName('London weather')
-  const draw = londonMesh(scene, trees),
+  const draw = londonMesh(scene, trees, finishes),
     people = londonPeople(scene, avatar),
     traffic = londonTraffic(scene, avatar, bus.animate)
+  const portal = passage(renderer, scene, world)
   const car = londonDrive(scene, avatar, space, traffic)
   const drive = $('driveDistrict')
   function toggleDrive() {
@@ -57,19 +61,7 @@ export function london(avatar, trees, world, turn, leave, renderer, bus) {
   const template = $('planTemplate')
   template.replaceWith(template.content)
   const map = $('borough'),
-    action = $('districtUse'),
-    plan = $('boroughPlan'),
-    select = $('streetPick')
-  const destinations = [
-    ['Store · Brompton Road', 1304, 545, 0.79],
-    ['Harrods', 1311, 535, -2.36],
-    ['Hyde Park playground', 1369, 166, 0],
-    ['Royal Albert Hall', 354, 341, Math.PI],
-    ['Hans Place', 1502, 747, 0],
-    ['Knightsbridge Underground', 1381, 508, Math.PI],
-    ['South Kensington Underground', 594, 780, 0],
-    ['Kensington Gardens', 324, 259, 0],
-  ]
+    action = $('districtUse')
   const streets = new Map()
   for (const [name, w, k, p] of data.roads) {
     if (!name) continue
@@ -97,78 +89,22 @@ export function london(avatar, trees, world, turn, leave, renderer, bus) {
         }
       }
   }
-  const points = [...destinations, ...[...streets.keys()].sort().map((n) => [n, ...streets.get(n)])]
-  points.forEach(([n], i) => select.add(new Option(n, i)))
-  function go(a, b, angle = 0) {
+  function go(a, b, angle = 0, category, look) {
     const pos = space.nearest(a, b)
     if (!pos) return
     car.stop()
     ;[x, z] = pos
-    turn(angle)
+    turn(angle, look ?? { Churches: 0.58, Schools: 0.29, Landmarks: 0.32, Essentials: 0.16 }[category])
     heading = angle
     map.close()
   }
-  $('jumpStreet').onclick = () => go(...points[select.selectedIndex].slice(1))
-  $('closeBorough').onclick = () => map.close()
+  const atlas = boroughMap(streets, go, () => [x, z, heading])
   function show() {
-    if (tube.active) return
-    if (map.open) {
-      map.close()
-      return
-    }
-    const c = plan.getContext('2d')
-    c.setTransform(1, 0, 0, 1, -100, -25)
-    c.fillStyle = '#ebe8df'
-    c.fillRect(100, 25, 1700, 1300)
-    function path(p, col, width) {
-      c.beginPath()
-      for (const [u, v] of p) c.lineTo(u, v)
-      if (width) {
-        c.strokeStyle = col
-        c.lineWidth = width
-        c.stroke()
-      } else {
-        c.fillStyle = col
-        c.fill()
-      }
-    }
-    for (const [, water, p] of data.gardens) path(p, water ? '#8dc0cb' : '#acd2a4')
-    for (const [, , p] of data.buildings) path(p, '#c8c5bc')
-    for (const [, w, k, p] of data.roads) path(p, k === 2 ? '#6eb59a' : '#ffffff', w)
-    path([...data.bounds, data.bounds[0]], '#999486', 2)
-    for (const [name, u, v] of destinations.slice(1, 7)) {
-      c.fillStyle = '#103e53'
-      c.font = 'bold 24px Inter'
-      c.textAlign = 'center'
-      c.fillText(name, u, v - 16)
-      c.beginPath()
-      c.arc(u, v, 9, 0, 7)
-      c.fill()
-    }
-    c.fillStyle = '#ef6200'
-    c.fillRect(store[0] - 12, store[1] - 12, 24, 24)
-    c.translate(x, z)
-    c.rotate(-heading)
-    path(
-      [
-        [0, -23],
-        [16, 17],
-        [0, 10],
-        [-16, 17],
-      ],
-      '#003786',
-    )
-    map.showModal()
+    if (!tube.active) atlas.show()
   }
-  plan.onclick = (e) => {
-    const b = plan.getBoundingClientRect()
-    go(
-      100 + ((e.clientX - b.left) / b.width) * plan.width,
-      25 + ((e.clientY - b.top) / b.height) * plan.height,
-      heading,
-    )
-  }
-  function close(enter = false) {
+  function close(enter = false, crossing) {
+    portal.clear()
+    hero.root.visible = false
     active = false
     car.stop()
     tube.skip()
@@ -179,7 +115,8 @@ export function london(avatar, trees, world, turn, leave, renderer, bus) {
     map.close()
     document.body.classList.remove('inLondon')
     $('districtHud').hidden = true
-    leave(enter)
+    $('nearMap').hidden = true
+    leave(enter, crossing)
   }
   const storeOpen = () => tradingHours(Number($('hourSlider').value))
   function use() {
@@ -193,13 +130,14 @@ export function london(avatar, trees, world, turn, leave, renderer, bus) {
       return
     }
     const from = near[2]
-    arrival = data.tube[from === 'Knightsbridge' ? 0 : 4]
+    arrival = data.tube[from === 'Knightsbridge' ? 1 : 4]
     tube.start(from, arrival[2])
   }
   action.onclick = use
   $('districtMap').onclick = show
   $('backShop').onclick = () => close()
   function frame(dt, aspect, yaw, pitch, keys, joy, render) {
+    $('nearMap').hidden = tube.active
     $('districtMap').hidden = tube.active
     if (tube.active) {
       drive.hidden = true
@@ -227,6 +165,12 @@ export function london(avatar, trees, world, turn, leave, renderer, bus) {
       if (space.free(x + dx, z) && (!traffic.blocked(x + dx, z) || traffic.blocked(x, z))) x += dx
       if (space.free(x, z + dz) && (!traffic.blocked(x, z + dz) || traffic.blocked(x, z))) z += dz
     }
+    const [side, depth] = doorway(x, z)
+    if (!car.active && Math.abs(side) < 10 && Math.abs(depth) < 12) {
+      doors(dt, { x: side, z: depth }, false, [], storeOpen())
+      if (Math.abs(side) < 1.32 && depth < 0.94 && depth > 0 && doorway(ox, oz)[1] > depth && storeOpen())
+        return close(true, { side, depth, yaw: yaw - bearing, pitch })
+    }
     const step = Math.hypot(x - ox, z - oz)
     phase += step * 4.3
     if (!car.active) heading = yaw
@@ -239,7 +183,9 @@ export function london(avatar, trees, world, turn, leave, renderer, bus) {
     if (near)
       action.textContent =
         near === store
-          ? (storeOpen() ? 'Enter store · E' : 'Closed · Opens 07:00')
+          ? storeOpen()
+            ? 'Enter store · E'
+            : 'Closed · Opens 07:00'
           : 'Tube to ' + (near[2] === 'Knightsbridge' ? 'South Kensington' : 'Knightsbridge') + ' · E'
     let closest = 45,
       name = 'Knightsbridge'
@@ -278,6 +224,7 @@ export function london(avatar, trees, world, turn, leave, renderer, bus) {
     draw(x, z)
     people(dt, x, z)
     traffic(dt, x, z, car.active)
+    atlas.update(x, z, heading)
     cam.aspect = aspect
     cam.fov = aspect < 1 ? 81 : 66
     cam.updateProjectionMatrix()
@@ -303,6 +250,7 @@ export function london(avatar, trees, world, turn, leave, renderer, bus) {
     } else dist = 0
     cam.position.set(x + dist * sin, 1.62 + dist * 0.16, z + dist * cos)
     cam.rotation.set(pitch - (dist ? 0.18 : 0), yaw, 0, 'YXZ')
+    portal.outside(cam)
     render(scene, cam)
   }
   return {
@@ -317,12 +265,18 @@ export function london(avatar, trees, world, turn, leave, renderer, bus) {
     get active() {
       return active
     },
-    open() {
+    viewFromStore: portal.inside,
+    open(exit) {
+      portal.clear()
       active = true
       scene.add(bus.animate.root)
       document.body.classList.add('inLondon')
       $('districtHud').hidden = false
-      go(1309, 551, 0.96)
+      if (exit) {
+        ;[x, z] = pavement(exit.side, 1.08)
+        heading = exit.yaw + bearing
+        turn(heading, exit.pitch, true)
+      } else go(...places[0].slice(1, 4))
     },
   }
 }
