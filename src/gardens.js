@@ -1,4 +1,5 @@
 import * as T from 'three'
+import { duckFlock } from './ducks.js'
 import { person } from './people.js'
 import { climate, weather } from './seasons.js'
 
@@ -125,7 +126,7 @@ function rally(scene,asset,cx,z,teens) {
 }
 
 export function gardens(scene,asset) {
-  const updates=[fountain(scene),rally(scene,asset,-63,97,false),rally(scene,asset,-51.8,89,true)]
+  const updates=[fountain(scene),rally(scene,asset,-63,97,false),rally(scene,asset,-51.8,89,true),duckFlock(scene)]
   return (p,moving)=>{
     for(const update of updates) update(weather.value.z,p,moving)
   }

@@ -9,6 +9,7 @@
 - Added Lennox Gardens, Holy Trinity, the primary school, Brompton Arcade, a hotel, restaurant terraces, offices and a taxi.
 - Added a walking map with twelve destinations and a two-way train ride between Knightsbridge and South Kensington.
 - Kenji stops to photograph the shop. Families and other locals now walk through the gardens and along Brompton Walk.
+- Reworked the Lennox Gardens ducks: a detailed mallard drake, hen and four ducklings swim around the fountain with soft ripples, bobbing heads and folded wings.
 
 ## Previous · Modular edition
 

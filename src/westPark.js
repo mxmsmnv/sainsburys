@@ -109,20 +109,7 @@ export function westPark({ scene, plant, box, cyl, orb, sign, light, contact, so
     [1.49,1.68,0.04,0x77b6b5],[1.8,0.25,0.64,green],[2.14,0.92,0.14,stone]])
     cyl(-64, y, 87, w, h, c)
   orb(-64, 2.34, 87, 0.28, 0.32, 0.28, gold)
-  // The animated jets and ripples are updated by gardens.js.
-  function duck(x, z, s, k, head, body) {
-    orb(x, 0.227, z, k*0.76, 0.01, k*0.44, 0x376f71)
-    orb(x, 0.22+k*0.115, z, 0.61*k, 0.32*k, 0.34*k, body)
-    orb(x+s*0.21*k, 0.22+k*0.32, z, 0.24*k, 0.24*k, 0.24*k, head)
-    orb(x+s*0.35*k, 0.22+k*0.3, z, 0.17*k, 0.065*k, 0.13*k, 0xffb32a)
-    for (const d of [-1,1]) {
-      orb(x+s*0.26*k, 0.22+k*0.35, z+d*0.093*k, 0.036*k, 0.036*k, 0.036*k, iron)
-      orb(x-s*0.052*k, 0.22+k*0.15, z+d*0.115*k, 0.41*k, 0.165*k, 0.111*k, head)
-    }
-  }
-  duck(-65, 81.79, 1, 1, green, 0xb8afa6)
-  duck(-62, 82.43, -1, 1, 0x754932, 0xbd8556)
-  for (let i=0; i<4; i++) duck(-61.4+i*0.45, 82.3+i*0.33+i%2*0.33, -1, 0.48, 0xdfac48, 0xffdf84)
+  // The animated jets, ripples and mallard family are updated by gardens.js.
 
   // Timber playground with a double swing and a climbing tower.
   const red = 0xb84334, blue = 0x377581
