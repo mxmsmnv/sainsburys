@@ -122,7 +122,22 @@ The opening screen uses a photorealistic image generated with OpenAI ImageGen fr
 
 The interface follows Sainsbury’s published [Luna guidance](https://dev.luna.js-devops.co.uk/guidelines) for brand and monochrome colours, 2px and 4px corners, spacing, 48px targets and button emphasis. Labels use Arial. Headings, store signs, checkout screens and the car display use [Nunito](https://github.com/googlefonts/nunito) under the SIL Open Font License in place of the Mary Ann brand font. Signs use a local copy of Mary Ann when one is installed. The wordmark reuses the storefront vector. Controls use [Remix Icon](https://remixicon.com/) 4.9.1 by Remix Design under the Remix Icon License v1.0, with custom boot and pedal symbols.
 
-The checkout prompts, bag, receipt, footstep, door and vehicle sounds were generated with Sound. The game mixes them with effects synthesised using Web Audio. The music on the kitchen radio and the background of each place are synthesised too. The radio contains no broadcast audio: its last position opens [BBC Sounds](https://www.bbc.co.uk/sounds) in a new tab.
+The checkout prompts, bag, receipt, footstep, door and vehicle sounds were generated with Sound. The game mixes them with effects synthesised using Web Audio. Street and garden backgrounds are synthesised too.
+
+These recordings from Freesound are released under CC0 1.0. They were cut, filtered, levelled and looped for `house.mp3`, `shoppers.mp3` and `kitchen.mp3`:
+
+- [Supermarket Checkout Area (ASDA UK)](https://freesound.org/s/242958/) by acollier123
+- [Screaching Supermarket Sliding Door](https://freesound.org/s/854877/) by qubodup
+- [taking and parking a shopping cart](https://freesound.org/s/185123/) by qubodup
+- [Receipt Printer 01](https://freesound.org/s/476011/) by thepodcastdoctor
+- [AAD Front Door Open Interior 1](https://freesound.org/s/423758/) by AwenAudio
+- [Modern light switch](https://freesound.org/s/613150/) by xkeril
+- [Drawer Opening + Closing 1](https://freesound.org/s/803213/) by HECKFRICKER
+- [Fridge Opening](https://freesound.org/s/443856/) by bwarpus99
+- [Domestic fridge in a silent kitchen](https://freesound.org/s/851794/) by bruno.auzet
+- [Cooking - Frying onions - sizzling - stirring](https://freesound.org/s/741620/) by GoatsheadCastle
+
+The radio plays Chopin’s Nocturne Op. 9 No. 2 from the [Musopen Chopin collection](https://archive.org/details/musopen-chopin), CC0 1.0, reduced to mono. It contains no broadcast audio: its last position opens [BBC Sounds](https://www.bbc.co.uk/sounds) in a new tab.
 
 ## Software and notices
 

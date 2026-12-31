@@ -706,6 +706,10 @@ export function apartmentModel(texture, finishes, avatar, trees, sash) {
     reflections.refresh(day, lightsOn)
   }
   indirect.cover()
+  // One set of shaders for solid things, whether or not a model asked for shadows.
+  scene.traverse((m) => {
+    if (m.material?.isMeshStandardMaterial && !m.material.transparent && !m.material.emissive.getHex()) m.receiveShadow = true
+  })
   setHour(12)
   const outside = new T.Mesh(flat, new T.MeshBasicMaterial())
   outside.scale.set(24, 12, 1)

@@ -156,7 +156,7 @@ function cookware(scene) {
   }
 }
 
-export function apartment(texture, finishes, avatar, trees, streetView, sash) {
+export function apartment(texture, finishes, avatar, trees, streetView, sash, warm) {
   const pantry = []
   let visited = false
   const cam = new T.PerspectiveCamera(68, 1, 0.02, 85)
@@ -178,11 +178,20 @@ export function apartment(texture, finishes, avatar, trees, streetView, sash) {
   let focus = null,
     path = []
   const lightButton = $('flatLight')
+  // What the hand moves decides what is heard.
+  const touch = (name, label) => {
+    const opens = !/^(Close|Shut|Switch off)/i.test(label)
+    if (name === 'Stairs' || name === 'Front door') return ''
+    if (name === 'Fridge') return 'fridge'
+    if (/door$/i.test(label)) return opens ? 'doorOpen' : 'doorShut'
+    if (/cupboard|wardrobe|drawer|cabinet|window/i.test(name)) return opens ? 'drawerOpen' : 'drawerShut'
+    return opens ? 'switchOn' : 'switchOff'
+  }
   function light() {
     if (phase !== 'walk') return
     flat.toggleLights()
+    fx(flat.lightsOn ? 'switchOn' : 'switchOff')
     lightButton.setAttribute('aria-pressed', String(flat.lightsOn))
-    fx('latch')
   }
   lightButton.onclick = light
   function target(yaw, pitch) {
@@ -224,26 +233,48 @@ export function apartment(texture, finishes, avatar, trees, streetView, sash) {
     consider({ name: 'Hob', x: 0, z: -3.55, range: 1.94 })
     return best
   }
+  // The flat is large. Build it while the player is still on the way to the door.
+  let coming = null,
+    hurry = false
+  function prepare(now = false) {
+    hurry ||= now
+    return (coming ??= (async () => {
+      build()
+      settle(0)
+      setHour()
+      try {
+        await warm(flat.scene, cam, () => hurry)
+      } catch (error) {
+        // The first frame then does this work itself.
+        console.warn(error)
+      }
+      built = true
+    })())
+  }
+  let built = false
+  const setHour = () => flat.setHour(Number($('hourSlider').value) / 60)
   function offer(p, parked, available) {
-    const door = Math.hypot(p.x + 5.75, p.z - 53.53) < 1.98
+    const range = Math.hypot(p.x + 5.75, p.z - 53.53),
+      door = range < 1.98
+    if (parked || (available && range < 34)) prepare()
     entry.hidden = !(parked || (available && door))
     document.body.classList.toggle('byHome', !entry.hidden)
   }
-  function enter(items) {
-    if (!flat) {
-      flat = apartmentModel(texture, finishes, avatar, trees, sash)
-      spaces = flat.walls.map((walls, i) => {
-        const next = new WalkingSpace(walls)
-        next.post(flat.posts[i].x, flat.posts[i].z, flat.posts[i].r)
-        return next
-      })
-      space = spaces[0]
+  function build() {
+    flat = apartmentModel(texture, finishes, avatar, trees, sash)
+    spaces = flat.walls.map((walls, i) => {
+      const next = new WalkingSpace(walls)
+      next.post(flat.posts[i].x, flat.posts[i].z, flat.posts[i].r)
+      return next
+    })
+    space = spaces[0]
 
-      draw = cookware(flat.scene)
-      flat.cover()
-    }
+    draw = cookware(flat.scene)
+    flat.cover()
+  }
+  function enter(items) {
     settle(0)
-    flat.setHour?.(Number($('hourSlider').value) / 60)
+    setHour()
     pantry.push(...items.filter(edible))
     if (!pantry.length && !items.length && !visited) pantry.push('Penne', 'Cherry tomatoes', 'Whole milk')
     flat.rooms.stockFridge(pantry)
@@ -258,7 +289,7 @@ export function apartment(texture, finishes, avatar, trees, streetView, sash) {
     ready = false
     $('skipEntry').hidden = false
     flat.doors(0)
-    fx('latch')
+    fx('doorOpen')
   }
   function arrive() {
     $('skipEntry').hidden = true
@@ -269,7 +300,7 @@ export function apartment(texture, finishes, avatar, trees, streetView, sash) {
     bar.hidden = false
     $('goDown').disabled = false
     $('place').textContent = 'Flat 18'
-    fx('latch')
+    fx('doorShut')
   }
   $('skipEntry').onclick = () => (phase === 'stairs' ? arrive() : outside())
   function kitchen() {
@@ -277,9 +308,10 @@ export function apartment(texture, finishes, avatar, trees, streetView, sash) {
     if (phase === 'return' || phase === 'down') return outside()
     if (phase !== 'walk' || !ready) return
     if (focus?.run) {
+      const sound = touch(focus.name, focus.label?.() || '')
       focus.run(pos)
       lightButton.setAttribute('aria-pressed', String(flat.lightsOn))
-      fx('latch')
+      if (sound) fx(sound)
       return
     }
     if (food) {
@@ -444,7 +476,7 @@ export function apartment(texture, finishes, avatar, trees, streetView, sash) {
       } else if (Math.abs(turn) < 0.08) {
         phase = 'down'
         step = t = 0
-        fx('latch')
+        fx('doorOpen')
       }
       render(flat.scene, cam)
       return
@@ -471,7 +503,7 @@ export function apartment(texture, finishes, avatar, trees, streetView, sash) {
       if (Math.floor(u * 15) > step) foley('shoe' + (++step % 4))
       if (t >= 3.74 && step === 15) {
         step++
-        fx('latch')
+        fx('doorOpen')
       }
       render(flat.scene, cam)
       if (t >= 6.4) arrive()
@@ -549,6 +581,10 @@ export function apartment(texture, finishes, avatar, trees, streetView, sash) {
   }
   const api = {
     enter,
+    prepare,
+    get built() {
+      return built
+    },
     leave,
     offer,
     frame,

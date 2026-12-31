@@ -1,3 +1,4 @@
+import { keep } from './release.js'
 import * as T from 'three'
 import { mobile } from './mobile.js'
 import { firstFresh, firstShot, products } from './stock.js'
@@ -584,7 +585,7 @@ export function foodHall(api, place, shelf) {
 
 function wallTile(material, width) {
   const m = material.clone()
-  m.map = material.map.clone()
+  m.map = keep(material.map.clone())
   m.map.wrapS = m.map.wrapT = T.RepeatWrapping
   m.map.repeat.set(width / 1.6, 2.7 / 0.8)
   m.map.needsUpdate = true

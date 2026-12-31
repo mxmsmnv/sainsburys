@@ -40,7 +40,8 @@
 | Automatic entrance | [entrance.js](src/entrance.js) | Sliding glass, safety sensors and passable door width |
 | Street details | [streetDetails.js](src/streetDetails.js) | Road surfaces, signs, benches, plants and lighting |
 | Atmosphere | [sky.js](src/sky.js), [seasons.js](src/seasons.js), [windows.js](src/windows.js) | Lighting, precipitation and glass |
-| Sound | [sound.js](src/sound.js), [ambience.js](src/ambience.js) | Playback, synthesis and volume controls |
+| Sound | [sound.js](src/sound.js), [ambience.js](src/ambience.js) | Playback, recordings, synthesis and volume controls |
+| Memory and loading | [release.js](src/release.js), [warmUp.js](src/warmUp.js) | Frees texture originals after upload. Use `keep(map)` for a canvas that is redrawn. Builds shaders in small steps before a place is first shown |
 
 ## Trace one item
 

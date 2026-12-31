@@ -1,3 +1,4 @@
+import { keep } from './release.js'
 import * as T from 'three'
 import { looseShape } from './greengrocer.js'
 import { mobile } from './mobile.js'
@@ -13,7 +14,7 @@ export function television(scene, x, y, z) {
   canvas.width = W
   canvas.height = H
   const c = canvas.getContext('2d')
-  const picture = new T.CanvasTexture(canvas)
+  const picture = keep(new T.CanvasTexture(canvas))
   picture.colorSpace = T.SRGBColorSpace
   picture.generateMipmaps = false
   picture.minFilter = T.LinearFilter

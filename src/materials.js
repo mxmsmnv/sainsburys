@@ -1,3 +1,5 @@
+import { warmUp } from './warmUp.js'
+import { keep } from './release.js'
 import redBrick from '../assets/surfaces/red_brick.webp'
 import redBrickNormal from '../assets/surfaces/red_brick_normal.webp'
 import stock from '../assets/surfaces/yellow_brick.webp'
@@ -66,6 +68,8 @@ export async function surfaces() {
       ]),
     ),
   )
+  // The parquet of the flat is painted from this photo later on.
+  keep(wood)
   const finishes = []
   function finish(map, size, options = {}) {
     const { normal = null, relief = 1, contrast = 1, chroma = 0, rotate = false, gloss = 0, grass = false } = options
@@ -254,7 +258,7 @@ export function ambientPass(renderer, camera) {
   quad.frustumCulled = false
   const flat = new T.Camera()
   let shown
-  return (scene, view = camera) => {
+  const draw = (scene, view = camera) => {
     // Each place keeps its own cached shadow map. Refresh it on arrival.
     if (shown !== scene) renderer.shadowMap.needsUpdate = true
     shown = scene
@@ -270,6 +274,8 @@ export function ambientPass(renderer, camera) {
     renderer.setRenderTarget(null)
     renderer.render(quad, flat)
   }
+  draw.prepare = (scene, view, pace) => warmUp(renderer, target, scene, view, pace)
+  return draw
 }
 
 import street from '../assets/surfaces/urban_street_01_1k.hdr'

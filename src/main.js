@@ -1,3 +1,4 @@
+import './release.js'
 import { buildStore } from './shop.js'
 import { loadPrints } from './stock.js'
 import { surfaces } from './materials.js'

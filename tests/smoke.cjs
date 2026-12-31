@@ -33,6 +33,13 @@ async function test() {
     })
     page.on('pageerror', (e) => errors.push(e.message))
     await page.addInitScript(() => {
+      // Originals of textures are dropped after the upload. None may be sent a second time.
+      window.staleUploads = 0
+      const send = WebGL2RenderingContext.prototype.texSubImage2D
+      WebGL2RenderingContext.prototype.texSubImage2D = function (...args) {
+        if (args.at(-1)?.released) window.staleUploads++
+        return send.apply(this, args)
+      }
       let cb,
         time = 0
       window.requestAnimationFrame = (f) => (cb = f)
@@ -242,7 +249,10 @@ async function test() {
       await go(2)
       for (let i=0; i<25 && !(await page.locator('#enterFlat').isVisible()); i++) await go(50)
       await check('#place', /Flat 18$/)
-      await action(135)
+      // The flat is prepared in real time, while this test runs the game clock by hand.
+      await page.keyboard.press('e')
+      await page.waitForFunction(() => document.body.classList.contains('atFlat'), null, { polling: 100, timeout: 60000 })
+      await go(135)
       await check('#place', /Flat 18/)
       // Pass between the television and the coffee table to the window in the living room.
       await go(27, 'w')
@@ -352,6 +362,7 @@ async function test() {
     if (process.env.VISIT_FLAT) {
       await go(2)
       await page.keyboard.press('e')
+      await page.waitForFunction(() => document.body.classList.contains('atFlat'), null, { polling: 100, timeout: 60000 })
       await go(134)
       await check('#place', /Flat 18/)
       await page.keyboard.press('l')
@@ -373,9 +384,13 @@ async function test() {
       assert(await page.locator('#flatBar').isHidden())
       await go(230)
       assert.equal(await page.locator('body.atFlat').count(), 0)
-    } else await click('#route')
+    } else {
+      await click('#route')
+      await page.waitForFunction(() => document.querySelector('#sum').textContent === '£0.00', null, { polling: 100, timeout: 60000 })
+    }
     await go(4)
     await check('#sum', /£0\.00/)
+    assert.equal(await page.evaluate(() => window.staleUploads), 0)
     assert.deepEqual(errors, [])
     console.log(
       'Passed shopping, payment, packing, receipt, exit, loading, driving, braking and restart',

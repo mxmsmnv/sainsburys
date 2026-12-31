@@ -1,3 +1,4 @@
+import { keep } from './release.js'
 import * as T from 'three'
 import { bays, deck, residents, standing, yard } from './carPark.js'
 import { attachPlates, fit } from './motors.js'
@@ -90,7 +91,7 @@ export function carParkSite({ scene, box, cyl, orb, plant, solid, sign, contact,
   canvas.width = 256
   canvas.height = 128
   const ctx = canvas.getContext('2d')
-  const map = new T.CanvasTexture(canvas)
+  const map = keep(new T.CanvasTexture(canvas))
   map.colorSpace = T.SRGBColorSpace
   const board = new T.Mesh(new T.PlaneGeometry(1.5, 0.75), new T.MeshBasicMaterial({ map }))
   board.position.set(26.82, 2.05, 28.95)

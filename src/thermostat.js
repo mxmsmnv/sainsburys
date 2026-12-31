@@ -1,3 +1,4 @@
+import { keep } from './release.js'
 import { climate, weather } from './seasons.js'
 
 const comfort = 21
@@ -26,7 +27,7 @@ export function thermostat({ box, soft, texture, flat, put, action, motions }) {
   const minus = field('[data-step="-1"]'),
     plus = field('[data-step="1"]')
   const screen = texture(384, 256, () => {})
-  const canvas = screen.map.image,
+  const canvas = keep(screen.map).image,
     ctx = canvas.getContext('2d')
   soft(1.046, 1.52, 1.7, 0.055, 0.192, 0.256, 0xf7f6ee)
   box(1.018, 1.52, 1.7, 0.006, 0.154, 0.222, 0x1a242a)

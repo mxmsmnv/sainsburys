@@ -1,3 +1,4 @@
+import { keep } from './release.js'
 import { finish, installX5, mergeParts } from './motors.js'
 import { interior } from './cabin.js'
 import { roundel } from './panel.js'
@@ -41,7 +42,7 @@ function print(parent, x, y, z, w, h, str, bg, fg, px = 86) {
   c.width = 560
   c.height = Math.round((560 * h) / w)
   let p = c.getContext('2d'),
-    map = new T.CanvasTexture(c)
+    map = keep(new T.CanvasTexture(c))
   map.colorSpace = T.SRGBColorSpace
   map.anisotropy = 4
   part(parent, new T.PlaneGeometry(w, h), new T.MeshBasicMaterial({ map }), x, y, z)

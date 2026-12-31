@@ -1,3 +1,4 @@
+import { keep } from './release.js'
 import { mobile } from './mobile.js'
 import { screenArt } from './checkoutDisplay.js'
 import { glyph } from './glyphs.js'
@@ -32,7 +33,7 @@ function display(parent, w, h, x, y, z, width, rx = 0) {
   canvas.width = Math.round(width * scale)
   canvas.height = Math.round(height * scale)
   let ctx = canvas.getContext('2d'),
-    map = new T.CanvasTexture(canvas)
+    map = keep(new T.CanvasTexture(canvas))
   map.colorSpace = T.SRGBColorSpace
   map.anisotropy = 4
   let panel = new T.Mesh(new T.PlaneGeometry(w, h), new T.MeshBasicMaterial({ map }))

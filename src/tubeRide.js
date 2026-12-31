@@ -1,3 +1,4 @@
+import { keep } from './release.js'
 import * as T from 'three'
 import { rider } from './riders.js'
 import { person } from './people.js'
@@ -231,6 +232,7 @@ function build(avatar) {
   box(train, 0, 2.032, -1.118, 1.62, 0.169, 0.138, enamel)
   box(train, 0, 2.027, -1.041, 1.406, 0.151, 0.014, route)
   const led = print(1024, 116, () => {})
+  keep(led.map)
   for (const s of [-1, 1]) {
     box(train, s * 6.9, 1.12, 0, 0.118, 2.32, 2.55, enamel)
     box(train, s * 6.813, 0.922, 0, 0.058, 1.844, 0.952, steel)

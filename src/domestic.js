@@ -1,3 +1,4 @@
+import { keep } from './release.js'
 import { laundryRoom } from './laundryRoom.js'
 import { library } from './library.js'
 import * as T from 'three'
@@ -82,7 +83,7 @@ export function domestic({
     model.rotation.y = washer ? pi : 0
     scene.add(model)
     const display = texture(256, 96, () => {})
-    const c = display.map.image.getContext('2d')
+    const c = keep(display.map).image.getContext('2d')
     // The countdown sits in the control panel, clear of the printed dials.
     if (washer) put(flat, x + 0.19, 0.799, z - 0.0575, 0.1, 0.037, 1, display, pi)
     else put(flat, x - 0.02, 0.835, z + 0.0565, 0.1, 0.037, 1, display)

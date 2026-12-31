@@ -12,7 +12,10 @@
 - A redesigned area map with search, filters and an aerial view.
 - A sixteen-bay car park off Sloane Street. Its cars leave, drive round the district and come back to park.
 - New driving controls, façades, trees, lawns, road surfaces, bus shelters and Tube entrances.
-- Background sound for each place, including the shop floor, the gardens, café tables and fountains.
+- Background sound for each place, including the shop floor, the gardens and fountains.
+- Recorded sounds replace synthesised ones in the store and the flat: shoppers, sliding doors, trolleys, receipts, doors, switches, drawers, the fridge and the pan. The radio plays a real piano recording.
+- Much less memory: originals of textures are released once the graphics card has them.
+- The flat is prepared while the player approaches, so the front door no longer freezes the game.
 - At the checkout the bag is brought up and opened by hand, and goods stand on the counter at their real size.
 - Traffic no longer locks up when a car returning to the store finds somebody close behind. Passengers no longer wait for the bus in the car park exit, vehicles take turns where the exit meets Hans Crescent, and drivers let the player out of the bay.
 - Furniture in the flat leaves room to reach every window, the guest bedroom, the radio and the laundry room.

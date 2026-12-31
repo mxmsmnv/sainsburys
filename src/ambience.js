@@ -1,9 +1,9 @@
-import { mixer } from './sound.js'
+import { mixer, rooms } from './sound.js'
 import { climate, weather } from './seasons.js'
 
-// The background of each place: fans and voices in the shop, birds and leaves outside, fountains,
-// café tables, the church bell and the television. Everything is synthesised once and then looped.
-const cafes = [[69.5, 88], [115, 103], [48, 88.5]]
+// The background of each place: air in the shop, birds and leaves outside, fountains, the church
+// bell and the television. The shop and the kitchen are
+// recordings. The rest is synthesised once and then looped.
 const fountains = [[-64, 87], [109.6, 98]]
 const church = [45.5, 66]
 const beds = {}
@@ -15,50 +15,14 @@ function noise(ctx, seconds, shape) {
   shape(buffer.getChannelData(0), ctx.sampleRate)
   return buffer
 }
-// Voices across a room: a buzzing throat, two moving vowels and pauses between the words.
-function voices(count, seconds) {
-  return (a, rate) => {
-    for (let v = 0; v < count; v++) {
-      const pitch = v % 2 ? 105 + 30 * Math.random() : 185 + 45 * Math.random()
-      let at = Math.random() * 0.8, phase = 0
-      let [y1, y2, z1, z2] = [0, 0, 0, 0]
-      while (at < seconds - 0.4) {
-        const words = 3 + Math.floor(Math.random() * 9)
-        for (let w = 0; w < words && at < seconds - 0.3; w++) {
-          const length = 0.09 + 0.14 * Math.random()
-          const f1 = 290 + 470 * Math.random(), f2 = 850 + 1250 * Math.random()
-          const lift = pitch * (1.12 - (0.22 * w) / words + 0.08 * Math.random())
-          const level = (0.35 + 0.65 * Math.random()) / count
-          const r1 = Math.exp((-Math.PI * 90) / rate), r2 = Math.exp((-Math.PI * 130) / rate)
-          const c1 = 2 * r1 * Math.cos((2 * Math.PI * f1) / rate), c2 = 2 * r2 * Math.cos((2 * Math.PI * f2) / rate)
-          const start = Math.floor(at * rate), n = Math.floor(length * rate)
-          for (let i = 0; i < n && start + i < a.length; i++) {
-            phase += lift / rate
-            if (phase > 1) phase -= 1
-            const s = (1 - 2 * phase) * 0.8 + (Math.random() - 0.5) * 0.3
-            const y = s * (1 - r1) + c1 * y1 - r1 * r1 * y2
-            y2 = y1
-            y1 = y
-            const z = s * (1 - r2) + c2 * z1 - r2 * r2 * z2
-            z2 = z1
-            z1 = z
-            a[start + i] += (y + 0.6 * z) * level * Math.sin((Math.PI * i) / n) ** 0.7 * 3
-          }
-          at += length + (Math.random() < 0.3 ? 0.07 : 0.012)
-        }
-        at += 0.35 + Math.random() * 1.7
-      }
-    }
-  }
-}
-const hall = (a, rate) => {
-  // Whole numbers of cycles in ten seconds, so the loop has no click.
+// Moving air, without any hum: a steady tone gives a synthetic sound away at once.
+const hall = (a) => {
   let low = 0, soft = 0
   for (let i = 0; i < a.length; i++) {
-    const t = i / rate, white = Math.random() * 2 - 1
+    const white = Math.random() * 2 - 1
     low += 0.012 * (white - low)
     soft += 0.09 * (white - soft)
-    a[i] = low * 1.5 + soft * 0.16 + 0.035 * Math.sin(628.3185307 * t) * (1 + 0.3 * Math.sin(1.256637 * t)) + 0.016 * Math.sin(942.4777961 * t) + 0.007 * Math.sin(1884.9555922 * t)
+    a[i] = low * 1.5 + soft * 0.13
   }
 }
 const leaves = (a) => {
@@ -85,22 +49,20 @@ const splash = (a, rate) => {
 }
 const recipes = {
   hall: [10, hall, 'lowpass', 1500],
-  shoppers: [14, voices(7, 14), 'lowpass', 1250],
-  tables: [11, voices(4, 11), 'lowpass', 2300],
   leaves: [9, leaves, 'highpass', 1500],
   water: [5, splash, 'lowpass', 6200],
-  set: [9, voices(1, 9), 'bandpass', 1100],
-  crowd: [7, voices(24, 7), 'lowpass', 1700],
 }
+// Recordings of a British supermarket and of a quiet kitchen, with the length of each loop.
+const recorded = { shoppers: 44, kitchen: 12 }
 // Start a loop when it is first heard and stop it once it has faded away.
 function bed(name, volume, side = 0) {
   const { ctx, out, audible } = mix
   volume = audible ? Math.max(0, volume) : 0
   let b = beds[name]
   if (!b) {
-    if (volume < 0.0005) return
-    const [seconds, shape, type, cut] = recipes[name]
-    b = beds[name] = { buffer: noise(ctx, seconds, shape), type, cut }
+    if (volume < 0.0005 || (name in recorded && !rooms[name])) return
+    const [seconds, shape, type, cut] = recipes[name] || [0, null, 'lowpass', 9000]
+    b = beds[name] = { buffer: rooms[name] || noise(ctx, seconds, shape), type, cut }
   }
   const now = ctx.currentTime
   if (!b.source) {
@@ -108,6 +70,11 @@ function bed(name, volume, side = 0) {
     b.source = ctx.createBufferSource()
     b.source.buffer = b.buffer
     b.source.loop = true
+    if (recorded[name]) {
+      // The file repeats a little of the loop at both ends, clear of the encoder's padding.
+      b.source.loopStart = 0.15
+      b.source.loopEnd = 0.15 + recorded[name]
+    }
     const filter = ctx.createBiquadFilter()
     filter.type = b.type
     filter.frequency.value = b.cut
@@ -204,10 +171,9 @@ export function ambience(place, p, yaw, minutes) {
   const side = ([, x, z]) => Math.max(-0.7, Math.min(0.7, ((x - p.x) * Math.cos(yaw) - (z - p.z) * Math.sin(yaw)) / 9))
   const day = climate.value.x, season = climate.value.w, wet = weather.value.x
   const open = minutes >= 420 && minutes < 1380
-  bed('hall', shop ? 0.34 : 0)
-  bed('shoppers', shop && open ? 0.2 : 0)
-  const table = street ? near(cafes, p) : [Infinity, 0, 0]
-  bed('tables', day > 0.14 && wet < 0.5 && season !== 3 ? 0.3 / (1 + (table[0] / 4) ** 2) - 0.012 : 0, street ? side(table) : 0)
+  bed('hall', shop ? (open ? 0.1 : 0.3) : 0)
+  bed('shoppers', shop && open ? 0.6 : 0)
+  bed('kitchen', place === 'flat' ? 0.05 : 0)
   const jet = street ? near(fountains, p) : [Infinity, 0, 0]
   bed('water', season === 3 ? 0 : 0.5 / (1 + (jet[0] / 4.5) ** 2) - 0.02, street ? side(jet) : 0)
   bed('leaves', street ? (season === 3 ? 0.02 : 0.05) * (1 + (season === 2 ? 0.6 : 0) + weather.value.z * 0.8) : 0)
@@ -225,12 +191,11 @@ export function ambience(place, p, yaw, minutes) {
   }
   hour = h
 }
-// The programme through a small set: news reader, crowd, sizzling pan or running river.
+// The programme through a small set: a pan on the hob or a running river. News and football are
+// muted, because synthesised voices sound like robots.
 export function programme(channel, distance) {
   mix = mixer()
   if (!mix) return
   const v = channel === null ? 0 : 0.5 / (1 + (distance / 2.2) ** 2)
-  bed('set', channel === 0 ? v * 0.5 : channel === 2 ? v * 0.36 : 0)
-  bed('crowd', channel === 1 ? v * 0.42 : 0)
   if (channel !== null) bed('water', channel === 3 ? v * 0.4 : channel === 2 ? v * 0.09 : 0)
 }

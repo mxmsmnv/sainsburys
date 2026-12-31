@@ -94,7 +94,7 @@ export async function buildStore(resources, intro) {
     }
     return doorstep.texture
   }
-  const flat = apartment(texture, resources.finish.lookup, avatar, resources.trees, streetView, resources.windows.sash)
+  const flat = apartment(texture, resources.finish.lookup, avatar, resources.trees, streetView, resources.windows.sash, (...view) => renderShop.prepare(...view))
   const cart = new ShoppingCart()
   const bag = cart.items
   const cartPanel = new CartView(document, putBack)
@@ -562,8 +562,21 @@ export async function buildStore(resources, intro) {
     endDrag()
     revision++
   }
+  let unlocking = null
   function goHome(){
     if (!flat.prompt || flat.active || bus.riding || !$('receipt').hidden) return
+    if (!flat.built) {
+      if (unlocking) return
+      note('Unlocking the front door…')
+      unlocking = setInterval(note, 2000, 'Unlocking the front door…')
+      flat.prepare(true).then(() => {
+        clearInterval(unlocking)
+        unlocking = null
+        $('toast').hidden = true
+        goHome()
+      })
+      return
+    }
     const purchases=carried.length || journey.atHome ? bag.map(item=>item.name) : []
     if(journey.atHome) journey.action()
     else if(carried.length) {
@@ -1417,6 +1430,7 @@ export async function buildStore(resources, intro) {
     const walking = !journey.active && !bus.riding && !register.active && !intro.open
     if (!intro.open) bus.step(dt, p, journey.active ? journey.vehicle : null, walking,
       walking && !homeward && !target?.local && !waiting && !rig.busy && !rig.kind && !bag.length && !carried.length && $('panel').hidden)
+    if (journey.driving && carried.length && journey.vehicle.position.z > 20) flat.prepare()
     flat.offer(p,journey.atHome,walking && !rig.kind && !rig.busy && !waiting && !$('receipt').open && $('receipt').hidden && $('panel').hidden && (!bag.length || carried.length))
     if (bus.riding) {
       hello.update(cam, p, false)
@@ -1704,6 +1718,8 @@ export async function buildStore(resources, intro) {
         return false
       }
       r.domElement.removeEventListener('webglcontextlost', lost)
+      // The originals of the textures are gone by now, so a new graphics context needs a fresh start.
+      r.domElement.addEventListener('webglcontextrestored', () => location.reload())
       intro.ready()
       function launch(driving) {
         intro.close()

@@ -4,7 +4,8 @@ import { daylight } from './sky.js'
 export class StoreScene {
   scene = new T.Scene()
   cam = new T.PerspectiveCamera(60, 1, 0.035, 110)
-  r = new T.WebGLRenderer({ antialias: !mobile })
+  // The scene is smoothed in its own target. The canvas only receives the finished picture.
+  r = new T.WebGLRenderer({ antialias: false })
   constructor() {
     const { scene, r } = this
     r.shadowMap.enabled = true

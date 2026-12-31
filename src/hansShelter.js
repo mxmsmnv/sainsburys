@@ -1,3 +1,4 @@
+import { keep } from './release.js'
 import * as T from 'three'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
 import { stops } from './busRoute.js'
@@ -194,6 +195,7 @@ export function hansShelter({ box, cyl, solid, form, plane, texture, contact, li
   const marking = new T.MeshLambertMaterial({ map: paint.map, alphaTest: 0.45 })
   form(plane, 6.84, 0.024, 50.39, 1.94, 3.82, 1, marking, 0, Math.PI / 2, -Math.PI / 2)
   const led = texture(640, 128, () => {})
+  keep(led.map)
   face(5.808, 2.228, 52.747, 1.59, 0.317, led)
   const lightPool = texture(128, 128, (c) => {
     const g = c.createRadialGradient(64, 64, 0, 64, 64, 64)

@@ -1,3 +1,6 @@
+import house from '../assets/house.mp3'
+import shoppers from '../assets/shoppers.mp3'
+import kitchen from '../assets/kitchen.mp3'
 import tile from '../assets/tile.mp3'
 import { doorVolume } from './doorAudio.js'
 let shoes, slide
@@ -35,6 +38,10 @@ export function unlock() {
     ctx.decodeAudioData(tile.slice().buffer).then(buffer => { shoes = buffer }).catch(() => {})
     vehicles = ctx.decodeAudioData(carSounds.slice().buffer).catch(() => null)
     bagBuffer = ctx.decodeAudioData(bagClips.slice().buffer).catch(() => null)
+    houseBuffer = ctx.decodeAudioData(house.slice().buffer).catch(() => null)
+    houseBuffer.then((buffer) => { houseSounds = buffer })
+    for (const [name, data] of Object.entries({ shoppers, kitchen }))
+      ctx.decodeAudioData(data.slice().buffer).then((buffer) => { rooms[name] = buffer }).catch(() => {})
     speech = ctx.decodeAudioData(prompts.slice().buffer).catch(() => null)
   }
   if (ctx.state === 'suspended') ctx.resume()
@@ -45,21 +52,6 @@ export function acoustics(amount) {
   if (!echo || amount === wetness) return
   wetness = amount
   echo.gain.setTargetAtTime(amount, ctx.currentTime, 0.15)
-}
-// Something solid is struck: a few damped resonances and the scrape of contact.
-function strike(modes, contact, delay = 0) {
-  const at = ctx.currentTime + delay
-  for (const [hz, level, ring] of modes) {
-    const o = ctx.createOscillator(), g = ctx.createGain()
-    o.frequency.setValueAtTime(hz * 1.015, at)
-    o.frequency.exponentialRampToValueAtTime(hz, at + 0.02)
-    g.gain.setValueAtTime(level, at)
-    g.gain.exponentialRampToValueAtTime(0.0001, at + ring)
-    o.connect(g).connect(out)
-    o.start(at)
-    o.stop(at + ring)
-  }
-  if (contact) friction(contact[0], contact[1], contact[2], delay)
 }
 export function mute() {
   unlock()
@@ -102,18 +94,10 @@ function friction(d, vol, freq, delay = 0) {
   s.connect(f).connect(out)
   s.start(ctx.currentTime + delay)
 }
+const cues = { sizzle: 'fry', cart: 'trolley', print: 'receipt', place: 'put', lift: 'pick' }
 export function fx(id) {
   if (!ctx || !enabled) return
-  if(id==='sizzle'){
-    friction(3.2,.098,4100)
-    for(let i=0;i<15;i++) friction(.09,.12,2200+i*180,i*.188)
-  }
-  if(id==='latch'){
-    // The handle turns, the bolt springs back and the door meets its frame.
-    strike([[2140, .016, .03], [3420, .011, .02]], [.024, .09, 3100])
-    strike([[1260, .02, .045], [2730, .014, .03]], [.02, .1, 2400], .085)
-    strike([[92, .13, .16], [171, .075, .1], [388, .028, .06]], [.05, .11, 620], .13)
-  }
+  if (cues[id] || recorded[id] || clips[id]) return foley(cues[id] || id)
   if (id === 'busBell') {
     tone(987, .39, .087)
     tone(1480, .19, .04)
@@ -132,12 +116,6 @@ export function fx(id) {
   if (id === 'sip') {
     friction(.51, .047, 1600)
     friction(.36, .059, 680, .14)
-    tone(169, .12, .017, .46, 85)
-  }
-  if (id === 'cart') {
-    // Coated wire knocks against its neighbour in the stack.
-    for (const [t, v] of [[0, 1], [.07, .6], [.12, .85], [.21, .35]])
-      strike([[830 + 90 * Math.random(), .03 * v, .09], [1910, .019 * v, .07], [3270, .012 * v, .05]], [.026, .07 * v, 2600], t)
   }
   if (id === 'scan') {
     tone(2430, 0.112, 0.13)
@@ -151,16 +129,6 @@ export function fx(id) {
   if (id === 'ok') {
     tone(1140, 0.092, 0.095)
     tone(1620, 0.15, 0.095, 0.105)
-  }
-  if (id === 'lift') friction(0.22, 0.046, 2300)
-  if (id === 'place') {
-    strike([[118, .12, .09], [236, .05, .06], [540, .02, .035]], [.07, .12, 760])
-    friction(.1, .035, 3000, .05)
-  }
-  if (id === 'print') {
-    friction(0.81, 0.048, 2400)
-    for (let i = 0; i < 14; i++) tone(610 + (i % 3) * 27, 0.054, 0.016, i * 0.054, 477, 'triangle')
-    friction(0.1, 0.114, 1100, 0.76)
   }
 }
 let turn = 0
@@ -194,7 +162,23 @@ export async function say(i) {
 }
 
 import bagClips from '../assets/bags.mp3'
-let bagBuffer
+let bagBuffer, houseBuffer, houseSounds
+// Recorded rooms, looped by ambience.js once they have been decoded.
+export const rooms = {}
+// Recordings of real doors, switches, drawers and shop equipment: start, length and volume.
+const recorded = {
+  doorOpen: [0.05, 1.5, 0.55],
+  doorShut: [1.65, 2.2, 0.6],
+  switchOn: [3.95, 0.3, 0.35],
+  switchOff: [4.35, 0.3, 0.35],
+  drawerOpen: [4.75, 1.15, 0.45],
+  drawerShut: [6.0, 1.1, 0.45],
+  fridge: [7.2, 1.0, 0.5],
+  fry: [8.3, 3.9, 0.42],
+  slide: [12.3, 1.85, 0.4],
+  trolley: [14.25, 1.2, 0.55],
+  receipt: [15.55, 2.75, 0.4],
+}
 const clips = {
   open: [0.175, 1.97, 0.56],
   drop: [2.49, 0.57, 0.7],
@@ -206,7 +190,9 @@ const clips = {
   shoe1: [8.65, 0.34, 0.32],
   shoe2: [9.32, 0.31, 0.33],
   shoe3: [10, 0.31, 0.34],
-  latch: [11.51, 0.54, 0.24],
+  latch: [11.51, 0.54, 0.6],
+  put: [2.49, 0.42, 0.34],
+  pick: [0.92, 0.42, 0.15],
 }
 // No delayed playback after an audio decode. The next footfall picks up the buffer.
 export function tileStep(index, effort, mat) {
@@ -228,7 +214,7 @@ export function hearDoors(listener) {
   const volume = enabled && !document.hidden ? doorVolume(listener, slide) : 0
   if (volume === slide.volume) return
   slide.volume = volume
-  slide.gain.gain.setTargetAtTime(volume, ctx.currentTime, .023)
+  slide.gain.gain.setTargetAtTime(volume * slide.level, ctx.currentTime, .023)
   if (!volume) {
     slide.src.stop(ctx.currentTime + .075)
     slide = null
@@ -241,33 +227,25 @@ export function slidingDoor(listener, x, z, chiller = false) {
   const volume = doorVolume(listener, source)
   if (!volume || (slide && ctx.currentTime - slide.start < .27)) return
   hearDoors(null)
-  const duration = chiller ? .35 : .79
-  const buffer = ctx.createBuffer(1, Math.ceil(ctx.sampleRate * duration), ctx.sampleRate)
-  const data = buffer.getChannelData(0)
-  let low = 0
-  for (let i=0;i<data.length;i++) {
-    const t=i/ctx.sampleRate, u=t/duration
-    low += .13 * (Math.random() * 2 - 1 - low)
-    const glide = Math.sin(Math.PI*u) ** 1.4
-    const catchSound = Math.exp(-(((u-.898)/.044)**2))
-    data[i] = (.102*low + .007*Math.sin(t*(710+250*u)))*glide +
-      (.116*low+.029*Math.sin(t*640))*catchSound
-  }
+  if (!houseSounds) return
+  const [from, length, level] = recorded.slide
   const src = ctx.createBufferSource(), gain = ctx.createGain()
-  src.buffer = buffer
-  gain.gain.value = volume
+  src.buffer = houseSounds
+  src.playbackRate.value = chiller ? 1.5 : 1.12
+  gain.gain.value = volume * level
   src.connect(gain).connect(out)
   src.onended = () => { if (slide?.src === src) slide = null }
-  slide = {...source, src, gain, volume, start: ctx.currentTime}
-  src.start()
+  slide = {...source, level, src, gain, volume, start: ctx.currentTime}
+  // A cabinet door is light and has a short way to go.
+  src.start(ctx.currentTime, from + (chiller ? 1.05 : 0), chiller ? 0.75 : length)
 }
 
 export async function foley(id, effort = 0, outside = false) {
   if (!ctx || !enabled) return
   if (id === 'drop') friction(0.23, 0.046, 2700, 0.02)
-  let b = await bagBuffer
+  let b = await (recorded[id] ? houseBuffer : bagBuffer)
   if (!b || !enabled) return
-  let [from, len, vol] = clips[id],
+  let [from, len, vol] = recorded[id] || clips[id],
     src = ctx.createBufferSource(),
     g = ctx.createGain()
   src.buffer = b

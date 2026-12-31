@@ -1,3 +1,4 @@
+import { keep } from './release.js'
 import * as T from 'three'
 import { glyph } from './glyphs.js'
 export function roundel(parent, x, y, z, d, front = false) {
@@ -43,7 +44,7 @@ export function dashboard(parent) {
   c.width = 1800
   c.height = 350
   const p = c.getContext('2d'),
-    map = new T.CanvasTexture(c)
+    map = keep(new T.CanvasTexture(c))
   map.colorSpace = T.SRGBColorSpace
   map.anisotropy = 8
   const plane = new T.PlaneGeometry(1.036, 0.201, 48, 1),

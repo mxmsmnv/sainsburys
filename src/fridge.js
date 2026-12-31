@@ -1,3 +1,4 @@
+import { keep } from './release.js'
 import { weather, climate } from './seasons.js'
 import { appliance } from './appliances.js'
 import * as T from 'three'
@@ -124,6 +125,7 @@ export function refrigerator({
   }
   let open = false
   const screen = texture(384, 672, () => {})
+  keep(screen.map)
   screen.transparent = false
   let last = '',
     groceries = []

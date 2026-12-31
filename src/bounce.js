@@ -1,5 +1,4 @@
 import * as T from 'three'
-import { mobile } from './mobile.js'
 import { unzip } from './unzip.js'
 import { STOREY } from './spiral.js'
 import packed from '../assets/home/light.bin.gz'
@@ -163,10 +162,13 @@ export function roomReflections(scene) {
   scene.onBeforeRender = (renderer, ...args) => {
     before.call(scene, renderer, ...args)
     const now = Math.round(day * 5) + (lamps ? 10 : 0)
-    if (busy || taken === now) return
+    // The six views of the room would build every shader at once. See warmUp.js.
+    if (busy || taken === now || scene.userData.warming) return
     busy = true
     taken = now
-    const cube = new T.WebGLCubeRenderTarget(mobile ? 96 : 192, { type: T.HalfFloatType })
+    // As large as the filtered sky (a quarter of its 1024 pixels). Any other size would make
+    // every material in the flat build a second set of shaders.
+    const cube = new T.WebGLCubeRenderTarget(256, { type: T.HalfFloatType })
     const eye = new T.CubeCamera(0.05, 60, cube)
     eye.position.set(2.15, 1.35, 1.1)
     scene.environment = outside
