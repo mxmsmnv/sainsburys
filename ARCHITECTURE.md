@@ -26,6 +26,8 @@
 | Walking and traffic | [collision.js](src/collision.js), [streetLife.js](src/streetLife.js), [pedestrianRoutes.js](src/pedestrianRoutes.js) | Static clearance, moving bodies, traffic and pedestrian itineraries |
 | No. 18 | [home.js](src/home.js), [apartmentModel.js](src/apartmentModel.js) | Stairwell, apartment scene, furniture boundaries and session cupboard |
 | Bus 14 | [busRoute.js](src/busRoute.js), [transit.js](src/transit.js), [busModel.js](src/busModel.js) | Loop geometry and collision checks, stops and passengers, moving Routemaster and upper deck |
+| Neighbourhood | [extensions.js](src/extensions.js), [westPark.js](src/westPark.js), [civic.js](src/civic.js), [highStreet.js](src/highStreet.js), [pontMews.js](src/pontMews.js) | Pedestrian streets, gardens, civic buildings and courtyards |
+| Walking map | [walks.js](src/walks.js), [storemap.js](src/storemap.js), [tubeRide.js](src/tubeRide.js) | Destination pins, routing and train journey |
 | Driving | [parking.js](src/parking.js), [vehicle.js](src/vehicle.js), [district.js](src/district.js) | Loading the car, driving and returning home |
 | Car models | [motors.js](src/motors.js), [cabin.js](src/cabin.js), [upholstery.js](src/upholstery.js) | Parked cars, paint and plates, X5 interior and its materials |
 | Store front | [outside.js](src/outside.js), [displays.js](src/displays.js) | Sign, canopy, brickwork and posters |

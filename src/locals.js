@@ -80,6 +80,18 @@ export const neighbours = {
     'I’m Italian. I grew up in Bologna and now I run a small bike workshop here.',
     'On foot, hold Shift to run. Leave yourself a little extra space with a trolley.',
   ],
+  tom: ['Tom','Morning!','Two laps of the pond before breakfast.','The south gate leads straight out to Pont Street.'],
+  anna: ['Anna','Hello!','We come for the swings. We stay for the ducks.','South Kensington station is just past the playground.'],
+  noor: ['Noor','Hi there!','I work at Hans Pharmacy on the promenade.','Look for the green cross beside the arcade.'],
+  ellis: ['Ellis','Good day!','I take the Tube here for my shift at the hotel.','The station is at the end of the tree-lined walk.'],
+  ben: ['Ben','Hello!','I always stop to see what is new in the windows.','The church is just opposite the arcade.'],
+  iris: ['Iris','Hi!','My daughter loves the playground here.','Walk past the church to get back to Sloane Street.'],
+  rose: [
+    'Rose',
+    'Hello there!',
+    'My son and I come to Pont Mews to count the flowers. We never get the same number twice.',
+    'The arch by the benches leads back to Pont Street.',
+  ],
   maeve: [
     'Maeve',
     'Hello!',

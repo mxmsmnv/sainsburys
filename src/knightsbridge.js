@@ -244,6 +244,7 @@ export function knightsbridge({ scene, box, cyl, form, plane, orb, solid, sign, 
   }
   // Finish the long return walls along both side streets.
   for(const s of [-1,1]) for(let j=0;j<10;j++) {
+    if (s < 0 || [3, 4, 7, 8].includes(j)) continue
     const x=s<0?-42.17:27.17, z=57+j*6
     const h=6.6+3*((j+(s>0?1:0))%3)
     for(let f=4.69;f<h;f+=3) for(const k of [-1,0,1]){
@@ -288,6 +289,7 @@ export function knightsbridge({ scene, box, cyl, form, plane, orb, solid, sign, 
   form(ring,tx,3.43,tz,1.24,1.24,.84,0xcc1d29)
   box(tx,3.43,tz,1.84,.32,.27,0x112769)
   for(const s of [-1,1]) sign('UNDERGROUND',tx,3.43,tz+s*.14,1.72,.3,null,'white',s<0?pi:0,'bold',.69)
+  sign('Knightsbridge  →',tx,2.55,tz-.14,1.91,.31,'#112769','white',pi)
   sign('BROMPTON ROAD   SW1X',-11.22,3.91,.38,2.16,.43,'#fff','#151d23')
   sign('HANS PLACE   SW1X',-26.31,2.89,54.38,2.18,.44,'#fff','#151d23',pi)
   // Cast iron pillar boxes with a moulded lip, hinged access door and
@@ -367,4 +369,5 @@ export function knightsbridge({ scene, box, cyl, form, plane, orb, solid, sign, 
     furniture.bed(x,.175,z,4.4,.88,54)
   }
   for(const s of [-1,1]) sign('HANS PLACE GARDENS',-7.5,2.03,(s<0?84:100)+s*.32,3.4,.43,'#183a30','#ffe3ad',s<0?pi:0)
+  return panes
 }

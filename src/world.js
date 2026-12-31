@@ -19,6 +19,8 @@ import floorShader from '../assets/floor.glsl'
 import * as T from 'three'
 import { roadTraffic, streetFixtures, gazanias } from './streetLife.js'
 import { hansShelter } from './hansShelter.js'
+import { extensions } from './extensions.js'
+import { pontMews } from './pontMews.js'
 import { stopSigns, transit } from './transit.js'
 export async function buildWorld(
   { scene, r },
@@ -149,7 +151,7 @@ export async function buildWorld(
   for (let s of [-1, 1]) for (let i = 0; i < 7; i++) box(s * (4 + i * 2.8), 0, 16, 0.11, 0.012, 5, white)
   for (let i = -7; i <= 7; i++) {
     let h = 5 + rand() * 9
-    for (let z of [-32, 121]) {
+    for (let z of [-32, i >= -3 && i <= 0 ? 137 : 121]) {
       box(i * 6, h / 2, z, 5.95, h, 6, [0xb08570, 0xc59071, 0xe1c49d][Math.floor(rand() * 3)])
       for (let a = -1; a <= 1; a++)
         for (let y = 2; y < h - 1; y += 3)
@@ -296,7 +298,7 @@ export async function buildWorld(
   await phase(89, 'Building Knightsbridge')
   frontage({ furniture, scene, box, sign, cyl, solid, light, orb, contact, plant })
   parking({ furniture, scene, plant, box, orb, cyl, solid, sign, contact, light })
-  const goal = district({
+  const { goal, panes } = district({
     furniture,
     contact,
     windows,
@@ -311,6 +313,8 @@ export async function buildWorld(
     light,
     scene,
   })
+  pontMews({ scene, plant, box, cyl, orb, sign, form, plane, windows, light, contact, solid, furniture })
+  extensions({ scene, plant, box, cyl, orb, sign, form, plane, windows, light, contact, solid, furniture, texture, panes })
   stopSigns({ sign, box, cyl, orb, solid })
   furniture.glow()
   const arrivals = hansShelter({box, cyl, solid, form, plane, texture, contact, light})

@@ -21,13 +21,11 @@ async function test() {
       })
     })
     await page.goto(process.env.SITE || pathToFileURL(__dirname + '/../index.html').href)
-    await page.waitForSelector('#startLondon:enabled', { timeout: 20000 })
-    assert(await page.evaluate(() => [['body', 'Inter'], ['#opening h1', 'Inter'], ['#startLondon', 'Inter']].every(([selector, font]) =>
+    await page.waitForSelector('#startShop:enabled', { timeout: 20000 })
+    assert(await page.evaluate(() => [['body', 'Inter'], ['#opening h1', 'Inter'], ['#startShop', 'Inter']].every(([selector, font]) =>
       getComputedStyle(document.querySelector(selector)).fontFamily.includes(font))))
     assert(await page.evaluate(() => [...document.fonts].some(face =>
       face.family.includes('Inter') && face.status === 'loaded')))
-
-
     const stages = await page.evaluate(() => window.stages)
     assert.equal(stages.at(-1), 100)
     assert(stages.some((n) => n > 0 && n < 100))
@@ -55,7 +53,7 @@ async function test() {
           .locator('#opening')
           .evaluate((el) => el.scrollWidth <= el.clientWidth && el.scrollHeight <= el.clientHeight),
       )
-      const styles = await page.locator('#startLondon').evaluate((el) => {
+      const styles = await page.locator('#startShop').evaluate((el) => {
         const css = getComputedStyle(el)
         return [css.backgroundColor, css.borderRadius, el.getBoundingClientRect().height >= 48]
       })

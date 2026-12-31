@@ -108,6 +108,46 @@ export function shopper(actor) {
     bin.rotation.x = 0.064 * Math.sin(phase)
   }
 }
+// Kenji carries a compact camera and frames the supermarket from the far pavement.
+function photographer(actor) {
+  const camera = new T.Group()
+  actor.root.add(camera)
+  const black = new T.MeshStandardMaterial({ color: 0x222529, roughness: 0.45 })
+  const silver = new T.MeshStandardMaterial({ color: 0xc2c3bd, metalness: 0.35 })
+  const glass = new T.MeshStandardMaterial({ color: 0x16465c, roughness: 0.14 })
+  const cube = new T.BoxGeometry()
+  const lens = new T.CylinderGeometry(0.5, 0.5, 1, 24).rotateX(pi / 2)
+  function part(shape, material, x, y, z, w, h, d) {
+    const piece = new T.Mesh(shape, material)
+    piece.position.set(x, y, z)
+    piece.scale.set(w, h, d)
+    camera.add(piece)
+  }
+  part(cube, black, 0, 0, 0, 0.155, 0.09, 0.058)
+  part(cube, silver, 0, 0.038, 0, 0.158, 0.017, 0.061)
+  part(cube, black, 0, 0.05, 0, 0.046, 0.031, 0.069)
+  part(cube, glass, 0, -0.006, 0.03, 0.093, 0.059, 0.005)
+  part(lens, black, 0, 0, -0.063, 0.087, 0.087, 0.076)
+  part(lens, silver, 0, 0, -0.095, 0.089, 0.089, 0.008)
+  part(lens, glass, 0, 0, -0.101, 0.071, 0.071, 0.004)
+  return (lift) => {
+    const head = actor.root.worldToLocal(spot(actor.bones.head))
+    camera.position.set(head.x, head.y - 0.45 + lift * 0.5, head.z - 0.31 + lift * 0.115)
+    camera.rotation.x = -0.24 + lift * 0.34
+    for (const side of [-1, 1]) {
+      const grip = camera.localToWorld(V(side * 0.091, -0.012, 0.012))
+      actor.arm(
+        side,
+        grip.add(actor.dir(side * 0.018, -0.034, 0.06)),
+        actor.dir(-side, 0, 0),
+        actor.dir(-side * 0.19, 0.33, -1),
+      )
+      actor.hands[side < 0 ? 0 : 1].fingers.forEach((bone, index) => {
+        bone.rotateX(-[0.27, 0.64, 0.44][index % 3])
+      })
+    }
+  }
+}
 function ride(actor, color) {
   const roll = bicycle(actor.root, color)
   actor.shadow.scale.set(0.2, 1, 0.88)
@@ -149,10 +189,12 @@ export function neighbours(scene, asset, moving, open = () => true) {
     people.push(actor)
     const kid = child && person(scene, asset, child, { scale: 0.84 })
     const carry = bag && shopper(actor)
+    const camera = id === 'kenji' && photographer(actor)
     actor.greet = (dt, t) => {
       actor.pose(dt, 0, 0, 0.07 * Math.sin(t * 1.6))
       actor.bones.head.rotateX(0.095 * Math.sin(t * 5) * Math.exp(-t * 0.91))
       if (carry) carry(0)
+      if (camera) camera(0)
       if (kid) kid.pose(dt, 0, 0, 0.22 * Math.sin(t))
     }
     const visitsShop = journeys[id].some(([,z]) => z < 0)
@@ -168,7 +210,9 @@ export function neighbours(scene, asset, moving, open = () => true) {
       else point = route(time)
       const { x, z, yaw, distance, pace, pause, turn: browse } = point
       const height = footHeight(x, z)
-      const angle = yaw + browse
+      // Only turn at the long stop, never while queued at the crossing.
+      const photo = camera && z === 36 ? pause : 0
+      const angle = yaw + browse + pi * smooth(photo * 1.8)
       const range = Math.hypot(x - p.x, z - p.z)
       const visible = (trading || !visitsShop) && range < 25 && !(z > 3 && p.z < -5)
       actor.root.visible = visible
@@ -178,7 +222,8 @@ export function neighbours(scene, asset, moving, open = () => true) {
         return
       }
       const weight = waiting ? 0 : smooth(pace / 0.23)
-      const turn = Math.sin(time * 1.71) * 0.14 + (1 - weight) * 0.24
+      const lift = smooth((photo - 0.42) * 2.3)
+      const turn = (Math.sin(time * 1.71) * 0.14 + (1 - weight) * 0.24) * (1 - lift)
       const side = kid ? 0.306 : 0
       // Both members of a family yield together so their hands stay joined.
       let avoid = p, separation = range
@@ -246,6 +291,7 @@ export function neighbours(scene, asset, moving, open = () => true) {
         who.pose(dt, distance, blocked ? 0 : weight, kid ? s * turn + pause * 0.35 : turn)
       }
       place(actor, -1, 0.295)
+      if (camera) camera(lift)
       if (kid) {
         place(kid, 1, 0.206)
         const join = actor.root.position.clone().lerp(kid.root.position, 0.55)
@@ -277,6 +323,13 @@ export function neighbours(scene, asset, moving, open = () => true) {
   walk('daniel', 'Male_Adult_04', 12, { speed: 1.33 })
   walk('olena', 'Female_Adult_17', 5)
   walk('luca', 'Male_Adult_10', 13, { speed: 1.21 })
+  walk('tom', 'Male_Adult_04', 8, { speed: 1.74 })
+  walk('anna', 'Female_Adult_17', 44, { child: 'Female_Child_01', speed: .92 })
+  walk('noor', 'Female_Adult_14', 10, { speed: 1.12 })
+  walk('ellis', 'Business_Male_02', 5)
+  walk('ben', 'Male_Adult_12', 30, { bag: true })
+  walk('iris', 'Female_Adult_08', 4, { child: 'Female_Child_02', speed: .9 })
+  walk('rose', 'Female_Adult_09', 2, { child: 'Male_Child_01', speed: 0.79 })
   walk('maeve', 'Female_Adult_13', 7)
   // A circuit with no vertical straight forms a pair of parallel straights and two U-turns.
   const forecourt = circuit(-7.38, 7.38, 6.34, 7.9, .78, false)

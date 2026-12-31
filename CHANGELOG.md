@@ -2,7 +2,15 @@
 
 [Project overview](README.md) · [Code map](ARCHITECTURE.md)
 
-## Unreleased · Modular edition
+## Unreleased · Compact Knightsbridge
+
+- Restored the original start facing the supermarket, with pedestrians, bus 14 and local traffic in the same scene.
+- Added Pont Mews off Pont Street and a two-way guided walk from the forecourt.
+- Added Lennox Gardens, Holy Trinity, the primary school, Brompton Arcade, a hotel, restaurant terraces, offices and a taxi.
+- Added a walking map with twelve destinations and a two-way train ride between Knightsbridge and South Kensington.
+- Kenji stops to photograph the shop. Families and other locals now walk through the gardens and along Brompton Walk.
+
+## Previous · Modular edition
 
 ### Added
 

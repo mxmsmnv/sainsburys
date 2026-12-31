@@ -6,7 +6,7 @@ Use **How to play** on the title screen to review controls. The speaker toggles 
 
 ## Your first trip
 
-1. Select **Walk to store** or press **Enter**. The supermarket is open daily from 07:00 until 23:00 in game time. Anyone still inside can check out and leave. Walk through the automatic doors. Choose **1** for a basket or **2** for a trolley. You can swap or return empty equipment at the entrance.
+1. Select **Start shopping** or press **Enter**. The supermarket is open daily from 07:00 until 23:00 in game time. Anyone still inside can check out and leave. Walk through the automatic doors. Choose **1** for a basket or **2** for a trolley. You can swap or return empty equipment at the entrance.
 2. Pick a department on the map. At a shelf, white dots mark nearby choices. The orange ring marks the selected product. Tap **Take** or press **E** to pick it up. Select **Price** or press **L** to read its ticket. Click a price ticket to compare prices. Prices are in pounds and the displayed offer price applies automatically.
 3. Press **B** to check the total. Use the minus button to return one unpaid item. For directions, choose **Services** on the map or turn left just inside the entrance and talk to Maya.
 4. Choose **Find self checkout**. At one of the three kiosks at the back, press **E** to begin. Select an item to scan it. You can also tap the scanner glass or press **E** once per item. A green light confirms each scan. Identical purchases share a receipt line but each unit needs a scan.
@@ -98,8 +98,14 @@ Try a full circuit via Brompton Road, Hans Crescent, Hans Place and Pont Street.
 
 ## Explore Knightsbridge
 
-Select **Walk to store** to face the entrance on Brompton Road. Walk forward through the automatic doors between 07:00 and 23:00 or use **E** to step inside. Leave empty-handed through the same doors to return to the district. Return any empty basket or trolley first. With shopping or equipment the exit leads to the forecourt for the original car and home routes.
+Start shopping to face the supermarket from the forecourt. Walk straight through the automatic doors during opening hours. Leave through the same doors to return to the neighbourhood.
 
-Tap the mini-map or press **M** to open the district map. Pick a category, select a pin or destination and choose **Visit**. Tap an unmarked point to travel directly. The orange S points towards the supermarket. **R** takes you to its car park. From the forecourt press **K** with empty hands to return to Brompton Road.
+Press **M** or tap **Area map** outside with empty hands. The blue dot marks your position. Pick a number or a name to walk there. The orange line follows the route on the mini-map. Movement keys or the joystick let you take over. In the supermarket **M** opens the indoor map.
 
-Walk with WASD or the joystick. Press **V** to change perspective and **T** for time and season. Use **F** near a road to switch to the Mini. Steer with A/D, accelerate or reverse with W/S and brake with Space. Use **E** near an Underground entrance to travel between Knightsbridge and South Kensington. Press **E** during the ride to skip to arrival.
+For a walking circuit, start at the supermarket, pass Flat 18, cross to Lennox Gardens and take the path around the fountain. Head east across Hans Place to Brompton Walk. Look up at the church window, pass the school and cross to the hotel and the arcade. Continue past the offices to Pont Mews and return to the store. The shopping windows, church, school and hotel are exterior scenery. The new lanes and park are pedestrian areas.
+
+For a shorter trip, walk to either Tube entrance. **E** or the blue destination button starts the ride. Press **E** again to skip the journey. Knightsbridge opens onto the pedestrian shopping street and South Kensington opens into the gardens. The layout compresses several London locations into one fictional neighbourhood.
+
+Follow Pont Street to the courtyard opposite the gardens. With empty hands, tap **Walk to Pont Mews** or press **K** outside to follow the orange line automatically. Use **K** again or move manually to stop. In the courtyard, **Back to store** takes you to the forecourt.
+
+Press **N** to walk home, **V** to change perspective, **T** for time and season or **F** for free drive.

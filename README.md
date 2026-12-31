@@ -6,9 +6,9 @@ Take a trolley through a Knightsbridge supermarket, scan every item at the self 
 
 [![Knightsbridge supermarket in Grocery Run](assets/arrival.webp)](https://mxmsmnv.github.io/sainsburys/)
 
-The modular edition imagines a full-size supermarket in Knightsbridge. Explore three connected blocks, shop for 139 different products or stop for coffee and a pastry. The online link opens the last published version, which may differ from your local build.
+The modular edition imagines a full-size supermarket in Knightsbridge. Explore the connected streets, garden square and pedestrian shopping district, shop for 139 different products or stop for coffee and a pastry. The online link opens the last published version, which may differ from your local build.
 
-**Walk to store** starts on [Brompton Road](GEODATA.md). Walk through the automatic doors into the supermarket. Return to the street empty-handed, tap the mini-map to explore the neighbourhood, drive a Mini or take the Underground. **Start at car park** keeps the original forecourt route available.
+**Start shopping** opens on the original forecourt facing the Sainsbury’s sign. Walk into the store or follow the streets past the bus stops, shops and gardens. Press **M** outside with empty hands to walk to one of twelve destinations. Take the Tube between the gardens and Brompton Walk, or press **K** at the store for a guided walk to Pont Mews.
 
 ## Choose a trip
 

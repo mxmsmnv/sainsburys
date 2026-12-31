@@ -19,9 +19,10 @@ export class WalkingSpace {
     return true
   }
   open = (x, z) => {
-    if (z <= -23.5 || z >= 114.23) return false
-    if (z < 0.42 ? Math.abs(x) >= 11.45 : z < 13.8 ? x <= -13.45 || x >= 15.7 : x <= -41.6 || x >= 26.5)
-      return false
+    if (z <= -23.5 || z >= 130) return false
+    if (z >= 114.23 && Math.abs(x + 7) >= (z < 115.5 ? 2.25 : 9)) return false
+    if (z < 0.42 ? Math.abs(x) >= 11.45 : z < 13.8 ? x <= -13.45 || x >= 15.7 :
+      z > 55 && z < 113 ? x <= -83 || x >= 93 : x <= -41.6 || x >= 26.5) return false
     for (const b of this.walls)
       if (Math.abs(x - b.x) < b.w / 2 + radius && Math.abs(z - b.z) < b.d / 2 + radius) return false
     return this.#clear(this.fixed, x, z)

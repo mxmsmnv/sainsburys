@@ -138,13 +138,13 @@
   --size: 1.32em;
   --gap: 0;
 }
-#opening #startLondon,
+#opening #startShop,
 #opening #retryLoad {
   color: #130d06;
   background: var(--orange);
   box-shadow: none;
 }
-#opening :is(#startLondon, #retryLoad):enabled:hover {
+#opening :is(#startShop, #retryLoad):enabled:hover {
   background: #ff9238;
 }
 #opening #loadPanel {

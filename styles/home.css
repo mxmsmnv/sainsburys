@@ -337,37 +337,23 @@ body.byHome :is(#roam, #shortcuts, #toast) {
   opacity: 0.42;
 }
 
-/* Walking the real street plan */
-body.inLondon :is(#roam,#shortcuts,#equipment,#storeMap,#radar,#bag,#task,#hint,#dot,#busPanel,#enterFlat,#visitLondon,#interactions,#journey){display:none!important}
-#visitLondon,#homeOnFoot,#districtHud button,#borough button,#borough select {
+#walkLocal,#homeOnFoot {
  border:0;background:white;color:#202127;border-radius:3px;padding:10px 14px;font:700 14px Inter,sans-serif;min-height:42px;
 }
 #streetTrips{position:fixed;left:28px;top:86px;z-index:6;display:flex;flex-wrap:wrap;gap:6px;max-width:calc(100vw - 56px);pointer-events:none}
 #streetTrips button{pointer-events:auto;box-shadow:0 3px 16px #0003}
 #homeOnFoot{background:#185348;color:white}
-body.byHome #streetTrips,body.inLondon #streetTrips{display:none}
-#districtHud:not([hidden]){position:fixed;bottom:max(20px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);display:flex;gap:4px;white-space:nowrap;z-index:7}
-#districtHud small{position:absolute;top:100%;left:50%;transform:translateX(-50%);color:white;font:600 10px/18px Inter,sans-serif;text-shadow:0 1px 4px black;background:#111b;padding:0 5px}
-#districtHud #districtUse,#borough #jumpStreet{background:#ff8200}
-#borough{padding:12px;background:white;width:min(92vw,780px);border:none;max-height:94dvh;color:#222}
-#borough::backdrop{background:#08112888}
-#borough header,#borough div{display:flex;align-items:center;justify-content:space-between;gap:8px}
-#borough #boroughPlan{position:static;display:block;margin:5px auto 12px;width:min(100%,82vh,max(110px,calc((94dvh - 162px) * 1.296875)));height:auto;cursor:crosshair;touch-action:manipulation}
-#borough select{border:1px solid #aaa;flex:1;min-width:0}
-#borough p{font:500 12px Inter;margin:10px 0 0}
-#borough a{color:#175582}
-#opening #startShop{color:white;border:1px solid #fff9;padding:0 14px;min-height:40px;background:#102135b8}
+body.byHome #streetTrips{display:none}
+body.street:has(#walkLocal:not([hidden])) #toast:not([hidden]) {
+ top:auto;bottom:22%;max-width:min(90vw, 440px);
+}
+@media(min-width:560px){
+ #streetTrips{flex-direction:column;align-items:flex-start}
+}
 @media(max-width:760px),(max-height:520px){
  #streetTrips{top:66px;left:10px;max-width:calc(100vw - 20px)}
  #streetTrips button{font-size:12px;padding-inline:9px}
- #districtHud:not([hidden]){left:auto;right:10px;transform:none;max-width:calc(100vw - 20px);flex-wrap:wrap;justify-content:flex-end}
- #districtHud small{left:auto;right:0;transform:none;font-size:9px}
- #districtHud button{padding:8px;font-size:12px}
- #districtHud #districtUse{position:absolute;bottom:48px;right:0}
- #opening #startShop{padding:0 9px;font-size:13px}
 }
-
-body.inLondon #place { max-width: min(36vw, 280px); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
 body.atcar #journey #walkHome { display:none!important }
 body #journey #walkHome:not([hidden]) {
@@ -376,12 +362,41 @@ body #journey #walkHome:not([hidden]) {
   border:2px solid white; border-radius:6px; box-shadow:0 2px 8px #0003;
   font:700 14px Inter,sans-serif;
 }
-#nearMap:not([hidden]){position:fixed;bottom:24px;left:20px;z-index:6;width:190px;background:white;color:#222;padding:5px;border:0;border-radius:6px;box-shadow:0 3px 15px #0003;cursor:pointer}
-#nearMap span{display:flex;justify-content:space-between;padding:2px 5px 6px;font:700 12px Inter,sans-serif}
-#nearMap #streetPlan{position:static;display:block;width:100%;height:auto;pointer-events:none}
-#borough #placeType{flex:0 1 138px}
-@media(max-width:950px),(pointer:coarse){
-#nearMap:not([hidden]){bottom:auto;left:auto;top:calc(66px + env(safe-area-inset-top));right:10px;width:118px}
-#borough #placeType{flex-basis:100px;padding:5px}
+
+#walkMap {width:min(920px,94vw);max-height:90dvh;border:none;padding:0;border-radius:10px;color:#283835;background:white}
+#walkMap::backdrop {background:#132225aa}
+#walkMap header,#walkMap section {display:flex;align-items:center;gap:16px}
+#walkMap header {padding:8px 16px;background:#164b42;color:white;font-size:20px;font-weight:750;justify-content:space-between}
+#walkMap button,#streetTrips #exploreWalks,#rideTube {border:0;font:650 14px Inter,sans-serif;cursor:pointer}
+#walkMap header button {color:white;background:transparent;font-size:26px;width:40px;height:40px}
+#walkMap section {padding:12px}
+#walkMap svg {width:100%;min-width:0;border-radius:5px}
+#walkMap div {min-width:235px}
+#walkMap strong {display:block;margin:6px}
+#walkMap div button {background:white;color:#263831;width:100%;display:flex;align-items:center;gap:9px;min-height:40px;padding:4px;border-top:1px solid #eee}
+#walkMap b {display:grid;place-items:center;border-radius:50%;width:24px;height:24px;color:white;background:#184c42;font-size:12px}
+#walkMap [data-id] {cursor:pointer}
+#walkMap div button:hover {background:#fff1df}
+#streetTrips #exploreWalks,#rideTube {background:#fff;color:#193d38;border-radius:3px;min-height:42px;padding:8px 14px}
+#rideTube:not([hidden]) {position:fixed;bottom:21%;left:50%;transform:translateX(-50%);background:#163574;color:white;z-index:12}
+body.onTube > :not(canvas):not(#rideTube) {display:none!important}
+body.onTube #radar {display:none!important}
+@media(max-width:700px),(max-height:540px){
+ #walkMap section {display:block}
+ #walkMap div {display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr))}
+ #walkMap strong {grid-column:1/-1}
+ #walkMap div button {font-size:12px;min-height:44px}
+ #walkMap svg {max-height:44dvh}
+ #streetTrips #exploreWalks {padding:6px 9px;font-size:12px}
 }
-@media(max-height:490px){#nearMap:not([hidden]){width:98px;top:62px}}
+@media(min-width:600px) and (max-height:540px){
+ #walkMap section {display:flex;gap:10px;padding:8px}
+ #walkMap header {height:42px;padding:0 12px}
+ #walkMap div {min-width:325px;grid-template-columns:1fr 1fr}
+ #walkMap div button {padding:2px;gap:4px;min-height:38px}
+ #walkMap svg {max-height:69dvh}
+}
+@media(max-width:559px) {
+ #streetTrips {gap:4px}
+ #streetTrips #exploreWalks,#streetTrips #walkLocal,#streetTrips #homeOnFoot {font-size:11px;padding-inline:6px}
+}

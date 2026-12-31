@@ -3,7 +3,7 @@ import { aisles } from './hall.js'
 // Grid cells share the collision check used for keyboard movement. Only allow
 // diagonals when both neighbouring cells are clear, then smooth visible runs.
 export function findPath(start, end, ok, street = false) {
-  const [width, height, left, top, scale] = street ? [137, 229, -42, 0, 2] : [97, 103, -12, -23.5, 4]
+  const [width, height, left, top, scale] = street ? [357, 261, -84, 0, 2] : [97, 103, -12, -23.5, 4]
   const n = width * height
   const at = (i) => ({ x: (i % width) / scale + left, z: Math.floor(i / width) / scale + top })
   const pass = new Uint8Array(n),

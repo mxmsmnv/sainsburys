@@ -1,4 +1,6 @@
-# Knightsbridge map
+# Archived Knightsbridge map
+
+These notes cover the experimental large district. The compact neighbourhood runs independently of this dataset.
 
 The playable area covers about 1.24 km². The game boundary follows the shopping district with short extensions into the parks and towards South Kensington station. This is a gameplay boundary. It does not define an administrative district. The offline file includes a scenery buffer.
 

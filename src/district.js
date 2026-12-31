@@ -175,7 +175,7 @@ export function district({
     }
     solid(x, 23.75, 0.32, 9.7, 0.91)
   }
-  knightsbridge({ scene, box, cyl, form, plane, orb, solid, sign, contact, light, windows, furniture })
+  const panes = knightsbridge({ scene, box, cyl, form, plane, orb, solid, sign, contact, light, windows, furniture })
   const goal = new T.Group()
   scene.add(goal)
   goal.position.set(home[0], 0.026, home[1])
@@ -198,7 +198,7 @@ export function district({
   marker.position.y = 3.3
   goal.add(marker)
   goal.visible = false
-  return goal
+  return { goal, panes }
 }
 
 export function streetView(scene, walls, asset) {
@@ -276,7 +276,7 @@ export function streetView(scene, walls, asset) {
     const x = Math.sin(angleView),
       z = Math.cos(angleView)
     camera.aspect = enabled.aspect
-    camera.fov = camera.aspect < 1 ? 77 : 55
+    camera.fov = camera.aspect < 1 ? 77 : !indoors && innerHeight <= 600 ? 69 : 55
     camera.updateProjectionMatrix()
     camera.position.set(
       p.x + d * x,
@@ -308,7 +308,7 @@ export function navigatorUI(route) {
     ctx.fillStyle = c
     ctx.fillRect(x, z, w, h)
   }
-  return (p, yaw, stage, footpath) => {
+  return (p, yaw, stage, footpath, local) => {
     const foot = stage === 'foot'
     const show = foot ||
       stage === 'free' ||
@@ -324,10 +324,10 @@ export function navigatorUI(route) {
       driving = stage === 'drive',
       done = stage === 'finish',
       shop = stage === 'street'
-    const [x, z] = foot ? [-5.75, 53.5] : shop ? [0, 0] : driving || done ? home : [-5.4, 13]
+    const [x, z] = local ? [local.x, local.z] : foot ? [-5.75, 53.5] : shop ? [0, 0] : driving || done ? home : [-5.4, 13]
     const dist = Math.round(Math.hypot(p.x - x, p.z - z))
-    const mode = foot ? 'drive' : free ? 'free' : done ? 'done' : shop ? 'shop' : driving ? 'drive' : 'boot'
-    const caption = foot ? 'Walk to Flat 18' : free
+    const mode = local ? 'local' : foot ? 'drive' : free ? 'free' : done ? 'done' : shop ? 'shop' : driving ? 'drive' : 'boot'
+    const caption = local ? local.label : foot ? 'Walk to Flat 18' : free
       ? 'Free drive'
       : done
         ? 'Run complete'
@@ -336,7 +336,7 @@ export function navigatorUI(route) {
           : driving
             ? 'Park at No. 18'
             : 'Load your X5'
-    const value = free ? '' : done ? '18' : (driving || foot ? 'No. 18 · ' : shop ? '' : '04 · ') + dist + ' m'
+    const value = free ? '' : done ? '18' : (local ? local.label + ' · ' : driving || foot ? 'No. 18 · ' : shop ? '' : '04 · ') + dist + ' m'
     if (task.dataset.mode !== mode || task.textContent !== value) {
       task.dataset.mode = mode
       task.title = caption
@@ -346,10 +346,10 @@ export function navigatorUI(route) {
     ctx.setTransform(1, 0, 0, 1, 0, 0)
     rect(0, 0, 440, 288, '#f2f2f2')
     // Keep the destination and player in frame as the walking distance changes.
-    const drivingMap = free || driving || done || p.z > 53
-    const scale = drivingMap ? 2.44 : Math.min(6.55, 350 / (Math.abs(p.x-x)+1), 208 / (Math.abs(p.z-z)+1))
-    const centreX = drivingMap ? 53 / scale - 7 : (p.x + x) / 2
-    const centreZ = drivingMap ? 60 : (p.z + z) / 2
+    const drivingMap = free || driving || done || p.z > 53 || local
+    const scale = drivingMap ? 2.06 : Math.min(6.55, 350 / (Math.abs(p.x-x)+1), 208 / (Math.abs(p.z-z)+1))
+    const centreX = drivingMap ? 5 : (p.x + x) / 2
+    const centreZ = drivingMap ? 64 : (p.z + z) / 2
     ctx.setTransform(scale, 0, 0, scale, 220-scale*centreX, 144-scale*centreZ)
     for (const [l, r, t, b] of roads) rect(l, t, r - l, b - t, '#ffffff')
     rect(-13, 9, 26, 10, '#ffffff')
@@ -397,26 +397,27 @@ export function navigatorUI(route) {
     ctx.fillStyle = '#ffffff'
     ctx.font = 'bold 2.4px Inter, sans-serif'
     ctx.fillText('S', -1, -3)
+    rect(-16, 114.23, 18, 15.77, '#bad9c0')
+    rect(-8.4, 112, 2.8, 12, '#ffffff')
     if (drivingMap) {
-      ctx.font = '800 8.2px Inter, sans-serif'
-      for (const [z, text] of [
-        [16, 'Sainsbury’s'],
-        [35.5, 'Hans Cres.'],
-        [62, 'Hans Pl.'],
-        [92, 'Pont St.'],
-      ]) {
-        ctx.fillStyle = z === 92 ? '#1f5a23' : '#404040'
-        ctx.fillText(text, 33, z + 2.7)
-      }
-      ctx.fillStyle = '#e55000'
-      ctx.fillRect(-13, 4, 15, 4)
+      rect(-83,55,41,58,'#b2d7b1')
+      rect(-70,81,12,12,'#74b7d5')
+      rect(27,55,66,58,'#fff')
+      for (const x of [34,66]) for (const z of [58,87]) rect(x,z,23,20,'#decbb8')
+      ctx.font = '750 6px Inter, sans-serif'
+      ctx.textAlign = 'center'
+      ctx.fillStyle = '#263d35'
+      for (const [x,z,label] of [[-61,72,'Park'],[45,70,'Holy Trinity'],[77,70,'School'],[45,99,'Arcade'],[77,99,'Hotel'],[-7,124,'Mews'],[-7,94,'Gardens'],[-7,61,'Flat 18']])
+        ctx.fillText(label,x,z,22)
+      ctx.textAlign = 'left'
+      ctx.fillText('Store',15,8)
     }
-    if (driving || foot) {
+    if (driving || foot || local) {
       ctx.strokeStyle = '#e55000'
       ctx.lineWidth = 1.24
       ctx.beginPath()
       ctx.moveTo(p.x, p.z)
-      for (const [u, v] of foot ? (footpath || []).map(q => [q.x,q.z]) : routeHome(p)) ctx.lineTo(u, v)
+      for (const [u, v] of foot || local ? (footpath || []).map(q => [q.x,q.z]) : routeHome(p)) ctx.lineTo(u, v)
       ctx.lineTo(x, z)
       ctx.stroke()
     }

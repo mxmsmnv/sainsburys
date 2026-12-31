@@ -166,6 +166,7 @@ export function blocks({
       furniture.lamp(x, z, -s)
     }
     for (let i = 0; i < 10; i++) {
+      if (s < 0 || [3, 4, 7, 8].includes(i)) continue // Cross streets to the gardens and arcade
       const z = 57 + i * 6,
         h = 6.6 + 3 * ((i + (s > 0 ? 1 : 0)) % 3)
       const cx = x + s * 4.56
@@ -233,6 +234,7 @@ export function blocks({
   }
   box(-7.5, 0.04, 113.49, 70, 0.11, 2.98, stone)
   for (let x = -37; x <= 23; x += 6) {
+    if (x === -7) continue // Pont Mews gate
     box(x, 1.09, 114.85, 6, 2.18, 0.41, 0x9e624b)
     box(x, 2.22, 114.85, 6, 0.136, 0.56, stone)
     if ((x + 37) % 12 === 0) plant(scene, x, 116.34, Math.abs(x) % 3, 0.91)

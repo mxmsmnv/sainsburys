@@ -132,6 +132,24 @@ export function roadTraffic(scene, space, bus, texture, avatar) {
   const cars = ['compact', 'audi', 'ford', 'hatch', 'minivan', 'porsche', 'mini'].map((model, i) => {
     const body = new T.Group()
     fit(model, { body }, [0x2f526e, 0xbcbcbc, 0x8b2728, 0xfff9e7, 0x3c414f, 0x356d75, 0xaa823a][i])
+    if (model === 'minivan') {
+      const top = new T.Box3().setFromObject(body).max.y
+      const taxi = new T.Mesh(new T.BoxGeometry(.54,.18,.18), new T.MeshBasicMaterial({color:0xffb523}))
+      taxi.position.set(0,top+.076,-.35)
+      body.add(taxi)
+      const print = texture(256,80,c=>{
+        c.fillStyle='#271e17'
+        c.font='900 72px Inter'
+        c.textAlign='center'
+        c.fillText('TAXI',128,66)
+      })
+      for(const s of [-1,1]){
+        const label = new T.Mesh(new T.PlaneGeometry(.51,.16),print)
+        label.position.z = s*.092
+        label.rotation.y = s<0 ? Math.PI : 0
+        taxi.add(label)
+      }
+    }
     if (model === 'mini') attachPlates(body, model, 'M353 KLF')
     if (model === 'porsche') attachPlates(body, model, 'RLF 289R')
     body.traverse((o) => {
