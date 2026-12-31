@@ -55,7 +55,7 @@ export function precipitation(scene) {
    vec3 p=origin+mod(position*span+motion-origin,span);
    float radius=length(p.xz-cameraPosition.xz);
    fade=(1.-smoothstep(12.,17.,radius))*smoothstep(.1,.55,p.y);
-   if((abs(p.x)<12.25&&p.z<.35&&p.z> -24.5)||sheltered(p))fade=0.;
+   if((abs(p.x)<12.25&&p.z<.35&&p.z> -42.3)||sheltered(p))fade=0.;
    for(int i=0;i<2;i++){
    vec2 offsetBus=p.xz-busCover[i].xy;
    if(p.y<4.3&&dot(busCover[i].zw,busCover[i].zw)>.5&&abs(dot(offsetBus,busCover[i].zw))<5.7
@@ -161,10 +161,9 @@ export function seasons(scene, sun, renderer, pause, refresh) {
     const key = season * 96 + Math.floor(minutes / 15)
     if (key !== shadow) {
       shadow = key
-      sun.position
+      sun.userData.direction
         .set(Math.sin(a), Math.max(0.31, Math.cos(a) * [0.98, 1.35, 0.83, 0.52][season]), 0.62)
         .normalize()
-        .multiplyScalar(27)
       renderer.shadowMap.needsUpdate = true
     }
     sun.color.setHex(season === 3 ? 0xe4efff : 0xffedd0).lerp(new T.Color(0xff9e58), glow)

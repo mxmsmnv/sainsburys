@@ -3,7 +3,42 @@ import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.j
 import { stops } from './busRoute.js'
 import { climate } from './seasons.js'
 
-export function hansShelter({ box, cyl, solid, form, plane, texture, contact, light }) {
+// The double-sided flag shared by every stop on the route.
+export function stopFlag(texture, name, towards) {
+  return texture(384, 640, (c, w, h) => {
+    c.fillStyle = '#fbfaf5'
+    c.fillRect(0, 0, w, h)
+    c.strokeStyle = '#cb1735'
+    c.lineWidth = 41
+    c.beginPath()
+    c.arc(192, 164, 117, 0, Math.PI * 2)
+    c.stroke()
+    c.fillStyle = '#cb1735'
+    c.fillRect(17, 126, 350, 76)
+    c.fillStyle = '#172633'
+    c.fillRect(0, 332, w, 119)
+    c.fillStyle = 'white'
+    c.textAlign = 'center'
+    c.font = '800 48px Inter'
+    c.fillText('BUS STOP', 192, 181)
+    c.font = '700 41px Inter'
+    c.fillText(name, 192, 407, 352)
+    c.fillStyle = '#172633'
+    c.font = '800 104px Inter'
+    c.fillText('14', 192, 569)
+    c.font = '600 26px Inter'
+    c.fillText('Towards ' + towards, 192, 613)
+    // A faint sheen and grime from the brackets stop the enamel looking printed.
+    const g = c.createLinearGradient(0, 0, w, h)
+    g.addColorStop(0, '#ffffff30')
+    g.addColorStop(0.5, '#00000000')
+    g.addColorStop(1, '#0000001c')
+    c.fillStyle = g
+    c.fillRect(0, 0, w, h)
+  })
+}
+
+export function hansShelter({ box, cyl, solid, form, plane, texture, contact, light, windows }) {
   const stop = stops.find((s) => s.name === 'Hans Crescent')
   const onward = stops.slice(stop.index).concat(stops.slice(0, stop.index))
   const steel = 0x40464b,
@@ -11,21 +46,20 @@ export function hansShelter({ box, cyl, solid, form, plane, texture, contact, li
     red = 0xc01b32,
     silver = 0xa4adb0
   const face = (x, y, z, w, h, m) => form(plane, x, y, z, w, h, 1, m, Math.PI)
-  const glass = new T.MeshBasicMaterial({
-    color: 0x8bbdc5,
-    transparent: true,
-    opacity: 0.23,
-    depthWrite: false,
-    side: T.DoubleSide,
-  })
+  const glass = windows.displayGlass.clone()
+  Object.assign(glass.uniforms, windows.displayGlass.uniforms)
+  glass.side = T.DoubleSide
+  const roofGlass = new T.MeshLambertMaterial({ color: 0xbfd0d2, transparent: true, opacity: 0.42, depthWrite: false })
   const strip = light(0xfff1ce)
   // The walking line runs along z=52.27. Keep the front and the boarding end open.
   for (const x of [5, 9]) {
     for (const z of [52.89, 53.8]) {
-      box(x, 1.22, z, 0.077, 2.44, 0.077, steel)
-      box(x, 0.12, z, 0.106, 0.24, 0.106, dark)
-      box(x, 0.13, z, 0.17, 0.054, 0.17, silver)
-      for (const y of [0.32, 1.04, 1.54, 2.18]) box(x, y, z, 0.085, 0.055, 0.085, silver)
+      // Round steel posts on bolted base plates, with a collar at the paving.
+      cyl(x, 1.22, z, 0.084, 2.44, steel)
+      cyl(x, 0.17, z, 0.118, 0.11, dark)
+      box(x, 0.118, z, 0.2, 0.018, 0.2, silver)
+      for (const a of [-1, 1]) for (const b of [-1, 1]) cyl(x + a * 0.072, 0.134, z + b * 0.072, 0.022, 0.018, dark)
+      for (const y of [0.32, 1.04, 2.18]) box(x, y, z, 0.05, 0.05, 0.12, silver)
       contact(x, 0.111, z, 0.42, 0.36)
     }
     solid(x, 53.345, 0.09, 1, 2.48)
@@ -41,26 +75,40 @@ export function hansShelter({ box, cyl, solid, form, plane, texture, contact, li
   for (const x of [6, 7, 8]) box(x, 1.22, 53.8, 0.038, 2.44, 0.062, steel)
   for (const y of [0.206, 1.03, 2.244]) box(7, y, 53.8, 4, 0.052, 0.058, steel)
   solid(7, 53.8, 4.085, 0.12, 2.48)
-  // Cantilever seats with individual pans, steel brackets and dividers.
-  box(6.46, 0.395, 53.52, 2.86, 0.081, 0.078, steel)
-  const seat = new RoundedBoxGeometry(0.53, 0.086, 0.404, 2, 0.033)
-  for (let i = 0; i < 5; i++) {
-    const x = 5.34 + 0.56 * i
-    form(seat, x, 0.485, 53.495, 1, 1, 1, red)
-    form(seat, x, 0.786, 53.674, 1, 1, 0.62, red, 0, 0, -1.48)
-    box(x, 0.306, 53.693, 0.058, 0.43, 0.055, steel)
-    box(x, 0.294, 53.55, 0.055, 0.056, 0.446, steel, 0, 0, -0.65)
-  }
-  for (const x of [5.065, 6.74, 7.865]) {
-    box(x, 0.56, 53.51, 0.042, 0.32, 0.043, steel)
-    box(x, 0.71, 53.51, 0.052, 0.042, 0.31, dark)
+  // A slatted hardwood bench on cast brackets, with armrests between the places.
+  const slat = new RoundedBoxGeometry(2.86, 0.03, 0.074, 2, 0.011)
+  const oak = new T.MeshStandardMaterial({ map: windows.oak, color: new T.Color(2.1, 1.75, 1.4), roughness: 0.62 })
+  for (let i = 0; i < 5; i++) form(slat, 6.46, 0.505 - i * 0.004, 53.33 + i * 0.086, 1, 1, 1, oak)
+  for (let i = 0; i < 3; i++) form(slat, 6.46, 0.685 + i * 0.098, 53.695 + i * 0.014, 1, 1, 1, oak, 0, 0, -1.42)
+  for (const x of [5.17, 6.03, 6.89, 7.75]) {
+    box(x, 0.468, 53.505, 0.05, 0.036, 0.43, steel)
+    box(x, 0.7, 53.735, 0.05, 0.5, 0.036, steel, 0, 0, 0.14)
+    box(x, 0.35, 53.655, 0.05, 0.05, 0.34, steel, 0, 0, -0.78)
+    box(x, 0.6, 53.33, 0.034, 0.21, 0.034, steel)
+    box(x, 0.71, 53.47, 0.052, 0.026, 0.33, dark)
   }
   solid(6.46, 53.5, 2.87, 0.47, 0.94)
   contact(6.46, 0.111, 53.5, 3.96, 1.28)
-  box(7, 2.468, 53.32, 4.42, 0.128, 1.51, dark)
-  box(7, 2.558, 53.32, 4.5, 0.15, 1.57, red)
-  box(7, 2.648, 53.32, 4.38, 0.038, 1.46, silver)
-  for (const x of [5.15, 6.1, 7, 7.9, 8.85]) box(x, 2.38, 53.32, 0.052, 0.062, 1.41, steel)
+  // The roof is a slim steel frame with shallow arched glazing and a red enamel edge.
+  const vault = new T.CylinderGeometry(3.1, 3.1, 1, 14, 1, true, -0.252, 0.504).rotateZ(Math.PI / 2).rotateX(-Math.PI / 2)
+  vault.translate(0, -3.1, 0)
+  for (let i = 0; i < 4; i++) form(vault, 5.5 + i, 2.66, 53.32, 0.965, 1, 1, roofGlass)
+  for (let i = 0; i <= 4; i++) form(vault, 5 + i, 2.668, 53.32, 0.052, 1, 1, new T.MeshLambertMaterial({ color: steel, side: T.DoubleSide }))
+  for (const s of [-1, 1]) {
+    box(7, 2.553, 53.32 + s * 0.775, 4.14, 0.115, 0.052, red)
+    box(7, 2.484, 53.32 + s * 0.765, 4.1, 0.03, 0.07, silver)
+    box(7 + s * 2.06, 2.55, 53.32, 0.045, 0.1, 1.53, red)
+  }
+  // Rainwater runs to a gutter along the back and down one post.
+  box(7, 2.5, 54.12, 4.06, 0.05, 0.075, dark)
+  for (const x of [5, 7, 9]) box(x, 2.42, 53.32, 0.05, 0.075, 1.5, steel)
+  // Litter bin beside the closed end.
+  cyl(9.42, 0.53, 53.3, 0.42, 0.82, dark)
+  cyl(9.42, 0.965, 53.3, 0.455, 0.07, steel)
+  cyl(9.42, 1.003, 53.3, 0.27, 0.012, 0x0b0d0f)
+  cyl(9.42, 0.85, 53.3, 0.432, 0.035, silver)
+  solid(9.42, 53.3, 0.44, 0.44, 1.05)
+  contact(9.42, 0.111, 53.3, 0.9, 0.9)
   for (const z of [53.08, 53.58]) box(7, 2.347, z, 3.82, 0.022, 0.057, strip)
   box(7, 2.226, 52.81, 4.08, 0.377, 0.114, dark)
   const header = texture(1024, 156, (c, w, h) => {
@@ -120,38 +168,16 @@ export function hansShelter({ box, cyl, solid, form, plane, texture, contact, li
     c.fillText('Ring the bell to request a stop', 28, 807, 421)
   })
   face(8.49, 1.23, 53.666, 0.762, 1.373, map)
+  box(8.49, 1.972, 53.7, 0.84, 0.03, 0.13, silver)
   // Keep the stop flag below the tree canopy, beside the open end.
   const pole = 4.36
   cyl(pole, 1.625, 53.02, 0.081, 3.25, steel)
   cyl(pole, 0.201, 53.02, 0.133, 0.4, dark)
   solid(pole, 53.02, 0.14, 0.14, 3.4)
-  box(pole, 2.75, 53.02, 0.795, 1.274, 0.09, dark)
-  const flag = texture(384, 640, (c, w, h) => {
-    c.fillStyle = 'white'
-    c.fillRect(0, 0, w, h)
-    c.strokeStyle = '#cb1735'
-    c.lineWidth = 41
-    c.beginPath()
-    c.arc(192, 164, 117, 0, Math.PI * 2)
-    c.stroke()
-    c.fillStyle = '#cb1735'
-    c.fillRect(17, 126, 350, 76)
-    c.fillStyle = '#172633'
-    c.fillRect(0, 332, w, 119)
-    c.fillStyle = 'white'
-    c.textAlign = 'center'
-    c.font = '800 48px Inter'
-    c.fillText('BUS STOP', 192, 181)
-    c.font = '700 41px Inter'
-    c.fillText(stop.name, 192, 407, 352)
-    c.fillStyle = '#172633'
-    c.font = '800 104px Inter'
-    c.fillText('14', 192, 569)
-    c.font = '600 26px Inter'
-    c.fillText('Towards ' + onward[1].name, 192, 613)
-  })
-  face(pole, 2.75, 52.969, 0.762, 1.24, flag)
-  form(plane, pole, 2.75, 53.071, 0.762, 1.24, 1, flag)
+  box(pole, 2.75, 53.02, 0.795, 1.274, 0.1, dark)
+  const flag = stopFlag(texture, stop.name, onward[1].name)
+  face(pole, 2.75, 52.966, 0.762, 1.24, flag)
+  form(plane, pole, 2.75, 53.074, 0.762, 1.24, 1, flag)
   // Bay markings face approaching traffic, clear of the zebra to the west.
   const yellow = 0xe8b747
   box(6.84, 0.02, 51.84, 12.4, 0.006, 0.13, yellow)

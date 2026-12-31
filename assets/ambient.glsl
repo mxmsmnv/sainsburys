@@ -24,7 +24,10 @@ void main(){
    dir=mat2(-.73737,.67549,-.67549,-.73737)*dir;
   }
  }
- vec3 c=texture2D(frame,st).rgb*exp(-.178*occlusion);
+ vec4 shot=texture2D(frame,st);
+ // Furnished shops mark their surfaces with a low alpha: their own lamps are always on.
+ float parlour=1.-smoothstep(.5,.86,shot.a);
+ vec3 c=shot.rgb*exp(-(indoors?.05:.178)*occlusion);
  // Preserve the lit interior while adapting outdoor surfaces to the sky.
  if(!indoors && p.z> -109.8){
   vec3 w=(invView*vec4(p,1.)).xyz;
@@ -32,7 +35,10 @@ void main(){
   float night=max(1.-climate.x,.35*weather.x+.22*weather.y);
   if(store){
    c*=1.+night*.27;
+  }else if(parlour>.99){
+   c*=mix(vec3(1.),vec3(1.12,1.,.84),night);
   }else{
+   vec3 own=c*mix(vec3(1.),vec3(1.12,1.,.84),night);
    float ground=sheltered(w)?0.:1.-smoothstep(.18,.34,w.y);
    float pavement=max(1.-smoothstep(8.8,9.55,w.z),smoothstep(.02,.08,w.y));
    float level=smoothstep(.88,.99,(mat3(invView)*n).y);
@@ -76,8 +82,12 @@ void main(){
     dark+=ground*(lamp*vec3(.11,.067,.027)+headlight*vec3(.13,.14,.152));
     c=mix(c,mix(dark,c*vec3(1.,.91,.78),lit),night);
    }
+   c=mix(c,own,parlour);
   }
  }
+ // Roll bright paving and sky off gently instead of clipping them to flat white.
+ vec3 over=max(c-.62,0.);
+ c=min(c,vec3(.62))+.38*(1.-exp(-over/.44));
  gl_FragColor=vec4(c,1.);
  #include <colorspace_fragment>
 }

@@ -4,6 +4,10 @@ import { compactImage, mobile } from './mobile.js'
 import { original, printCola, softDrinks } from './cola.js'
 import * as T from 'three'
 import { range } from './range.js'
+import { shotProducts } from './packshots.js'
+import { fresh } from './freshShapes.js'
+import { bakes, looseShape, packs, produce } from './greengrocer.js'
+import { buildEveryday, everydayList, isEveryday, printEveryday, setEveryday } from './household.js'
 import { real } from './real.js'
 import groceries from '../assets/grocery.webp'
 import chilled from '../assets/fresh.webp'
@@ -72,7 +76,19 @@ export const products = [
   ...range,
   ...softDrinks,
   ...pantry,
+  ...bakes,
+  ...produce,
+  ...fresh,
+  ...shotProducts,
+  ...packs,
+  ...everydayList,
 ]
+setEveryday(products.length - everydayList.length)
+export const firstPack = products.length - everydayList.length - packs.length
+export const firstShot = firstPack - shotProducts.length
+export const firstFresh = firstShot - fresh.length
+export const firstGreen = firstFresh - produce.length
+export const firstBake = firstGreen - bakes.length
 const backBox = new T.BoxGeometry()
 const smooth = new RoundedBoxGeometry(1, 1, 1, 1, 0.058)
 const foil = new T.PlaneGeometry(1, 1, 12, 12)
@@ -100,10 +116,12 @@ export function stock(api, images) {
       const extra = id >= 57 && id < original && !side ? images[id - 38] : null
       const cola = id >= original && id < original + softDrinks.length
       const carton = cola && products[id][4] === 'case'
-      const width = carton ? 768 : cola || own ? 384 : extra ? extra.width : photo && !side ? 512 : 256
+      const width = isEveryday(id) && !side ? 384 : carton ? 768 : cola || own ? 384 : extra ? extra.width : photo && !side ? 512 : 256
       const height = carton ? 256 : cola || own ? 512 : extra ? extra.height : photo && !side ? 768 : 320
       const label = texture(width, height, (p, w, h) => {
-        if (own) {
+        if (own && isEveryday(id)) {
+          printEveryday(p, products[id], wordmark)
+        } else if (own) {
           printPantry(p, id, wordmark)
         } else if (cola) {
           printCola(p, w, h, id)
@@ -228,7 +246,7 @@ export function stock(api, images) {
       price,
       pos: new T.Vector3(x, y, z),
       angle: rot,
-      fruit: id >= 36 && id < 40,
+      fruit: (id >= 36 && id < 40) || options.type === 'loose',
       taken: false,
       normal: new T.Vector3(sin, 0, cos),
       cabinet: options.cabinet,
@@ -237,7 +255,21 @@ export function stock(api, images) {
     const type = options.type
     // Stock behind the first facing stays individually selectable. Simplify
     // the hidden seams and caps while retaining the actual printed front.
-    if (options.back && id >= 40 && products[id][4] !== 'case') {
+    if (type === 'loose') {
+      const shape = looseShape(products[id][8].model)
+      for (const { geometry, material } of [shape, ...(shape.extra || [])])
+        form(geometry, x, y, z, ...options.size, material, options.spin, options.roll[0], options.roll[1])
+    } else if (id === 2 || products[id][4] === 'model') {
+      // Whole milk keeps its place in the range but wears the scanned carton.
+      const { model, turn } = products[id][8] || { model: 'milk', turn: 0 }
+      const shape = looseShape(model)
+      const wide = id === 2 ? Math.min(w, h * 0.6) : w,
+        deep = id === 2 ? Math.min(d, h * 0.34) : d
+      for (const { geometry, material } of [shape, ...(shape.extra || [])])
+        form((options.back && shape.far) || geometry, x, y, z, wide, h, deep, material, rot + turn)
+    } else if (isEveryday(id) && buildEveryday(products[id], form, x, y, z, w, h, d, rot, () => label(id), options.back)) {
+      // Bottles, rolls, tubs and magazines have shapes of their own.
+    } else if (options.back && id >= 40 && products[id][4] !== 'case') {
       const shape = products[id][4]
       if (['tin', 'can', 'sauce', 'coffee'].includes(shape)) {
         cyl(x, y, z, w, h, c)

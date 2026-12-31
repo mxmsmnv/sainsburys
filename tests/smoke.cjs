@@ -2,8 +2,24 @@ const { chromium } = require('playwright-core')
 const assert = require('node:assert/strict')
 const { pathToFileURL } = require('node:url')
 const { resolve } = require('node:path')
+const { readFileSync } = require('node:fs')
+const { build } = require('../build.cjs')
 async function test() {
   const bulk = !!process.env.BULK
+  // A test-only bundle shares the car position. The offline game stays unchanged.
+  const { game } = await build([
+    {
+      name: 'driving-test',
+      setup(build) {
+        build.onLoad({ filter: /shop[.]js$/ }, ({ path }) => ({
+          contents: readFileSync(path, 'utf8').replace(
+            'const loop = new GameLoop(tick)',
+            'window.driveTest=journey;const loop = new GameLoop(tick)',
+          ),
+        }))
+      },
+    },
+  ])
   const browser = await chromium.launch({
     ...(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : { channel: 'chrome' }),
     headless: true,
@@ -24,6 +40,7 @@ async function test() {
         while (n--) cb((time += 50))
       }
     })
+    await page.route('**/dist/game.js', (r) => r.fulfill({ body: game, contentType: 'application/javascript' }))
     await page.goto(pathToFileURL(resolve(__dirname, '../index.html')).href)
     await page.waitForSelector('canvas', { timeout: 15000 })
     await page.evaluate(() => window.advance(1))
@@ -70,7 +87,7 @@ async function test() {
     await go(1)
     await check('#carView', /Cockpit/)
     await go(12, 'Space')
-    await check('#place', /0 mph/)
+    assert.match(await page.locator('#dash').getAttribute('aria-label'), /^0 miles per hour/)
     await page.keyboard.press('f')
     await go(1)
     assert(await page.locator('#roam').isVisible())
@@ -105,37 +122,38 @@ async function test() {
       if (process.env.SHOTS) await page.screenshot({ path: name + '.jpg', quality: 94 })
     }
     if (bulk) {
+      await shot('BulkShelf')
       // Exceed the six basket slots, twelve scanner slots and two visible bags.
       for (const [x, y] of [
-        [270, 293],
-        [360, 290],
-        [445, 280],
-        [529, 285],
-        [620, 274],
-        [692, 278],
-        [768, 280],
-        [848, 277],
-        [922, 279],
-        [349, 461],
-        [400, 460],
-        [450, 464],
-        [502, 466],
-        [550, 465],
-        [607, 465],
+        [235, 345],
+        [361, 350],
+        [397, 350],
+        [437, 350],
+        [476, 360],
+        [533, 365],
+        [574, 365],
+        [712, 345],
+        [757, 345],
+        [812, 345],
+        [877, 345],
+        [932, 345],
+        [440, 540],
+        [487, 540],
+        [648, 540],
       ]) {
         await page.mouse.click(x, y)
         await go(53)
       }
       await page.keyboard.press('b')
       await go(2)
-      await check('#bagSummary', /15 items · £24\.55/)
+      await check('#bagSummary', /15 items · £33\.30/)
       await page.locator('#list .row button').first().click({ timeout: 3000 })
-      await check('#bagSummary', /14 items · £23\.00/)
+      await check('#bagSummary', /14 items · £30\.75/)
       await click('#pay')
       await go(345)
       await action(23)
       for (let i = 0; i < 14; i++) await action(64)
-      await check('#step', /Pay £23\.00/)
+      await check('#step', /Pay £30\.75/)
       await action(38)
       await action(85)
       for (let i = 0; i < 14; i++) {
@@ -148,11 +166,12 @@ async function test() {
       await check('#step', /Take receipt/)
       await action(62)
       await check('#step', /Pick up 3 bags/)
-      await check('#receipt', /Paid by card · £23\.00/)
+      await check('#receipt', /Paid by card · £30\.75/)
       assert.deepEqual(await page.locator('.receiptLines small').allTextContents(), [
-        '6 × £1.85',
-        '5 × £1.45',
-        '3 × £1.55',
+        '2 × £1.65',
+        '2 × £1.55',
+        '5 × £2.50',
+        '4 × £2.55',
       ])
       await shot('BulkReceipt')
       await action(14)
@@ -173,9 +192,9 @@ async function test() {
       await shot(process.env.BASKET ? 'FruitBasket' : 'CartFull')
       await page.keyboard.press('b')
       await go(1)
-      await check('#sum', /£3\.40/)
-      await check('#list', /Eager Orange 1L/)
-      await check('#list', /Cawston Apple & Elderflower 1L/)
+      await check('#sum', /£3\.55/)
+      await check('#list', /Rubicon Mango 1L/)
+      await check('#list', /Rubicon Deluxe Guava 1L/)
       await go(28, 'a')
       await go(193, 'w')
       await action(23)
@@ -186,19 +205,19 @@ async function test() {
         await go(2)
         assert(await page.locator('#controls').isHidden())
         await check('#count', /^2$/)
-        await check('#sum', /£3\.40/)
+        await check('#sum', /£3\.55/)
         await action(23)
         await action(64)
       }
       await action(64)
-      await check('#step', /Pay £3\.40/)
+      await check('#step', /Pay £3\.55/)
       await click('#reviewItems')
-      await check('#tillReview .total', /Subtotal · 2 items\s*£3\.40/)
-      await check('#tillReview', /Cawston Apple & Elderflower 1L/)
+      await check('#tillReview .total', /Subtotal · 2 items\s*£3\.55/)
+      await check('#tillReview', /Rubicon Deluxe Guava 1L/)
       await page.keyboard.press('e')
       await page.keyboard.press('Escape')
       await page.locator('#tillReview').waitFor({ state: 'hidden', timeout: 3000 })
-      await check('#step', /Pay £3\.40/)
+      await check('#step', /Pay £3\.55/)
       await action(38)
       await action(85)
       await check('#step', /Open bag/)
@@ -209,7 +228,7 @@ async function test() {
       await action(52)
       await check('#step', /Take receipt/)
       await action(62)
-      await check('#receipt', /Paid by card · £3\.40/)
+      await check('#receipt', /Paid by card · £3\.55/)
       await action(44)
     }
     if (process.env.WALK_HOME) {
@@ -225,29 +244,27 @@ async function test() {
       await check('#place', /Flat 18$/)
       await action(135)
       await check('#place', /Flat 18/)
-      // Walk around the foot of the bed into the window aisle.
-      await go(24, 'w')
-      await go(30, 'a')
-      await go(17, 'w')
-      await check('#flatTip', /Bedroom/)
-      await go(15, 'a')
-      await go(9, 'w')
-      await go(17, 'ArrowLeft')
+      // Pass between the television and the coffee table to the window in the living room.
+      await go(27, 'w')
+      await go(36, 'd')
+      await check('#flatTip', /Television|Living room/)
+      await go(14, 's')
+      await go(9, 'd')
+      await go(17, 'ArrowRight')
       await check('#cook', /Open window/)
       await action(18)
       await check('#cook', /Close window/)
       await click('#cook')
       await go(18)
       await check('#cook', /Open window/)
-      await go(17, 'ArrowRight')
-      await go(9, 's')
-      await go(15, 'd')
-      await go(17, 's')
-      await go(30, 'd')
-      await go(41,'w')
+      await go(17, 'ArrowLeft')
+      await go(9, 'a')
+      await go(14, 'w')
+      await go(36, 'a')
+      await go(40, 'w')
       await action(2)
-      await check('#ingredients', /Eager Orange 1L/)
-      await check('#ingredients', /Cawston Apple & Elderflower 1L/)
+      await check('#ingredients', /Rubicon Mango 1L/)
+      await check('#ingredients', /Rubicon Deluxe Guava 1L/)
       assert.deepEqual(errors, [])
       console.log('Paid shopping delivered on foot to the kitchen')
       return
@@ -299,15 +316,37 @@ async function test() {
     }
     // Accelerate, steer through three corners, then brake in the delivery area.
     const east = process.env.RUN_ROUTE === 'east'
-    // Let the second number 14 clear Hans Road before the fixed steering replay.
-    if (!east) await go(310)
-    const plan = east ? [19, 17, 36, 13, 32, 13, 39] : [23, 16, 44, 13, 29, 13, 45]
-    await page.keyboard.down('w')
-    for (let i = 0; i < plan.length; i++) {
-      const turnRight = (i === 1) !== east
-      await go(plan[i], i % 2 ? (turnRight ? 'd' : 'a') : null)
-    }
-    await page.keyboard.up('w')
+    // Keep left along real lanes and wait behind traffic, as a player would.
+    const way = east
+      ? [[-5.4, 20], [1, 22], [14, 22], [20.8, 28], [20.8, 42], [15, 48], [-7, 48.5]]
+      : [[-5.4, 22], [-9, 25.6], [-28, 24.6], [-34.4, 29], [-33.6, 43.5], [-29, 46.9], [-7, 46.9]]
+    await page.evaluate((way) => {
+      const car = window.driveTest.vehicle
+      const down = {}
+      const set = (code, on) => {
+        if (!!down[code] === on) return
+        down[code] = on
+        dispatchEvent(new KeyboardEvent(on ? 'keydown' : 'keyup', { code, bubbles: true }))
+      }
+      let i = 0
+      for (let n = 0; n < 3000; n++) {
+        const last = i === way.length - 1
+        const x = way[i][0] - car.position.x,
+          z = way[i][1] - car.position.z
+        if (Math.hypot(x, z) < (last ? 1.8 : 3.2)) {
+          if (last) break
+          i++
+          continue
+        }
+        const turn = Math.atan2(-x, -z) - car.rotation.y
+        const off = Math.atan2(Math.sin(turn), Math.cos(turn))
+        set('KeyW', true)
+        set('KeyA', off > 0.06)
+        set('KeyD', off < -0.06)
+        window.advance(1)
+      }
+      for (const code in down) set(code, false)
+    }, way)
     await go(18, 'Space')
     await check('#place', /Journey complete/)
     if (process.env.VISIT_FLAT) {
@@ -321,8 +360,8 @@ async function test() {
       await go(65, 'w')
       await page.keyboard.press('e')
       await go(2)
-      await check('#ingredients', /Eager Orange 1L/)
-      await check('#ingredients', /Cawston Apple & Elderflower 1L/)
+      await check('#ingredients', /Rubicon Mango 1L/)
+      await check('#ingredients', /Rubicon Deluxe Guava 1L/)
       await page.locator('#ingredients button').first().click({ timeout: 3000 })
       await go(90)
       await check('#cook', /Drink/)

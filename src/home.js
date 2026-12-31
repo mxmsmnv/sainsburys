@@ -3,15 +3,22 @@ import { apartmentModel } from './apartmentModel.js'
 import { findPath } from './storemap.js'
 import { WalkingSpace } from './collision.js'
 import { foley, fx } from './sound.js'
+import { climb, FOOT, HEAD, STAIR, STOREY } from './spiral.js'
 
 const $ = (id) => document.getElementById(id)
 const clamp = T.MathUtils.clamp
 
+// Everything on the shelves that belongs under the sink, in the bathroom or on the doormat.
+const household =
+  /washes|dettol|ariel|surf |comfort |washing up|cleaner|bin bags|tablets|scourers|tissue|kitchen towel|shampoo|conditioner|shower|hand wash|toothpaste|plasters|listerine|colgate|pantene|radox|nivea|dove |method |laundry|cat food|cat complete|dog |morning post|garden days|good kitchen|london homes|puzzle|birthday|thank you|tulips|roses|sunflowers|reusable bag/i
+export const edible = (name) => !household.test(name)
 export function dishFor(name) {
   if (
-    /espresso|earl grey|330ml|cola|juice|eager |cawston |coffee|tea\b|peppermint|drink|water|milk$|cocoa/i.test(
-      name,
-    )
+    /hot chocolate|cocoa$/i.test(name) ||
+    (!/chocolate|cakes|aero|mints|excellence|soup|beanz|pops|wine gums/i.test(name) &&
+      /espresso|earl grey|lady grey|english breakfast|330ml|850ml|\bcola\b|juice|eager |cawston |rubicon |robinsons|ribena|coffee|nescaf|kenco|nesquik|pg tips|\btea\b|twinings|peppermint|\bdrink|\bwater\b|milk$|cocoa|claret|sauvignon|red wine|champagne|\bgin\b|whisky/i.test(
+        name,
+      ))
   )
     return 'Drink'
   if (/farfalle|rigatoni|orzo|penne|fusilli|spaghetti|pasta|lasagne|barilla|dolmio|sauce/i.test(name))
@@ -39,27 +46,65 @@ function cookware(scene) {
   const pan = new T.Group()
   pan.position.set(0, 0.95, -3.55)
   scene.add(pan)
-  function cyl(r, h, y, c) {
-    const obj = new T.Mesh(
-      new T.CylinderGeometry(r, r * 0.92, h, 44),
-      new T.MeshStandardMaterial({ color: c }),
-    )
-    obj.position.y = y
-    pan.add(obj)
-    return obj
+  const add = (geometry, material, parent = pan) => {
+    const mesh = new T.Mesh(geometry, material)
+    mesh.castShadow = mesh.receiveShadow = true
+    parent.add(mesh)
+    return mesh
   }
-  const base = cyl(0.197, 0.075, 0.044, 0x282b2e)
-  cyl(0.197, 0.009, 0.083, 0x999893)
-  cyl(0.184, 0.006, 0.087, 0x1b1918)
-  const handle = new T.Mesh(new T.BoxGeometry(0.36, 0.039, 0.05), base.material)
+  const steel = new T.MeshStandardMaterial({ color: 0xc9c8c4, metalness: 0.92, roughness: 0.27 })
+  const enamel = new T.MeshStandardMaterial({ color: 0x24272a, metalness: 0.35, roughness: 0.36 })
+  const coating = new T.MeshStandardMaterial({ color: 0x1b1b1c, metalness: 0.15, roughness: 0.47 })
+  const grip = new T.MeshStandardMaterial({ color: 0x17181a, roughness: 0.62 })
+  const turned = (points) => new T.LatheGeometry(points.map(([x, y]) => new T.Vector2(x, y)), 56)
+  // A 28 cm frying pan: steel disc underneath, flared wall, rolled lip and a coated well.
+  add(turned([[0, 0.006], [0.104, 0.006], [0.107, 0.008], [0.107, 0.013]]), steel)
+  add(turned([[0.106, 0.012], [0.114, 0.015], [0.122, 0.022], [0.13, 0.036], [0.139, 0.054], [0.1425, 0.056]]), enamel)
+  add(turned([[0.1425, 0.056], [0.1432, 0.0575], [0.1425, 0.059], [0.1405, 0.0595], [0.139, 0.058]]), steel)
+  add(turned([[0.139, 0.058], [0.128, 0.037], [0.12, 0.025], [0.112, 0.019], [0.1, 0.0175], [0, 0.0175]]), coating)
+  // The handle rises gently away from the hob, waisted in the middle, with a hanging eye.
+  const handle = new T.Group()
+  handle.position.set(0.137, 0.046, 0)
+  handle.rotation.set(0, 0.42, 0.17)
   pan.add(handle)
-  handle.position.set(0.33, 0.063, 0)
-  const heat = cyl(0.211, 0.012, 0.003, 0x251c1b)
-  const cup = cyl(0.054, 0.16, 0.085, 0xb7cfcc)
-  const drink = cyl(0.05, 0.006, 0.166, 0x703c26)
-  cup.position.x = drink.position.x = 0.58
+  const sweep = (rings, material) => {
+    const g = new T.CylinderGeometry(1, 1, 1, 20, rings.length - 1).rotateZ(-Math.PI / 2)
+    const p = g.attributes.position
+    for (let i = 0; i < p.count; i++) {
+      const [x, y, w, h] = rings[Math.round((p.getX(i) + 0.5) * (rings.length - 1))]
+      p.setXYZ(i, x, y + p.getY(i) * h, p.getZ(i) * w)
+    }
+    g.computeVertexNormals()
+    return add(g, material, handle)
+  }
+  sweep([[-0.006, 0, 0.021, 0.0035], [0.012, 0.001, 0.015, 0.004], [0.04, 0.003, 0.0105, 0.0055]], steel)
+  sweep([[0.034, 0.003, 0.0118, 0.0075], [0.04, 0.003, 0.0126, 0.0085], [0.085, 0.004, 0.0112, 0.0082], [0.135, 0.004, 0.0128, 0.0088], [0.172, 0.003, 0.0138, 0.0084], [0.186, 0.002, 0.012, 0.007], [0.191, 0.002, 0.006, 0.004]], grip)
+  const eye = add(new T.TorusGeometry(0.0062, 0.0016, 8, 20).rotateX(Math.PI / 2), steel, handle)
+  eye.position.set(0.176, 0.0112, 0)
+  for (const side of [-1, 1]) {
+    const rivet = add(new T.SphereGeometry(0.0034, 10, 8), steel)
+    rivet.position.set(0.1305, 0.045, -0.054 + side * 0.009)
+  }
+  const heat = add(new T.CylinderGeometry(0.118, 0.118, 0.003, 48), new T.MeshStandardMaterial({ color: 0x251c1b }))
+  heat.position.y = 0.0025
+  // A stoneware mug.
+  const cup = new T.Group()
+  cup.position.set(0.58, 0, 0)
+  pan.add(cup)
+  const glaze = new T.MeshStandardMaterial({ color: 0xb7cfcc, roughness: 0.3, side: T.DoubleSide })
+  add(turned([[0, 0.006], [0.031, 0.006], [0.034, 0.008], [0.04, 0.016], [0.0415, 0.03], [0.0415, 0.092], [0.0405, 0.0945], [0.0385, 0.092], [0.038, 0.03], [0.034, 0.014], [0, 0.013]]), glaze, cup)
+  const ear = add(new T.TorusGeometry(0.024, 0.0052, 10, 24, Math.PI * 1.08), glaze, cup)
+  ear.position.set(0.0395, 0.053, 0)
+  ear.rotation.z = -Math.PI * 0.54
+  const drink = add(new T.CylinderGeometry(0.0384, 0.0384, 0.002, 32), new T.MeshStandardMaterial({ color: 0x703c26, roughness: 0.15 }), cup)
+  drink.position.y = 0.082
   const geometry = new T.SphereGeometry(1, 9, 7)
+  const shapes = {
+    'Pasta marinara': new T.CylinderGeometry(0.42, 0.42, 2.2, 10).rotateZ(Math.PI / 2),
+    'Garden rice': geometry,
+  }
   const food = new T.InstancedMesh(geometry, new T.MeshStandardMaterial({ roughness: 0.5 }), 70)
+  food.castShadow = true
   food.visible = false
   pan.add(food)
   const steam = new T.InstancedMesh(
@@ -86,31 +131,32 @@ function cookware(scene) {
     heat.material.emissive.setHex(hot ? 0xc72c09 : 0)
     if (!food.visible) return
     const palette = colours[dish]
+    food.geometry = shapes[dish] || geometry
     for (let i = 0; i < 70; i++) {
-      const r = 0.019 * Math.sqrt(i),
+      const r = 0.0128 * Math.sqrt(i),
         a = i * 2.4
       mat(
         i,
         food,
         r * Math.cos(a),
-        0.098 + 0.013 * Math.sin(i * 12 + t * 3),
+        0.029 + 0.006 * Math.sin(i * 12 + t * 3),
         r * Math.sin(a),
-        0.029,
-        0.016,
-        0.015,
+        0.019,
+        0.011,
+        0.012,
       )
       food.setColorAt(i, new T.Color(palette[i % palette.length]))
     }
     food.instanceMatrix.needsUpdate = food.instanceColor.needsUpdate = true
     for (let i = 0; i < 13; i++) {
       const v = (i / 13 + t * 0.64) % 1
-      mat(i, steam, 0.106 * Math.sin(i + v), 0.144 + v * 0.34, 0.097 * Math.cos(i), 0.027, 0.046, 0.026)
+      mat(i, steam, 0.08 * Math.sin(i + v), 0.075 + v * 0.34, 0.075 * Math.cos(i), 0.027, 0.046, 0.026)
     }
     steam.instanceMatrix.needsUpdate = true
   }
 }
 
-export function apartment(texture, finishes, avatar, trees, streetView) {
+export function apartment(texture, finishes, avatar, trees, streetView, sash) {
   const pantry = []
   let visited = false
   const cam = new T.PerspectiveCamera(68, 1, 0.02, 85)
@@ -119,12 +165,15 @@ export function apartment(texture, finishes, avatar, trees, streetView) {
     menu = $('pantry')
   let flat,
     space,
+    spaces,
     draw,
     phase = 'street',
     t = 0,
     food = '',
     step = 0,
-    ready = false
+    ready = false,
+    level = 0,
+    ride = null
   const pos = cam.position
   let focus = null,
     path = []
@@ -140,6 +189,7 @@ export function apartment(texture, finishes, avatar, trees, streetView) {
     let best = null,
       score = Infinity
     function consider(item) {
+      if ((item.level || 0) !== level) return
       if (item.available && !item.available(pos)) return
       const dx = item.x - pos.x,
         dz = item.z - pos.z,
@@ -153,7 +203,7 @@ export function apartment(texture, finishes, avatar, trees, streetView) {
         const x = pos.x + (dx * i) / 10,
           z = pos.z + (dz * i) / 10
         if (
-          flat.walls.some(
+          flat.walls[level].some(
             (w) =>
               Math.abs(x - w.x) < w.w / 2 &&
               Math.abs(z - w.z) < w.d / 2 &&
@@ -169,6 +219,7 @@ export function apartment(texture, finishes, avatar, trees, streetView) {
       }
     }
     for (const item of flat.rooms.actions) consider(item)
+    consider({ name: 'Stairs', label: () => (level ? 'Go downstairs' : 'Go upstairs'), x: STAIR.x, z: STAIR.z, range: 1.95, level, run: () => take(1 - level) })
     consider({ name: 'Front door', label: () => 'Go outside', x: 0, z: 4, range: 1.68, run: leave })
     consider({ name: 'Hob', x: 0, z: -3.55, range: 1.94 })
     return best
@@ -180,13 +231,20 @@ export function apartment(texture, finishes, avatar, trees, streetView) {
   }
   function enter(items) {
     if (!flat) {
-      flat = apartmentModel(texture, finishes, avatar, trees)
-      space = new WalkingSpace(flat.walls)
+      flat = apartmentModel(texture, finishes, avatar, trees, sash)
+      spaces = flat.walls.map((walls, i) => {
+        const next = new WalkingSpace(walls)
+        next.post(flat.posts[i].x, flat.posts[i].z, flat.posts[i].r)
+        return next
+      })
+      space = spaces[0]
 
       draw = cookware(flat.scene)
+      flat.cover()
     }
+    settle(0)
     flat.setHour?.(Number($('hourSlider').value) / 60)
-    pantry.push(...items)
+    pantry.push(...items.filter(edible))
     if (!pantry.length && !items.length && !visited) pantry.push('Penne', 'Cherry tomatoes', 'Whole milk')
     flat.rooms.stockFridge(pantry)
     visited = true
@@ -254,8 +312,64 @@ export function apartment(texture, finishes, avatar, trees, streetView) {
     if (!pantry.length) list.textContent = 'Cupboard empty. Visit Sainsbury’s to restock.'
     menu.showModal()
   }
+  function settle(next) {
+    level = next
+    space = spaces[level]
+    flat.show(level)
+  }
+  // Walk up or down the spiral. Afterwards the player carries on from the last step.
+  function take(next, after) {
+    const [from, to] = next ? [FOOT, HEAD] : [HEAD, FOOT]
+    ride = { next, from, to, after, start: pos.clone(), yaw: cam.rotation.y, pitch: cam.rotation.x, eye: {} }
+    flat.show(2)
+    phase = 'spiral'
+    ready = false
+    t = step = 0
+  }
+  function spiralStep(dt) {
+    const ease = T.MathUtils.smoothstep
+    const walk = Math.hypot(ride.start.x - ride.from.x, ride.start.z - ride.from.z) / 1.7
+    const t1 = Math.max(0.35, walk),
+      t2 = t1 + 0.5,
+      t3 = t2 + 5.4,
+      t4 = t3 + 0.55
+    const k = clamp((t - t2) / (t3 - t2), 0, 1),
+      along = ride.next ? k : 1 - k
+    const eye = climb(along, ride.eye)
+    const floor = (v) => 1.61 + STOREY * v
+    if (t < t1) {
+      const u = ease(t, 0, t1)
+      pos.set(T.MathUtils.lerp(ride.start.x, ride.from.x, u), floor(1 - ride.next), T.MathUtils.lerp(ride.start.z, ride.from.z, u))
+    } else {
+      const u = t < t2 ? (t - t1) / (t2 - t1) : t > t3 ? 1 - (t - t3) / (t4 - t3) : 1
+      const edge = t < t2 ? ride.from : ride.to
+      pos.set(T.MathUtils.lerp(edge.x, eye.x, clamp(u, 0, 1)), eye.y + 0.012 * Math.sin(k * Math.PI * 32), T.MathUtils.lerp(edge.z, eye.z, clamp(u, 0, 1)))
+    }
+    // Look where the steps lead, then hand the view back facing the room.
+    let aim = eye.yaw + (ride.next ? 0 : Math.PI)
+    if (t > t3) aim = ride.next ? -Math.PI : -Math.PI / 2
+    const delta = aim - cam.rotation.y
+    const turn = Math.atan2(Math.sin(delta), Math.cos(delta))
+    cam.rotation.set(
+      T.MathUtils.damp(cam.rotation.x, t > t3 ? 0 : ride.next ? 0.1 : -0.42, 4, dt),
+      cam.rotation.y + turn * (1 - Math.exp(-dt * 7)),
+      0,
+      'YXZ',
+    )
+    if (Math.floor(k * 16) > step) foley('shoe' + (++step % 4))
+    if (t < t4) return
+    settle(ride.next)
+    pos.set(ride.to.x, floor(level), ride.to.z)
+    phase = 'walk'
+    t = step = 0
+    api.turn?.(cam.rotation.y, cam.rotation.x)
+    const { after } = ride
+    ride = null
+    after?.()
+  }
   function leave() {
     if (phase !== 'walk') return
+    if (level) return take(0, leave)
     flat.showStreet(streetView())
     flat.rooms.clearPath()
     // Translate the apartment grid into the existing indoor navigation grid.
@@ -294,6 +408,13 @@ export function apartment(texture, finishes, avatar, trees, streetView) {
       flat.minute = now
     }
     flat.rooms.update(dt, pos)
+    if (phase === 'spiral') {
+      $('cook').hidden = true
+      $('goDown').disabled = true
+      spiralStep(dt)
+      render(flat.scene, cam)
+      return
+    }
     if (phase === 'return') {
       const next = path[0]
       const dx = next ? next.x - pos.x : 0,
@@ -371,7 +492,7 @@ export function apartment(texture, finishes, avatar, trees, streetView) {
         step = 0
         foley('shoe' + (Math.floor(t * 3) % 4))
       }
-      pos.y = 1.61
+      pos.y = 1.61 + level * STOREY
       cam.rotation.set(pitch, yaw, 0, 'YXZ')
       focus = target(yaw, pitch)
       ready = !!focus
@@ -379,14 +500,25 @@ export function apartment(texture, finishes, avatar, trees, streetView) {
       $('cook').hidden = !ready
       const action = focus?.label?.() || (food ? (food === 'Drink' ? 'Drink' : 'Eat meal') : 'Cook')
       if ($('cook').textContent !== action) $('cook').textContent = action
-      const room =
-        pos.z > 4.09
+      const room = level
+        ? pos.z > 4.09
+          ? 'Children’s room'
+          : pos.x > 5.09
+          ? 'Balcony'
+          : pos.x > 1.3
+            ? 'Main bedroom'
+            : pos.z > -0.45
+              ? 'Landing'
+              : pos.x > -1.9
+                ? 'Dressing room'
+                : 'Study'
+        : pos.z > 4.09
           ? pos.x < 0
-            ? 'Children’s room'
+            ? 'Library'
             : 'Laundry room'
           : pos.z < -0.61
             ? pos.x < -2.37
-              ? 'Bedroom'
+              ? 'Guest bedroom'
               : pos.x > 3.34
                 ? 'WC'
                 : 'Kitchen'
@@ -422,6 +554,8 @@ export function apartment(texture, finishes, avatar, trees, streetView) {
     frame,
     kitchen,
     light,
+    // For checks: shows one floor (0 or 1) or both (2).
+    show: (which) => flat.show(which),
     get active() {
       return phase !== 'street'
     },

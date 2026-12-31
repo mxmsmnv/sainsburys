@@ -1,18 +1,21 @@
+import { bend, bendLength } from './bends.js'
+
 // Clockwise, left-hand traffic. Coordinates are the centre of the vehicle.
 // A stop is always on the straight; the front door is 4.47 m ahead.
 const radius = 9
+const sweep = bendLength(radius)
 const halfPi = Math.PI / 2
 const cruiseSpeed = 6,
-  bendSpeed = 4.7,
+  bendSpeed = 4.3,
   acceleration = 2.45,
   braking = 2.5
 const dwellAt = (stop) => (stop.index === 0 ? 12 : 8)
 
 // Limit speed early enough to brake before each bend and before the next stop.
 function speedLimit(stop, distance) {
-  const bend = stop.first - distance
+  const before = stop.first - distance
   const turnLimit =
-    bend < -radius * halfPi ? cruiseSpeed : Math.sqrt(bendSpeed ** 2 + 2 * braking * Math.max(0, bend))
+    before < -sweep ? cruiseSpeed : Math.sqrt(bendSpeed ** 2 + 2 * braking * Math.max(0, before))
   return Math.min(cruiseSpeed, turnLimit, Math.sqrt(2 * braking * (stop.length - distance)))
 }
 export const stops = [
@@ -27,6 +30,11 @@ export const stops = [
   return { ...stop, a, dx, dz, index }
 })
 
+// Where passengers wait, ahead of the middle of the bus and out from its side. The rear swings wide on
+// leaving Sloane Street and Hans Road, so they stand further back there. On Sloane Street they also
+// keep clear of the car park gate.
+const kerbs = [[3.9, 2.37], [3.8, 3.5], [3.45, 2.28], [3.45, 3.1]]
+
 export function localPoint({ x, z, dx, dz }, forward, left) {
   return { x: x + dx * forward + dz * left, z: z + dz * forward - dx * left }
 }
@@ -36,20 +44,28 @@ for (const s of stops) {
   const x = end.x - s.x,
     z = end.z - s.z
   s.first = x * s.dx + z * s.dz - radius
-  s.length = s.first + radius * halfPi + x * end.dx + z * end.dz - radius
+  s.length = s.first + sweep + x * end.dx + z * end.dz - radius
+  ;[s.queue, s.kerb] = kerbs[s.index]
   s.door = localPoint(s, 4.47, s.index === 1 ? 3.15 : 2.67)
 }
 
+// Average speed between stops, for the arrival countdown.
+const pace = 4.45
+const loop = stops.reduce((sum, s) => sum + s.length, 0)
+// Sainsbury's is the timing point: it is the one stop where waiting blocks no junction.
+const headway = loop * 0.38,
+  spacing = 19
+
 export function sample(s, distance) {
   const corner = Math.max(0, distance - s.first)
-  const turn = Math.min(halfPi, corner / radius)
-  const a = s.a + turn
+  const { along, across, angle } = bend(radius, corner)
+  const a = s.a + angle
   const p = localPoint(
     s,
-    Math.min(distance, s.first) + radius * Math.sin(turn),
-    -radius * (1 - Math.cos(turn)) - Math.max(0, corner - radius * halfPi),
+    Math.min(distance, s.first) + along,
+    -across - Math.max(0, corner - sweep),
   )
-  return { ...p, dx: Math.cos(a), dz: Math.sin(a), a, turning: turn > 0 && turn < halfPi }
+  return { ...p, dx: Math.cos(a), dz: Math.sin(a), a, turning: corner > 0 && corner < sweep }
 }
 
 // Separating axes for both oriented footprints, including the turning bus.
@@ -100,8 +116,12 @@ export class BusRoute {
     this.speed = Math.min(Math.sqrt(2 * acceleration * this.distance), speedLimit(this.stop, this.distance))
   }
   get signalling() {
-    const bend = this.stop.first - this.distance
-    return this.remaining === 0 && (this.distance < 4 || (bend < 9 && bend > -halfPi * radius))
+    const before = this.stop.first - this.distance
+    return this.remaining === 0 && (this.distance < 4 || (before < 9 && before > -sweep))
+  }
+  ahead(d) {
+    const over = this.distance + d - this.stop.length
+    return over <= 0 ? sample(this.stop, this.distance + d) : sample(this.next, over)
   }
   get next() {
     return stops[(this.stop.index + 1) % stops.length]
@@ -114,25 +134,46 @@ export class BusRoute {
   }
   estimate(stop) {
     if (stop === this.stop && this.remaining > 0) return 0
-    let eta = this.remaining + (this.stop.length - this.distance) / 4.7 + (this.speed < 1 ? 1 : 0)
+    let eta = this.remaining + (this.stop.length - this.distance) / pace + (this.speed < 1 ? 1 : 0)
     for (let s = this.next; s !== stop; s = stops[(s.index + 1) % stops.length]) {
-      eta += s.length / 4.7 + dwellAt(s) + 1
+      eta += s.length / pace + dwellAt(s) + 1
     }
     return Math.ceil(eta)
   }
-  step(dt, obstructed) {
+  // Metres along the loop to the bus in front, centre to centre.
+  gapTo(other) {
+    let gap = other.distance - this.distance
+    for (let s = this.stop; s !== other.stop; s = stops[(s.index + 1) % stops.length]) gap += s.length
+    return gap < 0 ? gap + loop : gap
+  }
+  // `ahead` is the other bus on the route. Services hold at the store until they are spread out again.
+  step(dt, obstructed, ahead = null) {
     this.elapsed += dt
+    const gap = ahead ? this.gapTo(ahead) : Infinity
     if (this.remaining > 0) {
+      if (this.stop.index === 0 && this.open && this.remaining < 1.6 && gap < headway) return
       this.remaining = Math.max(0, this.remaining - dt)
       return
     }
     const left = this.stop.length - this.distance
-    const target = speedLimit(this.stop, this.distance)
-    this.braking = target < this.speed
-    this.speed = Math.min(this.speed + acceleration * dt, target)
+    // Look down the road and roll to a halt behind an obstruction instead of stopping dead.
+    let clear = Infinity
+    for (let d = 1; d <= 9; d += 1)
+      if (obstructed(this.ahead(d))) {
+        clear = d - 1
+        break
+      }
+    const target = Math.min(
+      speedLimit(this.stop, this.distance),
+      Math.sqrt(2 * braking * Math.max(0, clear - 0.6)),
+      Math.sqrt(2 * braking * Math.max(0, gap - spacing)),
+    )
+    this.braking = target < this.speed - 0.02
+    this.speed = Math.max(this.speed - 4.2 * dt, Math.min(this.speed + acceleration * dt, target))
     const move = Math.min(left, this.speed * dt)
     const candidate = sample(this.stop, this.distance + move)
-    this.blocked = obstructed(candidate)
+    const halted = obstructed(candidate)
+    this.blocked = halted || (target === 0 && this.speed < 0.05 && left > 0.05)
     if (this.blocked) {
       this.braking = true
       this.speed = 0

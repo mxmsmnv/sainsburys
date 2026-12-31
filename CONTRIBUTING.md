@@ -10,7 +10,7 @@ Use Node.js 22.13 or later and npm. On a fresh installation, run `npm ci` once f
 
 ### Player model
 
-The player is the Rocketbox character named by `PLAYER` in `src/avatar.js`. Any adult packed in `assets/people/crowd.gz` works there. Match the sleeve colours in `src/arms.js` and the clothes in `src/driver.js`, and keep the same character out of `src/people.js` and `src/service.js`.
+The player is the VALID character named by `PLAYER` in `src/avatar.js`. Any adult packed in `assets/people/crowd.gz` works there. Match the sleeve colours in `src/arms.js` and the clothes in `src/driver.js`, and keep the same character out of `src/people.js` and `src/service.js`.
 
 ## Make a change
 

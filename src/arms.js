@@ -68,6 +68,67 @@ const skin = new T.MeshStandardMaterial({
   }),
   nail = new T.MeshStandardMaterial({ color: 0xdaa388, roughness: 0.34 })
 
+// Knuckles, tendons, finger creases and pores, drawn as relief in the bind pose of the hand.
+const relief = skin.clone()
+{
+  const v3 = (v) => `vec3(${v.x.toFixed(4)},${v.y.toFixed(4)},${v.z.toFixed(4)})`
+  const row = (list) => list.map((v) => v3(v)).join(',')
+  const mcp = [6, 11, 16, 21].map((i) => joints[i])
+  const gaps = [0, 1, 2].map((i) => mcp[i].clone().lerp(mcp[i + 1], 0.5).add(V(0.004, -0.007, 0)))
+  const bends = [7, 12, 17, 22, 8, 13, 18, 23, 2, 3].map((i) => joints[i])
+  relief.onBeforeCompile = (s) => {
+    s.vertexShader =
+      'varying vec3 bindAt;varying vec3 bindN;\n' +
+      s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\n bindAt=position;bindN=normal;')
+    s.fragmentShader =
+      `varying vec3 bindAt;varying vec3 bindN;
+      float grit(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);vec4 n=vec4(0.,57.,113.,170.)+dot(i,vec3(1.,57.,113.));
+        #define H(n) fract(sin(n)*43758.5453)
+        vec4 a=mix(H(n),H(n+1.),f.x);vec2 b=mix(a.xz,a.yw,f.y);return mix(b.x,b.y,f.z);}
+      float relief(vec3 p){
+        float back=smoothstep(-.1,.65,bindN.x),h=0.;
+        vec3 mcp[4]=vec3[4](${row(mcp)});
+        vec3 gap[3]=vec3[3](${row(gaps)});
+        vec3 bend[10]=vec3[10](${row(bends)});
+        vec3 root=${v3(joints[0])};
+        for(int i=0;i<4;i++){
+          vec2 q=(p-mcp[i]).yz;
+          h+=back*.0026*exp(-dot(q,q)/5.2e-5);
+          vec2 a=root.yz+vec2(0.,(float(i)-1.5)*.006),d=mcp[i].yz-a;
+          float t=clamp(dot(p.yz-a,d)/dot(d,d),0.,1.);
+          float off=length(p.yz-a-d*t);
+          h+=back*.00085*exp(-off*off/7e-6)*smoothstep(.12,.4,t)*(1.-smoothstep(.85,1.,t));
+        }
+        for(int i=0;i<3;i++){vec2 q=(p-gap[i]).yz;h-=back*.0021*exp(-dot(q,q)/3.4e-5);}
+        for(int i=0;i<10;i++){
+          vec3 q=p-bend[i];
+          float near=exp(-dot(q,q)/(i<4?1.1e-4:6e-5));
+          h+=near*(back*.0005-.00026*pow(.5+.5*sin(q.y*2600.+grit(p*400.)*2.),3.));
+        }
+        // The fine grain of the skin.
+        return h+.00007*grit(p*900.)+.00003*grit(p*2300.);
+      }
+      ` +
+      s.fragmentShader
+        .replace(
+          '#include <normal_fragment_maps>',
+          `#include <normal_fragment_maps>
+          float lift=relief(bindAt);
+          vec3 sx=dFdx(-vViewPosition),sy=dFdy(-vViewPosition);
+          vec3 r1=cross(sy,normal),r2=cross(normal,sx);
+          float det=dot(sx,r1);
+          vec3 slope=sign(det)*(dFdx(lift)*r1+dFdy(lift)*r2);
+          normal=normalize(abs(det)*normal-slope*.9);`,
+        )
+        .replace(
+          '#include <color_fragment>',
+          `#include <color_fragment>
+          float mottle=grit(bindAt*140.);
+          diffuseColor.rgb*=mix(vec3(.93,.87,.86),vec3(1.05,1.04,1.02),mottle);`,
+        )
+  }
+}
+
 function weave() {
   const canvas = document.createElement('canvas')
   canvas.width = canvas.height = 128
@@ -167,11 +228,22 @@ const cuffGeometry = tube(
     return [cuffRows[r][1] + flap, (cuffRows[r][1] + flap) * 0.86]
   },
 )
-const wristGeometry = tube(span(wristY - 0.095, wristY + 0.004, 9), (y) => {
+// The skin of the wrist runs on over the heel of the hand, so it folds without a seam.
+const wristGeometry = tube(span(wristY - 0.095, wristY + 0.028, 20), (y) => {
   const k = smooth(y, wristY - 0.09, wristY - 0.01),
-    close = 1 - 0.1 * smooth(y, wristY - 0.012, wristY + 0.006)
+    close = 1.02 - 0.3 * smooth(y, wristY + 0.008, wristY + 0.028)
   return [T.MathUtils.lerp(0.0285, WRIST[0], k) * close, T.MathUtils.lerp(0.031, WRIST[1], k) * close]
 })
+{
+  const p = wristGeometry.attributes.position,
+    index = wristGeometry.attributes.skinIndex,
+    weight = wristGeometry.attributes.skinWeight
+  for (let i = 0; i < p.count; i++) {
+    const k = smooth(p.getY(i), wristY - 0.024, wristY + 0.016)
+    index.setW(i, 3)
+    weight.setXYZW(i, weight.getX(i) * (1 - k), weight.getY(i) * (1 - k), weight.getZ(i) * (1 - k), k)
+  }
+}
 wristGeometry.setAttribute(
   'color',
   new T.Float32BufferAttribute(new Float32Array(wristGeometry.attributes.position.count * 3).fill(1), 3),
@@ -280,7 +352,7 @@ function limb(parent, left) {
   if (left) root.scale.x = -1
   const wrist = new T.Group()
   root.add(wrist)
-  const mesh = new T.SkinnedMesh(geometry, skin),
+  const mesh = new T.SkinnedMesh(geometry, relief),
     bones = skeleton()
   mesh.add(bones[0])
   mesh.bind(
@@ -295,7 +367,7 @@ function limb(parent, left) {
   wrist.add(mesh)
   // A rounded wrist joint fills the gap when the hand bends.
   const joint = new T.Mesh(jointGeometry, skin)
-  joint.scale.set(WRIST[0] * 0.97, 0.025, WRIST[1] * 0.97)
+  joint.scale.set(WRIST[0] * 0.92, 0.02, WRIST[1] * 0.92)
   wrist.add(joint)
   const plate = new T.SphereGeometry(1, 14, 10)
   for (const [j, w, l] of [
@@ -313,12 +385,12 @@ function limb(parent, left) {
     bones[j].add(o)
   }
 
-  const arm = [0, UPPER, wristY].map(() => new T.Bone())
+  const arm = [0, UPPER, wristY, wristY].map(() => new T.Bone())
   arm[1].position.y = UPPER
-  arm[2].position.y = wristY
+  arm[2].position.y = arm[3].position.y = wristY
   const frame = new T.Skeleton(
     arm,
-    [0, UPPER, wristY].map((y) => new T.Matrix4().makeTranslation(0, -y, 0)),
+    [0, UPPER, wristY, wristY].map((y) => new T.Matrix4().makeTranslation(0, -y, 0)),
   )
   const sleeve = new T.Group()
   root.add(sleeve)
@@ -378,6 +450,8 @@ function limb(parent, left) {
     arm[0].scale.set(1, upper / UPPER, 1)
     set(arm[2], at, at.clone().add(at.clone().sub(elbow)), back)
     set(arm[1], elbow, at, back)
+    arm[3].position.copy(at)
+    arm[3].quaternion.copy(q).multiply(tmp.setFromAxisAngle(axisX, pi))
   }
   return { root, apply }
 }
@@ -502,7 +576,14 @@ export function firstPersonArms(cam) {
     const s = side === 'left' ? -1 : 1,
       limb = sides[side]
     limb.root.visible = true
-    limb.apply(pose, body(s * 0.185, -0.255, -0.035), way(s * 0.62, -1, 0.42))
+    // Something carried in front is held from further back, so the forearm runs forward into the hand
+    // instead of rising steeply and folding the wrist.
+    const far = Math.max(from?.carry || 0, to?.carry || 0) * (to ? (from?.carry ? 1 - k : k) : 1)
+    limb.apply(
+      pose,
+      body(s * (0.185 + 0.03 * far), -0.255 - 0.15 * far, -0.035 + 0.17 * far),
+      way(s * (0.62 - 0.1 * far), -1, 0.42),
+    )
   }
   return {
     arms,

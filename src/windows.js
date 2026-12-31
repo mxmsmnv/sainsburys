@@ -2,16 +2,16 @@ import { loadBakeryCase } from './bakeryCase.js'
 import { mobileMap, mobile } from './mobile.js'
 import * as T from 'three'
 import { skyShader, skyUniforms } from './sky.js'
+import { sashWindows } from './sash.js'
+import timber from '../assets/surfaces/wood_table_001_diff_1k.webp'
 import street from '../assets/surfaces/urban_street_03.webp'
-import cafe from '../assets/surfaces/comfy_cafe.webp'
 import decor from '../assets/surfaces/decor_shop.webp'
-import stores from '../assets/surfaces/gear_store.webp'
 
 export async function panoramas() {
   const loader = new T.TextureLoader()
-  const [bakeryCase, london, ...rooms] = await Promise.all([
+  const [bakeryCase, london, panorama] = await Promise.all([
     loadBakeryCase(),
-    ...[street, cafe, decor, stores].map(async (url) => {
+    ...[street, decor].map(async (url) => {
       const t = mobileMap(await loader.loadAsync(url), 768)
       t.colorSpace = T.SRGBColorSpace
       t.wrapS = T.RepeatWrapping
@@ -82,7 +82,7 @@ export async function panoramas() {
       ...T.UniformsUtils.clone(T.UniformsLib.lights),
       ...skyUniforms,
       london: { value: london },
-      hall: { value: mobile ? rooms[1] : null },
+      hall: { value: mobile ? panorama : null },
       people: { value: people },
       personCount: count,
     },
@@ -169,52 +169,6 @@ export async function panoramas() {
    #include <colorspace_fragment>
   }`,
   })
-  const fronts = new Map()
-  function windowFor(index) {
-    if (fronts.has(index)) return fronts.get(index)
-    const room = [1, 2, 0, 1, 2, 2, 0][index]
-    const window = new T.ShaderMaterial({
-      vertexShader,
-      uniforms: {
-        ...skyUniforms,
-        london: { value: london },
-        shop: { value: rooms[room] },
-        turn: { value: [0.09, -0.29, 0.17, -0.21, 0.2, 0.06, -0.08][index] },
-      },
-      fragmentShader:
-        common +
-        `
-   uniform sampler2D shop;
-   uniform float turn;
-   void main(){
-    vec3 v=normalize(world-cameraPosition);
-    vec3 dir=vec3(dot(v,vec3(axis.z,0.,-axis.x)),v.y,-dot(v,axis));
-    // Project the viewing ray from the window onto a virtual room behind it.
-    vec3 origin=vec3((st.x-.5)*mix(5.38,7.6,abs(axis.x)),(st.y-.56)*2.42,-.12);
-    vec3 probe=origin+dir*3.45;
-    vec3 interior=texture2D(shop,sphere(probe,turn)).rgb;
-    vec3 reflected=reflect(v,axis);
-    vec3 sky=texture2D(london,sphere(reflected,-.08)).rgb*(.16+.84*climate.x);
-    if(reflected.y>.07) sky=mix(sky,skyAt(reflected),smoothstep(.07,.32,reflected.y));
-    float fresnel=pow(1.-abs(dot(v,axis)),3.);
-    vec3 color=mix(interior*vec3(.69,.63,.58),sky*vec3(.74,.87,.94),.19+.59*fresnel);
-    // The ceiling spots graze the back of the shop after dusk.
-    float dusk=1.-smoothstep(.14,.9,climate.x);
-    vec2 beam=vec2(fract(st.x*4.)-.5,st.y-.79);
-    float spot=exp(-13.*beam.x*beam.x-7.*beam.y*beam.y);
-    color+=dusk*(interior*vec3(1.07,.71,.41)+vec3(.38,.21,.08)*spot);
-    float roof=smoothstep(.66,1.,st.y+.06*st.x);
-    float rail=1.-smoothstep(.0,.085,abs(st.y-.86));
-    float bars=abs(fract((st.x-.5)*5.38+.46)-.5);
-    float mullion=(1.-smoothstep(.016,.11,bars))*(1.-abs(axis.x));
-    float shade=.4*roof+.23*rail+.32*mullion+.48*(1.-border());
-    gl_FragColor=vec4(color*(1.-min(.78,shade)),1.);
-    #include <colorspace_fragment>
-   }`,
-    })
-    fronts.set(index, window)
-    return window
-  }
   function capture(renderer, scene) {
     // Use the already decoded shop panorama on phones. A cube capture
     // would compile and upload the entire interior before the first frame.
@@ -226,14 +180,16 @@ export async function panoramas() {
     const camera = new T.CubeCamera(0.1, 39, target)
     camera.position.set(0, 1.65, -11)
     // Static shop geometry only. No per-frame environment passes.
-    const shadows = renderer.shadowMap.enabled
+    // Keep shadows on: materials first compiled without them would never cast or receive any.
+    const { autoUpdate } = renderer.shadowMap
     reflection.visible = false
-    renderer.shadowMap.enabled = false
+    renderer.shadowMap.autoUpdate = false
+    renderer.shadowMap.needsUpdate = true
     try {
       camera.update(renderer, scene)
     } finally {
       reflection.visible = true
-      renderer.shadowMap.enabled = shadows
+      renderer.shadowMap.autoUpdate = autoUpdate
     }
     reflection.uniforms.hall.value = target.texture
   }
@@ -254,5 +210,8 @@ export async function panoramas() {
         #include <colorspace_fragment>
       }`,
   })
-  return { reflection, windowFor, capture, update, displayGlass, bakeryCase }
+  const oak = await loader.loadAsync(timber)
+  oak.colorSpace = T.SRGBColorSpace
+  oak.wrapS = oak.wrapT = T.RepeatWrapping
+  return { oak, sash: sashWindows(london), reflection, capture, update, displayGlass, bakeryCase }
 }

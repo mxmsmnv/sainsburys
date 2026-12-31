@@ -3,26 +3,41 @@ import test from 'node:test'
 import { Vector3 } from 'three'
 import { Shelf } from '../src/Shelf.js'
 import { firstPantry, pantry } from '../src/pantry.js'
-import { facing } from '../src/planogram.js'
+import { coldName, coldRow, endRows, shelfRow, shelfRows } from '../src/planogram.js'
+import { shots } from '../src/shots.js'
+
+const known = new Set(shots.map(([key]) => key))
+const size = (token) => {
+  if (known.has(token)) return shots.find(([key]) => key === token).slice(5, 7)
+  const id = Number(token)
+  return id >= firstPantry ? pantry[id - firstPantry].slice(5, 7) : null
+}
 
 test('Every new grocery has a unique label and fits a stocked shelf', () => {
   const seen = new Set()
-  for (const [aisle, rows] of [2, 4, 5, 5, 5, 5, 5, 4].entries()) {
-    for (let row = 0; row < rows; row++) {
-      for (const side of [-1, 1]) {
-        for (let col = 0; col < 8; col++) {
-          const id = facing(aisle, side, row, col >> 1, col % 2, null)
-          if (id < firstPantry) continue
-          const [name, price, , , shape, width, height] = pantry[id - firstPantry]
-          const stacks = height <= 165 || shape === 'can' ? 2 : 1
-          assert(stacks * (height + 2) <= (rows === 4 ? 407 : 338), name)
-          assert(price > 0 && width < 766, name)
-          seen.add(name)
-        }
-      }
+  const stand = (tokens, clear, span) => {
+    for (const token of tokens) {
+      assert(!/^r\d/.test(token) || known.has(token), token)
+      seen.add(token)
+      const pack = size(token)
+      if (pack) assert(pack[1] <= clear && pack[0] <= span, token)
     }
   }
-  assert.equal(seen.size, pantry.length)
+  for (let aisle = 1; aisle <= 7; aisle++)
+    for (const side of [-1, 1]) {
+      for (let row = 0; row < shelfRows(aisle); row++) stand(shelfRow(aisle, side, row), shelfRows(aisle) === 4 ? 400 : 332, 766)
+      for (const row of endRows(aisle, side)) stand(row, 332, 1240)
+    }
+  for (let i = 0; i < pantry.length; i++) assert(seen.has(String(firstPantry + i)), pantry[i][0])
+  for (const [key, name] of shots) assert(seen.has(key), name)
+})
+
+test('Every closed case is named and stocked on each shelf', () => {
+  for (const side of [-1, 1])
+    for (let bay = side < 0 ? 6 : 0; bay < 13; bay++) {
+      assert(coldName(side, bay))
+      for (let row = 0; row < 5; row++) assert(coldRow(side, bay, row).every(Boolean))
+    }
 })
 
 test('Picking a stacked bar removes the uppermost remaining item first', () => {

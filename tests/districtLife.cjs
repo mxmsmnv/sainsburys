@@ -82,13 +82,13 @@ async function test() {
         scene.getObjectByName('Lennox fountain').visible,bus.routes.length,traffic.cars.length]
     })
     await visit(-67,101,0)
-    assert.deepEqual(await state(),['Badminton','Badminton',true,2,9])
+    assert.deepEqual(await state(),['Badminton','Badminton',true,2,18])
     await capture('games',[-63,1.34,102],[-63,1.3,97])
     await visit(-67,101,3)
-    assert.deepEqual(await state(),['Snowballs','Snowballs',true,2,9])
+    assert.deepEqual(await state(),['Snowballs','Snowballs',true,2,18])
     await capture('snow',[-63,1.34,102],[-63,1.3,97])
     await visit(-49,88,2)
-    assert.deepEqual(await state(),['Catch','Catch',true,2,9])
+    assert.deepEqual(await state(),['Catch','Catch',true,2,18])
     await visit(-49,71)
     const [ax,az]=await page.evaluate(()=>{
       const anna=window.lifeTest.scene.getObjectByName('anna')

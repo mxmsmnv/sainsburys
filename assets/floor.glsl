@@ -18,8 +18,15 @@ void main(){
  float x=abs(mod(reflection.x+1.15,2.3)-1.15);
  float z=abs(mod(reflection.y+1.5,3.)-1.5);
  float light=exp(-x*x*mix(38.,6.,roughness))*(1.-smoothstep(1.32,1.66,z)*.37);
+ #ifdef HALL
+ x=abs(mod(reflection.x+10.35,2.3));x=min(x,2.3-x);
+ z=abs(mod(reflection.y+26.1+1.7,3.4)-1.7);
+ light=exp(-x*x*mix(30.,6.,roughness))*(1.-smoothstep(1.1,1.4,z)*.6)*smoothstep(24.2,25.,-reflection.y)*(1.-smoothstep(40.,41.4,-reflection.y));
+ #else
  light*=smoothstep(0.,1.,-reflection.y)*(1.-smoothstep(21.,24.,-reflection.y))*(1.-smoothstep(10.,12.,abs(reflection.x)));
+ #endif
  float ao=0.;
+ #ifndef HALL
  for(int i=0;i<4;i++){
  float a=float(i);
  ao=max(ao,block(uv-vec2(-4.86,-6.42-3.89*a),vec2(3.46,.687)));
@@ -29,6 +36,7 @@ void main(){
  ao=max(ao,block(uv-vec2(-6.98,-2.82),vec2(2.81,.55)));
  ao=max(ao,block(vec2(abs(uv.x)-11.2,uv.y+11.4),vec2(.716,10.87)));
  ao=max(ao,block(uv-vec2(0.,-21.86),vec2(4.,.51)));
+ #endif
  vec3 c=mix(vec3(.815,.788,.716),vec3(.646,.591,.534),zone);
  c+=.022*(noise(floor(uv/tiles))-.5)+mineral*mix(.58,.78,zone);
  c-=seam*(.115+.194*zone)+.305*ao;

@@ -1,5 +1,6 @@
 import { busCover } from './seasons.js'
 import * as T from 'three'
+import { stopFlag } from './hansShelter.js'
 import { BusRoute, sample, stops, overlaps, localPoint } from './busRoute.js'
 import { busModel } from './busModel.js'
 import { person } from './people.js'
@@ -9,47 +10,67 @@ const smooth = (t) => T.MathUtils.smoothstep(t, 0, 1)
 const distance = (a, b) => Math.hypot(a.x - b.x, a.z - b.z)
 const $ = (id) => document.getElementById(id)
 
-export function stopSigns({ sign, box, cyl, orb, solid }) {
+export function stopSigns({ form, plane, texture, box, cyl, solid }) {
+  const steel = 0x40464b, dark = 0x23292e, silver = 0xa4adb0
   for (const s of stops) {
     if (s.index === 2) continue // Existing Hans Crescent shelter.
     const { x, z } = localPoint(s, s.index === 0 ? 6.79 : 5.82, s.index === 0 ? 2.81 : s.index === 1 ? 2.93 : 2.45)
     const angle = -s.a
-    cyl(x, 1.57, z, 0.083, 3.14, 0x242c32)
-    cyl(x, 0.12, z, 0.145, 0.24, 0x30353b)
-    box(x, 2.14, z, 1.39, 0.34, 0.104, 0x242c32, angle)
-    box(x, 1.41, z, 0.46, 0.71, 0.117, 0x58616a, angle)
-    solid(x, z, 0.12, 0.12)
-    box(x, 2.89, z, 0.92, 1.11, 0.085, 0xffffff, angle)
+    const onward = stops.slice(s.index).concat(stops.slice(0, s.index))
+    cyl(x, 1.62, z, 0.083, 3.24, steel)
+    cyl(x, 0.2, z, 0.133, 0.4, dark)
+    cyl(x, 0.41, z, 0.145, 0.03, silver)
+    cyl(x, 3.25, z, 0.095, 0.03, dark)
+    solid(x, z, 0.14, 0.14, 3.4)
+    box(x, 2.62, z, 0.795, 1.274, 0.13, dark, angle)
+    for (const y of [2.2, 3.04]) cyl(x, y, z, 0.1, 0.05, silver)
+    const flag = stopFlag(texture, s.name, onward[1].name)
+    const list = texture(256, 400, (c, w, h) => {
+      c.fillStyle = '#faf8ef'
+      c.fillRect(0, 0, w, h)
+      c.fillStyle = '#c51932'
+      c.fillRect(0, 0, w, 66)
+      c.fillStyle = 'white'
+      c.font = '750 38px Inter'
+      c.fillText('Route 14', 18, 47)
+      c.fillStyle = '#c51932'
+      c.fillRect(28, 108, 7, 180)
+      onward.forEach((o, i) => {
+        c.beginPath()
+        c.arc(31, 108 + i * 60, 10, 0, 7)
+        c.fillStyle = i ? 'white' : '#c51932'
+        c.fill()
+        c.strokeStyle = '#c51932'
+        c.lineWidth = 5
+        c.stroke()
+        c.fillStyle = i ? '#172633' : '#c51932'
+        c.font = '650 25px Inter'
+        c.fillText(o.name, 58, 117 + i * 60, 186)
+      })
+      c.fillStyle = '#5c6870'
+      c.font = '500 19px Inter'
+      c.fillText('Board at the front', 18, 352)
+      c.fillText('Mon–Sun, every few minutes', 18, 378, 224)
+    })
+    box(x, 1.41, z, 0.43, 0.67, 0.1, steel, angle)
     for (const side of [-1, 1]) {
       const a = angle + (side < 0 ? Math.PI : 0)
-      const panel = (t, y, d, w, h, bg, fg) =>
-        sign(t, x - s.dz * d * side, y, z + s.dx * d * side, w, h, bg, fg, a)
-      for (const [w, d, c] of [
-        [0.7, 0.056, 0xd41e39],
-        [0.44, 0.087, 0xffffff],
-      ])
-        orb(x - s.dz * d * side, 3.01, z + s.dx * d * side, w, w, 0.047, c, angle)
-      panel('Route 14', 1.67, 0.065, 0.42, 0.13, '#bf1532', 'white')
-      stops.forEach((stop, i) =>
-        panel(stop.name, 1.535 - 0.119 * i, 0.065, 0.42, 0.12, '#f5f3e9', stop === s ? '#b51c32' : '#243143'),
-      )
-      panel('BUS STOP', 3.01, 0.115, 0.84, 0.2, '#c51533', 'white')
-      panel('14', 2.51, 0.057, 0.88, 0.28, '#282828', 'white')
-      panel(s.name, 2.14, 0.061, 1.37, 0.32, '#262626', 'white')
+      const at = (d) => [x - s.dz * d * side, z + s.dx * d * side]
+      const [fx, fz] = at(0.069), [lx, lz] = at(0.056)
+      form(plane, fx, 2.62, fz, 0.762, 1.24, 1, flag, a)
+      form(plane, lx, 1.41, lz, 0.385, 0.61, 1, list, a)
     }
   }
 }
 
 // The rider who steps off walks to the queue and boards on the following lap.
 function passengers(scene, avatar, routes) {
-  const cast = ['Female_Adult_08', 'Male_Adult_12', 'Female_Adult_09', 'Business_Male_02']
+  const cast = ['Hispanic_F_1_Casual', 'Black_M_3_Casual', 'White_F_2_Casual', 'White_M_2_Busi']
   return stops.map((s) => {
     let waiting = person(scene, avatar, cast[s.index])
     let arriving = person(scene, avatar, cast[(s.index + 3) % 4])
     let served = false, route=routes[0]
-    const kerb = s.index === 0 ? 2.37 : s.index === 1 ? 2.84 : 2.28
-    // On Sloane Street the rear swings over the front-door queue on departure.
-    const queue = s.index === 0 ? 3.9 : s.index === 1 ? -.22 : 3.45
+    const { kerb, queue } = s
     function place(actor, forward, left, motion, walked, heading, dt) {
       const p = localPoint(s, forward, left)
       actor.root.visible = true
@@ -235,7 +256,7 @@ export function transit(scene, avatar, texture, space, arrivals) {
       )
     for(const service of routes) {
       const other=routes[service===routes[0]?1:0]
-      service.step(dt,b=>obstacle(b)||overlaps(other.pose,b.x,b.z,Math.PI/2-b.a,6.84,1.34))
+      service.step(dt,b=>obstacle(b)||overlaps(other.pose,b.x,b.z,Math.PI/2-b.a,6.84,1.34),other)
     }
     const observer = riding ? route.pose : (car?.position ?? p)
     arrivals(firstAt(stops[2]), observer)

@@ -1,16 +1,18 @@
 import { aisles } from './hall.js'
 
+const pi = Math.PI
+
 // Grid cells share the collision check used for keyboard movement. Only allow
 // diagonals when both neighbouring cells are clear, then smooth visible runs.
 export function findPath(start, end, ok, street = false) {
-  const [width, height, left, top, scale] = street ? [357, 261, -84, 0, 2] : [97, 103, -12, -23.5, 4]
+  const [width, height, left, top, scale] = street ? [357, 261, -84, 0, 2] : [97, 176, -12, -41.75, 4]
   const n = width * height
   const at = (i) => ({ x: (i % width) / scale + left, z: Math.floor(i / width) / scale + top })
   const pass = new Uint8Array(n),
     parent = new Int32Array(n).fill(-1)
   const dist = (a, b) => Math.hypot(a.x - b.x, a.z - b.z)
-  function clear(a, b) {
-    const count = Math.ceil(dist(a, b) * 24)
+  function clear(a, b, detail = 24) {
+    const count = Math.ceil(dist(a, b) * detail)
     for (let i = 1; i <= count; i++)
       if (!ok(a.x + ((b.x - a.x) * i) / count, a.z + ((b.z - a.z) * i) / count)) return false
     return true
@@ -50,7 +52,7 @@ export function findPath(start, end, ok, street = false) {
         const k = u + dz + dx
         if (!accessible(k) || parent[k] !== -1 || Math.abs((k % width) - (u % width)) > 1) continue
         if (dx && dz && (!accessible(u + dx) || !accessible(u + dz))) continue
-        if (street && !clear(at(u), at(k))) continue
+        if (street && !clear(at(u), at(k), 8)) continue
         parent[k] = u
         queue.push(k)
       }
@@ -93,15 +95,29 @@ export function shopMap(go) {
   area('Bakery', -10.91, -7.06, 1.56, 12.93, '#846244', Math.PI / 2)
   area('Dairy', -10.91, -17.7, 1.56, 8.05, '#004c78', Math.PI / 2)
   area('Meat & fish', 10.91, -18.15, 1.56, 8.9, '#8b5256', -Math.PI / 2)
-  area('Dairy', 10.91, -10.19, 1.56, 6.38, '#004c78', -Math.PI / 2)
+  area('Frozen', 10.91, -10.19, 1.56, 6.38, '#004c78', -Math.PI / 2)
   area('Veg', 10.91, -3.61, 1.56, 6.21, '#2e7d32', -Math.PI / 2)
   area('Exit', 0, -0.46, 4.5, 1.55, '#2e7d32', Math.PI)
   area('Café', -7.56, -22.39, 5.33, 2.24, '#153d36', 0)
+  area('News', 0.35, -24.9, 2.9, 1.2, '#472079', pi)
+  area('Beauty', -3.35, -24.9, 3.4, 1.2, '#a45f5c', pi)
+  area('Wine', 4.75, -24.9, 5.2, 1.2, '#3a1220', pi)
+  area('Fishmonger', -8.6, -40.4, 6.1, 2.6, '#123c50', 0)
+  area('Butcher', -2.3, -40.4, 5.7, 2.6, '#5b1a20', 0)
+  area('Deli', 3.8, -40.4, 5.7, 2.6, '#2c4a3c', 0)
+  area('Pizza', 9.35, -40.4, 4.7, 2.6, '#a83c08', 0)
+  area('Freezers', 1.6, -31.6, 5.9, 2, '#0f4a72', 0)
+  area('Pâtisserie', 4.6, -35.9, 4, 1.5, '#7a3150', 0)
+  area('Flowers', -2.2, -35.9, 3.4, 1.5, '#2f6b4a', 0)
+  area('Food to go', 11.3, -29.2, 1.3, 7.1, '#1f3a2e', -pi / 2)
+  area('Tu clothing', -8.7, -28.6, 6, 6.6, '#23262b', 0)
+  area('Argos', -10.9, -35.6, 1.7, 4.2, '#c4161c', pi / 2)
   const X = (x) => 120 + x * 10,
     Z = (z) => 240 + z * 10
   panel.innerHTML = `<button id="mapSize" aria-expanded="false"><span>Store map</span><span id="mapKey">M</span></button>
- <svg id="floorPlan" viewBox="-3 -2 246 250" aria-label="Choose a department or drag your destination">
+ <svg id="floorPlan" viewBox="-3 -184 246 432" aria-label="Choose a department or drag your destination">
  <rect x="0" y="0" width="240" height="240" rx="2" fill="#f2f2f2"/>
+ <rect x="0" y="-180" width="240" height="178" rx="2" fill="#ece8df"/><path d="M197 -4H233V2H197Z" fill="#ece8df"/>
  <path d="M120 28V220" stroke="#ffffff" stroke-width="15"/>
  ${zones
    .map(
@@ -138,7 +154,7 @@ export function shopMap(go) {
   function locate(e) {
     const q = new DOMPoint(e.clientX, e.clientY).matrixTransform(svg.getScreenCTM().inverse())
     const x = Math.max(-11, Math.min(11, (q.x - 120) / 10)),
-      z = Math.max(-23, Math.min(-0.1, (q.y - 240) / 10))
+      z = Math.max(-41, Math.min(-0.1, (q.y - 240) / 10))
     const zone = zones.find((a) => Math.abs(a.x - x) <= a.w / 2 && Math.abs(a.z - z) <= a.h / 2)
     if (!zone) return { x, z, name: 'Destination' }
     const { name, face } = zone
@@ -146,6 +162,10 @@ export function shopMap(go) {
     if (name === 'Café') return { x: -8.14, z: -20.44, name, face }
     if (name === 'Checkout') return { x: 0, z: -20.42, name, face }
     if (name === 'Services') return { x: -6.9, z: -1.44, name, face }
+    if (name === 'Tu clothing') return { x: -7.75, z: -28.7, name, face: pi / 2 }
+    if (name === 'Argos') return { x: -9.3, z: -35.6, name, face }
+    if (name === 'Food to go') return { x: 10.3, z: -29.2, name, face }
+    if (face === pi) return { x: zone.x, z: zone.z - 1.45, name, face }
     if (name === 'Produce') return { x: 5.8, z: -3.64, name, face: Math.PI }
     if (zone.h > zone.w) return { x: Math.sign(zone.x) * 9.18, z: zone.z, name, face }
     return { x: zone.x, z: zone.z + 1.65, face, name }
@@ -186,6 +206,9 @@ export function shopMap(go) {
       if (panel.classList.contains('expanded')) expand(false)
       return
     }
+    // The small map shows the half of the store you are in.
+    const frame = panel.classList.contains('expanded') ? '-3 -184 246 432' : p.z < -24 ? '-3 -184 246 250' : '-3 -2 246 250'
+    if (svg.getAttribute('viewBox') !== frame) svg.setAttribute('viewBox', frame)
     get('shopperDot').setAttribute(
       'transform',
       `translate(${X(p.x)} ${Z(p.z)}) rotate(${(-yaw * 180) / Math.PI})`,

@@ -236,6 +236,7 @@ export function carryPose({ bin, hands }, bags, cam, phase, lift = 0) {
       palm: hands.way(-s * 0.12, -0.97, -0.12),
       radius: bags.length > first + 2 ? 0.016 : 0.011,
       tilt: 0.1,
+      carry: 1,
     })
   }
 }

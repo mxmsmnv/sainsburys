@@ -7,12 +7,13 @@ import { drivable, home } from './district.js'
 const clamp = T.MathUtils.clamp
 import { car, V, pi } from './vehicle.js'
 import { driver } from './driver.js'
+import { driveControls } from './driveControls.js'
 import { BAG, dropStraps } from './carriers.js'
 import { foley, motor, rpm } from './sound.js'
 import * as T from 'three'
 const $ = (id) => document.getElementById(id),
   ease = (t) => ((t = Math.min(1, Math.max(0, t))), t * t * (3 - 2 * t))
-export function parking({ furniture, scene, plant, box, orb, cyl, solid, sign, contact, light }) {
+export function parking({ form, plane, windows, furniture, scene, plant, box, orb, cyl, solid, sign, contact, light }) {
   const chalk = 0xf9f2df,
     grey = 0x313639
   box(-7, -0.056, 23.6, 84, 0.101, 10.4, 0x55565a)
@@ -45,7 +46,7 @@ export function parking({ furniture, scene, plant, box, orb, cyl, solid, sign, c
     box(x, 2.96, 19.66, 0.116, 5.93, 0.116, grey)
     sign('Way out|up', x + 0.089, 5.31, 22, 4.68, 1.1, '#19624c', 'white', pi / 2, 'bold', 0.64)
   }
-  for (const u of [-19, -5, 6, 13]) plant(scene, u, 29.85, u === 6 ? 1 : 2, 0.822)
+  for (const u of [-19, -11.5, 6, 13]) plant(scene, u, 29.85, u === 6 ? 1 : 2, 0.822)
   // Approach to the street beyond the exit
   box(-62, -0.054, 23.6, 27, 0.1, 10.4, 0x55565a)
   for (let i = 0; i < 9; i++) {
@@ -69,7 +70,7 @@ export function parking({ furniture, scene, plant, box, orb, cyl, solid, sign, c
     solid(x, 9, 6.92, 8.88)
     for (let i = -2; i < 3; i++) box(x + 1.2 * i, 2.54, 13.37, 0.836, 2.56, 0.09, 0x566777)
   }
-  neighbourhood({ box, sign, cyl, solid, orb, plant, scene, light })
+  neighbourhood({ box, sign, cyl, solid, orb, plant, scene, light, form, plane, windows })
   neighbours(scene, solid, contact, sign)
   for (let s of [-1, 1]) {
     const pole = s < 0 ? -9.84 : 4.02
@@ -111,6 +112,7 @@ export function trip(scene, cam, rig, getBags, ok, nav, goal, reset, transit) {
   let pointer = null,
     stickX = 0,
     stickY = 0
+  const controls = driveControls()
   const pad = document.createElement('div')
   pad.id = 'drivePad'
   pad.hidden = true
@@ -648,7 +650,7 @@ export function trip(scene, cam, rig, getBags, ok, nav, goal, reset, transit) {
         speed = Math.sign(speed) * Math.max(0, Math.abs(speed) - loss)
       } else speed = clamp(speed + torque * dt * 5, -4, 10)
       const axis =
-        Number(!!(held.KeyD || held.ArrowRight)) - Number(!!(held.KeyA || held.ArrowLeft)) || stickX || tilt
+        Number(!!(held.KeyD || held.ArrowRight)) - Number(!!(held.KeyA || held.ArrowLeft)) || controls.axis || stickX || tilt
       // Let a held turn take effect as the front of the X5 clears bay 04.
       const pos = root.position
       const limit = transit.speedLimit(pos.x, pos.z, root.rotation.y, speed < 0, Math.abs(axis) > 0.15)
@@ -685,9 +687,8 @@ export function trip(scene, cam, rig, getBags, ok, nav, goal, reset, transit) {
     const distance = Math.hypot(root.position.x - home[0], root.position.z - home[1])
     label.textContent =
       (!free && distance < 3 ? 'Brake here' : speed < 0 ? 'Reverse' : streetName(root.position)) +
-      ' · ' +
-      mph +
-      ' mph'
+      (throttle ? '' : ' · Paused')
+    controls.show(speed, steer, speed < 0 ? 'R' : throttle ? 'D' : 'P')
     if (throttle) rpm(Math.abs(speed))
     else rpm(-1)
     if (!free && distance < 3 && Math.abs(speed) < 0.35) {
@@ -770,9 +771,9 @@ export function trip(scene, cam, rig, getBags, ok, nav, goal, reset, transit) {
     return true
   }
   const pedalResets = []
-  for (let id of ['left', 'right', 'brake', 'gas', 'reverse']) {
+  for (let id of ['brake', 'gas', 'reverse']) {
     let b = $(id),
-      key = { left: 'KeyA', right: 'KeyD', brake: 'Space', gas: 'KeyW', reverse: 'KeyS' }[id]
+      key = { brake: 'Space', gas: 'KeyW', reverse: 'KeyS' }[id]
     let finger = null
     pedalResets.push(() => {
       finger = null
@@ -784,6 +785,7 @@ export function trip(scene, cam, rig, getBags, ok, nav, goal, reset, transit) {
       b.setPointerCapture(e.pointerId)
       held[key] = true
       b.classList.add('held')
+      if (e.pointerType === 'touch') navigator.vibrate?.(8)
     }
     b.onpointerup =
       b.onpointercancel =
@@ -797,6 +799,7 @@ export function trip(scene, cam, rig, getBags, ok, nav, goal, reset, transit) {
   }
   function clearInput() {
     for (const reset of pedalResets) reset()
+    controls.release()
     release()
     held = {}
     $('pedals')

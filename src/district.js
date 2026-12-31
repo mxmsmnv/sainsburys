@@ -2,6 +2,7 @@ import { intersects, parkedCars, x5 } from './traffic.js'
 import { kerbside } from './kerbside.js'
 import { knightsbridge } from './knightsbridge.js'
 import { lineup, lengths } from './motors.js'
+import { standing } from './carPark.js'
 import { shopWindows } from './shopWindows.js'
 import { blocks, roads, routeHome, streets, west, east } from './blocks.js'
 import * as T from 'three'
@@ -14,6 +15,7 @@ export const home = [-7, 48.5]
 export function drivable(x, z, angle) {
   const sin = Math.sin(angle),
     cos = Math.cos(angle)
+  if (x > 30 && standing.some((parked) => intersects(x5(x, z, angle), parked))) return false
   if (z > 50 && z < 78) {
     const car = x5(x, z, angle)
     if (parkedCars.some((parked) => intersects(car, parked))) return false
@@ -75,7 +77,10 @@ export function district({
   for (let x of [-35, 20]) for (let z = 30; z < 42; z += 3.4) box(x, 0.009, z, 0.1, 0.008, 1.64, white)
   for (let z of [29.63, 40.99]) box(-7.5, 0.045, z, 45, 0.11, 1.95, stone)
   for (let x of [-29, 14]) box(x, 0.046, 35.3, 1.95, 0.112, 10.9, stone)
-  for (let x of [-41.1, 26.1]) box(x, 0.046, 37, 2.12, 0.112, 30, stone)
+  box(-41.1, 0.046, 37, 2.12, 0.112, 30, stone)
+  // The east pavement drops to the road at the car park entrance.
+  box(26.1, 0.046, 25.95, 2.12, 0.112, 7.9, stone)
+  box(26.1, 0.046, 45.45, 2.12, 0.112, 13.1, stone)
 
   for (let x of [-35, 20]) for (let i = -4; i <= 4; i++) box(x + i, 0.012, 39, 0.52, 0.01, 1.9, white)
   const dress = shopWindows({ box,orb,cyl,form,plane,windows,light,sign })
@@ -90,8 +95,7 @@ export function district({
     for (let s of [-1, 1]) {
       const z = 35.34 + s * 4.21
       box(x, 1.59, z, 5.94, 3.18, 0.13, c)
-      form(plane, x, 1.42, z + s * 0.108, 5.38, 2.42, 1, windows.windowFor(j), s > 0 ? 0 : pi)
-      dress(x,z,s>0?0:pi,-.5*s,j,c)
+      dress(x,z,s>0?0:pi,-.5*s,j,c,s*(j===3?1:j===5?-1:0))
       box(x, 0.223, z + s * 0.17, 5.6, 0.095, 0.24, 0xccc4b4)
       box(x, 2.36, z + s * 0.142, 5.43, 0.048, 0.068, c)
       box(x - 0.5, 0.26, z + s * 0.16, 0.96, 0.41, 0.08, c)
@@ -127,15 +131,15 @@ export function district({
       x - s * 0.106,
       1.54,
       35.34,
-      7.6,
+      8.5,
       2.76,
       1,
-      windows.windowFor(s > 0 ? 5 : 3),
+      windows.displayGlass,
       (-s * pi) / 2,
     )
     for (const k of [-1.5, -0.5, 0.5, 1.5])
-      box(x - s * 0.13, 1.54, 35.34 + 2.54 * k, 0.088, 2.8, 0.083, iron)
-    for (const y of [0.18, 2.72, 2.94]) box(x - s * 0.13, y, 35.34, 0.094, 0.072, 7.68, iron)
+      box(x - s * 0.13, 1.54, 35.34 + 2.8 * k, 0.088, 2.8, 0.083, iron)
+    for (const y of [0.18, 2.72, 2.94]) box(x - s * 0.13, y, 35.34, 0.094, 0.072, 8.5, iron)
   }
   kerbside({ scene, contact, box, solid, sign, cyl })
   blocks({ dress, furniture, contact, box, orb, cyl, plant, scene, sign, light, form, plane, windows })
@@ -146,11 +150,13 @@ export function district({
       box(x, 6.24, 58, 6.15, 0.25, 7.09, iron)
     }
     for (let side of [-1, 1]) {
-      if (x + 38 > 51 || (side > 0 && i < -3)) continue
+      if (x + 38 > 51 || (side > 0 && (i < -3 || i === 0 || i === 1))) continue
       const u = side < 0 ? -45 : 30
-      box(u, 4.14, x + 38, 6, 8.28, 5.98, i % 2 ? 0xbb8466 : 0xb7afa1)
+      // The last house stops short of the Tube booking hall behind it.
+      const short = side < 0 && x + 38 === 49 ? 2.9 : 0
+      box(u, 4.14, x + 38 - short / 2, 6, 8.28, 5.98 - short, i % 2 ? 0xbb8466 : 0xb7afa1)
       for (let y of [1.8, 4.4, 6.9])
-        for (let a of [-1.5, 0, 1.5]) box(u - side * 3, y, x + 38 + a, 0.14, 1.58, 1.04, glass)
+        for (let a of short ? [-1.5] : [-1.5, 0, 1.5]) box(u - side * 3, y, x + 38 + a, 0.14, 1.58, 1.04, glass)
     }
   }
   for (let x of [-28, -18, -10, 1, 12, 26])
@@ -159,7 +165,7 @@ export function district({
       plant(scene, x, z, x === 1 ? 0 : z < 50 ? 1 : 2, 0.704 + (x % 3) * 0.053, 0.1)
     }
   for (let x of [-40.6, 25.7])
-    for (let z of [27, 33, 48]) {
+    for (const z of [27, x > 0 ? 40.4 : 33, 48]) {
       furniture.lamp(x, z, x < 0 ? 1 : -1)
       solid(x, z, 0.16, 0.16)
     }
@@ -254,7 +260,7 @@ export function streetView(scene, walls, asset) {
           v = p.z + i * z
         if (
           (!indoors && v < 0.35) ||
-          v < -23.58 ||
+          v < -41.6 ||
           walls.some(
             (b) => b.h > 1.2 && Math.abs(u - b.x) < b.w / 2 + 0.14 && Math.abs(v - b.z) < b.d / 2 + 0.14,
           )

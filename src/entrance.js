@@ -1,5 +1,7 @@
 import * as T from 'three'
 import { radius } from './collision.js'
+import { bevelBox } from './shapes.js'
+import { soften } from './interior.js'
 
 const railZ = -0.115
 const width = 1.7
@@ -108,17 +110,20 @@ function safetyGraphics(texture, wordmark, side) {
   return decal
 }
 
-export function buildEntrance({ scene, box, form, plane, texture, wordmark, reflection, light, drive }) {
+export function buildEntrance({ scene, box, form, plane, texture, wordmark, reflection, light, drive, sky }) {
   const charcoal = 0x293238,
     edge = 0x10161a,
     steel = 0xa7afb0
-  const aluminum = new T.MeshStandardMaterial({ color: 0x929da0, metalness: 0.43, roughness: 0.34 })
+  // Satin aluminium and powder coat pick up the real sky instead of a flat grey.
+  const metal = (color, metalness, roughness, envMapIntensity) =>
+    soften(new T.MeshStandardMaterial({ color, metalness, roughness, envMap: sky, envMapIntensity }))
+  const aluminum = metal(0xb9c1c4, 0.72, 0.32, 0.62)
   const gasket = new T.MeshLambertMaterial({ color: edge })
-  const frame = new T.MeshStandardMaterial({ color: 0x344047, metalness: 0.24, roughness: 0.38 })
+  const frame = metal(0x3d484e, 0.4, 0.36, 0.55)
   const led = light(0xf8a130)
   const decals = [safetyGraphics(texture, wordmark, -1), safetyGraphics(texture, wordmark, 1)]
   const panels = []
-  const cube = new T.BoxGeometry()
+  const cube = bevelBox()
 
   for (const side of [-1, 1]) {
     const panel = new T.Group()
@@ -137,6 +142,8 @@ export function buildEntrance({ scene, box, form, plane, texture, wordmark, refl
       bar(s * 0.769, 1.34, 0, 0.014, 2.53, 0.029, gasket)
       bar(s * 0.835, 1.34, 0, 0.009, 2.57, 0.081, aluminum)
     }
+    // Bright pull rail and brush seal on the meeting edge.
+    for (const face of [-1, 1]) bar(-side * 0.79, 1.34, face * 0.043, 0.02, 2.4, 0.01, aluminum)
     bar(-side * 0.848, 1.34, 0, 0.004, 2.56, 0.049, gasket)
     bar(0, 2.585, 0, 1.56, 0.099, 0.078, frame)
     bar(0, 2.528, 0, 1.56, 0.015, 0.029, gasket)

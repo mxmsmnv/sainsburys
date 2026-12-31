@@ -89,8 +89,8 @@ async function test() {
           cab.traverse((o) => {
             if (o.geometry?.type === 'TorusGeometry') wheels.push(o)
           })
-          // Only the Mini has no steering wheel in the imported mesh.
-          if (model === 'mini') {
+          // The Mini and the ambulance have no steering wheel in the imported mesh.
+          if (/^(mini|ambulance)$/.test(model)) {
             return (
               panels.every((o) => o.scale.x > 0) &&
               wheels.length === 1 &&

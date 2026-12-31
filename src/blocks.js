@@ -1,4 +1,5 @@
 import * as T from 'three'
+import { sites } from './landmarks.js'
 // The two side streets link four cross streets. Keep driving, map and street
 // geometry in the same coordinates, including the driveway into bay 04.
 export const west = -35,
@@ -9,11 +10,15 @@ export const roads = [
   [-7.32, -3.56, 10, 23],
   [-13.4, 13.5, 9.5, 13.8],
   [-1.42, 3.84, 13, 23],
+  // Car park lane and bays
+  [24, 60.5, 30.2, 38.6],
+  [34, 60.5, 25.4, 43.4],
   ...[west, east].map((x) => [x - 5, x + 5, 20, 112]),
   ...streets.slice(1).map((z) => [west - 5, east + 5, z - 5, z + 5]),
 ]
 export function streetName({ x, z }) {
   if (z < 19) return 'Knightsbridge'
+  if (x > 27 && z > 24 && z < 45) return 'Car park'
   const near = streets.findIndex((c) => Math.abs(z - c) <= 5)
   if (near >= 0) return ['Brompton Road', 'Hans Crescent', 'Hans Place', 'Pont Street'][near]
   return x < 0 ? 'Hans Road' : 'Sloane Street'
@@ -158,7 +163,7 @@ export function blocks({
       furniture.lamp(x, z, -s)
     }
     for (let i = 0; i < 10; i++) {
-      if (s < 0 || [3, 4, 7, 8].includes(i)) continue // Cross streets to the gardens and arcade
+      if (s < 0 || [3, 4, 7, 8].includes(i) || sites.has(i)) continue // Cross streets to the gardens and arcade
       const z = 57 + i * 6,
         h = 6.6 + 3 * ((i + (s > 0 ? 1 : 0)) % 3)
       const cx = x + s * 4.56
@@ -171,17 +176,6 @@ export function blocks({
           box(cx - s * 3.42, y, z + k * 1.71, 0.074, 1.68, 1.17, glass)
         }
       const angle = (-s * pi) / 2
-      form(
-        plane,
-        cx - s * 3.31,
-        1.45,
-        z,
-        5.38,
-        2.42,
-        1,
-        windows.windowFor([0, 1, 2, 3, 5, 6][i % 6]),
-        angle,
-      )
       for (const k of [-2, -1, 0, 1, 2]) {
         if (i % 6 === 2 && k === 0) continue // Wide bakery case
         box(cx - s * 3.39, 1.46, z + k, 0.13, 2.44, 0.073, iron)

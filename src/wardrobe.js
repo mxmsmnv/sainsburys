@@ -179,7 +179,7 @@ export function dress(skin, { cyclist = false, player = false } = {}) {
     return piece
   }
   const accent = scarves[id]
-  if (!cyclist && !['Female_Adult_06', 'Female_Child_02', 'Male_Adult_04'].includes(skin.name)) {
+  if (!cyclist && !['Asian_F_3_Casual', 'Female_Child_02', 'White_M_1_Casual'].includes(skin.name)) {
     const cap = player ? 0x263340 : palettes[3][id]
     const head = joint('head')
     for (const shape of [hat, brim]) {

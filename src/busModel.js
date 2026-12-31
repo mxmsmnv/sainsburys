@@ -77,8 +77,9 @@ export function busModel(scene, avatar, texture, plate = 'LT12 GRN') {
     if (m.name === 'glass')
       Object.assign(m, {
         transparent: true,
-        opacity: 0.74,
-        color: new T.Color(0x132538),
+        // Privacy glass. Riders stay visible as silhouettes; from inside, the cabin shell is used.
+        opacity: 0.88,
+        color: new T.Color(0x0a1118),
         side: T.DoubleSide,
         forceSinglePass: true,
         depthWrite: false,
@@ -92,9 +93,9 @@ export function busModel(scene, avatar, texture, plate = 'LT12 GRN') {
   // The asset's enamel band covers the lower strip of the top deck windows.
   // The shader opens it up, so the exposed strip needs matching glazing.
   const smoke = new T.MeshStandardMaterial({
-    color: 0x132538,
+    color: 0x0a1118,
     transparent: true,
-    opacity: 0.72,
+    opacity: 0.87,
     depthWrite: false,
     roughness: 0.13,
     metalness: 0.28,
@@ -258,12 +259,12 @@ export function busModel(scene, avatar, texture, plate = 'LT12 GRN') {
   // Seated riders face the windscreen. Their feet rest on the deck.
   const seated = []
   for (const [id, x, z] of [
-    ['Male_Adult_16', 3, -0.94],
-    ['Female_Adult_14', 2, 0.49],
-    ['Business_Male_02', -2, -0.94],
-    ['Female_Adult_09', 2, 0.94],
-    ['Male_Adult_12', 1, -0.94],
-    ['Female_Adult_08', -1, 0.49],
+    ['Asian_M_3_Casual', 3, -0.94],
+    ['Black_F_1_Casual', 2, 0.49],
+    ['White_M_2_Busi', -2, -0.94],
+    ['White_F_2_Casual', 2, 0.94],
+    ['Black_M_3_Casual', 1, -0.94],
+    ['Hispanic_F_1_Casual', -1, 0.49],
   ]) {
     const a = rider(root, avatar, id, x, 3.045, z, -right)
     lower(x - 0.175, 3.313, z, 0.104, 0.69, 0.429, 0x793142)
@@ -271,13 +272,13 @@ export function busModel(scene, avatar, texture, plate = 'LT12 GRN') {
     seated.push([a, a.bones.head.quaternion.clone()])
   }
   for (const [id, x, z] of [
-    ['Male_Adult_10', 4.45, 0.63],
-    ['Female_Adult_01', 2.65, -0.82],
-    ['Business_Female_01', 1.8, 0.82],
-    ['Male_Adult_12', -0.58, -0.81],
-    ['Female_Adult_08', -1.43, -0.81],
-    ['Male_Adult_16', -2.28, 0.82],
-    ['Female_Adult_14', -3.14, -0.82],
+    ['Hispanic_M_1_Casual', 4.45, 0.63],
+    ['White_F_1_Casual', 2.65, -0.82],
+    ['Black_F_3_Busi', 1.8, 0.82],
+    ['Black_M_3_Casual', -0.58, -0.81],
+    ['Hispanic_F_1_Casual', -1.43, -0.81],
+    ['Asian_M_3_Casual', -2.28, 0.82],
+    ['Black_F_1_Casual', -3.14, -0.82],
   ]) {
     const a = rider(outside, avatar, id, x, 0.93, z, -right, x > 4)
     seated.push([a, a.bones.head.quaternion.clone()])

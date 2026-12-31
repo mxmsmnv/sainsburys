@@ -1,3 +1,5 @@
+import { looseShape } from './greengrocer.js'
+
 // Place stock in front of the panorama. All dimensions use the local
 // shopfront frame, with positive depth facing the pavement.
 export function shopWindows({ box, orb, cyl, form, plane, windows, light, sign }) {
@@ -17,7 +19,8 @@ export function shopWindows({ box, orb, cyl, form, plane, windows, light, sign }
     'House blend',
     'Local fruit',
   ]
-  return (x, z, a, door, kind, trim) => {
+  return (x, z, a, door, kind, trim, open = 0) => {
+    windows.room(kind, { X: x, Z: z, angle: a, open, glass: [[door, 1.42, 0.98, 2.42]] })
     const co = Math.cos(a),
       si = Math.sin(a)
     const point = (u, d) => [x + co * u + si * d, z - si * u + co * d]
@@ -113,18 +116,22 @@ export function shopWindows({ box, orb, cyl, form, plane, windows, light, sign }
               const t = u + s * w * 0.222
               const width = w * (s ? 0.41 : 0.76)
               oval(t, y + 0.024, 0.215, width * 1.1, 0.048, 0.294, linen)
-              oval(t, y + 0.133, 0.215, width, 0.22, 0.244, row ? 0xcd853c : 0xa65420)
-              for (let n = -1; n <= 1; n++)
-                oval(
-                  t + n * width * 0.191,
-                  y + 0.203 - 0.018 * Math.abs(n),
-                  0.129,
-                  0.033,
-                  0.096,
-                  0.067,
-                  0xffd696,
-                  -0.54,
-                )
+              const bread = s
+                ? ['croissant', 'loaf', 'tiger', 'crusty'][(i + row * 2 + (s > 0 ? 1 : 0)) % 4]
+                : ['crusty', 'baguette', 'nut', 'twist'][(i + row) % 4]
+              const { geometry, material } = looseShape(bread)
+              const [X, Z] = point(t, 0.215)
+              if (bread === 'baguette' || bread === 'twist' || bread === 'croissant')
+                // A small pile: two below, one resting on top.
+                for (const [du, dy, dd] of [
+                  [0, 0, -0.055],
+                  [0.02, 0, 0.055],
+                  [-0.02, 0.07, 0],
+                ]) {
+                  const [bx, bz] = point(t + du, 0.215 + dd)
+                  form(geometry, bx, y + 0.085 + dy, bz, width, 0.085, 0.115, material, a + du * 3)
+                }
+              else form(geometry, X, y + 0.133, Z, width, 0.17, 0.235, material, a)
             }
           } else if (kind === 5) {
             beam(u, y + 0.041, 0.222, 0.422, 0.082, 0.223, ink)

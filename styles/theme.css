@@ -191,6 +191,10 @@ body #tools #timeButton {
   opacity: 1;
 }
 
+#controls #step:disabled ~ #tillKey {
+  display: none;
+}
+
 /* Secondary */
 :is(#equipment #smallBin, #equipment #cancelBin, #journey #bill, #controls #back, #controls #more, #service button,
     #interactions .actionBar button:not(#hint), #timePanel .seasonGrid button) {

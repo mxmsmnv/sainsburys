@@ -1,6 +1,7 @@
 import { laundryRoom } from './laundryRoom.js'
-import { childrensRoom } from './childrensRoom.js'
+import { library } from './library.js'
 import * as T from 'three'
+import { appliance } from './appliances.js'
 
 // Two rear rooms flank the stairs. Both doors slide into the partition.
 export function domestic({
@@ -26,11 +27,14 @@ export function domestic({
   fabric,
   contact,
   toggleLights,
+  stand,
+  walnut,
 }) {
   const cream = 0xf7f4e9,
     ink = 0x202f3b
   const pi = Math.PI
-  for (const s of [-1, 1]) {
+  // The shell of one rear room. The same room is repeated on the floor above.
+  function rear(s) {
     put(flat, s * 3.1, 0, 5.75, 3.8, 3.5, 1, parquet, 0, -pi / 2)
     box(s * 3.1, 3.14, 5.75, 4, 0.12, 3.5, cream)
     solid(s * 1.12, 5.8, 0.16, 3.5)
@@ -48,7 +52,8 @@ export function domestic({
     for (let j = 0; j < 6; j++) box(s * 4.94, 2.57 - j * 0.045, 5.8, 0.07, 0.055, 1.79, 0xdacbad, 0, 0.22)
     for (const x of [1.21, 4.99]) box(s * x, 0.09, 5.8, 0.04, 0.18, 3.3, cream)
   }
-  childrensRoom({ scene, box, soft, oval, cyl, put, flat, brass, solid, action, surface, fabric, contact })
+  for (const s of [-1, 1]) rear(s)
+  library({ box, soft, cyl, oval, put, flat, solid, contact, surface, stand, walnut, brass, marble, curtainCloth: fabric, warm })
   laundryRoom({
     scene,
     box,
@@ -71,73 +76,20 @@ export function domestic({
   })
   function machine(x, z, name, washer) {
     const direction = washer ? -1 : 1
-    const steel = 0xb6bec2
-    soft(x, 0.49, z, 0.626, 0.79, 0.068, washer ? cream : steel)
-    box(x, 0.792, z + direction * 0.036, 0.603, 0.126, 0.013, ink)
-    cyl(x - 0.036, 0.792, z + direction * 0.058, 0.094, 0.042, steel, 0, pi / 2)
-    box(x - 0.036, 0.823, z + direction * 0.081, 0.006, 0.021, 0.004, ink)
-    box(x - 0.193, 0.797, z + direction * 0.05, 0.15, 0.018, 0.021, steel)
-    if (washer) {
-      for (const [d, off, col] of [
-        [0.478, 0.046, steel],
-        [0.431, 0.066, ink],
-        [0.361, 0.082, 0x385366],
-        [0.29, 0.09, 0x192b35],
-      ])
-        cyl(x, 0.415, z - off, d, 0.027, col, 0, pi / 2)
-      const lens = new T.MeshStandardMaterial({
-        color: 0x203648,
-        transparent: true,
-        opacity: 0.44,
-        roughness: 0.19,
-        metalness: 0.3,
-        depthWrite: false,
-      })
-      oval(x, 0.415, z - 0.141, 0.357, 0.357, 0.054, lens)
-      for (const [r, t, d, col] of [
-        [0.228, 0.009, 0.065, steel],
-        [0.195, 0.018, 0.11, ink],
-        [0.177, 0.005, 0.136, steel],
-      ])
-        put(new T.TorusGeometry(r, t, 8, 56), x, 0.415, z - d, 1, 1, 1, col)
-      put(new T.TorusGeometry(0.152, 0.005, 6, 24, 0.83), x, 0.415, z - 0.158, 1, 1, 1, 0xc1cfd3, 0, 0, 0.43)
-      soft(x + 0.226, 0.231, z - 0.042, 0.112, 0.108, 0.008, steel)
-      soft(x + 0.226, 0.231, z - 0.048, 0.105, 0.1, 0.006, cream)
-      for (let j = 0; j < 10; j++) {
-        const angle = 0.32 + j * 0.282
-        box(
-          x - 0.036 + 0.055 * Math.cos(angle),
-          0.792 + 0.055 * Math.sin(angle),
-          z - 0.044,
-          0.004,
-          0.005,
-          0.004,
-          steel,
-        )
-      }
-      const badge = surface(384, 128, (c, w, h) => {
-        c.fillStyle = '#f7f4e9'
-        c.fillRect(0, 0, w, h)
-        c.fillStyle = '#192933'
-        c.font = '750 46px Inter'
-        c.fillText('EcoWash', 18, 54)
-        c.font = '500 34px Inter'
-        c.fillText('8 kg   ·   1400 rpm', 18, 107)
-      })
-      put(flat, x + 0.198, 0.682, z - 0.037, 0.173, 0.057, 1, badge, pi)
-      box(x, 0.154, z + direction * 0.037, 0.57, 0.008, 0.012, steel)
-    } else {
-      box(x, 0.674, z + direction * 0.052, 0.466, 0.069, 0.043, ink)
-      box(x, 0.701, z + direction * 0.079, 0.487, 0.026, 0.033, steel)
-      for (let i = 0; i < 6; i++) box(x, 0.132 + i * 0.012, z + direction * 0.037, 0.55, 0.005, 0.009, ink)
-    }
+    const model = appliance(washer ? 'washer' : 'dishwasher')
+    model.position.set(x, 0.006, z + direction * (washer ? 0.06 : 0.055))
+    model.scale.y = washer ? 1 : 1.105
+    model.rotation.y = washer ? pi : 0
+    scene.add(model)
     const display = texture(256, 96, () => {})
     const c = display.map.image.getContext('2d')
-    put(flat, x + 0.152, 0.792, z + direction * 0.046, 0.187, 0.078, 1, display, washer ? pi : 0)
+    // The countdown sits in the control panel, clear of the printed dials.
+    if (washer) put(flat, x + 0.19, 0.799, z - 0.0575, 0.1, 0.037, 1, display, pi)
+    else put(flat, x - 0.02, 0.835, z + 0.0565, 0.1, 0.037, 1, display)
     let drum
     if (washer) {
       drum = new T.Group()
-      drum.position.set(x, 0.415, z - 0.108)
+      drum.position.set(x, 0.486, z + 0.13)
       scene.add(drum)
       for (let i = 0; i < 7; i++) {
         const a = (i * 2 * pi) / 7
@@ -212,8 +164,11 @@ export function domestic({
     rockers.push({ rocker, side })
     action(x, z + side * 0.049, 'Lights', () => (enabled ? 'Switch off' : 'Switch on'), toggleLights, 1.07)
   }
-  return (on) => {
-    enabled = on
-    for (const { rocker, side } of rockers) rocker.rotation.x = side * (on ? 0.24 : -0.24)
+  return {
+    rear,
+    switches(on) {
+      enabled = on
+      for (const { rocker, side } of rockers) rocker.rotation.x = side * (on ? 0.24 : -0.24)
+    },
   }
 }

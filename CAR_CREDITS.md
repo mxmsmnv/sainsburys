@@ -10,3 +10,10 @@ The file `assets/fleet/kensington.glb.gz` contains adaptations of four Sketchfab
 | [Porsche 911](https://sketchfab.com/3d-models/e5d5f35870344bd4a005ef5599a63313) | Philipp Busse | Consolidated wheel meshes, mirrored the cockpit for right-hand drive and fitted transparent glazing and occupants to the moving car. |
 
 The Mini and Porsche carry per-vertex wheel centres for animated tyres. The models were scaled to game metres, reoriented, compressed and assigned game materials, resized textures and simulated UK registration plates. The original creators and vehicle manufacturers do not endorse this game.
+
+The file `assets/fleet/service.glb.gz` contains two more Sketchfab models under the same licence.
+
+| Original | Creator | Adaptations |
+| --- | --- | --- |
+| [Ambulance](https://sketchfab.com/3d-models/41574a23a9ae4c9d990ffe672af6281e) | silaspaige1998 | Scaled, regrouped, recompressed and fitted with a uniformed crew and working beacons. |
+| [2021 Land Rover Defender 110](https://sketchfab.com/3d-models/26f042fcf1594890a529bfb41f0fae0d) | David_Holiday | Scaled, regrouped, recompressed and fitted with police markings, beacons and a uniformed crew. |

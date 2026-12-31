@@ -1,7 +1,11 @@
 import { domestic } from './domestic.js'
+import { television } from './television.js'
+import { radio } from './radio.js'
+import { programme } from './ambience.js'
 import { thermostat } from './thermostat.js'
 import { refrigerator } from './fridge.js'
 import { fit } from './motors.js'
+import { pocketDoor } from './pocketDoor.js'
 import * as T from 'three'
 import { Reflector } from 'three/addons/objects/Reflector.js'
 import { adult } from './avatar.js'
@@ -30,6 +34,7 @@ export function flatDetails({
   walls,
   parquet,
   toggleLights,
+  stand,
 }) {
   const pi = Math.PI,
     chalk = 0xfff8e9,
@@ -83,9 +88,10 @@ export function flatDetails({
   box(1.14, 2.717, 0.605, 0.132, 0.726, 1.52, plaster)
   for (const z of [-0.15, 1.36]) box(1.14, 1.182, z, 0.216, 2.364, 0.073, chalk)
   box(1.14, 2.343, 0.605, 0.216, 0.086, 1.61, chalk)
+  const doorKit = { scene, walls, panel, action, motions, passages, walnut, brass, green }
   for (const [x, z, name] of [
-    [-2.985, -0.61, 'Bedroom'],
-    [-2.94, 4.09, 'Children’s room'],
+    [-2.985, -0.61, 'Guest bedroom'],
+    [-2.94, 4.09, 'Library'],
     [3.07, 4.09, 'Laundry room'],
     [3.34, -1.81, 'WC'],
   ]) {
@@ -96,45 +102,7 @@ export function flatDetails({
       box(x, 2.693, z, 0.126, 0.776, 1.08, plaster)
       for (const sign of [-1, 1]) box(x, 1.157, z + sign * 0.525, 0.174, 2.314, 0.065, chalk)
     }
-    const door = new T.Group()
-    scene.add(door)
-    panel(door, 0, 1.14, 0, 0.07, 2.28, 1.006, walnut)
-    for (const sign of [-1, 1]) {
-      for (const y of [0.6, 1.69]) panel(door, sign * 0.038, y, 0, 0.016, 0.944, 0.81, green)
-      panel(door, sign * 0.057, 1.08, 0.383, 0.022, 0.227, 0.042, brass)
-    }
-    if (across) door.rotation.y = pi / 2
-    const wall = { x, z, w: across ? 1.01 : 0.09, d: across ? 0.09 : 1.01 }
-    walls.push(wall)
-    let open = across,
-      amount = Number(open)
-    const position = () => {
-      door.position.set(across ? x + Math.sign(x) * amount * 1.038 : x, 0, across ? z : z - amount * 1.038)
-      wall.x = door.position.x
-      wall.z = door.position.z
-    }
-    position()
-    passages.push(() => {
-      open = true
-      amount = 1
-      position()
-    })
-    const inOpening = p => Math.abs(p.x - x) <= wall.w / 2 + 0.34 && Math.abs(p.z - z) <= wall.d / 2 + 0.34
-    motions.push((dt, player) => {
-      // Reopen if the player steps through while the door is sliding shut.
-      if (!open && amount > 0.01 && inOpening(player)) open = true
-      amount = T.MathUtils.damp(amount, Number(open), 11, dt)
-      position()
-    })
-    action(
-      x,
-      z,
-      name,
-      () => (open ? 'Close door' : 'Open door'),
-      () => { open = !open },
-      1.42,
-      p => !open || !inOpening(p),
-    )
+    pocketDoor(doorKit, x, z, name, across)
   }
   // Porcelain, travertine and a fluted vanity in the cloakroom.
   const tile = surface(512, 512, (c, w, h) => {
@@ -195,15 +163,12 @@ export function flatDetails({
   mirror.rotation.y = -pi / 2
   const player = adult(scene, avatar)
   player.root.visible = false
-  for (const glass of [mirror, vanity]) {
+  // A mirror only works for a viewer standing on its own floor and on its silvered side.
+  function silver(glass, inFront, y = 0) {
     const reflect = glass.onBeforeRender
     glass.onBeforeRender = function (renderer, world, cam, ...args) {
-      if (
-        player.root.visible ||
-        (glass === mirror ? cam.position.x > 0.95 : cam.position.x < 3.33 || cam.position.z > -0.73)
-      )
-        return
-      player.root.position.set(cam.position.x, 0, cam.position.z)
+      if (player.root.visible || cam.position.y < y || cam.position.y > y + 3 || !inFront(cam.position)) return
+      player.root.position.set(cam.position.x, y, cam.position.z)
       player.root.rotation.y = cam.rotation.y
       player.root.visible = true
       player.pose(0.016, 0, 0)
@@ -214,6 +179,8 @@ export function flatDetails({
       }
     }
   }
+  silver(mirror, (p) => p.x <= 0.95)
+  silver(vanity, (p) => p.x >= 3.33 && p.z <= -0.73)
   scene.add(mirror)
   // Each sash has its own catch and travel. The sill remains a solid boundary.
   for (const s of [-1, 1]) for (const z of [-2.035, 2.035]) {
@@ -247,8 +214,7 @@ export function flatDetails({
   fabric.side = T.DoubleSide
   fabric.bumpMap = fabric.map
   fabric.bumpScale = 0.003
-  for (const s of [-1, 1])
-    for (const z of [-2.035, 2.035])
+  function curtains(s, z, y = 0) {
       for (const edge of [-1, 1]) {
         const cloth = new T.PlaneGeometry(1, 1, 56, 12),
           p = cloth.attributes.position
@@ -259,7 +225,7 @@ export function flatDetails({
           p.setXYZ(
             i,
             s * (4.77 + 0.061 * wave - 0.046 * (1 - v)),
-            0.052 + v * 2.802 + 0.016 * wave,
+            y + 0.052 + v * 2.802 + 0.016 * wave,
             z + edge * (0.897 + 0.124 * v + u * (0.63 - 0.17 * v)),
           )
         }
@@ -267,6 +233,8 @@ export function flatDetails({
         scene.add(new T.Mesh(cloth, fabric))
         for (let i = 0; i < 7; i++) put(ring, s * 4.8, 2.89, z + edge * (1.049 + i * 0.067), 1, 1, 1, brass)
       }
+  }
+  for (const s of [-1, 1]) for (const z of [-2.035, 2.035]) curtains(s, z)
   // Cased shelves with hinged fronts. Leave pantry stock visible behind the panels.
   function cabinet(x, z, width, bottom, h, name, finish, direction = 1) {
     const back = z - direction * 0.365
@@ -339,51 +307,30 @@ export function flatDetails({
   box(-1.612, 1.286, 3.897, 1.33, 2.576, 0.18, walnut)
   for (const x of [-1.94, -1.284]) cabinet(x, 3.442, 0.656, 0.064, 2.522, 'Wardrobe', walnut, -1)
   // Pocket of light over the reading chair and a walnut media unit.
-  const leather = 0xb36740
-  solid(4.377, 0.146, 0.836, 0.9)
-  contact(4.377, 0.146, 1.49, 1.52)
-  soft(4.377, 0.355, 0.146, 0.823, 0.352, 0.919, leather)
-  soft(4.677, 0.733, 0.146, 0.216, 0.903, 0.919, leather)
-  for (const s of [-1, 1]) soft(4.367, 0.562, 0.146 + s * 0.398, 0.74, 0.396, 0.15, leather)
-  soft(4.521, 0.763, 0.146, 0.22, 0.518, 0.548, 0xeadbc4, 0, 0, -0.16)
-  box(2.992, 0.361, -0.353, 2.176, 0.441, 0.356, walnut)
-  solid(2.992, -0.353, 2.176, 0.356)
-  for (const x of [2.29, 2.99, 3.69]) box(x, 0.373, -0.168, 0.675, 0.337, 0.023, 0x754a32)
+  solid(4.3, 0.5, 0.86, 0.9)
+  contact(4.3, 0.5, 1.4, 1.5)
+  stand('lounge', 4.28, 0, 0.5, -1.95)
+  stand('media', 2.96, 0, -0.31)
+  solid(2.96, -0.32, 2.14, 0.46)
+  stand('vase', 2.08, 0.591, -0.33)
+  stand('aloe', 3.82, 0.591, -0.31, 1)
   box(2.96, 1.409, -0.485, 1.892, 1.092, 0.064, ink)
-  const screen = texture(768, 432, (c, w, h) => {
-    const sky = c.createLinearGradient(0, 0, 0, h)
-    sky.addColorStop(0, '#243855')
-    sky.addColorStop(0.55, '#df9e73')
-    sky.addColorStop(1, '#6d93a7')
-    c.fillStyle = sky
-    c.fillRect(0, 0, w, h)
-    c.fillStyle = '#ffe3ac'
-    c.beginPath()
-    c.arc(w * 0.72, h * 0.37, 48, 0, Math.PI * 2)
-    c.fill()
-    for (let i = 0; i < 65; i++) {
-      const height = 33 + Math.abs(Math.sin(15 * i) * 106)
-      c.fillStyle = '#20364b'
-      c.fillRect(i * 13, 288 - height, 15, height)
-      for (let j = 0; j < height - 12; j += 12) {
-        c.fillStyle = '#edc483'
-        c.fillRect(13 * i + 3, 279 - j, 4, 4)
-      }
-    }
-    c.fillStyle = 'white'
-    c.font = 'bold 54px Inter, sans-serif'
-    c.fillText('London at dusk', 38, 384)
-  })
-  const tv = new T.Mesh(new T.PlaneGeometry(1.844, 1.035), screen)
-  tv.position.set(2.96, 1.409, -0.445)
+  const tv = television(scene, 2.96, 1.409, -0.445)
+  motions.push(tv.update)
+  // The set stands on the ground floor. Its sound fades up the stairwell.
+  motions.push((dt, player) => player && programme(tv.channel, Math.hypot(player.x - 2.96, (player.y - 1.61) * 1.8, player.z + 0.445)))
+  const wireless = radio(scene, -3.95, 0.933, -0.2, brass)
+  motions.push(wireless.update)
+  action(-3.95, -0.2, 'Radio', wireless.label, wireless.press, 1.7)
   const glow = new T.PointLight(0x80baff, 0, 3.6)
   glow.position.set(2.96, 1.37, 0.31)
-  scene.add(tv, glow)
+  scene.add(glow)
   let daylight = 1
   function spill() {
-    glow.intensity = tv.visible ? 0.25 + 3.65 * (1 - daylight) : 0
+    glow.intensity = tv.on ? 0.25 + 3.65 * (1 - daylight) : 0
   }
-  const switches = domestic({
+  const { switches, rear } = domestic({
+    walnut,
     warm,
     plant,
     surface,
@@ -406,14 +353,15 @@ export function flatDetails({
     texture,
     contact,
     toggleLights,
+    stand,
   })
   action(
     2.96,
     -0.445,
     'Television',
-    () => (tv.visible ? 'Switch off' : 'Switch on'),
+    () => (!tv.on ? 'Switch on' : tv.next ? 'Watch ' + tv.next : 'Switch off'),
     () => {
-      tv.visible = !tv.visible
+      tv.press()
       spill()
     },
     3.04,
@@ -428,9 +376,9 @@ export function flatDetails({
     body.position.set(7.35 * s, -2.715, s * 6)
     motions.push((dt) => {
       body.position.z -= s * 3.6 * dt
-      if (s * body.position.z < -16) body.position.z = s * 16
+      if (s * body.position.z < -43) body.position.z = s * 43
     })
-    for (let j = -4; j <= 4; j++) {
+    for (let j = -11; j <= 11; j++) {
       const z = j * 4
       box(8.565 * s, -2.81, z, 4.93, 0.16, 4, paving)
       box(5.585 * s, -2.725, z, 1.07, 0.23, 4, 0xc6bbaa)
@@ -447,6 +395,7 @@ export function flatDetails({
     }
   }
   return {
+    kit: { ...doorKit, partition, curtains, silver, rear, fabric },
     actions,
     stockFridge,
     lighting(day, on) {

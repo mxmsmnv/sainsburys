@@ -1,9 +1,12 @@
+import { bend, bendLength } from './bends.js'
+import { intersects, merging } from './footprint.js'
+export { intersects }
 // The outer carriageway travels clockwise, the inner one anticlockwise.
-// Keep the turns circular so a car never cuts a corner or swings into the next lane.
+// Bends ease in and out, so a car never snaps round a corner or swings into the next lane.
 export function circuit(left, right, top, bottom, radius, reverse) {
   const w = right - left - 2 * radius,
     h = bottom - top - 2 * radius,
-    q = (radius * Math.PI) / 2
+    q = bendLength(radius)
   const length = 2 * (w + h) + 4 * q
   function pose(distance) {
     let d = (((reverse ? -distance : distance) % length) + length) % length
@@ -16,21 +19,24 @@ export function circuit(left, right, top, bottom, radius, reverse) {
         dz = Math.sin(a),
         side = i % 2 ? h : w
       if (d <= side) return { x: x + d * dx, z: z + d * dz, dx: sign * dx, dz: sign * dz, turn: false }
-      x += side * dx - radius * dz
-      z += side * dz + radius * dx
+      x += side * dx
+      z += side * dz
       d -= side
-      const angle = a + Math.min(q, d) / radius
-      x += radius * Math.sin(angle)
-      z -= radius * Math.cos(angle)
-      if (d <= q || i === 3)
-        return { x, z, dx: sign * Math.cos(angle), dz: sign * Math.sin(angle), turn: true }
+      if (d <= q || i === 3) {
+        const { along, across, angle } = bend(radius, d)
+        x += along * dx - across * dz
+        z += along * dz + across * dx
+        return { x, z, dx: sign * Math.cos(a + angle), dz: sign * Math.sin(a + angle), turn: true }
+      }
+      x += radius * (dx - dz)
+      z += radius * (dz + dx)
       d -= q
     }
   }
   return { length, pose }
 }
 
-export const lengths = { mini: 3.1, evoque: 4.37, porsche: 4.32, defender: 5.018, ford: 4.3, audi: 4.44, compact: 3.58, hatch: 3.96, minivan: 4.47 }
+export const lengths = { mini: 3.1, evoque: 4.37, porsche: 4.32, defender: 4.75, ford: 4.3, audi: 4.44, compact: 3.58, hatch: 3.96, minivan: 4.47, ambulance: 5.51 }
 // The three parking strips leave the crossings clear. The garden loop runs anticlockwise.
 // Static obstacles use the same oriented footprint as moving cars.
 export const parkedCars = [
@@ -38,9 +44,9 @@ export const parkedCars = [
   [-14, 73.25, 1, 0, 'compact', 0xffffff, 'LG16 VTS'],
   [-2, 73.25, 1, 0, 'porsche', 0xffffff, 'FLA 746T'],
   [4, 73.25, 1, 0, 'defender', 0xffffff, 'LT21 JBX'],
-  [-31.3, 55.6, 0, 1, 'hatch', 0xffffff, 'LR65 BCM'],
+  [-31.3, 55.95, 0, 1, 'hatch', 0xffffff, 'LR65 BCM'],
   [-31.3, 61.05, 0, 1, 'audi', 0xc4c2ba, 'LE52 WHN'],
-  [16.3, 55.6, 0, -1, 'ford', 0x173a31, 'LL14 ZYU'],
+  [16.3, 55.95, 0, -1, 'ford', 0x173a31, 'LL14 ZYU'],
   [16.3, 61.05, 0, -1, 'compact', 0xffffff, 'LB17 DMP'],
 ].map(([x, z, dx, dz, model, color, plate]) => ({ x, z, dx, dz, model, color, plate, w: 1.02, l: lengths[model] / 2 }))
 export const cycleTrack = circuit(-30.68, 15.68, 81.32, 102.68, 2.58, true)
@@ -59,18 +65,6 @@ export function commuter(i, length, count = 7) {
     w: 1.1,
     ...lane.pose(d),
   }
-}
-export function intersects(a, b, gap = 0) {
-  const x = b.x - a.x,
-    z = b.z - a.z
-  const c = Math.abs(a.dx * b.dx + a.dz * b.dz),
-    s = Math.abs(a.dz * b.dx - a.dx * b.dz)
-  return (
-    Math.abs(x * a.dx + z * a.dz) < a.l + c * b.l + s * b.w + gap &&
-    Math.abs(x * a.dz - z * a.dx) < a.w + s * b.l + c * b.w + gap &&
-    Math.abs(x * b.dx + z * b.dz) < b.l + c * a.l + s * a.w + gap &&
-    Math.abs(x * b.dz - z * b.dx) < b.w + s * a.l + c * a.w + gap
-  )
 }
 export const x5 = (x, z, a) => ({ x, z, dx: Math.sin(a), dz: Math.cos(a), l: 2.48, w: 1.02 })
 export const large = (pose) => ({ ...pose, l: 5.74, w: 1.34 })
@@ -130,40 +124,89 @@ export function nearBody(c, p, r = 0.29) {
 // already in the junction clears it while the bus waits at the approach.
 function corner(b) {
   if (b.z > 56 || b.z < 37) return 0
-  return b.x > 9 ? 1 : b.x < -24 ? -1 : 0
+  return b.x > 27 ? 0 : b.x > 9 ? 1 : b.x < -24 ? -1 : 0
 }
 export function busBlocked(cars, pose) {
   const zone = corner(pose)
   const coach = large(pose)
-  return cars.some((c) => (zone && corner(c) === zone) || intersects(c, coach, 0.04))
+  return cars.some((c) => (zone && corner(c) === zone) || intersects(c, coach, 0.04) || (c.keep && intersects(c.keep, coach, 0.04)))
 }
-export function advance(cars, dt, bus, player, vehicle, people, seconds, grip=1) {
-  const coaches = (Array.isArray(bus)?bus:[bus]).map(large)
+// Zebra crossings on the two garden streets. Nobody waits on the stripes.
+const zebras = [-35, 20].flatMap((x) => [65, 92].map((z) => ({ x, z, dx: 0, dz: 1, l: 1.2, w: 5 })))
+const standoff = 1.35
+export function advance(cars, dt, bus, player, vehicle, people, seconds, grip = 1, park = null) {
+  const coaches = (Array.isArray(bus) ? bus : [bus]).map(large)
+  park?.watch(coaches, dt, vehicle)
   for (const car of cars) {
-    const blocked = (d, gap) => {
-      const box = { ...car.pose(d), l: car.l, w: car.w }
+    const at = (d) => ({ ...car.pose(d), l: car.l, w: car.w })
+    const reserved = (box) => {
       const zone = corner(box)
-      if (zone && corner(car) !== zone && coaches.some(bus=>zone === 1 ? bus.x > 6 && bus.z > 30 : bus.x < -17 && bus.z > 31))
-        return true
+      if (!car.keep && merging(box) && !merging(car) && cars.some((o) => o !== car && !o.trip !== !car.trip && (merging(o) || (o.keep && o.trip.site === 'yard')))) return true
       return (
+        zone &&
+        corner(car) !== zone &&
+        coaches.some((b) => (zone === 1 ? b.x > 6 && b.z > 30 : b.x < -17 && b.z > 31))
+      )
+    }
+    const blocked = (d, gap) => {
+      const box = at(d)
+      return (
+        reserved(box) ||
         (player && nearBody(box, player, 0.29 + gap)) ||
         people.some((p) => nearBody(box, p, p.r + gap)) ||
         (vehicle && intersects(box, vehicle, gap)) ||
-        coaches.some(coach=>intersects(box,coach,gap)) ||
-        cars.some((other) => other !== car && intersects(box, other, gap))
+        coaches.some((coach) => intersects(box, coach, gap)) ||
+        cars.some((other) => other !== car && (intersects(box, other, gap) || (other.keep && intersects(box, other.keep, gap))))
       )
     }
-    const horizon = 0.54 + (car.speed * car.speed) / (9*grip)
-    const free = car.pose(car.d + 1.75).turn ? 3.9 : car.cruise
-    const target = blocked(car.d+horizon,.27) ? 0 : Math.min(free*grip, signalLimit(car,seconds))
-    car.braking = target < car.speed-.03 || target===0
-    car.speed += Math.max(-5 * dt, Math.min(target - car.speed, 2.35 * dt))
+    // Let the player out of the bay. Anyone already level with it drives on.
+    const giveWay = vehicle?.keep && (vehicle.x - car.x) * car.dx > 0 && !intersects(car, { ...vehicle.keep, x: vehicle.x, l: 2.6 })
+    // Free road ahead, far enough to brake gently from cruising speed.
+    const view = 5 + (car.speed * car.speed) / (3.2 * grip)
+    // What lies beyond the next planned stop does not matter yet.
+    const due = park ? park.hold(car, dt, coaches) : Infinity
+    let clear = Infinity
+    for (let d = 0.5; d <= Math.min(view, due + 0.4); d += 0.75)
+      if (blocked(car.d + d, 0.09) || (giveWay && intersects(at(car.d + d), vehicle.keep))) {
+        clear = Math.max(0, d - 0.75)
+        break
+      }
+    let room = clear - standoff
+    if (room < Infinity) {
+      // Wait before a zebra when the queue beyond it leaves no space for the whole car.
+      const rest = at(car.d + Math.max(0, room))
+      const stripes = zebras.find((z) => intersects(rest, z) && !intersects(car, z))
+      if (stripes) {
+        const depth = Math.abs(stripes.z - car.z) - stripes.l - car.l - 0.4
+        room = Math.min(room, Math.max(0, depth))
+      }
+    }
+    for (const z of zebras) {
+      const depth = (z.z - car.z) * car.dz
+      if (Math.abs(z.x - car.x) > 5 || depth < 0 || depth > 13 || intersects(car, z)) continue
+      // Cross only when the car in front has moved on and left a full space behind it.
+      const beyond = at(car.d + depth + z.l + car.l + standoff + 0.4)
+      if (cars.some((o) => o !== car && o.speed < 3 && intersects(beyond, o, 0.3)))
+        room = Math.min(room, Math.max(0, depth - z.l - car.l - 0.4))
+    }
+    room = Math.min(room, due)
+    const pace = Math.min(car.pace || 9, car.pose(car.d + 1.5).pace || 9)
+    const free = Math.min(pace, car.pose(car.d + 2.6).turn || car.turn ? 3.7 : car.cruise)
+    const comfort = Math.sqrt(2 * 2.1 * grip * Math.max(0, room))
+    const target = Math.min(free * grip, comfort, signalLimit(car, seconds))
+    // Ease off for a bend, brake properly for a queue, and pull away progressively.
+    const limit = room < 0.6 ? 6 : 3.4
+    car.speed += Math.max(-limit * grip * dt, Math.min((target - car.speed) * Math.min(1, 5 * dt), 1.7 * dt))
+    if ((target === 0 || room < 0.05) && car.speed < 0.12) car.speed = 0
+    car.braking = target < car.speed - 0.15 || car.speed < 0.05
     const next = car.d + car.speed * dt
     if (blocked(next, 0.035)) {
       car.speed = 0
       continue
     }
     car.d = next
+    car.turned = (car.turned || 0) + (car.back ? -1 : 1) * car.speed * dt
+    car.pace = car.back = undefined
     Object.assign(car, car.pose(next))
   }
 }

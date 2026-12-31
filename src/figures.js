@@ -3,7 +3,7 @@ import * as T from 'three'
 import { unzip } from './unzip.js'
 import packed from '../assets/people/crowd.gz'
 
-// Eighteen Microsoft Rocketbox characters rebound to the walker's skeleton. Bone names and rest
+// Adults from the VALID avatar library and three Microsoft Rocketbox children, rebound to the walker's skeleton. Bone names and rest
 // orientations match shopper.glb, so its clips and the game's inverse kinematics work unchanged.
 const V = (...v) => new T.Vector3(...v)
 
@@ -145,24 +145,32 @@ function assemble(asset, names, rest, info, geometry, material) {
 // Shop uniform. Dye the garment above its hem and leave skin, trousers and shoes alone.
 export function uniform(skin, color, hem) {
   const cloth = skin.material[0].clone()
+  // Hands beyond the cuff are never dyed, whatever the skin tone.
+  const at = (name) => {
+    const { bones, boneInverses } = skin.skeleton
+    return V().setFromMatrixPosition(boneInverses[bones.findIndex((b) => b.name === name)].clone().invert())
+  }
+  const wrist = at('hand_L')
+  const sleeve = wrist.clone().sub(at('forearm_L')).normalize()
   cloth.onBeforeCompile = (shader) => {
     shader.uniforms.dye = { value: new T.Color(color) }
+    shader.uniforms.cuff = { value: new T.Vector4(...sleeve, wrist.dot(sleeve) - 0.012) }
     shader.vertexShader =
-      'varying float rise;\n' +
+      'varying float rise; varying float hand; uniform vec4 cuff;\n' +
       shader.vertexShader.replace(
         '#include <begin_vertex>',
         `#include <begin_vertex>
- rise=position.y;`,
+ rise=position.y; hand=dot(vec3(abs(position.x),position.yz),cuff.xyz)-cuff.w;`,
       )
     shader.fragmentShader =
-      'varying float rise; uniform vec3 dye;\n' +
+      'varying float rise; varying float hand; uniform vec3 dye;\n' +
       shader.fragmentShader.replace(
         '#include <map_fragment>',
         `#include <map_fragment>
  vec3 base=diffuseColor.rgb;
  float flesh=smoothstep(.1,.22,base.r-base.b)*smoothstep(.22,.4,base.r);
  float weave=.55+1.1*dot(base,vec3(.299,.587,.114));
- diffuseColor.rgb=mix(base,dye*weave,step(${hem.toFixed(3)},rise)*(1.-flesh));`,
+ diffuseColor.rgb=mix(base,dye*weave,step(${hem.toFixed(3)},rise)*(1.-flesh)*step(hand,0.));`,
       )
   }
   skin.material = [cloth, ...skin.material.slice(1)]

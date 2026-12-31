@@ -5,12 +5,12 @@ import { aim, gripBar } from './avatar.js'
 const seatMaterial = new T.MeshStandardMaterial({ color: 0x303037 })
 const block = new T.BoxGeometry(),
   busRim = new T.TorusGeometry(0.178, 0.019, 7, 24)
-export function rider(parent, avatar, figure, x, y, z, yaw, driver = false, scale = 0.95, grip = null) {
+export function rider(parent, avatar, figure, x, y, z, yaw, driver = false, scale = 0.95, grip = null, crew = null, pads = y < 2) {
   const seat = new T.Group()
   seat.position.set(x, y, z)
   seat.rotation.y = yaw
   parent.add(seat)
-  const a = person(seat, avatar, figure, { scale })
+  const a = person(seat, avatar, figure, { scale, crew })
   a.shadow.visible = false
   a.pose(0.16, 0, 0, driver ? 0 : 0.14 * Math.sin(x * 3 + z))
   const hip = seat.worldToLocal(a.legs[0][0].getWorldPosition(new T.Vector3()))
@@ -19,7 +19,11 @@ export function rider(parent, avatar, figure, x, y, z, yaw, driver = false, scal
   for (const [thigh, calf, foot] of a.legs) {
     const side = seat.worldToLocal(thigh.getWorldPosition(new T.Vector3())).x
     aim(thigh, calf, seat.localToWorld(new T.Vector3(side, 0.071, -0.43)))
-    aim(calf, foot, seat.localToWorld(new T.Vector3(side, -0.34, -0.5)))
+    // Low cars have less room below the seat. Stretch the shin towards the pedals
+    // so that the shoes rest on the floor pan instead of hanging through it.
+    const shin = calf.getWorldPosition(new T.Vector3()).distanceTo(foot.getWorldPosition(new T.Vector3()))
+    const drop = Math.min(0.411, Math.max(0.05, 0.071 + y - (y < 0.9 ? 0.235 : 0)), shin * 0.98)
+    aim(calf, foot, seat.localToWorld(new T.Vector3(side, 0.071 - drop, -0.43 - Math.sqrt(Math.max(0.005, shin * shin - drop * drop)))))
   }
   for (const s of [-1, 1]) {
     if (grip) {
@@ -44,7 +48,7 @@ export function rider(parent, avatar, figure, x, y, z, yaw, driver = false, scal
     wheel.rotation.x = -0.42
     seat.add(wheel)
   }
-  if (y < 2) {
+  if (pads) {
     for (const [h, d, H, D] of [
       [-0.061, -0.13, 0.11, 0.44],
       [0.245, 0.13, 0.55, 0.115],
@@ -75,23 +79,30 @@ const cabins = {
     height: 1.16,
     depth: -0.915,
   },
+  ambulance: { width: 0.44, level: 0.82, seat: -1.2, scale: 0.9 },
   audi: { width: 0.431, level: 0.401, seat: 0.045, scale: 0.82, span: 0.151, height: 0.883, depth: -0.432 },
 }
 
-export function fillCar(body, avatar, model, i) {
+export function fillCar(body, avatar, model, i, crew = null) {
   const names = [
-    'Female_Adult_08',
-    'Business_Male_02',
-    'Male_Adult_12',
-    'Female_Adult_14',
-    'Male_Adult_16',
-    'Female_Adult_09',
-    'Male_Adult_10',
+    'Hispanic_F_1_Casual',
+    'White_M_2_Busi',
+    'Black_M_3_Casual',
+    'Black_F_1_Casual',
+    'Asian_M_3_Casual',
+    'White_F_2_Casual',
+    'Hispanic_M_1_Casual',
   ]
+  // Patrol cars and ambulances always carry a uniformed pair.
+  if (crew) i = crew === 'police' ? 2 : 0
   const { width, level, seat, scale, ...grip } = cabins[model]
   const cab = new T.Group()
   body.add(cab)
-  rider(cab, avatar, names[i], width, level, seat, 0, true, scale, grip.span ? grip : null)
-  if (i % 2 === 0) rider(cab, avatar, names[(i + 3) % 7], -width, level, seat + 0.032, 0, false, scale)
+  rider(cab, avatar, names[i], width, level, seat, 0, true, scale, grip.span ? grip : null, crew)
+  // Most people drive alone. One car in seven has a front passenger, and one a passenger in the back.
+  const rear = { minivan: 0.93, audi: 0.86, ford: 0.84, hatch: 0.8 }[model]
+  if (i === 4 && rear && !crew)
+    rider(cab, avatar, names[1], -width, level + 0.02, seat + rear, 0, false, scale * 0.97)
+  if (i === 3 || crew) rider(cab, avatar, names[(i + 3) % 7], -width, level, seat + 0.032, 0, false, scale, null, crew)
   return cab
 }

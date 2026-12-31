@@ -1,5 +1,5 @@
 import { glyph } from './glyphs.js'
-import argos from '../assets/argos.svg'
+import { argosBadge } from './argosBadge.js'
 import { wordmark } from './branding.js'
 import { real } from './real.js'
 import { products } from './stock.js'
@@ -14,18 +14,7 @@ export function displays({ box, form, plane, texture, sign, light, images }) {
     c.ellipse(32, 24, 22, 22, 0, 0, Math.PI * 2)
     c.fill()
   })
-  const badge = texture(768, 526, (c) => {
-    c.scale(768 / 341.2, 526 / 233.4)
-    const doc = new DOMParser().parseFromString(argos, 'image/svg+xml')
-    for (const path of doc.querySelectorAll('path')) {
-      c.save()
-      const move = path.parentElement.getAttribute('transform')
-      if (move) c.translate(...move.match(/[-.\d]+/g).map(Number))
-      c.fillStyle = path.getAttribute('fill')
-      c.fill(new Path2D(path.getAttribute('d')))
-      c.restore()
-    }
-  })
+  const badge = argosBadge(texture)
   box(7.6, 5.2, 0.5, 2.38, 1.63, 0.208, 0xbb291b)
   form(plane, 7.6, 5.2, 0.606, 2.37, 1.624, 1, badge)
   const photo = (c, id, x, y, height, angle) => {

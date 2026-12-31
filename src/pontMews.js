@@ -50,7 +50,7 @@ export function pontMews({ scene, plant, box, cyl, orb, sign, form, plane, windo
     part(width/2-0.13, 3, 0.09, 0.09, 6, 0.09, iron)
     for (const u of [-width*0.31, 0, width*0.31]) {
       part(u, 4.68, 0.04, 1.34, 1.79, 0.13, cream)
-      part(u, 4.68, 0.12, 1.15, 1.62, 0.05, u === 0 ? glow : 0x41515c)
+      part(u, 4.68, 0.12, 1.15, 1.62, 0.05, 0x41515c)
       part(u, 4.68, 0.16, 0.045, 1.63, 0.05, cream)
       part(u, 4.68, 0.16, 1.19, 0.066, 0.05, cream)
       part(u, 3.78, 0.1, 1.56, 0.13, 0.37, cream)
@@ -104,7 +104,6 @@ export function pontMews({ scene, plant, box, cyl, orb, sign, form, plane, windo
       const coffee = side < 0, trim = coffee ? 0x244940 : 0x343d50
       part(0, 1.5, 0.04, 5.67, 2.86, 0.1, trim)
       if (coffee) {
-        form(plane, x+0.11, 1.45, z, 5.38, 2.42, 1, windows.windowFor(6), angle)
         dress(x, z, angle, 1.5, 6, trim)
         for (let i=-7; i<=7; i++) {
           const color = i%2 ? cream : trim

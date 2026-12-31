@@ -1,54 +1,10 @@
 import * as T from 'three'
 import { duckFlock } from './ducks.js'
 import { person } from './people.js'
+import { fountain } from './fountain.js'
+import { cafeGuests } from './cafeGuests.js'
 import { climate, weather } from './seasons.js'
 
-function fountain(scene) {
-  const count=16*52
-  const spray=new T.InstancedMesh(new T.SphereGeometry(1,6,4),
-    new T.MeshBasicMaterial({color:0xc9efff,transparent:true,opacity:.66,depthWrite:false}),count)
-  const ripples=new T.InstancedMesh(new T.RingGeometry(.92,1,24),
-    new T.MeshBasicMaterial({color:0xc2eaf5,transparent:true,opacity:.46,depthWrite:false}),32)
-  const temp=new T.Object3D()
-  const group=new T.Group()
-  group.name='Lennox fountain'
-  scene.add(group)
-  group.add(spray,ripples)
-  group.position.set(-64,0,87)
-  return (time,p)=>{
-    group.visible=Math.hypot(p.x+64,p.z-87)<42
-    if(!group.visible)return
-    const flow=climate.value.w===3 ? .63:1
-    for(let i=0;i<16;i++){
-      const a=i*Math.PI/8, x=Math.cos(a), z=Math.sin(a)
-      const outer=i%2===0
-      const start=outer?1.49:2.22, radius=outer ? .89:.28
-      const velocity=(outer?2.8:3.6)*flow
-      const duration=(velocity+Math.sqrt(velocity**2+19.62*(start-.223)))/9.81
-      const reach=(outer?2.12:1.75)*flow
-      for(let j=0;j<52;j++){
-        const t=(time/duration+j/52+i*.333)%1, elapsed=t*duration
-        const jitter=t*t*.052*Math.sin(j*7.75+i)
-        const r=radius+reach*t
-        temp.position.set(x*r-z*jitter,start+velocity*elapsed-4.905*elapsed*elapsed,z*r+x*jitter)
-        temp.quaternion.setFromUnitVectors(up,axis.set(x*reach/duration,velocity-9.81*elapsed,z*reach/duration).normalize())
-        temp.scale.set(.023+.009*t,.063+.037*Math.cos(t*6),.023)
-        temp.updateMatrix()
-        spray.setMatrixAt(i*52+j,temp.matrix)
-      }
-      for(let j=0;j<2;j++){
-        const t=(time*1.32+j*.5+i*.37)%1
-        temp.position.set(x*(radius+reach),.241,z*(radius+reach))
-        temp.rotation.set(-Math.PI/2,0,0)
-        temp.scale.setScalar(.06+t*.42)
-        temp.updateMatrix()
-        ripples.setMatrixAt(i*2+j,temp.matrix)
-      }
-    }
-    spray.instanceMatrix.needsUpdate=ripples.instanceMatrix.needsUpdate=true
-  }
-}
-const up=new T.Vector3(0,1,0), axis=new T.Vector3()
 function racket() {
   const g=new T.Group()
   const handle=new T.MeshBasicMaterial({color:0xf57a23})
@@ -70,7 +26,7 @@ function racket() {
 }
 
 function rally(scene,asset,cx,z,teens) {
-  const names=teens?['Female_Adult_06','Male_Adult_16']:['Female_Child_02','Male_Child_01']
+  const names=teens?['Asian_F_3_Casual','Asian_M_3_Casual']:['Female_Child_02','Male_Child_01']
   const group=new T.Group()
   group.name=teens?'Teen rally':'Children playing'
   scene.add(group)
@@ -110,23 +66,25 @@ function rally(scene,asset,cx,z,teens) {
       const progress=side===direction?u:1-u
       const swing=Math.pow(progress,5)
       const pos=actor.root.position
-      pos.set(cx+side*half,.106,z+lateral-side*.21)
+      pos.set(cx+side*half,.106,z+lateral+side*(badminton ? .27 : 0))
       moving.push({x:pos.x,z:pos.z,r:teens ? .28:.215})
       actor.pose(.016,time*.34,.24,-side*.13)
       actor.bones.head.rotateX(-.29*Math.sin(Math.PI*u))
-      const goal=new T.Vector3(pos.x-side*(.28+.15*swing),.105+height-.31*(1-swing),z+lateral)
-      const hand=actor.arm(1,goal)
+      const goal=new T.Vector3(pos.x-side*(.28+.15*swing),.105+height-.31*(1-swing),z+lateral-(badminton ? 0 : side*.1))
+      actor.arm(1,goal,actor.dir(-1,0,0),actor.dir(-.1,.12,-1))
       bat.visible=badminton
       if(badminton) {
-        hand.getWorldPosition(bat.position)
-        bat.rotation.z=side*(1-swing)*.92
-      } else actor.arm(-1,goal.clone().add(new T.Vector3(0,-.08,-side*.15)))
+        // The handle runs through the fist, along the knuckles.
+        const {at,axis}=actor.fist(1)
+        bat.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),axis)
+        bat.position.copy(at).addScaledVector(axis,-.05)
+      } else actor.arm(-1,goal.clone().add(new T.Vector3(0,0,side*.2)),actor.dir(1,0,0),actor.dir(.1,.12,-1))
     }
   }
 }
 
 export function gardens(scene,asset) {
-  const updates=[fountain(scene),rally(scene,asset,-63,97,false),rally(scene,asset,-51.8,89,true),duckFlock(scene)]
+  const updates=[fountain(scene),rally(scene,asset,-63,97,false),rally(scene,asset,-51.8,89,true),duckFlock(scene),cafeGuests(scene,asset),...(scene.userData.fountains || [])]
   return (p,moving)=>{
     for(const update of updates) update(weather.value.z,p,moving)
   }

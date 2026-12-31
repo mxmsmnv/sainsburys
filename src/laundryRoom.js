@@ -72,7 +72,7 @@ export function laundryRoom({
   put(flat, 3.38, 0.013, 5.9, 2.22, 0.83, 1, runner, 0, -pi / 2)
   solid(3.1, 7, 3.78, 0.82)
   box(3.1, 0.057, 7.035, 3.76, 0.103, 0.645, 0x302c26)
-  box(3.11, 0.485, 7, 0.65, 0.802, 0.78, 0x212527)
+  box(3.11, 0.485, 7.3, 0.65, 0.802, 0.18, 0x212527)
   function front(x, y, w, h, z, m, handle) {
     box(x, y, z, w, h, 0.043, m)
     for (const s of [-1, 1]) {

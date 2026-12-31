@@ -4,6 +4,8 @@ let shoes, slide
 import prompts from '../assets/prompts.mp3'
 let ctx,
   out,
+  echo,
+  wetness = 0,
   speech,
   voice,
   enabled = true
@@ -14,6 +16,22 @@ export function unlock() {
     out = ctx.createGain()
     out.gain.value = enabled ? 0.69 : 0
     out.connect(ctx.destination)
+    // The size of the room around the listener. Dry in the open air.
+    const seconds = 0.95, tail = ctx.createBuffer(2, ctx.sampleRate * seconds, ctx.sampleRate)
+    for (let c = 0; c < 2; c++) {
+      const a = tail.getChannelData(c)
+      let soft = 0
+      for (let i = 0; i < a.length; i++) {
+        const k = i / a.length
+        soft += (0.75 - 0.62 * k) * (Math.random() * 2 - 1 - soft)
+        a[i] = soft * (1 - k) ** 3.4
+      }
+    }
+    const hall = ctx.createConvolver()
+    hall.buffer = tail
+    echo = ctx.createGain()
+    echo.gain.value = 0
+    out.connect(hall).connect(echo).connect(ctx.destination)
     ctx.decodeAudioData(tile.slice().buffer).then(buffer => { shoes = buffer }).catch(() => {})
     vehicles = ctx.decodeAudioData(carSounds.slice().buffer).catch(() => null)
     bagBuffer = ctx.decodeAudioData(bagClips.slice().buffer).catch(() => null)
@@ -23,6 +41,26 @@ export function unlock() {
 }
 for (let ev of ['pointerdown', 'keydown'])
   window.addEventListener(ev, unlock, { capture: true, once: true })
+export function acoustics(amount) {
+  if (!echo || amount === wetness) return
+  wetness = amount
+  echo.gain.setTargetAtTime(amount, ctx.currentTime, 0.15)
+}
+// Something solid is struck: a few damped resonances and the scrape of contact.
+function strike(modes, contact, delay = 0) {
+  const at = ctx.currentTime + delay
+  for (const [hz, level, ring] of modes) {
+    const o = ctx.createOscillator(), g = ctx.createGain()
+    o.frequency.setValueAtTime(hz * 1.015, at)
+    o.frequency.exponentialRampToValueAtTime(hz, at + 0.02)
+    g.gain.setValueAtTime(level, at)
+    g.gain.exponentialRampToValueAtTime(0.0001, at + ring)
+    o.connect(g).connect(out)
+    o.start(at)
+    o.stop(at + ring)
+  }
+  if (contact) friction(contact[0], contact[1], contact[2], delay)
+}
 export function mute() {
   unlock()
   enabled = !enabled
@@ -30,6 +68,8 @@ export function mute() {
   if (out) out.gain.setTargetAtTime(enabled ? 0.69 : 0, ctx.currentTime, 0.01)
   return enabled
 }
+// For instruments that mix their own sound. Null until the player has touched the page.
+export const mixer = () => (ctx && ctx.state === 'running' ? { ctx, out, audible: enabled && !document.hidden } : null)
 function tone(hz, ms, vol, delay = 0, end = hz, type = 'sine') {
   let t = ctx.currentTime + delay,
     g = ctx.createGain(),
@@ -69,9 +109,10 @@ export function fx(id) {
     for(let i=0;i<15;i++) friction(.09,.12,2200+i*180,i*.188)
   }
   if(id==='latch'){
-    friction(.054,.08,2300)
-    tone(440,.062,.026,0,172,'triangle')
-    tone(113,.13,.068,.075,53)
+    // The handle turns, the bolt springs back and the door meets its frame.
+    strike([[2140, .016, .03], [3420, .011, .02]], [.024, .09, 3100])
+    strike([[1260, .02, .045], [2730, .014, .03]], [.02, .1, 2400], .085)
+    strike([[92, .13, .16], [171, .075, .1], [388, .028, .06]], [.05, .11, 620], .13)
   }
   if (id === 'busBell') {
     tone(987, .39, .087)
@@ -94,10 +135,9 @@ export function fx(id) {
     tone(169, .12, .017, .46, 85)
   }
   if (id === 'cart') {
-    friction(0.28, 0.044, 1300)
-    tone(880, 0.09, 0.038)
-    tone(1340, 0.15, 0.024, 0.074)
-    tone(430, 0.16, 0.03, 0.122)
+    // Coated wire knocks against its neighbour in the stack.
+    for (const [t, v] of [[0, 1], [.07, .6], [.12, .85], [.21, .35]])
+      strike([[830 + 90 * Math.random(), .03 * v, .09], [1910, .019 * v, .07], [3270, .012 * v, .05]], [.026, .07 * v, 2600], t)
   }
   if (id === 'scan') {
     tone(2430, 0.112, 0.13)
@@ -114,9 +154,8 @@ export function fx(id) {
   }
   if (id === 'lift') friction(0.22, 0.046, 2300)
   if (id === 'place') {
-    friction(0.116, 0.097, 680)
-    tone(154, 0.073, 0.084, 0, 61)
-    friction(0.09, 0.04, 2800, 0.055)
+    strike([[118, .12, .09], [236, .05, .06], [540, .02, .035]], [.07, .12, 760])
+    friction(.1, .035, 3000, .05)
   }
   if (id === 'print') {
     friction(0.81, 0.048, 2400)
@@ -305,22 +344,30 @@ export function rpm(v) {
   if (!engine) {
     let g = ctx.createGain()
     g.gain.value = 0
+    const tone = ctx.createBiquadFilter()
+    tone.type = 'lowpass'
+    tone.frequency.value = 340
+    tone.connect(g)
     g.connect(out)
-    let parts = [1, 2, 3, 4.02].map((m, i) => {
+    // Six cylinders: the firing note, its half orders and a slightly uneven second bank.
+    const wave = ctx.createPeriodicWave(new Float32Array(12), new Float32Array([0, .3, .24, 1, .2, .16, .52, .1, .1, .26, .05, .12]))
+    let parts = [1, 1.004, .5, 2].map((m, i) => {
       let o = ctx.createOscillator(),
         a = ctx.createGain()
-      a.gain.value = [0.53, 0.32, 0.15, 0.055][i]
-      o.type = i ? 'sine' : 'triangle'
-      o.connect(a).connect(g)
+      a.gain.value = [0.62, 0.4, 0.2, 0.05][i]
+      if (i < 2) o.setPeriodicWave(wave)
+      else o.type = i === 2 ? 'sine' : 'triangle'
+      o.connect(a).connect(tone)
       o.start(ctx.currentTime)
       return o
     })
-    engine = { parts, g }
+    engine = { parts, g, tone }
   }
-  engine.g.gain.setTargetAtTime(0.072 + 0.011 * v, ctx.currentTime, 0.12)
+  engine.g.gain.setTargetAtTime(0.085 + 0.011 * v, ctx.currentTime, 0.12)
+  engine.tone.frequency.setTargetAtTime(330 + 75 * v, ctx.currentTime, 0.15)
   engine.parts.forEach((o, i) =>
     o.frequency.setTargetAtTime(
-      (44 + 8 * v - (v > 5 ? 15 : 0)) * [1, 2, 3, 4.02][i],
+      (33 + 6.4 * v - (v > 5 ? 14 : 0)) * [1, 1.004, 0.5, 2][i],
       ctx.currentTime,
       0.13,
     ),
@@ -476,7 +523,7 @@ export function streetSound(p,cars,buses,wet,yaw) {
   const distance=Math.hypot(p.x+64,p.z-87)
   const flow=Math.max(0,Math.min(1,(22-distance)/15))**2
   const now=ctx.currentTime
-  const levels=[.044+motor*.38+Math.min(.22,road*.15),.009+Math.min(.2,road*(.13+.08*wet)),flow*(.18+.023*Math.sin(now*3.24))]
+  const levels=[.044+motor*.38+Math.min(.22,road*.15),.009+Math.min(.2,road*(.13+.08*wet)),flow*.05]
   city.forEach(({gain},i)=>gain.gain.setTargetAtTime(levels[i],now,.13))
   city[1].pan.pan.setTargetAtTime(.7*side/(.01+road),now,.16)
   city[2].pan.pan.setTargetAtTime(.58*((-64-p.x)*Math.cos(yaw)-(87-p.z)*Math.sin(yaw))/Math.max(1,distance),now,.15)

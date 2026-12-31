@@ -1,0 +1,983 @@
+{
+ "source": "British Essentials grocery catalogue. Product imagery and trademarks belong to the respective owners.",
+ "conversion": "Downloaded at width=700. The white ground is removed, the outline measured, the front cropped to the pack and saved with cwebp -q 80 at 384 px on the long side.",
+ "date": "2026-12-31",
+ "products": [
+  {
+   "file": "shelf/shot0.webp",
+   "title": "Kellogg's Rice Krispies Breakfast Cereal 430g",
+   "url": "https://britishessentials.com/products/kelloggs-rice-krispies-breakfast-cereal-430g",
+   "image": "https://cdn.shopify.com/s/files/1/0943/7472/files/615177011_0_640x640_b63b2143-d1eb-42cb-99b5-61c657c54ee5.jpg?v=1737550066&width=700",
+   "sha256": "c67cc5e28bd97ad657b266e88c8bc45cd7d0034f971a1fe3d497b83951ab6a71",
+   "webpSha256": "0880bf4f4d67a01603bb711c390bfeb5815aadbd0972fed738370ae7dde96fe6"
+  },
+  {
+   "file": "shelf/shot1.webp",
+   "title": "Kellogg's Coco Pops Chocos Chocolate & White Chocolate Cereal 430g",
+   "url": "https://britishessentials.com/products/kelloggs-coco-pops-chocos-chocolate-white-chocolate-cereal-430g",
+   "image": "https://cdn.shopify.com/s/files/1/0943/7472/files/d442fd5f-61db-4e91-afb3-2c9aca35aeb0.jpg?v=1785320077&width=700",
+   "sha256": "f0e0ce4da8227c34c9ad65a83359c93c8313727998692c63f1d62af17b29815a",
+   "webpSha256": "08f0e2579a2598ec9d6187093f89e337f908dc9a63fb5371a8caf196636404ae"
+  },
+  {
+   "file": "shelf/shot2.webp",
+   "title": "Kellogg's Coco Pops Oat bites Cereal 500g",
+   "url": "https://britishessentials.com/products/kelloggs-coco-pops-oat-bites-cereal-500g",
+   "image": "https://cdn.shopify.com/s/files/1/0943/7472/files/aed2da67-a600-4291-bad8-44186d52c56e.jpg?v=1785318419&width=700",
+   "sha256": "73a290259d78750012bd76cade5614be01a2c542d13cbf09548e016c095d14a0",
+   "webpSha256": "eca8a83faf4b62577c574e32f9d95195d8ce613f19152e362e0d862fbd36b472"
+  },
+  {
+   "file": "shelf/shot3.webp",
+   "title": "Kellogg's Oat Krispies oat Bites Cereal 500g",
+   "url": "https://britishessentials.com/products/kelloggs-oat-krispies-oat-bites-cereal-500g",
+   "image": "https://cdn.shopify.com/s/files/1/0943/7472/files/b371b638-46d7-48bf-8c3a-4dbdb353bdfe.jpg?v=1785319578&width=700",
+   "sha256": "c4ae09e3e6a44a71c42c056d22c3486f251a9777dffde1218f8337490c6e4ef1",
+   "webpSha256": "96acf422c596d071da6b010fda10ce2582afd11ec8690f78f554332eb236ac01"
+  },
+  {
+   "file": "shelf/shot4.webp",
+   "title": "Kellogg's Crunchy Nut Crunchies Caramelised Biscuit Cereal 420g",
+   "url": "https://britishessentials.com/products/kelloggs-crunchy-nut-crunchies-caramelised-biscuit-cereal-420g",
+   "image": "https://cdn.shopify.com/s/files/1/0943/7472/files/27e819f8-3954-46d9-ad61-86eb91cc979f.jpg?v=1788774746&width=700",
+   "sha256": "af2d71a6ab5343c04988aadab18bd5d6646ab20093adbf43ca614a5b80e8ed94",
+   "webpSha256": "c213f344beecbc83228000be364c2fc166f89f88438fda98653d101cd1999318"
+  },
+  {
+   "file": "shelf/shot5.webp",
+   "title": "Jordans Country Crisp Raspberry Cereal 450g",
+   "url": "https://britishessentials.com/products/jordans-country-crisp-raspberry-450g",
+   "image": "https://cdn.shopify.com/s/files/1/0943/7472/files/3c68bd09-b875-48c7-9c8e-50e9e9977812.jpg?v=1779275087&width=700",
+   "sha256": "248c5834a88188d7df2d97216132143b0a6bdc41a461cd81643df91955bb3855",
+   "webpSha256": "398880054ec7a7a544f25d457cae3e1096d4687272c2c3849a4f55e513571a8e"
+  },
+  {
+   "file": "shelf/shot6.webp",
+   "title": "Jordans Country Crisp Chunky Nuts Cereal 450g",
+   "url": "https://britishessentials.com/products/nil-jordans-country-crisp-chunky-nuts-450-g",
+   "image": "https://cdn.shopify.com/s/files/1/0943/7472/files/7b6fa6d9-7a63-45aa-b878-ea56e5e57bdd.jpg?v=1779275813&width=700",
+   "sha256": "08330e9cd92ab58ea31f65f78068cd47c67c65ed83fb52543f96acc910a7cbef",
+   "webpSha256": "0d1aaac286db5d9f72b58f5888a34463662b306ebf282d10b4e638a9a813b1ae"
+  },
+  {
+   "file": "shelf/shot7.webp",
+   "title": "Jordans Porridge Oats 750g",
+   "url": "https://britishessentials.com/products/jordans-porridge-oats-traditional-750g",
+   "image": "https://cdn.shopify.com/s/files/1/0943/7472/products/March2430.jpg?v=1616601213&width=700",
+   "sha256": "d408f7a7b577cd5c0138f1327daff50ec2bfe82442bdd39207898da522e3ddd2",
+   "webpSha256": "3a6a8a9f3d83bf09d9e0145718570e122c0480d8f8396d18ae6f6eb27a462869"
+  },
+  {
+   "file": "shelf/shot8.webp",
+   "title": "Pringles Hot Smoky BBQ Ribs Sharing Crisps 160g",
+   "url": "https://britishessentials.com/products/pringles-hot-smoky-bbq-ribs-sharing-crisps-160g",
+   "image": "https://cdn.shopify.com/s/files/1/0943/7472/files/632907011_0_640x640_f42bade9-6e2b-4aa3-9195-f8c848c5bb36.jpg?v=1737554166&width=700",
+   "sha256": "12136dec1fa2acc7e4ec35ef006759b77d17bf92511190b0379fea28c772896a",
+   "webpSha256": "147b61a31bb724fe49c67f5a8ba4edf1fc7980c0fedd05021d3fbf2ed5e510bc"
+  },
+  {
+   "file": "shelf/shot9.webp",
+   "title": "Pringles Hot Sweet Chilli Sharing Crisps 160g",
+   "url": "https://britishessentials.com/products/pringles-sizzln-hot-sweet-chilli-crisps-180g",
+   "image": "https://cdn.shopify.com/s/files/1/0943/7472/files/632909011_0_640x640_28dcd174-f643-403f-acca-9b581534d3ca.jpg?v=1737553859&width=700",
+   "sha256": "8f48d6e171c117a8a0cd0b443bd6977307cd2d3c90eeafb71893b3db92a6e936",
+   "webpSha256": "f2aeff8c85619d48b6230e5f9d2504387a33a305a3ea8a692d9fad5c30cdb5bd"
+  },
+  {
+   "file": "shelf/shot10.webp",
+   "title": "Pringles Hot Flamin' Cheese Sharing Crisps 160g",
+   "url": "https://britishessentials.com/products/pringles-hot-flamin-cheese-sharing-crisps-160g",
+   "image": "https://cdn.shopify.com/s/files/1/0943/7472/files/632906011_0_640x640_0ef5691f-45c5-49c0-9203-fb2c11684a46.jpg?v=1737554003&width=700",
+   "sha256": "b09166f9ccf675040e9e9518aedd0f90451129a59cef7e8b0511f9202505623e",
+   "webpSha256": "b92f69ec3e4be5a0e43a3dfef23c5e55210659f0e42bf23927b8a78e34feb289"
+  },
+  {
+   "file": "shelf/shot11.webp",
+   "title": "Sensations Thai Sweet Chilli Sharing Crisps 150g",
+   "url": "https://britishessentials.com/products/sensations-thai-sweet-chilli-crisps-6x150g",
+   "image": "https://cdn.shopify.com/s/files/1/0943/7472/files/44477011_2_640x640_87aa9e4c-3a09-4952-9db3-dbfd96d3f35c.jpg?v=1726743540&width=700",
+   "sha256": "517577536a9d774e9d5eb58bd4c62442a012beef83498028a405101ba139401a",
+   "webpSha256": "9a3df08164347a1251f6334e598758c618d1f12915def290aced604f0f0e8a49"
+  },
+  {
+   "file": "shelf/shot12.webp",
+   "title": "KETTLE Tortillas Mature Cheddar & Red Onion 140g",
+   "url": "https://britishessentials.com/products/kettle-tortillas-mature-cheddar-red-onion-140g",
+   "image": "https://cdn.shopify.com/s/files/1/0943/7472/files/65502d18-76a6-4473-9f6f-587a40c29c0d.jpg?v=1788446223&width=700",
+   "sha256": "f86f473a0c755ac492d4d20d3f814815073bf733a0b625f6f63b0f43d7afa85c",
+   "webpSha256": "3ddb5626c4c3c078ca998d54fec0bf419ac336be7e4c239df6d0e8b86470732c"
+  },
+  {
+   "file": "shelf/shot13.webp",
+   "title": "KETTLE Tortillas Sea Salt & Black Pepper 140g",
+   "url": "https://britishessentials.com/products/kettle-tortillas-sea-salt-black-pepper-140g",
+   "image": "https://cdn.shopify.com/s/files/1/0943/7472/files/19b8b323-ad2c-4d5c-9d98-85a598cdc27a.jpg?v=1788447195&width=700",
+   "sha256": "121dc3a62d8633c718a4c6033800517150206ace333b1e6eee4dce6bf2d2e21b",
+   "webpSha256": "6e9dc191fb8532bc45c53770ff708d4b5a01ce7ec26a43a84241918de2f39144"
+  },
+  {
+   "file": "shelf/shot14.webp",
+   "title": "Doritos Sizzling Beef Taco 180g",
+   "url": "https://britishessentials.com/products/doritos-sizzling-beef-taco-180g",
+   "image": "https://cdn.shopify.com/s/files/1/0943/7472/files/10ce27f6-fdb8-46cb-8e46-7e73aca87158.jpg?v=1780661996&width=700",
+   "sha256": "bf741e943b7a2401df3f291358efc1ac3a75580d07d9aef69e1c918430d8273a",
+   "webpSha256": "7d107d6297cb557dd29b04b77c5e2064411078eabc8923391e4cd53f74066e7f"
+  },
+  {
+   "file": "shelf/shot15.webp",
+   "title": "McCoy's Yellow Mustard Multipack Crisps 6 x 25g",
+   "url": "https://britishessentials.com/products/mccoys-yellow-mustard-multipack-crisps-6-x-25g",
+   "image": "https://cdn.shopify.com/s/files/1/0943/7472/files/ebfcd428-09fa-4fae-9fa4-f653d48336f1.jpg?v=1788776428&width=700",
+   "sha256": "14caf3945e54c8837f455b88776dd3e3a857e6f22a1fbf6b3935cd30a051165e",
+   "webpSha256": "113a05beaa577bb01eeac28608a55b94ebe073ab09eb34b311d9ee74d3bc7e89"
+  },
+  {
+   "file": "shelf/shot16.webp",
+   "title": "McCoy's Hot Kick Ketchup Multipack Crisps 6 pack",
+   "url": "https://britishessentials.com/products/mccoys-hot-kick-ketchup-multipack-crisps-6-pack",
+   "image": "https://cdn.shopify.com/s/files/1/0943/7472/files/be67acf5-651a-4230-8815-75dc20671694.jpg?v=1788861269&width=700",
+   "sha256": "b7bdd71eecb9690b09dfc1150fb39326995199e64648972449b1e0a50ed01803",
+   "webpSha256": "4cb0e121328d4e025b5f37a2ba315e63975247fed56a56268c0f0d1715321c55"
+  },
+  {
+   "file": "shelf/shot17.webp",
+   "title": "Hula Hoops Smokey Bacon 6 pack",
+   "url": "https://britishessentials.com/products/hula-hoops-smokey-bacon-6-pack",
+   "image": "https://cdn.shopify.com/s/files/1/0943/7472/files/a669a46d-9153-48a6-adfd-e7571e398246.jpg?v=1776167323&width=700",
+   "sha256": "60990c376f88145fad4e026377a3fa73e856cc4c4da9a18ac5be050ba795faa1",
+   "webpSha256": "9713ba23b420834d464353fae54e0dc18a4ea6546950b454a9ff9f9e3de8dcea"
+  },
+  {
+   "file": "shelf/shot20.webp",
+   "title": "Jacob's Crinklys Cheese & Onion Baked Snacks 200g",
+   "url": "https://britishessentials.com/products/jacobs-crinklys-cheese-onion-baked-snacks-200g",
+   "image": "https://cdn.shopify.com/s/files/1/0943/7472/files/57adab47-4237-4ce9-89d0-ac0bd054d755.jpg?v=1791456618&width=700",
+   "sha256": "3e46a49fb80c029e7a8dea854c3087c3262355207c8ae0839727d4092afa2d66",
+   "webpSha256": "7f9243fea464f0ebbcee8a26e91c7d1cd1d337cb01d91c3cdf025fe1abfad96c"
+  },
+  {
+   "file": "shelf/shot21.webp",
+   "title": "Thats Nuts Walkers Salt & Vinegar 160g",
+   "url": "https://britishessentials.com/products/thats-nuts-walkers-salt-vinegar-160g",
+   "image": "https://cdn.shopify.com/s/files/1/0943/7472/files/8a27fb9d-eb0b-4163-bf8f-6ce62b442c5e.jpg?v=1784279376&width=700",
+   "sha256": "ea46f1f349a320c82164bc7aaacc757a0a6cea3b3100d71286fdd2895fdc6304",
+   "webpSha256": "450fdb86f805520179ca64eff7378899673b37be3576a7d1912259b44ac59869"
+  },
+  {
+   "file": "shelf/shot22.webp",
+   "title": "McVitie's Digestives The Original Biscuits 225g",
+   "url": "https://britishessentials.com/products/mcvities-digestives-the-original-biscuits-225g",
+   "image": "https://cdn.shopify.com/s/files/1/0943/7472/files/10213011_0_640x640_b99bf45e-4944-486c-a055-1583d9071956.jpg?v=1741006339&width=700",
+   "sha256": "c7eeabd9a3cdc95c8bf07b44f6b19ad6b22aff60d51d87f75624dc0dc1d6d5a8",
+   "webpSha256": "9b1576802af180e6e6e07da9dfda5513e0704bd057793fc5ea76ae98aa9fdc79"
+  },
+  {
+   "file": "shelf/shot23.webp",
+   "title": "McVitie's Hobnobs Milk Chocolate Biscuits 431g",
+   "url": "https://britishessentials.com/products/mcvities-hobnobs-milk-chocolate-biscuits-431g",
+   "image": "https://cdn.shopify.com/s/files/1/0943/7472/files/287379011_0_640x640_090ed04b-08ba-47c2-8c77-b7c83031d3e2.jpg?v=1741007571&width=700",
+   "sha256": "4047272c3963641fa10b7084b5bded762bf90d6a2c304c728f3302a98cea4a01",
+   "webpSha256": "40a682bb5562b9b1900f193efb5b3e4b25cf69517fbd45f30cbc6bf5fef5dffe"
+  },
+  {
+   "file": "shelf/shot24.webp",
+   "title": "McVitie's Milk Chocolate Digestive Biscuits Caramel 250g",
+   "url": "https://britishessentials.com/products/mcvities-milk-chocolate-digestive-biscuits-caramel-250g",
+   "image": "https://cdn.shopify.com/s/files/1/0943/7472/files/18517011_0_640x640_143baefa-486e-4b72-b906-59214c69e1e1.jpg?v=1741014941&width=700",
+   "sha256": "701bde8200252c64fac9df4bbc4e13d2ecb49e7b4016459f3b1f352188a764f5",
+   "webpSha256": "6208fe255009f08a6c62209b4a3e2766c63f51ad8bc2ff84a77997a7d37cfbf9"
+  },
+  {
+   "file": "shelf/shot25.webp",
+   "title": "McVitie's Jaffa Cakes Original Biscuits Raspberry 10 per pack",
+   "url": "https://britishessentials.com/products/mcvities-jaffa-cakes-original-biscuits-raspberry-10-per-pack",
+   "image": "https://cdn.shopify.com/s/files/1/0943/7472/files/619413011_0_640x640_ac933398-5351-4a8d-8c98-d767fc889c03.jpg?v=1741013959&width=700",
+   "sha256": "c1e9514df56a55ad436f80b9083f74907c9c0498800dbf9d4da41f213f93afca",
+   "webpSha256": "76cf3199cf8240c37600c732b3360bf4d6edefe645ce43bfafdffd78dcc7eb9d"
+  },
+  {
+   "file": "shelf/shot26.webp",
+   "title": "McVitie's Penguin Milk Chocolate Biscuit Bar 14 per pack",
+   "url": "https://britishessentials.com/products/mcvities-penguin-milk-chocolate-biscuit-bar-14-per-pack",
+   "image": "https://cdn.shopify.com/s/files/1/0943/7472/files/603878011_0_640x640_7633c2e6-5713-4a47-a2e6-cdccbef3ffcd.jpg?v=1741015555&width=700",
+   "sha256": "e142f259f9e32eeb278e37cb7c15cd1e9c8452d52dfdd25ee2b1624278530134",
+   "webpSha256": "14fe62b4118f58efb9e234f1007bcb5cbbdd426a6aaca96cb0ade5656e76716d"
+  },
+  {
+   "file": "shelf/shot27.webp",
+   "title": "McVitie's Gold Biscuit Bars 14 per pack",
+   "url": "https://britishessentials.com/products/mcvities-gold-biscuit-bars-14-per-pack",
+   "image": "https://cdn.shopify.com/s/files/1/0943/7472/files/604694011_0_640x640_15d8b3d1-00c3-4544-b0e4-c6ae9fe96277.jpg?v=1741006970&width=700",
+   "sha256": "88a7dd87d2285ae3d5d53aa6bdaa8a7b737816cb706ae1f1a184706e69953f07",
+   "webpSha256": "941c879a5610f1f6319a4650fc04737a7b18a9d35ff463c9872a02c308ae186c"
+  },
+  {
+   "file": "shelf/shot28.webp",
+   "title": "McVitie's Fig Rolls Biscuits 200g",
+   "url": "https://britishessentials.com/products/mcvities-fig-rolls-200g",
+   "image": "https://cdn.shopify.com/s/files/1/0943/7472/files/12237011_0_640x640_2d6fc82e-18ea-4613-b245-2fd07e293474.jpg?v=1741006611&width=700",
+   "sha256": "7d4fcb86cd3344e091fcb2623cf2bef4c3eff2c88a53737d6687b0e67b5af6fd",
+   "webpSha256": "69ee4a8ddced1c11d49ba4a210563ebdb0c9c52a81b75574ba90dc055cc6c91e"
+  },
+  {
+   "file": "shelf/shot29.webp",
+   "title": "Jammie Dodgers Original Raspberry Twin Pack 280g",
+   "url": "https://britishessentials.com/products/jammie-dodgers-original-raspberry-twin-pack-280g",
+   "image": "https://cdn.shopify.com/s/files/1/0943/7472/files/60520011_0_640x640_d8fa2e34-8c66-4254-9c6b-120f8ab985ca.jpg?v=1739452363&width=700",
+   "sha256": "149aacb6f1aa9efe5654e108a18abfaf99b98cdf5077b3f42b2cbcd7543e7abf",
+   "webpSha256": "1e6a63f7ea008dd83184f5979f2b2763979935fa5b3547e5bf32405d30f44267"
+  },
+  {
+   "file": "shelf/shot30.webp",
+   "title": "Cadbury Fingers Chocolate Biscuits 114g",
+   "url": "https://britishessentials.com/products/cadbury-fingers-chocolate-biscuits-114g",
+   "image": "https://cdn.shopify.com/s/files/1/0943/7472/products/August1125.jpg?v=1628651238&width=700",
+   "sha256": "4df6ff0cc8e02ada68952b6f206b934d6efa3829758867e6f842b68178240f37",
+   "webpSha256": "f4b89ab2ac463e40e51e8575429cac658b6fb5066db26d90440dba023d9c5e6c"
+  },
+  {
+   "file": "shelf/shot31.webp",
+   "title": "Cadbury Animals Chocolate Biscuits 5 per pack",
+   "url": "https://britishessentials.com/products/cadbury-mini-animals-mini-bags-6-x-22g",
+   "image": "https://cdn.shopify.com/s/files/1/0943/7472/files/630522011_0_640x640_4f562c1a-96a0-4b05-877a-326aa2c319d6.jpg?v=1739364174&width=700",
+   "sha256": "431bcd99b8e0665b377a3ca43eb73476ebcebcf432dd002a79b94224d251025e",
+   "webpSha256": "f4cf19558ae97342b8625df12c7817fad3d86f5cd0776456d65b1ada942b48f5"
+  },
+  {
+   "file": "shelf/shot32.webp",
+   "title": "Maryland Cookies Chocolate Chip & Hazelnut 200g",
+   "url": "https://britishessentials.com/products/maryland-choc-chip-hazelnuts-cookies-230g",
+   "image": "https://cdn.shopify.com/s/files/1/0943/7472/files/583848011_1_640x640_f3ddfbaf-02cd-499a-b534-c3e549e57d7b.jpg?v=1740660827&width=700",
+   "sha256": "2407622ef66696390cdcf50402efdaa8fcbff8b82c8692224373607468c92b25",
+   "webpSha256": "52f5a207574b2bb4d4d456f00bbed58e27a91549d6092e00255c18539f5bb036"
+  },
+  {
+   "file": "shelf/shot34.webp",
+   "title": "Jacob's TUC Sandwich Snack Crackers 150g",
+   "url": "https://britishessentials.com/products/jacobs-tuc-sandwich-snack-crackers-150g",
+   "image": "https://cdn.shopify.com/s/files/1/0943/7472/files/59239d5e-8c66-4b1f-b9c6-f800c44e8be0.jpg?v=1791451784&width=700",
+   "sha256": "f8e7bef69ebdff3caaee446a514089ca65154f04492385eb8d2db0c4be524703",
+   "webpSha256": "6bf6f5ebdc9e49507c4d412993c23b8c533a4d4904ecc73dd77b5aefeb289668"
+  },
+  {
+   "file": "shelf/shot35.webp",
+   "title": "Mr Kipling Viennese Whirls 6 per pack",
+   "url": "https://britishessentials.com/products/mr-kipling-family-battenberg-cake-225g",
+   "image": "https://cdn.shopify.com/s/files/1/0943/7472/products/July1301.jpg?v=1626133639&width=700",
+   "sha256": "2f2fb31af0f1c44f3ecbed6e2f96018bcef03d2ef24d21dfe9f285c9bb9e1f11",
+   "webpSha256": "3c3431bc7ec02458b5d08f02754d61a585c90a411a43f30d4c7b7f0a5d9ad7ff"
+  },
+  {
+   "file": "shelf/shot36.webp",
+   "title": "Mr Kipling Cherry Bakewell Cake Bites 220g",
+   "url": "https://britishessentials.com/products/mr-kipling-cherry-bakewell-cake-bites-220g",
+   "image": "https://cdn.shopify.com/s/files/1/0943/7472/files/15511829-2750-4a5f-ae65-f244bf0ced52.jpg?v=1781687370&width=700",
+   "sha256": "da6cbdc97b26339d529b1ec921c09a5fd1979a7e5bac88878d3683d57b220d60",
+   "webpSha256": "e9a2726509d4801ea94b4338a9533c5be451202f23c3eab6f574456b82ce1ab4"
+  },
+  {
+   "file": "shelf/shot37.webp",
+   "title": "Mr Kipling Lemon Fancies 8 per pack",
+   "url": "https://britishessentials.com/products/mr-kipling-lemon-fancies-8-per-pack",
+   "image": "https://cdn.shopify.com/s/files/1/0943/7472/files/e5864508-e88d-4f0e-8f64-b7810a5c8eb4.jpg?v=1781532910&width=700",
+   "sha256": "b625f2dedb3a3f5736bb797e76753c44912b1ddbe7cad8c66cea3cca8b0e05f5",
+   "webpSha256": "3f64da96f7f7e0a70d74969a56f229cad0bbd6736c0ad0abecddb4c6de9304d1"
+  },
+  {
+   "file": "shelf/shot38.webp",
+   "title": "Mr Kipling Victoria Slices 6 per pack",
+   "url": "https://britishessentials.com/products/mr-kipling-victoria-slices-6-per-pack",
+   "image": "https://cdn.shopify.com/s/files/1/0943/7472/files/6001edcc-98ed-42aa-8d7a-367df836fb91.jpg?v=1781533765&width=700",
+   "sha256": "3b6dd64543310f96ed93625d86f8cc502f3571a70e310d2be8c312fb054237be",
+   "webpSha256": "ad684d7344e3502b3cb62ad30315ce25e4e221656b3c83db7307e8bd8742c629"
+  },
+  {
+   "file": "shelf/shot39.webp",
+   "title": "Mr Kipling Deep Filled Bramley Apple Pies 6 per pack",
+   "url": "https://britishessentials.com/products/mr-kipling-deep-filled-bramley-apple-pies-6-per-pack",
+   "image": "https://cdn.shopify.com/s/files/1/0943/7472/products/16031011_1_640x640_3c52fa1d-676b-4c5c-ab80-6242ed0bdbf8.jpg?v=1627565840&width=700",
+   "sha256": "444d67721b433f469e74ee2f6551661bd1694dfcc98ac334d39c537a31bbc0f9",
+   "webpSha256": "af2934d3a3d267d1a38e1ad274b83d5a162cd7ca86917b464bc085391f7ab29d"
+  },
+  {
+   "file": "shelf/shot40.webp",
+   "title": "Haribo Supermix Sweets Sharing Bag 160g",
+   "url": "https://britishessentials.com/products/haribo-supermix-sweets-sharing-bag-160g",
+   "image": "https://cdn.shopify.com/s/files/1/0943/7472/files/258595011_1_640x640_c74572dd-f751-4ef5-81f8-27f472acdec1.jpg?v=1742989667&width=700",
+   "sha256": "768c2f28f90353c9882cc59fe2db50e1fe22f6af7cd8b780468ef4c598fb5f85",
+   "webpSha256": "08794275d278e750c5a21c062f4cfef7046e792f8e7897e9c3f856c579d660c3"
+  },
+  {
+   "file": "shelf/shot41.webp",
+   "title": "Haribo Twin Snakes Share Bag 160g",
+   "url": "https://britishessentials.com/products/haribo-twin-snakes-share-bag-160g",
+   "image": "https://cdn.shopify.com/s/files/1/0943/7472/files/634713011_0_640x640_ef334efb-0728-4e88-9316-d168788e6ff1.jpg?v=1742989908&width=700",
+   "sha256": "6e344d9cda389fde3c72af924ab9776a1655e043a7ebcf2e5e1c22849c07c15e",
+   "webpSha256": "b80830ad62811b39625fc007f78419d2251e11dfd85c1374c337bddb52ba799f"
+  },
+  {
+   "file": "shelf/shot42.webp",
+   "title": "Haribo Fruitilicious Share Bag 150g",
+   "url": "https://britishessentials.com/products/haribo-fruitilicious-share-bag-150g",
+   "image": "https://cdn.shopify.com/s/files/1/0943/7472/files/634715011_0_640x640_34d2ab48-520b-4c66-b01b-5410206a7891.jpg?v=1742916695&width=700",
+   "sha256": "4fb7d353b67b2cdc9bb19a78e51c31d1f3c22a08ea246aeac6598c1948ab142c",
+   "webpSha256": "ba2980e466c7cbdd52649d334e713d4eef20b30eea514358f2378daf2b3d01ac"
+  },
+  {
+   "file": "shelf/shot43.webp",
+   "title": "Haribo Balla Stixx Strawberry Pencil Sweets Sharing Bag 140g",
+   "url": "https://britishessentials.com/products/haribo-balla-stixx-strawberry-pencil-sweets-sharing-bag-140g",
+   "image": "https://cdn.shopify.com/s/files/1/0943/7472/files/329453011_0_640x640_a1a54a53-7ed6-4e69-8e8a-3a4c4611f3ef.jpg?v=1742916273&width=700",
+   "sha256": "5839a9b84fe7d02dc2e126db5b1adf420c2790f66a3737787aba63999b570c08",
+   "webpSha256": "8cf76a9480b4d111936fef3d7a9cf2a03fecfa883f8af2c34d4c3460737b9fa2"
+  },
+  {
+   "file": "shelf/shot44.webp",
+   "title": "Rowntree's Fruit Pastilles Sweets 143g",
+   "url": "https://britishessentials.com/products/rowntrees-fruit-pastilles-sweets-143g",
+   "image": "https://cdn.shopify.com/s/files/1/0943/7472/files/11288011_0_640x640_6858a42c-964b-4643-80bf-3f2b78fcaa17.jpg?v=1744888122&width=700",
+   "sha256": "05dd6e5718149c4e925c8ae74180cef1348ab810baf90f263220aa92cd28169c",
+   "webpSha256": "b51320e1a51b3a39a9f4b5c8fdbd6e2dbd311a11e55e9defbc0fa7af8d6a7eaa"
+  },
+  {
+   "file": "shelf/shot45.webp",
+   "title": "Rowntree's Randoms Sweets 150g",
+   "url": "https://britishessentials.com/products/rowntrees-randoms-sweets-150g",
+   "image": "https://cdn.shopify.com/s/files/1/0943/7472/files/590795011_0_640x640_57e07c9b-a793-4dfa-9115-2e4350b1521f.jpg?v=1744889026&width=700",
+   "sha256": "ff01a7479091fe3110ec3dd1c15415818f5847c71484b65dc4b16de774f0d70a",
+   "webpSha256": "5dc4b29d17c05c330e70273ec887a39deceba4b6bc6fc658e80c63d7a4d0b31d"
+  },
+  {
+   "file": "shelf/shot46.webp",
+   "title": "Rowntree's Jelly Tots Sweets 150g",
+   "url": "https://britishessentials.com/products/rowntrees-jelly-tots-160g",
+   "image": "https://cdn.shopify.com/s/files/1/0943/7472/products/June0139.jpg?v=1622522303&width=700",
+   "sha256": "de2f34f6584a3b82a191322665ccee2d64e0b45045aa3907199331001c92686d",
+   "webpSha256": "2680ce18aa6a29c7f085df44262e1a0c91a6f9fc4c12c57fef05496f9c9f59ba"
+  },
+  {
+   "file": "shelf/shot47.webp",
+   "title": "Maynards Bassetts Wine Gums Sweets Bag 130g",
+   "url": "https://britishessentials.com/products/maynards-original-wine-gums-130g",
+   "image": "https://cdn.shopify.com/s/files/1/0943/7472/files/8892cad9-1420-4f38-8793-e2bd3a486cd0.jpg?v=1779183542&width=700",
+   "sha256": "8317b382284baa3ef5a4e6a27b4545301903a18424c11c99fef324b445dd6811",
+   "webpSha256": "6099fb6d867dfa94a313124aa3a4e2b5d911aedc5deeaed58678b4c436ef6825"
+  },
+  {
+   "file": "shelf/shot48.webp",
+   "title": "Maynards Bassetts Sports Mix 130g",
+   "url": "https://britishessentials.com/products/maynards-bassetts-sports-mix-130g",
+   "image": "https://cdn.shopify.com/s/files/1/0943/7472/files/091527a2-d9d8-43c8-a2c0-fded6714c099.jpg?v=1781867487&width=700",
+   "sha256": "d3aba2164657130b832670525a46934f3b001040a381fc3a8e3d13aaaba6808c",
+   "webpSha256": "f1bfa4afaf0bbe5da2ee3e7f1b3bfba9f91e59270d6eb1afd3f1331a8a0c4517"
+  },
+  {
+   "file": "shelf/shot49.webp",
+   "title": "Skittles Crazy Sours Sweets 136g",
+   "url": "https://britishessentials.com/products/skittles-crazy-sours-pouch-174-g",
+   "image": "https://cdn.shopify.com/s/files/1/0943/7472/files/634498011_1_640x640_4a8a80c1-8f46-4273-97d3-7365cc26130c.jpg?v=1726749142&width=700",
+   "sha256": "26740cefe4c9d629325b0b1819baf52e9223998eee21452d039fb15b914877dc",
+   "webpSha256": "8b2847748e07489231e590d58c7e4242f6d904478991af4783e83046ed34a272"
+  },
+  {
+   "file": "shelf/shot50.webp",
+   "title": "Skittles Giants Vegan Chewy Sweets 132g",
+   "url": "https://britishessentials.com/products/skittles-giants-vegan-chewy-sweets-132g",
+   "image": "https://cdn.shopify.com/s/files/1/0943/7472/files/530031011_0_640x640_dca7498e-5913-4ead-bfb8-108e7807e20a.jpg?v=1744890851&width=700",
+   "sha256": "45f32d631a8141dc725615c2b53c193c1809a979025a0f88bfd393efe28e8325",
+   "webpSha256": "34bd15cf79e7f6d4341dbb53fee4ca4fbb2791e24a36946f36ebb7ac2d6a25a8"
+  },
+  {
+   "file": "shelf/shot51.webp",
+   "title": "Swizzels Squashies Strawberry & Cream 140g",
+   "url": "https://britishessentials.com/products/swizzels-squashies-strawberry-cream-140g",
+   "image": "https://cdn.shopify.com/s/files/1/0943/7472/files/638189011_0_640x640_cfdd83be-634b-4986-be43-f558db85104c.jpg?v=1745243306&width=700",
+   "sha256": "885a46165e3d94184ab44ba32ae23c8d84663334869a4de51fd9e54720744343",
+   "webpSha256": "4eb9dccadd2439b83166b33ed478f54735726fecbe30eba7cc7960227c8c6026"
+  },
+  {
+   "file": "shelf/shot52.webp",
+   "title": "M&M's Crunchy Peanut & Milk Chocolate Bites Pouch 125g",
+   "url": "https://britishessentials.com/products/m-ms-crunchy-peanut-milk-chocolate-bites-pouch-125g",
+   "image": "https://cdn.shopify.com/s/files/1/0943/7472/files/14216011_0_640x640_d52cba04-b335-4344-9f8d-dd97f5aa07cf.jpg?v=1741867513&width=700",
+   "sha256": "f8c996f92f11cfe806e1f59c5bf9b4f36c23af83ac970fd35f985c4158f0d8a0",
+   "webpSha256": "be162f7347f231850452706010d218ff920844e57edfcd8f1aca58a2bd27c017"
+  },
+  {
+   "file": "shelf/shot53.webp",
+   "title": "Smarties Milk Chocolate Sweets Pouch 105g",
+   "url": "https://britishessentials.com/products/smarties-milk-chocolate-sweets-pouch-105g",
+   "image": "https://cdn.shopify.com/s/files/1/0943/7472/files/430671011_5_640x640_6c11b0a2-35fa-4b5d-80be-0684fb39b03e.jpg?v=1742471411&width=700",
+   "sha256": "57d23e77e81476d4d76e2e08ea450096749ad9663346d8213b5daff4560d428f",
+   "webpSha256": "6d9e171025ae4add7d4e4ae8822cdd469938d5014a5618162501786eb0060bdc"
+  },
+  {
+   "file": "shelf/shot54.webp",
+   "title": "Cadbury Bitsa Wispa Chocolate Bag 100g",
+   "url": "https://britishessentials.com/products/cadbury-bitsa-wispa-bag-110g",
+   "image": "https://cdn.shopify.com/s/files/1/0943/7472/files/79821011_0_640x640_b18dc85e-5ee8-4665-a523-24b65f107503.jpg?v=1741260343&width=700",
+   "sha256": "131b3746f79abccc47205a93c05495406dd61b85ca17b9b9ba081f962c7d1ae1",
+   "webpSha256": "58aaf02f1a57bc3b1cdf2e6d5d6610c8f64155a6fb6bd5c79928a0de3cd98c5e"
+  },
+  {
+   "file": "shelf/shot55.webp",
+   "title": "Milkybar White Chocolate Buttons Pouch 94g",
+   "url": "https://britishessentials.com/products/milkybar-white-chocolate-buttons-pouch-94g",
+   "image": "https://cdn.shopify.com/s/files/1/0943/7472/files/78034011_1_640x640_5c8c9c49-5521-4303-b56b-badfda7ddeff.jpg?v=1742383451&width=700",
+   "sha256": "7eefd2afe6d5fcec9f7baecd28dd71f5782b8ac6833970d5ba69466c38e5d575",
+   "webpSha256": "a91efa31986295537a70c2efd8e4239167015a79571114f5083ea3b922931cee"
+  },
+  {
+   "file": "shelf/shot56.webp",
+   "title": "Aero Bubbles Peppermint Sharing Bag 181g",
+   "url": "https://britishessentials.com/products/aero-bubbles-peppermint-sharing-bag-181g",
+   "image": "https://cdn.shopify.com/s/files/1/0943/7472/files/635450011_0_640x640_8ee2a92b-2878-4325-acf0-fe460879f50b.jpg?v=1741254488&width=700",
+   "sha256": "e148ccdf0cb90ae449e8585d8d3284fc124dd572188bc0ce92938cd7e5395d5f",
+   "webpSha256": "b074d2d282a1a3e6ce66a0e87d6ee403253314402221d8ea8039966a27c84478"
+  },
+  {
+   "file": "shelf/shot57.webp",
+   "title": "Munchies Pouch 194g",
+   "url": "https://britishessentials.com/products/munchies-pouch-194g",
+   "image": "https://cdn.shopify.com/s/files/1/0943/7472/files/635449011_1_640x640_9b373219-e1a3-484f-a2bb-7c0df01b08e7.jpg?v=1742384994&width=700",
+   "sha256": "8276c729e20e45f01242f2bc1eb99c777224cf087365f82070de0ad7f7158ead",
+   "webpSha256": "066ec8dbd42cc44bf1f36389534a5863b07df912611d019e0dcfde0e37e2912a"
+  },
+  {
+   "file": "shelf/shot58.webp",
+   "title": "Milka Oreo Chocolate Bar 100g",
+   "url": "https://britishessentials.com/products/milka-oreo-chocolate-bar-100g",
+   "image": "https://cdn.shopify.com/s/files/1/0943/7472/files/589058011_0_640x640_64c0d454-40d4-4509-a2d5-4d40c4ea849d.jpg?v=1742382849&width=700",
+   "sha256": "a1b461b1307b4335c88dc941c09c13d9f47dc93cb1e4e90b4c2054a12a89ef38",
+   "webpSha256": "ed2d9d99ff4db392f68debb7bec855e8d586d2e1276dd0c17be10cc27d65ad70"
+  },
+  {
+   "file": "shelf/shot59.webp",
+   "title": "Lindt Classic Recipe Milk Chocolate Bar 100g",
+   "url": "https://britishessentials.com/products/lindt-classic-recipe-milk-chocolate-bar-100g",
+   "image": "https://cdn.shopify.com/s/files/1/0943/7472/files/627950011_1_640x640_088eaad7-8ecb-4435-8e4e-a660fe7cefa6.jpg?v=1741782480&width=700",
+   "sha256": "b40e48ff2749c216dd52405b80c653d145c9fb77090d712247ab54a94d41650d",
+   "webpSha256": "7604a40bc6d2338e54026db95cbcf9ff3308b92db1215ec906a3fe6b4dc5572c"
+  },
+  {
+   "file": "shelf/shot60.webp",
+   "title": "Lindt Classic Recipe Hazelnut Milk Chocolate Bar 100g",
+   "url": "https://britishessentials.com/products/lindt-classic-recipe-hazelnut-milk-chocolate-bar-100g",
+   "image": "https://cdn.shopify.com/s/files/1/0943/7472/files/627947011_1_640x640_84dcff40-d0f1-434e-a827-fe0f2f1a8046.jpg?v=1741782181&width=700",
+   "sha256": "bb5ea9a89117c99021e8808dd7a7e60e531e8e71fc31559229b918a61d5a7879",
+   "webpSha256": "d4f3359a7978b26344ccdfafd447012419b3f8353aa562f23ae65d8455eec99b"
+  },
+  {
+   "file": "shelf/shot61.webp",
+   "title": "Aero Peppermint Sharing Bar 145g",
+   "url": "https://britishessentials.com/products/aero-peppermint-sharing-bar-145g",
+   "image": "https://cdn.shopify.com/s/files/1/0943/7472/files/635464011_1_640x640_23ecae8c-797d-47f0-8826-8dd319f3c3b2.jpg?v=1741255741&width=700",
+   "sha256": "76f0ec58fcdbbdc0c4268d37818bb3ee18ae8e722e3250c24eada79a2e7cf74c",
+   "webpSha256": "b5293c2ec2cdeef778d41c26ab2a052fc06ef77ee09586555cb214dd7a788662"
+  },
+  {
+   "file": "shelf/shot62.webp",
+   "title": "Cadbury Darkmilk Chocolate Bar 90g",
+   "url": "https://britishessentials.com/products/cadbury-darkmilk-chocolate-bar-90g",
+   "image": "https://cdn.shopify.com/s/files/1/0943/7472/files/634082011_0_640x640_b592ee69-a1b4-4d98-a517-7c9e0a10eeb1.jpg?v=1741610957&width=700",
+   "sha256": "bcef4c10401b14d513013549f6117f225c13c87439025746c37205218a97fe69",
+   "webpSha256": "c4e3e8c370b3221856acf1a7092986007ac3a109f4683afa0610a962e8bdbd76"
+  },
+  {
+   "file": "shelf/shot64.webp",
+   "title": "KitKat 4 Finger Milk Chocolate Bar 4 per pack",
+   "url": "https://britishessentials.com/products/kitkat-4-finger-milk-chocolate-bar-4-per-pack",
+   "image": "https://cdn.shopify.com/s/files/1/0943/7472/files/35268011_0_640x640_36b3056b-408b-4244-a7a4-3813d0344d60.jpg?v=1739462117&width=700",
+   "sha256": "41d0c9758108f5927578f6ef6ff81fe8eba09fcf2d86614f6af71f34d6943a73",
+   "webpSha256": "6be15c2f3c67f1ecd0c64abca1587112e9d85697e44e9e7d2613b360969ddacb"
+  },
+  {
+   "file": "shelf/shot66.webp",
+   "title": "Twix Caramel & White Chocolate Fingers Biscuit 9 per pack",
+   "url": "https://britishessentials.com/products/twix-caramel-white-chocolate-fingers-biscuit-9-per-pack",
+   "image": "https://cdn.shopify.com/s/files/1/0943/7472/files/465232011_1_640x640_f6a6bd93-408b-43ea-8998-4d05e6363907.jpg?v=1741178645&width=700",
+   "sha256": "a81f56f535b0554d9f653e1d5cf8e1a22e99598c985844ca4e184c29465ecc34",
+   "webpSha256": "f8da8a1cbfd6b42232b3421289c07f1f78015f95c8cd4c9b21e4290d20da6e26"
+  },
+  {
+   "file": "shelf/shot68.webp",
+   "title": "Cadbury Wispa Chocolate Bar Multipack 7 per pack",
+   "url": "https://britishessentials.com/products/cadbury-fairtrade-wispa-instant-choccy-30x27g",
+   "image": "https://cdn.shopify.com/s/files/1/0943/7472/files/655053011_0_640x640_af4f0f77-1383-4515-94a1-892ca07c8a6a.jpg?v=1744295680&width=700",
+   "sha256": "05887c06630e70f7471f15b25a3e1b9bd709c2f75ac03325498e84c0f582455f",
+   "webpSha256": "9112225fa1b018fa5c773a8184b0842008f3b121fce6e51c27bb8b606f5ec959"
+  },
+  {
+   "file": "shelf/shot69.webp",
+   "title": "Tunnock's Milk Chocolate Caramel Wafers 4 per pack",
+   "url": "https://britishessentials.com/products/tunnocks-milk-chocolate-caramel-wafers-4-per-pack",
+   "image": "https://cdn.shopify.com/s/files/1/0943/7472/files/11417011_0_640x640_095825e7-3ba0-48eb-9d14-e40ed2d131c1.jpg?v=1741178076&width=700",
+   "sha256": "5f74118e0430cc2be1b2268dd547812ffb2d4f76be8f07c0da603b2355ad1e67",
+   "webpSha256": "cebb2cb711a76fbf2028f5c105c36b9d45958950dba21a0356e17b42ac74e467"
+  },
+  {
+   "file": "shelf/shot70.webp",
+   "title": "Kenco Rich Instant Coffee 100g",
+   "url": "https://britishessentials.com/products/kenco-rich-instant-coffee-100g",
+   "image": "https://cdn.shopify.com/s/files/1/0943/7472/products/December172234.jpg?v=1671265368&width=700",
+   "sha256": "64a4fc3541850872847f989dd3db6b914e401d1f274a0c20c4876691f9ba929e",
+   "webpSha256": "13b9db4cd6393781d14127a29f6254d3d14e92a6a888aee663616003e9332120"
+  },
+  {
+   "file": "shelf/shot71.webp",
+   "title": "Kenco Millicano Americano Original Instant Coffee 100g",
+   "url": "https://britishessentials.com/products/kenco-millicano-wholebean-instant-100g",
+   "image": "https://cdn.shopify.com/s/files/1/0943/7472/files/1280x1280_33.jpg?v=1793293615&width=700",
+   "sha256": "b8c0fdba569dc3b2023df04970b17083e35daea5a92fbff56207113f9cb04cd0",
+   "webpSha256": "bda605503fc234d2cab0fbfaaa158e018ad483e013c7ca121a15465e3054b7a5"
+  },
+  {
+   "file": "shelf/shot72.webp",
+   "title": "Cadbury Hot Chocolate Cocoa Powder 500g",
+   "url": "https://britishessentials.com/products/fairtrade-drinking-chocolate-500g",
+   "image": "https://cdn.shopify.com/s/files/1/0943/7472/products/March3131.jpg?v=1617195832&width=700",
+   "sha256": "323d9716f08442f7f9380a201c015134124dfbc8e9f8f0ae6fd576b2f2a9cca0",
+   "webpSha256": "117607105845d4e1b92bc4878fe57e08957aaad130f60089cb7cbecb7e04a413"
+  },
+  {
+   "file": "shelf/shot73.webp",
+   "title": "Galaxy Ultimate Frothy Hot Chocolate 275g",
+   "url": "https://britishessentials.com/products/galaxy-ultimate-frothy-hot-chocolate-275g",
+   "image": "https://cdn.shopify.com/s/files/1/0943/7472/files/67550011_0_640x640_20a81ded-c2f2-46ce-947a-d3e79a8df0f7.jpg?v=1747834769&width=700",
+   "sha256": "e6cc7492b6bedbd27aa7cab99db38a558ec7949c9914428c81e76d7f2698e04b",
+   "webpSha256": "10f178950b496a8a3fb3597f0e1f815a7aa00ea780936a847224c79f62bcf8bf"
+  },
+  {
+   "file": "shelf/shot74.webp",
+   "title": "Nesquik Banana Milkshake Powder Tub 500g",
+   "url": "https://britishessentials.com/products/nesquik-banana-milkshake-powder-tub-500g",
+   "image": "https://cdn.shopify.com/s/files/1/0943/7472/files/1280x1280_35_db55e295-29e9-4a6c-8bc9-05a5bac34ab4.jpg?v=1793291255&width=700",
+   "sha256": "bf03d6c0afdf39d3ca99798257d10db5fcb65cb1948c10f636f2dc7aad9d903f",
+   "webpSha256": "3ab6718dba7eeaea6c085699b994773f25ef21ee5a866095eb5314b4aa87da23"
+  },
+  {
+   "file": "shelf/shot75.webp",
+   "title": "Coffee Mate Original 550g",
+   "url": "https://britishessentials.com/products/coffee-mate-original-550g",
+   "image": "https://cdn.shopify.com/s/files/1/0943/7472/files/612020011_1_640x640_151f9bda-d819-4c1d-a6bf-d25f34546ad0.jpg?v=1747224769&width=700",
+   "sha256": "095bc1a1df2e4a9c21dc05d182b735ce8b2216ec4f1a5dd5fd4e625902a522fa",
+   "webpSha256": "f3a878114542575ee43b6fa088356a1742db80d11589790390990a65ced20eb8"
+  },
+  {
+   "file": "shelf/shot76.webp",
+   "title": "PG Tips Original Biodegradable Tea Bags 160 per pack",
+   "url": "https://britishessentials.com/products/brooke-bond-pg-tips-pyramid-tea-bag-160-count-boxes",
+   "image": "https://cdn.shopify.com/s/files/1/0943/7472/files/13239011_5_640x640_d5139222-ba76-43e0-a3d3-f3dce32122b8.jpg?v=1727359606&width=700",
+   "sha256": "206e5727c6b7ec505376b6484792239ee6a222cb3fe2125d14b1637bbd53d6be",
+   "webpSha256": "338cc5b0696208fbb953393aaf7fca23bd3dae40f7721720f9a774a447f38772"
+  },
+  {
+   "file": "shelf/shot77.webp",
+   "title": "PG Tips Gold Teabags 70 per pack",
+   "url": "https://britishessentials.com/products/pg-tips-gold-pyramid-teabags-80-per-pack",
+   "image": "https://cdn.shopify.com/s/files/1/0943/7472/files/95407011_1_640x640_ffdf06d9-1a9e-4ddb-8a67-8fece5e2ea1a.jpg?v=1727359245&width=700",
+   "sha256": "36178db9ef85cc34cbcc74c83f557ad4227cf78fec3de487fd37e9c495a4a5c2",
+   "webpSha256": "e26b7792a1a383dae2f0b7388881197086b4a4a59341245d938e217fbb13f724"
+  },
+  {
+   "file": "shelf/shot78.webp",
+   "title": "PG Tips Decaf Tea Bags 160 per pack",
+   "url": "https://britishessentials.com/products/pg-tips-decaf-tea-bags-160-per-pack",
+   "image": "https://cdn.shopify.com/s/files/1/0943/7472/files/1280x1280_20_648060c8-a1a8-475e-86aa-37588b3c69b8.jpg?v=1793291255&width=700",
+   "sha256": "dd3411f4946be55a2189d2525458419ec0a72fe0e00f282178216b3d2a7d6eaa",
+   "webpSha256": "b3d99ec293ed26ecb708c4fdf452cfe7f2abeecb1ecf9117ff08f7819fc07653"
+  },
+  {
+   "file": "shelf/shot79.webp",
+   "title": "Robinsons Lemon Barley Water 850ml",
+   "url": "https://britishessentials.com/products/robinsons-classic-lemon-barley-water-8x850ml",
+   "image": "https://cdn.shopify.com/s/files/1/0943/7472/products/April1619.jpg?v=1618542761&width=700",
+   "sha256": "7139eb6375a335c6893b083d48465a58daa0db91f09573da8c82eb291b0ab921",
+   "webpSha256": "b0c0f4ea0beb0207a65202446e8d053fb78f9aaa0f4b5dd3bf3443455c76a783"
+  },
+  {
+   "file": "shelf/shot80.webp",
+   "title": "Ribena Strawberry No Added Sugar Squash 850ml",
+   "url": "https://britishessentials.com/products/ribena-strawberry-squash-850ml",
+   "image": "https://cdn.shopify.com/s/files/1/0943/7472/products/April1615.jpg?v=1618539971&width=700",
+   "sha256": "5e0764dfc8f1b7b29f39a1494830b3962a7f75dc66da7f42d8ea153c4f9788e7",
+   "webpSha256": "21ed23db45d92d981c0fb5d2fc18942231ca3863fa8d8a2a66f157e1710c6ffc"
+  },
+  {
+   "file": "shelf/shot81.webp",
+   "title": "Heinz Oxtail Soup 400g",
+   "url": "https://britishessentials.com/products/heinz-oxtail-soup-400g",
+   "image": "https://cdn.shopify.com/s/files/1/0943/7472/products/June051062.jpg?v=1622908668&width=700",
+   "sha256": "bf68f371403d6721f8ced1fa902f8e67c8c8038242700cf2aaa44c6ded8d65f3",
+   "webpSha256": "fb82341ffce21f61cb7d12b06a4fd25bb62d42ed55a343c9f04ab8c2adf77f26"
+  },
+  {
+   "file": "shelf/shot82.webp",
+   "title": "Heinz Big Soup Spiced Chickpea 400g",
+   "url": "https://britishessentials.com/products/heinz-big-soup-spiced-chickpea-400g",
+   "image": "https://cdn.shopify.com/s/files/1/0943/7472/files/e53b4775-7687-46dd-a376-4c64bf9de763.jpg?v=1782471792&width=700",
+   "sha256": "c28069fe80b9828fa80e9158587f6e803362f075b041ae4a6191a94a2b226cff",
+   "webpSha256": "9279cb8e0ca54651190f485bd00bb781ab1b5b80b853be8b630b82d79dddc885"
+  },
+  {
+   "file": "shelf/shot83.webp",
+   "title": "Heinz Cathedral City Cheesy Baked Beans 390g",
+   "url": "https://britishessentials.com/products/heinz-cathedral-city-cheesy-baked-beans-390g",
+   "image": "https://cdn.shopify.com/s/files/1/0943/7472/files/e8bad310-acb5-4883-9cf8-446159652f1d.jpg?v=1782467380&width=700",
+   "sha256": "e41ca238948bde75b5f4806f0cd750458fd48f3bbf3ff8e3d3756e69988095d2",
+   "webpSha256": "e291df0f535769ecf3688653047d9483587fba164d63dc0af53363618039f999"
+  },
+  {
+   "file": "shelf/shot84.webp",
+   "title": "Branston Spaghetti in Tomato Sauce 390g",
+   "url": "https://britishessentials.com/products/branston-spaghetti-in-tomato-sauce-390g",
+   "image": "https://cdn.shopify.com/s/files/1/0943/7472/files/f970bf7c-b7a5-4336-a3f1-80c2058c4445.jpg?v=1785400809&width=700",
+   "sha256": "3f54cbdc96609635e38f9eed29e77dcc4c2f30b364131149149a86d5625a22d4",
+   "webpSha256": "68963fce1e0dcb2652b0d56f7121b070280be2da1acc2cbe66c3395eb3db2d27"
+  },
+  {
+   "file": "shelf/shot85.webp",
+   "title": "Ambrosia Deluxe Rice Pudding Dessert Tin 400g",
+   "url": "https://britishessentials.com/products/ambrosia-deluxe-rice-pudding-dessert-tin-400g",
+   "image": "https://cdn.shopify.com/s/files/1/0943/7472/files/fc6f2b5b-83cb-4637-9501-682a61abcf48.jpg?v=1782472033&width=700",
+   "sha256": "c9097d555435ea40be0ab4857ab8d9ff8581ba17a933476ddedf6c9b1153e4aa",
+   "webpSha256": "08112b1a41544ba2632f1e3a698e8dbe285ae38103d66668f11bc7b2945cd0c2"
+  },
+  {
+   "file": "shelf/shot86.webp",
+   "title": "Ambrosia Macaroni Dessert Tin 400g",
+   "url": "https://britishessentials.com/products/ambrosia-macaroni-dessert-tin-400g",
+   "image": "https://cdn.shopify.com/s/files/1/0943/7472/files/ae5b8a83-4b0a-402d-9c0d-41055255a7e9.jpg?v=1782731219&width=700",
+   "sha256": "8b24355fac62ebda3f47e1bf9bbacae9f21c6069a4268769567b3bc6a38f513e",
+   "webpSha256": "4a86172f3487839f83dce8ff77d682873dd7e979249c7034361a1165f6e35907"
+  },
+  {
+   "file": "shelf/shot87.webp",
+   "title": "Princes Chicken in White Sauce 392g",
+   "url": "https://britishessentials.com/products/princes-chicken-in-white-sauce-392g",
+   "image": "https://cdn.shopify.com/s/files/1/0943/7472/files/595613011_0_640x640_1.jpg?v=1737381893&width=700",
+   "sha256": "cbc66d40ef9e9bd534b489596bb5293a7598a0349dcbc1cac27a3a25d89c3fb9",
+   "webpSha256": "d8c3839ebd26cabe6d4caec9577acb359a81af7a86455d009056459e37365880"
+  },
+  {
+   "file": "shelf/shot88.webp",
+   "title": "Heinz Weight Watchers Tomato Soup 295g",
+   "url": "https://britishessentials.com/products/heinz-weight-watchers-tomato-soup-295g-2",
+   "image": "https://cdn.shopify.com/s/files/1/0943/7472/files/19bad451-7c95-4898-93ca-667658b79bf0_1.jpg?v=1782301004&width=700",
+   "sha256": "728041026bc213782ab62f2b08b2be8738417912419b625c4b28226d66bf8967",
+   "webpSha256": "b61b70afd1463b68f640ee78cdab03b49981a76791652e4ae479a7e9e56909b5"
+  },
+  {
+   "file": "shelf/shot89.webp",
+   "title": "Pot Noodle Beef & Tomato Instant Noodles 114g",
+   "url": "https://britishessentials.com/products/pot-noodle-beef-tomato-instant-noodles-114g",
+   "image": "https://cdn.shopify.com/s/files/1/0943/7472/files/94eca6ca-054e-4721-949a-c840a879e26a.jpg?v=1785320430&width=700",
+   "sha256": "b412882c7e16f1930a1e286e6dfa8f419784804ee2a8df7b3a9b5ae8b095b1c6",
+   "webpSha256": "ff8bcd54ca395ba50e2ad08da68877bdcc95a8c4713824257364efff30079fce"
+  },
+  {
+   "file": "shelf/shot90.webp",
+   "title": "Pot Noodle Chicken & Mushroom Instant Noodles 112g",
+   "url": "https://britishessentials.com/products/pot-noodle-chicken-mushroom-instant-noodles-112g",
+   "image": "https://cdn.shopify.com/s/files/1/0943/7472/files/04cb3423-56e4-47d0-90f3-8d2159f1672d.jpg?v=1785322043&width=700",
+   "sha256": "3f5cd144aac6447f51bce59c50018867d841a75de93bc270189b953357c7068c",
+   "webpSha256": "3db7441809262ee20659ab4a8ae19c7c22ccd02217e5bc609b67f05aa43786ac"
+  },
+  {
+   "file": "shelf/shot91.webp",
+   "title": "Pot Noodle original Curry Instant Noodles 114g",
+   "url": "https://britishessentials.com/products/pot-noodle-original-curry-instant-noodles-114g",
+   "image": "https://cdn.shopify.com/s/files/1/0943/7472/files/b4ecdff5-73c6-4637-9ddd-34032aca229f.jpg?v=1785320770&width=700",
+   "sha256": "6c9222545942723a1c9e73bd5eb865dc77689a7b64ff33b35ce44e5e5b8aee4f",
+   "webpSha256": "9630ad664848b2387b5d4bf45c6d626f55d277e27a15852bd0cb036095e9cc1a"
+  },
+  {
+   "file": "shelf/shot92.webp",
+   "title": "Pot Noodle Bombay Bad Boy Instant Noodles 114g",
+   "url": "https://britishessentials.com/products/pot-noodle-bombay-bad-boy-instant-noodles-114g",
+   "image": "https://cdn.shopify.com/s/files/1/0943/7472/files/5a16e30b-f35e-47b7-a039-bee87de6a7e6.jpg?v=1785321271&width=700",
+   "sha256": "a2177db2f772cf1b3df9f46c27e15febbfb7119d0dd8255fb14617c2b26905b6",
+   "webpSha256": "c92381326b9dc291338f456550a0773f0c329cfdc38491074be5916d7b94a5b1"
+  },
+  {
+   "file": "shelf/shot93.webp",
+   "title": "Heinz Zero Tomato Ketchup 800ml",
+   "url": "https://britishessentials.com/products/heinz-zero-tomato-ketchup-800ml",
+   "image": "https://cdn.shopify.com/s/files/1/0943/7472/files/500fdc36-8fce-47c6-b0f8-259ca3c14973.jpg?v=1788775969&width=700",
+   "sha256": "b48c5034d803f3c4b41df6dfa7626094aae6e9ad6be3e4fd7f756a12bb3dbeb9",
+   "webpSha256": "0757c0157f4f8b3b2bdf98cdb75e15fa7570dd608aef88f54df450ba3a19a720"
+  },
+  {
+   "file": "shelf/shot94.webp",
+   "title": "Heinz Yellow Mustard Mild 400ml",
+   "url": "https://britishessentials.com/products/heinz-yellow-mustard-mild-400ml",
+   "image": "https://cdn.shopify.com/s/files/1/0943/7472/files/58c3209b-256a-4e7d-8a15-3847d900bc03.jpg?v=1782297889&width=700",
+   "sha256": "1a28a0ac5f371ee639a780d19a1a592eb51c7f77daed26d992662a0c38459217",
+   "webpSha256": "d949b228316be7e6e0327a391d7bd849b1ffaa50f3c5701b0e65016be0f1e5eb"
+  },
+  {
+   "file": "shelf/shot95.webp",
+   "title": "Hellmann's Plant Based Mayonnaise 430ml",
+   "url": "https://britishessentials.com/products/hellmanns-pepper-squeezy-mayonnaise-250ml",
+   "image": "https://cdn.shopify.com/s/files/1/0943/7472/files/635188011_0_640x640_4117760d-d458-46a3-8373-5b2ff66c1185.jpg?v=1747214464&width=700",
+   "sha256": "0bd32657ff13dac982ae0bbad658d5918da822b066b246d561aa06ce4a2535fa",
+   "webpSha256": "064cfc2dcb04e0534faf1a16c5b1fc9a7be568ad0922b60a07be3a71c5986f06"
+  },
+  {
+   "file": "shelf/shot96.webp",
+   "title": "Hellmann's Creamy Ranch 430ml",
+   "url": "https://britishessentials.com/products/hellmanns-creamy-ranch-430ml",
+   "image": "https://cdn.shopify.com/s/files/1/0943/7472/files/39283eee-4f44-4760-a789-70a901b4c92d.jpg?v=1776349643&width=700",
+   "sha256": "e1dc60bf501e4d8613ea1291f3e6b720d8cfd847b0e21679c03c062e904d6445",
+   "webpSha256": "4f5376dff206a19eeb9130c4eea8b8f390a2a916b94d0ca1275240ebb60a3bdd"
+  },
+  {
+   "file": "shelf/shot97.webp",
+   "title": "Hellmann's Spicy Ranch 430ml",
+   "url": "https://britishessentials.com/products/hellmanns-spicy-ranch-430ml",
+   "image": "https://cdn.shopify.com/s/files/1/0943/7472/files/dea70c36-1dea-4011-a777-bb76aa051b65.jpg?v=1776348546&width=700",
+   "sha256": "b0d7265c26ef0dca021ed8389216bd88096ed84f9a59283d9aa4fc233ee16c17",
+   "webpSha256": "f9ecf1b8b8a7cd1631360bf5027d55e49cfcec64a101fc504fd2b8f58525cff8"
+  },
+  {
+   "file": "shelf/shot98.webp",
+   "title": "Heinz Fish and Chips Sauce 400ml",
+   "url": "https://britishessentials.com/products/heinz-fish-and-chips-sauce-400ml",
+   "image": "https://cdn.shopify.com/s/files/1/0943/7472/files/24671382-61c1-4bad-936c-509a74e991bb.jpg?v=1782289498&width=700",
+   "sha256": "7c2dd048d0b779b0d1ce7c3ff17bd752ef8fb04cba61b4a793f649cc5a90e950",
+   "webpSha256": "10266487d0796fb05b4d192a41ef437aafcc1c4bb0e025110c6ca5d6c8abdee4"
+  },
+  {
+   "file": "shelf/shot99.webp",
+   "title": "Branston Pickle 360g",
+   "url": "https://britishessentials.com/products/branston-pickle-360g",
+   "image": "https://cdn.shopify.com/s/files/1/0943/7472/files/Screenshot2025-05-09144616.png?v=1746798484&width=700",
+   "sha256": "001cc4607a7d9e49b47e839283656f300f6afa79adeeba8d678d08b89200d1fb",
+   "webpSha256": "d985db275d6c42c14fca412ead00445432fb96496438cbdab56a0edd49e67e7b"
+  },
+  {
+   "file": "shelf/shot100.webp",
+   "title": "Heinz Pizza Sauce 400g",
+   "url": "https://britishessentials.com/products/heinz-pizza-sauce-400g",
+   "image": "https://cdn.shopify.com/s/files/1/0943/7472/files/c8302099-d38a-46ab-8576-f756cad1880a.jpg?v=1782298580&width=700",
+   "sha256": "ee46f267a8a849b0e4d57cdef390d9d5cff51d86b1dc8d10fd6e1139d9ef5fde",
+   "webpSha256": "baded6bf156c603ebf0d5fe668d6c21403a5f3cc9dfb25419c72c0e8d3b0e0f4"
+  },
+  {
+   "file": "shelf/shot101.webp",
+   "title": "Heinz Sandwich Spread 300g",
+   "url": "https://britishessentials.com/products/heinz-sandwich-spread-300g",
+   "image": "https://cdn.shopify.com/s/files/1/0943/7472/files/b4bfcf72-2dc0-44e8-8d5a-b46563ad4c73.jpg?v=1776082377&width=700",
+   "sha256": "a6109b556b701ccf6503017e1bf4da8784442af89b7df418636c4f935b9af492",
+   "webpSha256": "11152493466e2fd61b47a445b51866a138a9c2e6c9c424341b761d3edf7a8c51"
+  },
+  {
+   "file": "shelf/shot102.webp",
+   "title": "Sharwood's Green Label Mango Chutney 530g",
+   "url": "https://britishessentials.com/products/sharwoods-green-label-mango-chutney-530g",
+   "image": "https://cdn.shopify.com/s/files/1/0943/7472/products/13900011_1_640x640_d7b1cc10-820e-47a3-8d9e-e02c4a7a15d7.jpg?v=1610720528&width=700",
+   "sha256": "0cadede3fc34bbc5572f7b8ae3192a0491e5504bc504e5bf6541b525c80dbd15",
+   "webpSha256": "f1d9995d9e7b8bde836f82e40e56a43e8b91f5fec45df46e8d8fdf26c01dadfa"
+  },
+  {
+   "file": "shelf/shot103.webp",
+   "title": "Tiptree 'Tawny' Orange Marmalade 340g",
+   "url": "https://britishessentials.com/products/tiptree-tawny-orange-marmalade",
+   "image": "https://cdn.shopify.com/s/files/1/0943/7472/files/84641698-1c50-4e13-9c1b-22c48c200e93_55941318-8c0a-4bd0-a14c-506e170d69c6.jpg?v=1780486033&width=700",
+   "sha256": "307863a1cccb115be8ec636ef81cd81b434f2ac84f7834f1c79bf067243ebd34",
+   "webpSha256": "290c79bb5c3c535192f7b1a13b67d20d50dc2a1161af1451f2f5a69cfac87584"
+  },
+  {
+   "file": "shelf/shot104.webp",
+   "title": "Tiptree Crystal Orange Marmalade 340g",
+   "url": "https://britishessentials.com/products/tiptree-crystal-orange-marmalade-340g",
+   "image": "https://cdn.shopify.com/s/files/1/0943/7472/files/c460e286-1585-430a-93b7-a9a8b241e32e.jpg?v=1780486238&width=700",
+   "sha256": "a1d5bcdb910571849a2de80e27c25ee8aacfa151eff9f4fb91183aa969400498",
+   "webpSha256": "0f41cbf6b017ed8c838243d926d1cab7b8be2b250c972b2dd030aa203d656016"
+  },
+  {
+   "file": "shelf/shot105.webp",
+   "title": "Bisto Best Beef Gravy 390g",
+   "url": "https://britishessentials.com/products/bisto-best-roast-beef-gravy-350g",
+   "image": "https://cdn.shopify.com/s/files/1/0943/7472/products/292231011_1_640x640_7dc76e2d-966d-4814-b64c-9e300aabcf48.jpg?v=1616765355&width=700",
+   "sha256": "3895102cf2a4612ff07c72af129150cf0261dd0eee67002f509f801b8ca4fc7e",
+   "webpSha256": "d9b58fb5dd09f1f9dde37c4b044ab2036e1a6494f3f71b1f56ce0d1c41082f51"
+  },
+  {
+   "file": "shelf/shot106.webp",
+   "title": "Bisto Best Onion Gravy 230g",
+   "url": "https://britishessentials.com/products/bisto-best-onion-gravy-230g",
+   "image": "https://cdn.shopify.com/s/files/1/0943/7472/files/22031011_1_640x640_4817763f-29ce-4470-b393-c27ef6a05473.jpg?v=1726742963&width=700",
+   "sha256": "6dd17641742b0bc5a68a2364a5d977e1c6c7af7bf47c78854d8355f44fcc40aa",
+   "webpSha256": "335f7bd9219fd4c5c47c9866243f77cac8d4a4d4e17ac3281393d9ad121b730a"
+  },
+  {
+   "file": "shelf/shot107.webp",
+   "title": "Patak's Mild Curry Spice Paste 135g",
+   "url": "https://britishessentials.com/products/pataks-mild-curry-spice-paste-135g",
+   "image": "https://cdn.shopify.com/s/files/1/0943/7472/files/1280x1280_9_d05c0f63-69ab-4d9f-86e6-2be82ecd51c9.jpg?v=1793291255&width=700",
+   "sha256": "7995aa62ba4590475fa18c7304ad186865617c1f0e5a6f82a27056dafc25f3c5",
+   "webpSha256": "cbf591f1b45c23eed736011a351f162c996c9d86a44201744092d3e431d5d2cd"
+  },
+  {
+   "file": "shelf/shot108.webp",
+   "title": "Ariel Washing Liquid Original 63 Washes 1.953L",
+   "url": "https://britishessentials.com/products/ariel-washing-liquid-original-63-washes-1-953l",
+   "image": "https://cdn.shopify.com/s/files/1/0943/7472/files/1280x1280_15_35cebfde-2102-47b0-baf7-6e16d169654d.jpg?v=1793291255&width=700",
+   "sha256": "4e592e9c90ceae18e9d96519b9d0505890a7735cb2365a4d108ac1a07b3c56c3",
+   "webpSha256": "c06bbc9942ca8af49565e306bc882a557159acdfe20a27cf82a75383721ba9e5"
+  },
+  {
+   "file": "shelf/shot109.webp",
+   "title": "Ariel Colour Washing Liquid Gel 38 Washes 1.24L",
+   "url": "https://britishessentials.com/products/ariel-colour-washing-liquid-gel-38-washes-1-24l",
+   "image": "https://cdn.shopify.com/s/files/1/0943/7472/files/1280x1280_16_0c05240e-eb76-4b75-a5fb-2ee6d5404266.jpg?v=1793291255&width=700",
+   "sha256": "1d72f45e5a19955a4970a22178cbbcd66d6ad3ade5e13324bf7c3dcc0842d034",
+   "webpSha256": "ab57b6330f49c5443f49af36b7f5e84a3423b7c7c143cfa3f6c05250e15a8d12"
+  },
+  {
+   "file": "shelf/shot110.webp",
+   "title": "Ariel 3in1 Original Pods Washing Capsules 33 per pack",
+   "url": "https://britishessentials.com/products/ariel-3in1-original-pods-washing-capsules-33-per-pack",
+   "image": "https://cdn.shopify.com/s/files/1/0943/7472/files/1280x1280_14_461cba82-7a50-47a9-8373-949cafbf3425.jpg?v=1793291255&width=700",
+   "sha256": "f5819b83306ae6bd5b576325e0870412ddc0baa2222e51139b27ee6c37172cce",
+   "webpSha256": "c7ba48bc7faa43f5e25bfbf23a76da53dc36308457991434cc36d690c4528323"
+  },
+  {
+   "file": "shelf/shot111.webp",
+   "title": "Comfort Creations Fabric Conditioner Honeysuckle & Sandalwood 30 Washes 900ml",
+   "url": "https://britishessentials.com/products/comfort-ultra-concentrated-fabric-conditioner-aqua-bloom-58-washes-870ml",
+   "image": "https://cdn.shopify.com/s/files/1/0943/7472/files/605629011_1_640x640_8de14e4d-9a88-4a87-9518-d8b1cd330d5a.jpg?v=1746615900&width=700",
+   "sha256": "6f5085bbb57b79f58258020eb25bf6ef1cca6e1756fd9a55cadd829d403010c5",
+   "webpSha256": "789802d92580d2b45ef3aeff1386bd740d83f7bb0da935a4e26169963a100855"
+  },
+  {
+   "file": "shelf/shot113.webp",
+   "title": "Dettol Antiseptic First Aid Disinfection Liquid 750ml",
+   "url": "https://britishessentials.com/products/dettol-antiseptic-disinfectant-liquid-750ml",
+   "image": "https://cdn.shopify.com/s/files/1/0943/7472/products/24375011_1_640x640_4995fe5c-d735-41aa-af56-3011d7702c92.jpg?v=1618931602&width=700",
+   "sha256": "11629394c6562cf87df296571ccd62bcbde7cb8bda27d8f9b001b1d03375d718",
+   "webpSha256": "474bb41b2415ba77592f508fbaac028372dd65c2540d47c593d8113b61f8141e"
+  },
+  {
+   "file": "shelf/shot114.webp",
+   "title": "Surf Biological Washing Powder Tropical Lily & Ylang-Ylang 23 Wash 1.15kg",
+   "url": "https://britishessentials.com/products/surf-biological-washing-powder-tropical-lily-ylang-ylang-23-wash-1-15kg",
+   "image": "https://cdn.shopify.com/s/files/1/0943/7472/files/232171011_0_640x640_c4f707db-e364-4a08-8366-888089e86981.jpg?v=1737027584&width=700",
+   "sha256": "72ba8c56aa71c4f0bf7cb70134b9cb1c70bef77e123afefea97d1c057cae9c19",
+   "webpSha256": "5c8dd973343e00753f3982a51ba0a127a5a22caf0885e4ffd7bc717676187e70"
+  },
+  {
+   "file": "shelf/shot115.webp",
+   "title": "Radox Care & Nourish Antibacterial Hand Wash 500ml",
+   "url": "https://britishessentials.com/products/radox-care-nourish-antibacterial-hand-wash-500ml",
+   "image": "https://cdn.shopify.com/s/files/1/0943/7472/files/May122301.jpg?v=1683849589&width=700",
+   "sha256": "a9d1adef1102ba321ce6971aa7fb3d5738793a4be28b22d63af104fcca9c8418",
+   "webpSha256": "23bb081253b2f17c7ee706bfe36f6e549aeadd6da89ff8a4d1e1f980730cc259"
+  },
+  {
+   "file": "shelf/shot116.webp",
+   "title": "Radox Antibacterial & Replenishing Handwash 500ml",
+   "url": "https://britishessentials.com/products/radox-antibacterial-replenishing-handwash-500ml",
+   "image": "https://cdn.shopify.com/s/files/1/0943/7472/files/May112364.jpg?v=1683799206&width=700",
+   "sha256": "e52b734ebb0902c6e1fb5a338def23addaa9feb9303f9cd0ba12b9ca3251947b",
+   "webpSha256": "cb613509939de5665b3e36a43bd6d32a52296aa51f5f7429ee73861dcfd933e8"
+  },
+  {
+   "file": "shelf/shot117.webp",
+   "title": "Method Pink Grapefruit Hand Wash 354ml",
+   "url": "https://britishessentials.com/products/method-pink-grapefruit-hand-wash-354ml",
+   "image": "https://cdn.shopify.com/s/files/1/0943/7472/products/April072336.jpg?v=1680844328&width=700",
+   "sha256": "56126d395802afa6370390d141b4dba688e66cdef4e85476537a97ab99377b3a",
+   "webpSha256": "05de6ca09c6fdce5af01068d845e8d7c9fd34722558cf3c59fa9af50647fba31"
+  },
+  {
+   "file": "shelf/shot118.webp",
+   "title": "Pantene Core Classic Clean Conditioner 275ml",
+   "url": "https://britishessentials.com/products/pantene-core-classic-clean-conditioner-275ml",
+   "image": "https://cdn.shopify.com/s/files/1/0943/7472/files/May052310.jpg?v=1683249754&width=700",
+   "sha256": "d7d8dd8217be48c5541a4c6a6bfc9116185005d25a9d91fe25251c0afcf7869c",
+   "webpSha256": "86f0c68fe551401a972c1260aaec4f958b738329d13d335c02769de4d08fcf89"
+  },
+  {
+   "file": "shelf/shot119.webp",
+   "title": "Pantene Shampoo Smooth & Sleek 500ml",
+   "url": "https://britishessentials.com/products/pantene-shampoo-smooth-sleek-500ml",
+   "image": "https://cdn.shopify.com/s/files/1/0943/7472/files/May052349.jpg?v=1683276798&width=700",
+   "sha256": "d9239a929f34142d23d0cb45f5199444918959bdda901c18d90bc0984f3f8902",
+   "webpSha256": "4281b78eafe7513570af04c6fe9f20d13f703d6401e33333be19fb009828e624"
+  },
+  {
+   "file": "shelf/shot120.webp",
+   "title": "Pantene Shampoo Repair & Protect 500ml",
+   "url": "https://britishessentials.com/products/pantene-shampoo-repair-protect-500ml",
+   "image": "https://cdn.shopify.com/s/files/1/0943/7472/files/May052348.jpg?v=1683276064&width=700",
+   "sha256": "13d9937cfe1fa231382d6d0017019ab827e41b69d8e54970035195ea4c7e5589",
+   "webpSha256": "e4edba4f7b8f25bf0f6c2af9477591224d3605d3cf3c21014f71656912091010"
+  },
+  {
+   "file": "shelf/shot121.webp",
+   "title": "Radox Feel Refreshed Mood Boosting Shower Gel 225ml",
+   "url": "https://britishessentials.com/products/radox-feel-refreshed-mood-boosting-shower-gel-225ml",
+   "image": "https://cdn.shopify.com/s/files/1/0943/7472/files/May122316.jpg?v=1683857482&width=700",
+   "sha256": "34fa5281db38890e2cbddbbb21f723ab2b79fa1b6ccc62c710edce4f636079cc",
+   "webpSha256": "ecfa2637b2b7278818c88d96319c09cc56b6801327bada0a8d128e9a99ac292b"
+  },
+  {
+   "file": "shelf/shot122.webp",
+   "title": "Radox Feel Uplifted Mood Boosting Shower Gel 225ml",
+   "url": "https://britishessentials.com/products/radox-feel-uplifted-mood-boosting-shower-gel-225ml",
+   "image": "https://cdn.shopify.com/s/files/1/0943/7472/files/May122322.jpg?v=1683860975&width=700",
+   "sha256": "49e2a9a27428b604f3f07e8dec01a1e98e0ee72852f90d6961c7c60e74b3ae91",
+   "webpSha256": "eaec1e5b9efbee71f38486f2d64e1362ee3c5f5ea2ec659e5c87e4e3e9495898"
+  },
+  {
+   "file": "shelf/shot123.webp",
+   "title": "Radox Feel Active Mood Boosting Shower Gel 225ml",
+   "url": "https://britishessentials.com/products/radox-feel-active-mood-boosting-shower-gel-225ml",
+   "image": "https://cdn.shopify.com/s/files/1/0943/7472/files/May122304.jpg?v=1683850693&width=700",
+   "sha256": "92a72fb34681a382dec8e16a7b978905f81a1445a06abf4eca6c6a22b66d17a7",
+   "webpSha256": "0832df916e0785140102e729fd26b0fdd07117386f377df77e248087c3233bb5"
+  },
+  {
+   "file": "shelf/shot124.webp",
+   "title": "NIVEA Creme Care Shower Cream 500ml",
+   "url": "https://britishessentials.com/products/nivea-creme-care-shower-cream-500ml",
+   "image": "https://cdn.shopify.com/s/files/1/0943/7472/products/April192334.jpg?v=1681893599&width=700",
+   "sha256": "6d2de5df29c6410aebf8101dc73a60a420423fbac27c06bee9d58316abf65e95",
+   "webpSha256": "0886cd6abd54f7fed7c9644336a881854525794fcbefe1880c59af7ba0d4b2b9"
+  },
+  {
+   "file": "shelf/shot125.webp",
+   "title": "NIVEA Men Energy Mint Extract 3 in 1 Shower Gel 400ml",
+   "url": "https://britishessentials.com/products/nivea-men-energy-mint-extract-3-in-1-shower-gel-400ml",
+   "image": "https://cdn.shopify.com/s/files/1/0943/7472/products/April202341.jpg?v=1681983297&width=700",
+   "sha256": "e0800874511e0e3e484551b0c8c826c0d6ca9aeb437c226940f8f6babe535e98",
+   "webpSha256": "b9da1c52f920dff5a587ad2c9a17f8f10c306916c735894ccf67aeb96f9ecd6b"
+  },
+  {
+   "file": "shelf/shot126.webp",
+   "title": "Listerine Total Care Zero Mouthwash Milder Taste Smooth Mint 500ml - Special Offer",
+   "url": "https://britishessentials.com/products/listerine-total-care-zero-mouthwash-milder-taste-smooth-mint-500ml-special-offer",
+   "image": "https://cdn.shopify.com/s/files/1/0943/7472/products/73944011_0_640x640_849c77a4-8e4f-4e99-8645-961de0985ded.jpg?v=1625060253&width=700",
+   "sha256": "77554b0a007765a937a321373f54bc953da572c801911b3a61e2b010f9d893c0",
+   "webpSha256": "edb2682e90d779df77f0b93365e901b124c19b97b1e3a54ae76734a893e0fe78"
+  },
+  {
+   "file": "shelf/shot127.webp",
+   "title": "Colgate FluoriGard Alcohol Free Mouthwash 400ml",
+   "url": "https://britishessentials.com/products/colgate-fluorigard-daily-alcohol-free-rinse-400ml",
+   "image": "https://cdn.shopify.com/s/files/1/0943/7472/products/371116011_1_640x640_65eb4960-509c-497b-a35d-ed4029eafaee.jpg?v=1611318425&width=700",
+   "sha256": "e33ce78b65ab1758ce9ea56e122d22acec305164f4a8463b1e8309f6c4bdd507",
+   "webpSha256": "77b5cc05f30032cf8fe808c8efa069bca54f26c8f0f635cd3dc024b49c4e81a2"
+  },
+  {
+   "file": "shelf/shot130.webp",
+   "title": "Dove Original Beauty Cream Bar 4 x 90g - Special Offer",
+   "url": "https://britishessentials.com/products/dove-original-beauty-cream-bar-4-x-90g-special-offer",
+   "image": "https://cdn.shopify.com/s/files/1/0943/7472/products/16944011_1_640x640_56bae579-98c8-4ba4-99be-4ada30deb2d9.jpg?v=1622562774&width=700",
+   "sha256": "152dc1accca0908b695b959afc384e4d54da66fa0515477a0a3867c55d053e0c",
+   "webpSha256": "b34705e358b66d79f6fead8437412b4be50272b5e63947c448d0dd3cc44a666f"
+  }
+ ]
+}

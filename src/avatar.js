@@ -9,8 +9,8 @@ import { loadFigures } from './figures.js'
 import bytes from '../assets/shopper.glb'
 const V = (...v) => new T.Vector3(...v),
   Q = () => new T.Quaternion()
-// The player is this Microsoft Rocketbox character. Nobody else in the game shares the model.
-const PLAYER = 'Male_Adult_07'
+// The player is this VALID avatar. Nobody else in the game shares the model.
+const PLAYER = 'White_M_3_Casual'
 export async function loadWalker() {
   const parse = (data) =>
     new GLTFLoader()
@@ -165,10 +165,15 @@ export function adult(scene, asset) {
     joints.forEach((b, i) => saved[i].copy(b.quaternion))
     const running = amount * effort
     floor.visible = true
-    model.position.y = running * (0.028 * Math.cos(phase * 2 + 0.9) - 0.018)
+    // Walking sits a little taller than the clip, so the standing leg straightens under the hip.
+    const walking = amount * (1 - effort)
+    model.position.y = running * (0.028 * Math.cos(phase * 2 + 0.9) - 0.018) + walking * 0.016
+    model.position.x = walking * 0.009 * Math.sin(phase)
     spine.rotateX(handle ? 0.31 : 0)
-    chest.rotateY(twist * 0.55)
-    head.rotateY(twist * 0.36)
+    // Shoulders turn against the hips. The head stays on the path ahead.
+    const sway = handle ? 0 : amount * (0.085 + 0.07 * effort) * Math.cos(phase + 0.2)
+    chest.rotateY(twist * 0.55 + sway)
+    head.rotateY(twist * 0.36 - sway * 0.8)
     head.rotateX(T.MathUtils.clamp(-look * 0.48, -0.32, 0.38) - (handle ? 0.22 : 0))
     bin.visible = small
     if (small && items) {
@@ -201,7 +206,18 @@ export function adult(scene, asset) {
       root.updateMatrixWorld(true)
     }
     for (const { sign: s, arm, fore, hand, middle, bag, thumb, fingers, thigh, knee, foot, toe } of sides) {
-      const swing = s * Math.cos(phase + 0.36)
+      const swing = s * Math.cos(phase + 0.2)
+      if (walking > 0.001) {
+        // The clip covers 1.3 m in a cycle and the player 1.51 m. Lengthen the step to match,
+        // otherwise the planted foot slides along the pavement.
+        const q = foot.getWorldQuaternion(Q())
+        const at = root.worldToLocal(point(foot))
+        at.y -= model.position.y
+        at.z = (at.z + 0.078) * (1 + 0.16 * walking) - 0.078
+        reach(thigh, knee, foot, root.localToWorld(at), direction(0.05 * s, 0, -1))
+        foot.quaternion.copy(foot.parent.getWorldQuaternion(Q()).invert().multiply(q))
+        foot.updateWorldMatrix(false, true)
+      }
       if (running > 0.001) {
         // Support, toe-off, folded recovery and heel strike. Mirror at half a cycle.
         const t = (phase / (2 * Math.PI) + (s > 0 ? 0.5 : 0)) % 1
@@ -222,7 +238,7 @@ export function adult(scene, asset) {
         hang(root, [arm, fore, hand], { middle, thumb, fingers }, s)
         if (amount > 0.001) {
           const jog = absolute(s * (0.235 - 0.053 * swing), 1.151 + 0.124 * swing, -0.21 - 0.221 * swing)
-          const walkWrist = absolute(s * 0.272, 0.885 + 0.054 * swing, -0.082 - 0.173 * swing)
+          const walkWrist = absolute(s * (0.262 - 0.02 * swing), 0.853 + 0.034 * swing + 0.03 * Math.abs(swing), -0.03 - 0.165 * swing)
           const wrist = point(hand).lerp(walkWrist.lerp(jog, effort), amount)
           reach(arm, fore, hand, wrist, direction(0.22 * s, -0.49, 1))
           const line = point(hand).sub(point(fore)).normalize()
@@ -299,8 +315,9 @@ export function adult(scene, asset) {
 
 // Keep the clip's fore and aft swing, but let the arm hang with the palm facing the thigh.
 export function hang(root, [upper, fore, wrist], { middle, thumb, fingers }, s) {
-  const undo = root.quaternion.clone().invert()
-  const dir = (x, y, z) => V(x, y, z).applyQuaternion(root.quaternion)
+  const heading = root.getWorldQuaternion(Q()),
+    undo = heading.clone().invert()
+  const dir = (x, y, z) => V(x, y, z).applyQuaternion(heading)
   const turn = (bone) => bone.getWorldQuaternion(Q())
   const along = (a, b) => point(b).sub(point(a)).normalize().applyQuaternion(undo)
   const swing = along(upper, fore).z,

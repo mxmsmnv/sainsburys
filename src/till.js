@@ -545,6 +545,7 @@ export function checkout(rig, cam, getBag, done) {
     hit = false
   const { arms, hands, bin, stored } = rig
   let half = 0.03
+  let size = { small: 1, full: 1, foot: 0 }
   const startBin = V(-0.32, 0.41, 0.64),
     endBin = V(-0.55, 0.226, 0.055)
   const scannedTotal = () => price(total(scanned))
@@ -735,6 +736,21 @@ export function checkout(rig, cam, getBag, done) {
       till.refresh(scanned, getBag().length, 'ready')
     }
   }
+  // Packs shrink to fit the basket and the bag. On the counter they stand at their own size,
+  // or as large as one place in the bagging area allows.
+  function measure(g, angle) {
+    const box = new T.Box3(),
+      turn = new T.Matrix4().makeRotationY(-angle)
+    for (const o of g.children) {
+      if (!o.geometry.boundingBox) o.geometry.computeBoundingBox()
+      o.updateMatrix()
+      box.union(o.geometry.boundingBox.clone().applyMatrix4(o.matrix).applyMatrix4(turn))
+    }
+    const w = box.max.x - box.min.x,
+      d = box.max.z - box.min.z
+    const small = g.scale.x
+    return { small, full: Math.max(small, Math.min(1, 0.128 / w, 0.15 / d)), foot: -box.min.y }
+  }
   function step(o) {
     if (!till || review.open || $('step').disabled) return
     if (stage === 'scan') {
@@ -743,6 +759,7 @@ export function checkout(rig, cam, getBag, done) {
       piece = stored.get(selected)
       arms.attach(piece)
       half = halfWidth(piece, selected.angle)
+      size = piece.userData.size = measure(piece, selected.angle)
       from = piece.position.clone()
       rot = piece.quaternion.clone()
       change('moving', 'Taking ' + selected.name + '…', true)
@@ -831,7 +848,7 @@ export function checkout(rig, cam, getBag, done) {
     let i = hit ? scanned.length - 1 : scanned.length
     let dest = V(
       0.343 + (i % 4) * 0.133,
-      0.033 + (selected.fruit ? 0.049 : 0.079),
+      0.033 + size.foot * size.full,
       0.027 + Math.floor((i % 12) / 4) * 0.14,
     )
     const inCart = rig.kind === 'trolley'
@@ -851,9 +868,11 @@ export function checkout(rig, cam, getBag, done) {
     piece.quaternion.copy(rot).slerp(q, lift)
     piece.rotateX(-0.13 * lift - 0.17 * across + 0.3 * move)
     piece.rotateZ(-0.18 * across + 0.18 * move)
+    const grown = T.MathUtils.lerp(size.small, size.full, across)
+    piece.scale.setScalar(grown)
     let grip = grab * (1 - release)
     // Follow the pack with a palm on its side. The free hand rests out of the way.
-    const grasp = hands.beside('right', a, half, { down: 0.55 - 0.4 * across + 0.25 * lower, open: 1 - grip })
+    const grasp = hands.beside('right', a, (half * grown) / size.small, { down: 0.55 - 0.4 * across + 0.25 * lower, open: 1 - grip })
     grasp.at.y += 0.05 * Math.sin(reach * pi) + 0.07 * Math.sin(withdraw * pi)
     hands.set('right', null, grasp, withdraw > 0 ? 1 - withdraw : reach)
     if (t >= 0.46 && t < 2.46 && !piece.userData.lifted) {
@@ -959,9 +978,9 @@ export function checkout(rig, cam, getBag, done) {
     oldBag = activeBag
     activeBag = carrier(arms)
     bags.push(activeBag)
-    activeBag.scale.set(0.86, 0.04, 0.08)
+    activeBag.scale.set(0.94, 0.96, 0.07)
     dropStraps(activeBag, 1)
-    activeBag.position.copy(bagPos)
+    activeBag.position.set(0.3, -0.62, 0.5)
     change('opening', 'Opening bag…', true)
     foley('open')
   }
@@ -973,6 +992,7 @@ export function checkout(rig, cam, getBag, done) {
       piece = stored.get(selected)
       from = piece.position.clone()
       half = halfWidth(piece, selected.angle)
+      size = piece.userData.size
       change('packing', 'Packing ' + selected.name + '…', true)
     } else if (stage === 'takeReceipt') {
       slipStart = till.slip.position.clone()
@@ -996,13 +1016,12 @@ export function checkout(rig, cam, getBag, done) {
     const settled = ['open', 'pack', 'packing'].includes(stage)
     if (settled) hands.set('left', rim('left', b))
     if (stage === 'opening') {
-      let open = ease((t - 0.19) / 0.89),
-        lift = ease(t / 0.52),
-        drop = ease((t - 0.58) / 0.58)
+      let open = ease((t - 0.62) / 0.5),
+        bring = ease(t / 0.56)
       if (oldBag) {
-        oldBag.position.lerpVectors(bagPos, V(-0.644, 0.029, 0.026), open)
-        oldBag.rotation.y = -0.18 * open
-        oldBag.scale.setScalar(1 - 0.17 * open)
+        oldBag.position.lerpVectors(bagPos, V(-0.644, 0.029, 0.026), bring)
+        oldBag.rotation.y = -0.18 * bring
+        oldBag.scale.setScalar(1 - 0.17 * bring)
       }
       if (bags.length > 2) {
         const front = bags[bags.length - 3]
@@ -1019,11 +1038,13 @@ export function checkout(rig, cam, getBag, done) {
           bin.position.lerpVectors(endBin, V(-1.32, -0.05, -0.06), ease(t / 0.65))
         }
       }
-      b.position.copy(bagPos)
-      b.position.y += 0.15 * (lift - drop)
-      b.scale.set(0.74 + 0.26 * open, 0.05 + 0.95 * open, 0.08 + 0.92 * open)
-      hands.set('right', null, rim('right', b), ease(t / 0.29) * (1 - ease((t - 1.09) / 0.48)))
-      hands.set('left', null, rim('left', b), ease(t / 0.29))
+      // The right hand brings a flat bag up from the shelf below, then both hands pull it open.
+      b.position.lerpVectors(V(0.3, -0.62, 0.5), bagPos, bring)
+      b.position.y += 0.13 * Math.sin(pi * bring)
+      b.rotation.z = -0.3 * (1 - bring)
+      b.scale.set(0.94 + 0.06 * open, 0.96 + 0.04 * open, 0.07 + 0.93 * open)
+      hands.set('right', null, rim('right', b), ease(t / 0.12) * (1 - ease((t - 1.16) / 0.42)))
+      hands.set('left', null, rim('left', b), ease((t - 0.34) / 0.3))
       if (t > 1.62) nextStage()
     } else if (stage === 'packing') {
       let a = ease(t / 0.41),
@@ -1040,7 +1061,9 @@ export function checkout(rig, cam, getBag, done) {
       pt.y += 0.04 * Math.sin(cross * pi)
       piece.position.copy(pt)
       piece.rotation.z = -0.13 * Math.sin(pi * cross)
-      const grasp = hands.beside('right', pt, half, {
+      const kept = T.MathUtils.lerp(size.full, size.small, ease((cross + down) / 1.6))
+      piece.scale.setScalar(kept)
+      const grasp = hands.beside('right', pt, (half * kept) / size.full, {
         down: 0.35 + 0.4 * cross,
         open: 1 - ease((t - 0.23) / 0.2) * (1 - ease((t - 1.66) / 0.23)),
       })

@@ -1,6 +1,6 @@
 import * as T from 'three'
 import { glyph } from './glyphs.js'
-import { products } from './stock.js'
+import { firstFresh, firstPack, products } from './stock.js'
 import { wordmark } from './branding.js'
 
 const font = 'MaryAnn,"Mary Ann",Nunito,Arial'
@@ -11,10 +11,11 @@ const offers = new Set([
   1, 6, 9, 12, 17, 20, 25, 29, 33, 37, 41, 44, 47, 51, 54, 58, 61, 65, 70, 71, 75, 79, 81, 83, 87, 91, 95,
   100, 102, 104, 109, 112, 117, 121, 125, 129, 134,
 ])
+const onOffer = (id) => offers.has(id) || (id >= firstFresh && id < firstPack && id % 5 === 1)
 const pounds = (p) => (p < 100 ? p + 'p' : '£' + (p / 100).toFixed(2))
 function unit(name, pence, id) {
   const m = name.match(/(?:(\d+)\s*x\s*)?(\d+)\s*(g|ml|L)$/i)
-  if (!m) return id >= 36 && id <= 39 ? 'Each' : 'Per pack'
+  if (!m) return (id >= 36 && id <= 39) || id >= 139 ? 'Each' : 'Per pack'
   const unit = m[3].toLowerCase()
   const weight = unit === 'g'
   const quantity = Number(m[1] || 1) * Number(m[2])
@@ -57,7 +58,7 @@ function barcode(c, id) {
 }
 function print(c, id) {
   const [name, price] = products[id],
-    offer = offers.has(id)
+    offer = onOffer(id)
   c.fillStyle = '#fffcf5'
   c.fillRect(0, 0, 480, 160)
   c.fillStyle = ink
@@ -112,9 +113,9 @@ const contents = [
   'Fruit juices   •   Milk',
   'Cereals   •   Muesli   •   Oats',
   'Pasta   •   Rice   •   Soup   •   Pulses',
-  'Tea bags   •   Coffee   •   Cocoa',
+  'Tea   •   Coffee   •   Cleaning   •   Paper',
   'Cookies   •   Crisps   •   Popcorn',
-  'Dark   •   Milk   •   White   •   Mint',
+  'Chocolate   •   Toiletries   •   Pets',
   'Juice   •   Cola   •   Soft drinks',
 ]
 export function aisleBoard(api, index, x, z, title) {
@@ -176,12 +177,16 @@ export function shelfLabels({ scene, box, texture }) {
   const uv = [],
     positions = [],
     ids = []
-  const width = 8 * 496,
-    height = Math.ceil(products.length / 8) * 176
+  // Twelve columns keep the sheet inside the texture limit of older graphics chips.
+  const cols = 12,
+    k = 0.68,
+    width = cols * 496 * k,
+    height = Math.ceil((Math.ceil(products.length / cols) * 176 * k) / 4) * 4
   const material = texture(width, height, (c) => {
     products.forEach((_, id) => {
       c.save()
-      c.translate((id % 8) * 496 + 8, Math.floor(id / 8) * 176 + 8)
+      c.scale(k, k)
+      c.translate((id % cols) * 496 + 8, Math.floor(id / cols) * 176 + 8)
       print(c, id)
       c.restore()
     })
@@ -191,13 +196,13 @@ export function shelfLabels({ scene, box, texture }) {
   function ticket(id, x, y, z, rot) {
     const s = Math.sin(rot),
       c = Math.cos(rot),
-      w = 0.312,
-      h = 0.104
-    const u = (id % 8) * 496 + 8,
-      v = Math.floor(id / 8) * 176 + 8
+      w = 0.204,
+      h = 0.068
+    const u = (id % cols) * 496 + 8,
+      v = Math.floor(id / cols) * 176 + 8
     // Small moulded lips and a dark backing behind the printed insert.
     box(x, y - 0.009, z, w + 0.01, h + 0.012, 0.008, 0x303036, rot)
-    box(x + s * 0.006, y + 0.046, z + c * 0.006, w + 0.012, 0.006, 0.012, 0xd8d7d2, rot)
+    box(x + s * 0.006, y + 0.028, z + c * 0.006, w + 0.012, 0.006, 0.012, 0xd8d7d2, rot)
     for (const [i, j] of [
       [0, 0],
       [1, 0],
@@ -211,7 +216,7 @@ export function shelfLabels({ scene, box, texture }) {
         y + (j - 0.5) * h - 0.009,
         z - s * (i - 0.5) * w + c * 0.006,
       )
-      uv.push((u + 480 * i) / width, 1 - (v + 160 * (1 - j)) / height)
+      uv.push(((u + 480 * i) * k) / width, 1 - ((v + 160 * (1 - j)) * k) / height)
     }
     ids.push(id)
   }
@@ -241,7 +246,7 @@ export function shelfLabels({ scene, box, texture }) {
     ctx.scale(2, 2)
     print(ctx, id)
     ctx.restore()
-    dialog.querySelector('small').textContent = offers.has(id)
+    dialog.querySelector('small').textContent = onOffer(id)
       ? 'Nectar price applied automatically in this game.'
       : 'Price shown is for one item.'
     dialog.showModal()

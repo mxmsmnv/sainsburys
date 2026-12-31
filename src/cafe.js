@@ -199,7 +199,7 @@ export function cafe(api) {
   const { scene, avatar } = api
   const bakes = cafeBakes()
   fittings(api, bakes)
-  const barista = person(scene,avatar,'Female_Adult_14',{dye:pine,hem:.9})
+  const barista = person(scene,avatar,'Black_F_1_Casual',{dye:pine,hem:.9})
   barista.root.position.set(-8.16,0,-22.693)
   barista.root.rotation.y=pi
   const order=serving(scene, bakes, api.texture)

@@ -1,13 +1,16 @@
+import { postal } from './postal.js'
 import { scooterRide, pram, elder } from './pavement.js'
 import { climate, weather } from './seasons.js'
 import { dress } from './wardrobe.js'
+import { crewUniform } from './uniforms.js'
 import { phaseAt, circuit, cycleTrack, nearBody, x5 } from './traffic.js'
 import { journeys, itinerary, footHeight, waitForTraffic } from './pedestrianRoutes.js'
 import { neighbours as stories } from './locals.js'
 import { touches } from './collision.js'
 import * as T from 'three'
 import { clone } from 'three/addons/utils/SkeletonUtils.js'
-import { basket } from './basket.js'
+import { basket, BASKET_GRIP } from './basket.js'
+import { BAG, carrier } from './carriers.js'
 import { reach, aim, gripBar, hang, face } from './avatar.js'
 import { bicycle } from './bike.js'
 import { helmet, uniform } from './figures.js'
@@ -23,7 +26,7 @@ const shade = new T.MeshBasicMaterial({
   transparent: true,
   depthWrite: false,
 })
-export function person(scene, asset, figure, { scale = 1, dye, hem, cyclist = false } = {}) {
+export function person(scene, asset, figure, { scale = 1, dye, hem, cyclist = false, crew = null } = {}) {
   const { scene: source, animations } = asset.figures[figure]
   const root = new T.Group(),
     model = clone(source),
@@ -37,7 +40,8 @@ export function person(scene, asset, figure, { scale = 1, dye, hem, cyclist = fa
   const skin = model.getObjectByProperty('isSkinnedMesh', true)
   skin.boundingSphere = new T.Sphere(V(0, 0.85, 0), 1.23)
   skin.receiveShadow = true
-  if (dye) uniform(skin, dye, hem)
+  if (crew) crewUniform(skin, crew)
+  else if (dye) uniform(skin, dye, hem)
   else dress(skin, { cyclist })
   const bones = Object.fromEntries(skin.skeleton.bones.map((b) => [b.name, b]))
   const mixer = new T.AnimationMixer(model)
@@ -53,7 +57,8 @@ export function person(scene, asset, figure, { scale = 1, dye, hem, cyclist = fa
     legs.push([joint('thigh'), joint('calf'), joint('foot')])
   }
   const world = (x, y, z) => root.localToWorld(V(x, y, z))
-  const dir = (x, y, z) => V(x, y, z).applyQuaternion(root.quaternion)
+  // Seats and vehicles turn with their passengers.
+  const dir = (x, y, z) => V(x, y, z).applyQuaternion(root.getWorldQuaternion(new T.Quaternion()))
   const hands = ['_L', '_R'].map((suffix) => ({
     middle: bones['middle_01' + suffix],
     thumb: [1, 2].map((i) => bones['thumb_0' + i + suffix]),
@@ -71,7 +76,7 @@ export function person(scene, asset, figure, { scale = 1, dye, hem, cyclist = fa
   const rest = edited.map((b) => b.quaternion.clone())
   function pose(dt, distance, speed, look) {
     edited.forEach((b, i) => b.quaternion.copy(rest[i]))
-    walk.time = ((distance / (1.36 * scale)) % 1) * walk.getClip().duration
+    walk.time = ((distance / (1.31 * scale)) % 1) * walk.getClip().duration
     walk.setEffectiveWeight(speed)
     idle.setEffectiveWeight(1 - speed)
     mixer.update(dt)
@@ -91,23 +96,46 @@ export function person(scene, asset, figure, { scale = 1, dye, hem, cyclist = fa
     face(wrist, hands[side], fingers || spot(wrist).sub(spot(fore)).normalize(), palm, s)
     return wrist
   }
-  function hold(s, join) {
-    const wrist = arm(s, join.clone().add(dir(-0.045 * s, 0.037 * s, 0)))
-    const { middle, fingers } = hands[s < 0 ? 0 : 1]
-    aim(wrist, middle, join)
-    fingers.forEach((b, i) => b.rotateX(-[0.26, 0.55, 0.34][i % 3]))
+  // Holding hands: the taller person's hand hangs with its palm back. The child reaches across it.
+  function hold(s, join, up) {
+    if (up > 0) arm(s, join.clone().add(dir(-0.02 * s, 0.075, -0.022)), dir(0, 0, 1), dir(0.03 * s, -1, 0))
+    else arm(s, join.clone().add(dir(-0.055 * s, -0.012, 0.045)), dir(-0.5 * s, 0, -1), dir(0.8 * s, 0.05, -0.62))
+    const { fingers, thumb } = hands[s < 0 ? 0 : 1]
+    fingers.forEach((b, i) => b.rotateX(-[0.45, 0.8, 0.5][i % 3]))
+    aim(thumb[0], thumb[1], spot(fingers[1]))
   }
-  return { root, bones, legs, model, world, dir, pose, arm, shadow, hands, hold }
+  // Close the hand round a handle. Returns the hollow of the fist and the line through its knuckles.
+  function fist(s, curl = 1) {
+    const { fingers, thumb } = hands[s < 0 ? 0 : 1]
+    fingers.forEach((b, i) => b.rotateX(-[0.95, 1.25, 0.8][i % 3] * curl))
+    aim(thumb[0], thumb[1], spot(fingers[1]).lerp(spot(fingers[4]), 0.4))
+    root.updateWorldMatrix(true, true)
+    const at = spot(fingers[3]).add(spot(fingers[5])).multiplyScalar(0.5)
+    return { at, axis: spot(fingers[0]).sub(spot(fingers[9])).normalize() }
+  }
+  return { root, bones, legs, model, world, dir, pose, arm, shadow, hands, hold, fist }
 }
 export function shopper(actor) {
   const bin = basket()
   actor.root.add(bin)
   bin.rotation.y = pi / 2
   return (phase) => {
-    const wrist = actor.arm(1, actor.world(0.355, 0.84, 0.044 * Math.sin(phase)))
-    const anchor = actor.root.worldToLocal(wrist.getWorldPosition(V()))
-    bin.position.copy(anchor).sub(V(0, 0.233, 0))
+    actor.arm(1, actor.world(0.34, 0.86, 0.044 * Math.sin(phase)), actor.dir(-1, 0, 0), actor.dir(0, -1, -0.12))
+    const anchor = actor.root.worldToLocal(actor.fist(1).at)
     bin.rotation.x = 0.064 * Math.sin(phase)
+    bin.position.copy(anchor).sub(V(...BASKET_GRIP).applyQuaternion(bin.quaternion))
+  }
+}
+// Out on the street the shopping is already packed: one or two carrier bags.
+export function bagged(actor, count = 1) {
+  const bags = [1, -1].slice(0, count).map((s) => [s, carrier(actor.root)])
+  return (phase) => {
+    for (const [s, bag] of bags) {
+      const swing = Math.sin(phase + (s < 0 ? pi : 0))
+      actor.arm(s, actor.world(s * 0.29, 0.83, 0.05 * swing), actor.dir(-s, 0, 0), actor.dir(0, -1, -0.08))
+      bag.position.copy(actor.root.worldToLocal(actor.fist(s).at)).y -= BAG.grip[1]
+      bag.rotation.set(0.07 * swing, s * 1.45, 0)
+    }
   }
 }
 // Kenji carries a compact camera and frames the supermarket from the far pavement.
@@ -187,14 +215,15 @@ export function neighbours(scene, asset, moving, open = () => true) {
   let previousX,previousZ,playerVX=0,playerVZ=0
   function walk(id, figure, offset, options = {}) {
     const { child, bag, scale = 1, speed = 1.08 } = options
-    const actor = person(scene, asset, figure, { scale })
-    const accessory = options.pram ? pram(actor,options.pram) : options.elder ? elder(actor) : null
+    const actor = person(scene, asset, figure, { scale, crew: options.crew })
+    const accessory = options.crew === 'post' ? postal(actor) : options.pram ? pram(actor,options.pram) : options.elder ? elder(actor) : null
     const temperament = (id.charCodeAt(0)*13+id.length*17)%11 / 10
     actor.root.name = id
     actor.lines = stories[id]
     people.push(actor)
     const kid = child && person(scene, asset, child, { scale: 0.84 })
-    const carry = bag && shopper(actor)
+    const visitsShop = journeys[id].some(([,z]) => z < 0)
+    const carry = bag && (visitsShop ? shopper(actor) : bagged(actor, bag))
     const camera = id === 'kenji' && photographer(actor)
     actor.greet = (dt, t) => {
       actor.pose(dt, 0, 0, 0.07 * Math.sin(t * 1.6))
@@ -204,7 +233,6 @@ export function neighbours(scene, asset, moving, open = () => true) {
       accessory?.(0)
       if (kid) kid.pose(dt, 0, 0, 0.22 * Math.sin(t))
     }
-    const visitsShop = journeys[id].some(([,z]) => z < 0)
     const route = itinerary(journeys[id], speed)
     let time = offset,
       yieldSide = 0,
@@ -328,15 +356,15 @@ export function neighbours(scene, asset, moving, open = () => true) {
       }
       place(actor, -1, 0.295)
       seen=true
-      accessory?.(stride)
+      accessory?.(stride, pause)
       if (options.pram) moving.push({x:actual.x-.8*Math.sin(facing),z:actual.z-.8*Math.cos(facing),r:.38})
       if (camera) camera(lift)
       if (kid) {
         place(kid, 1, 0.206)
         const join = actor.root.position.clone().lerp(kid.root.position, 0.55)
         join.y = height + 0.86
-        actor.hold(1, join)
-        kid.hold(-1, join)
+        actor.hold(1, join, 1)
+        kid.hold(-1, join, -1)
       }
       if (carry) {
         carry(distance * 4.5)
@@ -350,33 +378,37 @@ export function neighbours(scene, asset, moving, open = () => true) {
     })
   }
   walk('kit','Male_Child_01',3,{scale:.9,speed:1.32})
-  walk('nina','Female_Adult_17',7,{scale:.92,speed:1.36})
-  walk('jay','Male_Adult_04',11,{scale:.91,speed:1.23})
-  walk('kasia', 'Female_Adult_01', 1.2, { child: 'Male_Child_01', speed: 0.82 })
-  walk('samuel', 'Male_Adult_12', 0, { child: 'Female_Child_01', speed: 0.85 })
-  walk('ines', 'Female_Adult_09', 2.4, { bag: true, speed: 0.82 })
-  walk('priya', 'Female_Adult_08', 1.7, { bag: true, scale: 0.98 })
-  walk('diego', 'Male_Adult_10', 3, { bag: true })
-  walk('june', 'Business_Female_01', 6.4)
-  walk('amina', 'Female_Adult_06', 3.2, { speed: 0.94 })
-  walk('adam', 'Male_Adult_16', 3, { speed: 1.18 })
-  walk('kenji', 'Business_Male_02', 1.1, { speed: 1.2 })
-  walk('elena', 'Female_Adult_14', 17)
-  walk('daniel', 'Male_Adult_04', 12, { speed: 1.33 })
-  walk('olena', 'Female_Adult_17', 5)
-  walk('luca', 'Male_Adult_10', 13, { speed: 1.21 })
-  walk('tom', 'Male_Adult_04', 8, { speed: 1.74 })
-  walk('anna', 'Female_Adult_17', 44, { pram: 0x33675c, speed: .92 })
-  walk('noor', 'Female_Adult_14', 10, { speed: 1.12 })
-  walk('ellis', 'Business_Male_02', 5, { elder:true, speed:.82 })
-  walk('ben', 'Male_Adult_12', 30, { bag: true })
-  walk('iris', 'Female_Adult_08', 4, { pram: 0x813954, speed: .9 })
-  walk('rose', 'Female_Adult_09', 2, { child: 'Male_Child_01', speed: 0.79 })
-  walk('maeve', 'Female_Adult_13', 7, { elder:true, speed:.76 })
+  walk('nina','Hispanic_F_1_Casual',7,{scale:.92,speed:1.36})
+  walk('jay','Black_M_3_Casual',11,{scale:.91,speed:1.23})
+  walk('kasia', 'White_F_2_Casual', 1.2, { child: 'Male_Child_01', speed: 0.82 })
+  walk('samuel', 'Black_M_1_Casual', 0, { child: 'Female_Child_01', speed: 0.85 })
+  walk('ines', 'Hispanic_F_1_Casual', 2.4, { bag: true, speed: 0.82 })
+  walk('priya', 'MENA_F_2_Casual', 1.7, { bag: true, scale: 0.98 })
+  walk('diego', 'Hispanic_M_1_Casual', 3, { bag: true })
+  walk('june', 'Black_F_3_Busi', 6.4)
+  walk('amina', 'Black_F_1_Casual', 3.2, { speed: 0.94 })
+  walk('adam', 'MENA_M_1_Casual', 3, { speed: 1.18 })
+  walk('kenji', 'Asian_M_1_Casual', 1.1, { speed: 1.2 })
+  walk('elena', 'Asian_F_2_Busi', 17)
+  walk('daniel', 'White_M_1_Casual', 12, { speed: 1.33 })
+  walk('olena', 'White_F_3_Casual', 5)
+  walk('luca', 'MENA_M_3_Busi', 13, { speed: 1.21 })
+  walk('tom', 'White_M_2_Casual', 8, { speed: 1.74 })
+  walk('anna', 'White_F_1_Casual', 44, { pram: 0x33675c, speed: .92 })
+  walk('noor', 'Asian_F_3_Casual', 10, { speed: 1.12 })
+  walk('ellis', 'White_M_2_Busi', 5, { elder:true, speed:.82 })
+  walk('ben', 'Asian_M_3_Casual', 30, { bag: 2 })
+  walk('iris', 'Black_F_2_Casual', 4, { pram: 0x813954, speed: .9 })
+  walk('rose', 'White_F_2_Casual', 2, { child: 'Male_Child_01', speed: 0.79 })
+  walk('theo', 'Hispanic_M_2_Util', 2, { crew: 'post', speed: 1.24 })
+  walk('camille', 'White_F_3_Casual', 6, { bag: 1, speed: 1.02 })
+  walk('lena', 'White_F_2_Medi', 14, { speed: 1.18 })
+  walk('hugo', 'MENA_M_1_Casual', 22, { bag: 2, speed: 1.1 })
+  walk('maeve', 'White_F_1_Casual', 7, { elder:true, speed:.76 })
   // A circuit with no vertical straight forms a pair of parallel straights and two U-turns.
   const forecourt = circuit(-7.38, 7.38, 6.34, 7.9, .78, false)
   const brompton = circuit(-27.52, 11.52, 23.48, 26.52, 1.52, false)
-  function cycle(track, v, start, color, figure = 'Sports_Male_04', electric = false) {
+  function cycle(track, v, start, color, figure = 'White_M_2_Casual', electric = false) {
     const rider = person(scene, asset, figure, { cyclist: true }),
       pedal = electric ? scooterRide(rider,color) : ride(rider, color)
     let distance = start,
@@ -436,9 +468,9 @@ export function neighbours(scene, asset, moving, open = () => true) {
   cycle(forecourt, 2.32, 8.55, 0x15847b)
   cycle(brompton, 4.45, 22, 0xdb5140)
   cycle(cycleTrack, 3.95, 24, 0x245f81)
-  cycle(cycleTrack, 3.95, 24 + cycleTrack.length / 2, 0xe69d1f, 'Female_Adult_09')
-  cycle(cycleTrack,3.95,24+cycleTrack.length*.25,0x2abba2,'Male_Adult_04',true)
-  cycle(cycleTrack,3.95,24+cycleTrack.length*.75,0xff793e,'Female_Adult_17',true)
+  cycle(cycleTrack, 3.95, 24 + cycleTrack.length / 2, 0xe69d1f, 'White_F_2_Casual')
+  cycle(cycleTrack,3.95,24+cycleTrack.length*.25,0x2abba2,'White_M_1_Casual',true)
+  cycle(cycleTrack,3.95,24+cycleTrack.length*.75,0xff793e,'Asian_F_1_Casual',true)
   const tick = (dt, p, bus, cars, vehicle, trading = true) => {
     const driver = vehicle && x5(p.x, p.z, vehicle.rotation.y)
     const dx=p.x-previousX,dz=p.z-previousZ

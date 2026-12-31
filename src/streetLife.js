@@ -16,6 +16,7 @@ import {
   nearBody,
   busBlocked,
 } from './traffic.js'
+import { carPark, visitor, visitors } from './carPark.js'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { unzip } from './unzip.js'
 import flowers from '../assets/surfaces/gazania.glb.gz'
@@ -97,20 +98,21 @@ export function streetFixtures({ box, solid }) {
 
 export function roadTraffic(scene, space, bus, texture, avatar) {
   const shadow = texture(128, 128, (c) => {
-    const g = c.createRadialGradient(64, 64, 0, 64, 64, 64)
-    g.addColorStop(0, '#130c08bd')
-    g.addColorStop(0.65, '#130c0877')
-    g.addColorStop(1, '#130c0800')
-    c.fillStyle = g
-    c.fillRect(0, 0, 128, 128)
+    // Darkest between the sills, fading just outside the bodywork.
+    c.filter = 'blur(9px)'
+    c.fillStyle = '#0b0a0adf'
+    c.beginPath()
+    c.roundRect(24, 14, 80, 100, 16)
+    c.fill()
   })
   shadow.depthWrite = false
-  const fleet = ['compact', 'audi', 'ford', 'hatch', 'minivan', 'porsche', 'mini', 'ford', 'minivan']
-  const cars = fleet.map((model, i) => {
+  const fleet = ['compact', 'audi', 'ford', 'hatch', 'minivan', 'porsche', 'mini', 'ford', 'ambulance']
+  const cars = [...fleet, ...visitors.map((v) => v[0])].map((model, i) => {
+    const guest = visitors[i - fleet.length]
     const body = new T.Group()
-    fit(model, { body }, [0x2f526e, 0xbcbcbc, 0x8b2728, 0xfff9e7, 0x3c414f, 0x356d75, 0xaa823a,0xf6f7fa,0xf2fc5c][i])
-    const beacon = i>=7 ? responseCar(body,i===8,texture) : null
-    if (!beacon && model === 'minivan') {
+    fit(model, { body }, [0x2f526e, 0xbcbcbc, 0x8b2728, 0xfff9e7, 0x3c414f, 0x356d75, 0xaa823a,0xf6f7fa,0xf2fc5c][i] ?? guest[1])
+    const beacon = !guest && i>=7 ? responseCar(body,i===8,texture) : null
+    if (!beacon && !guest && model === 'minivan') {
       const top = new T.Box3().setFromObject(body).max.y
       const taxi = new T.Mesh(new T.BoxGeometry(.54,.18,.18), new T.MeshBasicMaterial({color:0xffb523}))
       taxi.position.set(0,top+.076,-.35)
@@ -130,10 +132,11 @@ export function roadTraffic(scene, space, bus, texture, avatar) {
     }
     if (model === 'mini') attachPlates(body, model, 'M353 KLF')
     if (model === 'porsche') attachPlates(body, model, 'RLF 289R')
+    if (guest) attachPlates(body, model, guest[2])
     body.traverse((o) => {
       o.castShadow = false
     })
-    const pad = new T.Mesh(new T.PlaneGeometry(3.8, 6.15), shadow)
+    const pad = new T.Mesh(new T.PlaneGeometry(2.5, lengths[model] + 0.9), shadow)
     pad.rotation.x = -Math.PI / 2
     pad.position.y = 0.024
     body.add(pad)
@@ -150,9 +153,10 @@ export function roadTraffic(scene, space, bus, texture, avatar) {
         side: T.FrontSide,
       })
     })
-    const cab = fillCar(body, avatar, model, i%7)
-    return { body, cab, model, beacon, roll: wheelRoll(body), ...commuter(i, lengths[model],fleet.length) }
+    const cab = fillCar(body, avatar, model, i % 7, i === 7 ? 'police' : i === 8 ? 'paramedic' : null)
+    return { body, cab, model, beacon, roll: wheelRoll(body), ...(guest ? visitor(i - fleet.length) : commuter(i, lengths[model],fleet.length)) }
   })
+  const park = carPark(cars)
   const blocked = space.blocked
   space.blocked = (x, z) => blocked(x, z) || cars.some((c) => nearBody(c, { x, z }, 0.3))
   bus.speedLimit = (x, z, a, reverse, steering) => {
@@ -173,17 +177,26 @@ export function roadTraffic(scene, space, bus, texture, avatar) {
     )
   }
   bus.trafficBlocks = (pose) => busBlocked(cars, pose)
+  let courtesy = 0
   function step(dt, p, vehicle) {
     const driver = vehicle && x5(vehicle.position.x, vehicle.position.z, vehicle.rotation.y)
+    // Drivers let the player out of the bay for a while, then carry on if the car stays put.
+    const inBay = driver && Math.abs(driver.x + 5.4) < 3 && driver.z > 13 && driver.z < 24
+    courtesy = inBay ? courtesy + dt : 0
+    if (inBay && (driver.z > 16.1 || courtesy % 21 < 9))
+      driver.keep = { x: -6.6, z: 21.5, dx: 1, dz: 0, l: 5, w: 1.6 }
     const seconds=bus.route.elapsed
     scene.userData.signals(seconds)
     const grip=1-.14*weather.value.x-.16*weather.value.y-.08*climate.value.z
-    advance(cars,dt,bus.routes.map(r=>r.pose),p,driver,space.moving,seconds,grip)
+    advance(cars,dt,bus.routes.map(r=>r.pose),p,driver,space.moving,seconds,grip,park)
+    scene.userData.freeBays(park.free())
     const viewer = driver || p || bus.route.pose
+    scene.userData.carParkView(viewer)
     for (const c of cars) {
       c.beacon?.(seconds)
-      c.roll?.(c.d)
-      c.cab.visible = Math.hypot(viewer.x - c.x, viewer.z - c.z) < 34
+      c.roll?.(c.turned || 0)
+      c.cab.visible = Math.hypot(viewer.x - c.x, viewer.z - c.z) < 34 && !(c.trip && c.step === 0 && c.wait > 1.5)
+      c.body.visible = !(c.trip?.site === 'deck' && c.z < 9)
       c.body.position.set(c.x, 0, c.z)
       c.body.rotation.y = Math.atan2(-c.dx, -c.dz)
     }

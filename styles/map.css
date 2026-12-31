@@ -1,0 +1,114 @@
+/* Area map: a chart with pins beside a searchable list. */
+#walkMap {
+  width: min(1180px, 95vw); height: min(740px, 90dvh); max-width: none; max-height: none;
+  padding: 0; border: 0; border-radius: 4px; overflow: hidden; background: var(--paper); color: var(--ink);
+  font: 500 15px/1.35 var(--text); box-shadow: 0 12px 48px #0006;
+}
+#walkMap[open] {
+  display: grid; grid: 'head head' 56px 'list chart' minmax(0, 1fr) / 340px minmax(0, 1fr);
+}
+#walkMap::backdrop { background: #10191dad; }
+#walkMap :is(h2, h3, p, ul) { margin: 0; padding: 0; }
+#walkMap [hidden] { display: none !important; }
+#walkMap button { border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
+#walkMap svg { display: block; width: 100%; height: 100%; }
+#walkMap :is(button, .shut, i, b, label) > svg { fill: currentColor; }
+#walkMap :is(button, input, .chart):focus-visible { outline: 3px solid var(--focus); outline-offset: -3px; box-shadow: none; }
+
+#walkMap header { grid-area: head; display: flex; align-items: center; gap: 12px; padding-left: 16px; border-bottom: 1px solid var(--line); }
+#walkMap h2 { font: 800 20px/1.2 var(--display); color: var(--darker); white-space: nowrap; }
+#walkMap header p { flex: 1; color: #666; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+#walkMap .shut { width: 56px; height: 56px; padding: 16px; }
+#walkMap .shut:hover { background: var(--surface); }
+
+#walkMap .places { grid-area: list; display: flex; flex-direction: column; min-height: 0; min-width: 0; border-right: 1px solid var(--line); }
+#walkMap label { position: relative; margin: 12px 12px 8px; }
+#walkMap label > svg { position: absolute; left: 12px; top: 13px; width: 20px; height: 20px; color: #666; pointer-events: none; }
+#walkMap input {
+  width: 100%; height: 46px; padding: 0 12px 0 42px; border: 1px solid #8c8c8c; border-radius: 2px;
+  background: var(--paper); color: var(--ink); font: 500 16px var(--text); box-sizing: border-box;
+}
+#walkMap nav { flex: none; display: flex; flex-wrap: wrap; gap: 6px; padding: 0 12px 10px; }
+#walkMap nav button { flex: none; min-height: 34px; padding: 0 12px; border-radius: 17px; background: var(--surface); font-size: 13px; font-weight: 650; }
+#walkMap nav button:hover { background: #e4e4e4; }
+#walkMap nav button[aria-pressed='true'] { background: var(--darker); color: white; }
+#walkMap ul { flex: 1; min-height: 0; overflow-y: auto; list-style: none; border-top: 1px solid var(--line); overscroll-behavior: contain; }
+#walkMap li button { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 56px; padding: 8px 14px 8px 12px; text-align: left; font-weight: 700; color: var(--darker); }
+#walkMap li button:hover { background: var(--surface); }
+#walkMap li button[aria-current='true'] { background: #fff1e5; box-shadow: inset 4px 0 var(--orange); }
+#walkMap li span { flex: 1; min-width: 0; }
+#walkMap small { display: block; font-size: 13px; font-weight: 500; line-height: 1.3; color: #666; }
+#walkMap em { font-style: normal; font-size: 13px; font-weight: 600; color: #666; white-space: nowrap; font-variant-numeric: tabular-nums; }
+#walkMap i { flex: none; display: grid; width: 34px; height: 34px; padding: 8px; box-sizing: border-box; border-radius: 50%; background: var(--tint); color: white; }
+#walkMap .none { padding: 24px 16px; color: #666; text-align: center; }
+
+#walkMap .chart { grid-area: chart; position: relative; overflow: hidden; background: #ece9e2; touch-action: none; cursor: grab; user-select: none; -webkit-user-select: none; }
+#walkMap .chart:active { cursor: grabbing; }
+#walkMap .chart > svg { position: absolute; inset: 0; }
+#walkMap .photo { background: #39444a; }
+#walkMap .photo .plan { display: none; }
+#walkMap .names { font: 650 2.9px var(--text); fill: #59636a; stroke: #ffffffd9; stroke-width: 0.7; paint-order: stroke; stroke-linejoin: round; }
+#walkMap .photo .names { fill: white; stroke: #1a2226cc; }
+#walkMap .route { fill: none; stroke: var(--orange); stroke-width: 5px; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 0.1 9; vector-effect: non-scaling-stroke; }
+#walkMap .route.under { stroke: white; stroke-width: 9px; stroke-dasharray: none; stroke-opacity: 0.9; }
+#walkMap .pins { position: absolute; inset: 0; isolation: isolate; pointer-events: none; }
+#walkMap .pins > * { position: absolute; left: -15px; top: -15px; width: 30px; height: 30px; padding: 0; }
+#walkMap .pins button { pointer-events: auto; overflow: visible; }
+#walkMap .pins button::after { content: ''; position: absolute; inset: -6px; border-radius: 50%; }
+#walkMap .pins i { width: 30px; height: 30px; padding: 5px; border: 2px solid white; box-shadow: 0 1px 5px #0006; transition: transform 0.15s; }
+#walkMap .pins span {
+  position: absolute; top: 31px; left: 50%; transform: translateX(-50%); visibility: hidden; white-space: nowrap; pointer-events: none;
+  font-size: 12px; font-weight: 700; line-height: 16px; color: #262626; text-shadow: 0 0 3px white, 0 0 3px white, 0 0 3px white, 0 0 2px white;
+}
+#walkMap .photo .pins span { color: white; text-shadow: 0 0 3px black, 0 0 3px black, 0 0 3px black; }
+#walkMap .pins :is(.named, button:hover) span { visibility: visible; }
+#walkMap .pins button:hover { z-index: 2; }
+#walkMap .pins .chosen { z-index: 3; }
+#walkMap .pins .chosen i { transform: scale(1.3); }
+#walkMap .pins .chosen span { top: 36px; }
+#walkMap .pins .bus { left: -9px; top: -9px; width: 18px; height: 18px; padding: 2px; box-sizing: border-box; border-radius: 3px; background: #dc241f; color: white; transition: transform 0.25s linear; }
+#walkMap .pins .me { left: -10px; top: -10px; width: 20px; height: 20px; z-index: 2; box-sizing: border-box; border: 3px solid white; border-radius: 50%; background: #0864da; box-shadow: 0 0 0 8px #0864da33, 0 1px 4px #0006; }
+#walkMap .me::before { content: ''; position: absolute; left: 50%; top: -14px; margin-left: -6px; border: 6px solid transparent; border-top: 0; border-bottom: 9px solid #0864da; }
+#walkMap .looks, #walkMap .zoom { position: absolute; display: flex; background: var(--paper); border-radius: 2px; box-shadow: var(--lift); overflow: hidden; cursor: default; }
+#walkMap .looks { left: 12px; top: 12px; }
+#walkMap .looks button { min-width: 68px; height: 40px; padding: 0 14px; font-size: 14px; font-weight: 700; }
+#walkMap .looks button[aria-pressed='true'] { background: var(--darker); color: white; }
+#walkMap .zoom { right: 12px; top: 12px; flex-direction: column; }
+#walkMap .zoom button { width: 44px; height: 44px; padding: 11px; }
+#walkMap .zoom button + button { border-top: 1px solid var(--line); }
+#walkMap .zoom button:hover { background: var(--surface); }
+#walkMap article {
+  position: absolute; left: 12px; right: 12px; bottom: 12px; max-width: 520px; margin: auto; padding: 12px 12px 12px 16px; display: flex; align-items: center; gap: 16px;
+  background: var(--paper); border-radius: 4px; box-shadow: 0 4px 20px #0005; cursor: default;
+}
+#walkMap .about { flex: 1; min-width: 0; }
+#walkMap h3 { font: 800 17px/1.25 var(--display); color: var(--darker); }
+#walkMap .about p { font-size: 13px; color: #595959; }
+#walkMap .about .far { margin-top: 3px; font-weight: 700; color: var(--darker); }
+#walkMap .go { flex: none; display: flex; align-items: center; gap: 8px; min-height: 48px; padding: 0 18px 0 14px; border-radius: 2px; background: var(--orange); color: #1c1c1c; font-weight: 750; }
+#walkMap .go:hover { background: #ff8424; }
+#walkMap .go:disabled { background: #e3e3e3; color: #6a6a6a; cursor: default; }
+#walkMap .go svg { width: 20px; height: 20px; }
+
+@media (max-width: 760px) and (orientation: portrait) {
+  #walkMap { width: 100vw; height: 100dvh; margin: 0; border-radius: 0; }
+  #walkMap[open] { grid: 'head' calc(52px + env(safe-area-inset-top)) 'chart' minmax(0, 1.15fr) 'list' minmax(0, 1fr) / minmax(0, 1fr); }
+  #walkMap header { padding-top: env(safe-area-inset-top); }
+  #walkMap .places { border: 0; border-top: 1px solid var(--line); padding-bottom: env(safe-area-inset-bottom); }
+  #walkMap nav { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+  #walkMap nav button { min-height: 40px; border-radius: 20px; }
+}
+@media (max-height: 540px) and (orientation: landscape) {
+  #walkMap { width: 100vw; height: 100dvh; margin: 0; border-radius: 0; }
+  #walkMap[open] { grid: 'head chart' 48px 'list chart' minmax(0, 1fr) / minmax(280px, 40%) minmax(0, 1fr); padding: 0 env(safe-area-inset-right) 0 env(safe-area-inset-left); box-sizing: border-box; }
+  #walkMap header { border-right: 1px solid var(--line); }
+  #walkMap header p { font-size: 12px; }
+  #walkMap .shut { width: 48px; height: 48px; padding: 13px; }
+  #walkMap label { margin: 6px 8px; }
+  #walkMap label > svg { top: 10px; }
+  #walkMap input { height: 40px; }
+  #walkMap nav { flex-wrap: nowrap; overflow-x: auto; padding: 0 8px 6px; scrollbar-width: none; }
+  #walkMap li button { min-height: 48px; padding-block: 4px; }
+  #walkMap article { padding: 8px 8px 8px 12px; gap: 10px; }
+}
+@media (prefers-reduced-motion: reduce) { #walkMap * { transition: none !important; } }

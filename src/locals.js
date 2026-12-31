@@ -89,6 +89,10 @@ export const neighbours = {
   ellis: ['Ellis','Good day!','I take the Tube here for my shift at the hotel.','The station is at the end of the tree-lined walk.'],
   ben: ['Ben','Hello!','I always stop to see what is new in the windows.','The church is just opposite the arcade.'],
   iris: ['Iris','Hi!','My daughter loves the playground here.','Walk past the church to get back to Sloane Street.'],
+  theo: ['Theo','Morning!','Two sacks down, one to go. Number 18 always gets the good parcels.','The post office is on Sloane Street, between the bank and Brompton Walk.'],
+  camille: ['Camille','Bonjour !','I’m from Lyon. This courtyard is the closest thing to home in all of London.','Walk through the arch beside the cinema and you will find us at the café.'],
+  lena: ['Lena','Hello!','I’m on my break from the clinic. Ten minutes, one coffee.','Café Rosa has tables outside when it’s dry.'],
+  hugo: ['Hugo','Hi!','I’m staying at the Sloane Garden Hotel. I’ve already bought too many presents.','The Lumière is showing four films today. The programme is above the doors.'],
   rose: [
     'Rose',
     'Hello there!',

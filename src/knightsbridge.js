@@ -1,78 +1,15 @@
+import { sites } from './landmarks.js'
 import { terraces, pavements } from './terraces.js'
 import * as T from 'three'
-import { climate } from './seasons.js'
 
 // A short, walkable composite of Brompton Road and the terraces off Hans Place.
 const stone = 0xebe5d7, sandstone = 0xcac4b9, iron = 0x222b2c, brass = 0xb38b53
 const red = 0x945336, slate = 0x39434b, green = 0x23534a
 const pi = Math.PI
 
-// Reuse the project's licensed London panorama for reflections. Each sash has
-// its own crop, curtains, plaster reveal and reflected sky above the meeting rail.
-function sashMaterial(street, variant, lit) {
-  const canvas = document.createElement('canvas')
-  canvas.width = 192
-  canvas.height = 320
-  const c = canvas.getContext('2d')
-  const rect = (x,y,w,h,ink) => { c.fillStyle = ink; c.fillRect(x,y,w,h) }
-  rect(0,0,192,320,'#4c4946')
-  rect(4,5,184,314,'#b9b0a3')
-  rect(10,12,172,305,'#e2ded4')
-  rect(16,19,160,290,'#15212c')
-  c.save()
-  c.beginPath()
-  c.rect(18,21,156,283)
-  c.clip()
-  const gradient = c.createLinearGradient(0,20,0,308)
-  gradient.addColorStop(0, lit ? '#b38551' : '#667580')
-  gradient.addColorStop(.55,lit ? '#f0ba73' : '#30424a')
-  gradient.addColorStop(1,lit ? '#79573b' : '#1a2228')
-  rect(0,0,192,320,gradient)
-  if (lit) {
-    rect(94,0,3,88,'#796040')
-    rect(71,85,50,24,'#fff1bb')
-    rect(62,107,68,4,'#fffadd')
-  }
-  for (let i=0; i<5+variant; i++) {
-    for (const x of [18+i*5,169-i*5]) {
-      rect(x,0,5,310,i%2 ? '#ded6bc72' : '#968b7360')
-      rect(x,0,1,310,'#473a3340')
-    }
-  }
-  c.globalAlpha=lit ? .21 : .46
-  c.drawImage(street,street.width*(.05+variant*.185),street.height*.32,street.width*.114,street.height*.4,0,0,192,320)
-  c.globalAlpha=1
-  rect(12,18,168,18+variant*13,'#c0b8a7be')
-  for (let y=22; y<36+variant*13; y+=4) rect(14,y,162,1,'#75675994')
-  for (const x of [69,121]) rect(x,0,3,320,'#dddacf')
-  for (const y of [87,228]) rect(14,y,164,3,'#e1ded5')
-  rect(10,151,170,14,'#14181b98')
-  rect(10,150,170,9,'#e4e1db')
-  c.restore()
-  const shadow=c.createLinearGradient(0,0,0,65)
-  shadow.addColorStop(0,'#1e1914aa')
-  shadow.addColorStop(1,'#1e191400')
-  rect(0,0,192,66,shadow)
-  const map=new T.CanvasTexture(canvas)
-  map.colorSpace=T.SRGBColorSpace
-  map.anisotropy=4
-  const mat=new T.MeshLambertMaterial({map})
-  if (lit) {
-    mat.emissiveMap=map
-    mat.emissive.setHex(0xffe1ae)
-    mat.onBeforeCompile = shader => {
-      shader.uniforms.districtClimate = climate
-      shader.fragmentShader='uniform vec4 districtClimate;\n'+shader.fragmentShader.replace(
-        '#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n totalEmissiveRadiance *= 1.12 - districtClimate.x;')
-    }
-  }
-  return mat
-}
-
 export function knightsbridge({ scene, box, cyl, form, plane, orb, solid, sign, contact, light, windows, furniture }) {
   pavements({box,cyl})
-  const street=windows.windowFor(0).uniforms.london.value.image
-  const panes=Array.from({length:6},(_,i)=>sashMaterial(street,i%4,i>3))
+  const pane=windows.sash
   const lamp=light(0xffebba)
   const arch=new T.TorusGeometry(.5,.055,5,24,pi)
   const dome=new T.SphereGeometry(.5,24,10,0,2*pi,0,pi/2)
@@ -80,8 +17,8 @@ export function knightsbridge({ scene, box, cyl, form, plane, orb, solid, sign, 
   const ring=new T.TorusGeometry(.5,.112,8,36)
   function bay(x,y,z,w,h,s,seed,arched=false) {
     const front=z+s*.075
-    box(x,y,z,w+.17,h+.17,.12,0x554b44)
-    form(plane,x,y,front,w,h,1,panes[Math.abs(seed)%6],s>0?0:pi)
+    box(x,y,z,w+.2,h+.2,.12,0xe8dfca)
+    form(plane,x,y,front,w,h,1,pane,s>0?0:pi)
     box(x,y-h/2-.045,z+s*.09,w+.35,.13,.38,stone)
     box(x,y+h/2+.07,z+s*.055,w+.28,.15,.28,sandstone)
     if (arched) {
@@ -222,7 +159,7 @@ export function knightsbridge({ scene, box, cyl, form, plane, orb, solid, sign, 
     for(const y of levels){
       for(let i=0;i<count;i++){
         const u=z+(i-(count-1)/2)*spacing
-        form(plane,x+s*.035,y,u,1.18,1.92,1,panes[(i+Math.floor(y))%6],s*pi/2)
+        form(plane,x+s*.035,y,u,1.18,1.92,1,pane,s*pi/2)
         box(x,y-1,u,.32,.12,1.47,stone)
       }
     }
@@ -236,19 +173,20 @@ export function knightsbridge({ scene, box, cyl, form, plane, orb, solid, sign, 
     sideWindows(-20.5+s*6.73,7,s,[9.68,12.21],5,2.42)
     box(-20.5+s*7,3.88,6.8,.41,.25,12.92,stone)
     for(let i=s>0?-3:-5;i<=3;i++) {
+      if(s>0 && (i===0 || i===1)) continue // Car park entrance
       const wall=s>0?27:-42, z=31+i*6
       for(const y of [1.8,4.4,6.9]) for(const k of [-1,0,1])
-        form(plane,wall-s*.08,y,z+1.5*k,1.06,1.61,1,panes[(i+6+k+Math.floor(y))%6],-s*pi/2)
+        form(plane,wall-s*.08,y,z+1.5*k,1.06,1.61,1,pane,-s*pi/2)
       box(wall,8.2,z,.35,.24,5.99,stone)
     }
   }
   // Finish the long return walls along both side streets.
   for(const s of [-1,1]) for(let j=0;j<10;j++) {
-    if (s < 0 || [3, 4, 7, 8].includes(j)) continue
+    if (s < 0 || [3, 4, 7, 8].includes(j) || sites.has(j)) continue
     const x=s<0?-42.17:27.17, z=57+j*6
     const h=6.6+3*((j+(s>0?1:0))%3)
     for(let f=4.69;f<h;f+=3) for(const k of [-1,0,1]){
-      form(plane,x-s*.08,f,z+k*1.71,1.15,1.66,1,panes[(j+k+Math.floor(f))%6],-s*pi/2)
+      form(plane,x-s*.08,f,z+k*1.71,1.15,1.66,1,pane,-s*pi/2)
     }
     box(x,3.61,z,.69,.15,5.96,stone)
     if(j%2) chimney(x+s*1.32,h,z+2.14)
@@ -267,7 +205,7 @@ export function knightsbridge({ scene, box, cyl, form, plane, orb, solid, sign, 
     box(15.8,5.65,z,.32,11.3,4,0xe8dfca)
     for(const y of [1.98,5.47,8.96]){
       for(const a of [-1,1]) {
-        form(plane,15.61,y,z+a*.78,1.28,2.24,1,panes[(i+Math.floor(y)+a)%6],-pi/2)
+        form(plane,15.61,y,z+a*.78,1.28,2.24,1,pane,-pi/2)
       }
       box(15.58,y-1.2,z,.49,.16,4,stone)
     }
@@ -291,7 +229,7 @@ export function knightsbridge({ scene, box, cyl, form, plane, orb, solid, sign, 
   for(const s of [-1,1]) sign('UNDERGROUND',tx,3.43,tz+s*.14,1.72,.3,null,'white',s<0?pi:0,'bold',.69)
   sign('Knightsbridge  →',tx,2.55,tz-.14,1.91,.31,'#112769','white',pi)
   sign('BROMPTON ROAD   SW1X',-11.22,3.91,.38,2.16,.43,'#fff','#151d23')
-  sign('HANS PLACE   SW1X',-26.31,2.89,54.38,2.18,.44,'#fff','#151d23',pi)
+  sign('HANS PLACE   SW1X',-26.31,3.3,54.38,2.18,.44,'#fff','#151d23',pi)
   // Cast iron pillar boxes with a moulded lip, hinged access door and
   // one public aperture facing the street.
   const pillar = new T.CylinderGeometry(.5,.5,1,36)
@@ -369,5 +307,5 @@ export function knightsbridge({ scene, box, cyl, form, plane, orb, solid, sign, 
     furniture.bed(x,.175,z,4.4,.88,54)
   }
   for(const s of [-1,1]) sign('HANS PLACE GARDENS',-7.5,2.03,(s<0?84:100)+s*.32,3.4,.43,'#183a30','#ffe3ad',s<0?pi:0)
-  return panes
+  return pane
 }

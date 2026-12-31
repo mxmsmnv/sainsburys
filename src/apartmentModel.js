@@ -1,38 +1,63 @@
 import { flatDetails } from './flatDetails.js'
+import { appliance } from './appliances.js'
+import { bounce, roomReflections } from './bounce.js'
 import { landing } from './landing.js'
+import { pierced, spiral, STAIR, STOREY } from './spiral.js'
+import { frontage, upstairs } from './upstairs.js'
+import { mobile } from './mobile.js'
+import { bevelBox } from './shapes.js'
+import { soften, timber } from './interior.js'
+import { roadSky } from './materials.js'
 import * as T from 'three'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
 
 // Interior is built on first entry. Repeated components share one draw per geometry and finish.
-export function apartmentModel(texture, finishes, avatar, trees) {
+export function apartmentModel(texture, finishes, avatar, trees, sash) {
   const scene = new T.Scene(),
     walls = [],
+    above = [],
     batches = new Map()
   scene.userData.apartment = true
-  const cube = new T.BoxGeometry(),
-    cushion = new RoundedBoxGeometry(1, 1, 1, 3, 0.13)
+  const cube = bevelBox(),
+    cushion = new RoundedBoxGeometry(1, 1, 1, 4, 0.13)
   const tube = new T.CylinderGeometry(0.5, 0.5, 1, 32)
-  const globe = new T.SphereGeometry(0.5, 16, 10)
+  const globe = new T.SphereGeometry(0.5, 28, 18)
   const flat = new T.PlaneGeometry(),
     shade = new T.CylinderGeometry(0.32, 0.5, 1, 28)
-  const white = new T.MeshStandardMaterial({ roughness: 0.78 })
-  const brass = new T.MeshStandardMaterial({ color: 0xc79650, metalness: 0.25, roughness: 0.31 })
+  const white = soften(new T.MeshStandardMaterial({ roughness: 0.72 }))
+  const cloth = soften(new T.MeshStandardMaterial({ roughness: 0.95 }), { cloth: true })
+  // Colours used for upholstery and bedding. Rounded appliances stay plain.
+  const upholstery = new Set([0x315245, 0x406052, 0xdbc8ab, 0xbd7648, 0xb15e3e, 0xebe1cc, 0xf7f1de, 0x9f7351, 0xc56a40])
+  const tinted = new Set([white, cloth])
+  const brass = new T.MeshStandardMaterial({ color: 0xc9a05c, metalness: 0.5, roughness: 0.3 })
+  soften(brass)
   const warm = new T.MeshBasicMaterial({ color: 0xffe7ae })
   const shadeLight = warm.clone()
-  const steel = new T.MeshStandardMaterial({ color: 0xa2a8ac, metalness: 0.34, roughness: 0.25 })
+  // Opal glass scatters its bulb, so the globe is brighter low down than at the collar.
+  const globeGlass = new T.MeshStandardMaterial({ color: 0xf6efe2, emissive: 0xffd9a0, roughness: 0.24 })
+  const steel = new T.MeshStandardMaterial({ color: 0xc4cacd, metalness: 0.5, roughness: 0.3 })
+  soften(steel)
   const chalk = 0xf8f0df,
     ink = 0x252525,
     oak = 0x613c2a,
     moss = 0x315245,
     linen = 0xdbc8ab
   const pi = Math.PI
-  let seed = 111
+  let seed = 111,
+    lightsOn = true,
+    hour = 12
   function rand() {
     seed = (seed * 16807) % 2147483647
     return seed / 2147483647
   }
   const dummy = new T.Object3D()
   let hallway = false
+  // Everything is placed relative to the floor being built. Models of both floors are kept apart,
+  // so the one out of sight is not drawn.
+  let base = 0,
+    enclosed = false
+  const floors = [new T.Group(), new T.Group()]
+  scene.add(...floors)
   function put(shape, x, y, z, w, h, d, finish, ry = 0, rx = 0, rz = 0) {
     if (hallway) {
       const local = x - 1.85
@@ -40,20 +65,22 @@ export function apartmentModel(texture, finishes, avatar, trees) {
       z = 2.66 - local
       ry += Math.PI / 2
     }
-    const mat = finish.isMaterial ? finish : white
-    const id = shape.id + '-' + mat.id
-    if (!batches.has(id)) batches.set(id, { shape, mat, parts: [] })
-    dummy.position.set(x, y, z)
+    const outdoors = finish.outside !== undefined
+    const mat = finish.isMaterial ? finish : outdoors ? finish.mat : shape === cushion && upholstery.has(finish) ? cloth : white
+    if (outdoors) tinted.add(mat)
+    const id = shape.id + '-' + mat.id + enclosed
+    if (!batches.has(id)) batches.set(id, { shape, mat, parts: [], parent: enclosed ? floors[1] : scene })
+    dummy.position.set(x, y + base, z)
     dummy.scale.set(w, h, d)
     dummy.rotation.set(rx, ry, rz)
     dummy.updateMatrix()
-    batches.get(id).parts.push([dummy.matrix.clone(), finish])
+    batches.get(id).parts.push([dummy.matrix.clone(), outdoors ? finish.outside : finish])
   }
   const box = (...v) => put(cube, ...v),
     soft = (...v) => put(cushion, ...v)
   const oval = (...v) => put(globe, ...v),
     cyl = (x, y, z, w, h, m, ...r) => put(tube, x, y, z, w, h, w, m, ...r)
-  const solid = (x, z, w, d) => walls.push({ x, z, w, d })
+  const solid = (x, z, w, d) => (base ? above : walls).push({ x, z, w, d })
   const surface = (w, h, draw, roughness = 0.74) =>
     new T.MeshStandardMaterial({ map: texture(w, h, draw).map, roughness })
   const shadow = texture(128, 128, (c) => {
@@ -100,20 +127,9 @@ export function apartmentModel(texture, finishes, avatar, trees) {
           plank(x + 144, y, pi / 2)
         }
     },
-    0.49,
+    0.36,
   )
-  const walnut = surface(256, 512, (c, w, h) => {
-    c.fillStyle = '#593526'
-    c.fillRect(0, 0, w, h)
-    for (let i = 0; i < 530; i++) {
-      const x = rand() * w
-      c.strokeStyle = i % 2 ? '#e59e682b' : '#19090744'
-      c.beginPath()
-      c.moveTo(x, 0)
-      c.bezierCurveTo(x + 9, h * 0.48, x - 6, h * 0.63, x + rand() * 8, h)
-      c.stroke()
-    }
-  })
+  const walnut = timber(finishes, new T.Color(0.5, 0.56, 0.6), 0.42)
   const marble = surface(
     1024,
     384,
@@ -136,14 +152,13 @@ export function apartmentModel(texture, finishes, avatar, trees) {
     0.27,
   )
   const plaster = new T.MeshStandardMaterial({
-    color: 0xe3d9c7,
+    color: 0xe6e0d6,
     bumpMap: finishes.get(0xebe5d7).map,
     bumpScale: 0.009,
     roughness: 0.91,
   })
-  walnut.bumpMap = finishes.get(0x87462a).map
-  walnut.bumpScale = 0.004
-  walnut.roughness = 0.42
+  soften(marble)
+
   parquet.bumpMap = parquet.map
   parquet.bumpScale = 0.007
   marble.roughnessMap = marble.map
@@ -152,9 +167,23 @@ export function apartmentModel(texture, finishes, avatar, trees) {
     color: 0x98492b,
     roughness: 0.91,
   })
-  const doors = landing({ scene, box, oval, texture, walnut, brass, warm, plaster, brick })
+  const doors = landing({ scene, box, cyl, oval, put, finishes, texture, walnut, brass, warm, plaster, brick })
   put(flat, 0, 0, 0, 10, 8, 1, parquet, 0, -pi / 2)
-  box(0, 3.14, 0, 10.4, 0.12, 8.4, chalk)
+  const deck = pierced(10, 8),
+    soffit = pierced(10.4, 8.4).rotateX(pi)
+  put(deck, 0, STOREY, 0, 1, 1, 1, parquet)
+  // Turned over, the opening swaps sides, so the ceiling is mirrored back.
+  const under = soffit.attributes.position
+  for (let i = 0; i < under.count; i++) under.setZ(i, -under.getZ(i))
+  const turned = soffit.index.array
+  for (let i = 0; i < turned.length; i += 3) [turned[i], turned[i + 1]] = [turned[i + 1], turned[i]]
+  soffit.computeVertexNormals()
+  put(soffit, 0, 3.08, 0, 1, 1, 1, chalk)
+  box(0, 3.14 + STOREY, 0, 10.4, 0.12, 8.4, chalk)
+  for (const s of [-1, 1]) {
+    box(s * 5.1, 3.19, 0, 0.2, 0.22, 8.4, chalk)
+    box(0, 3.19, s * 4.1, 10.4, 0.22, 0.2, chalk)
+  }
   for (const s of [-1, 1]) {
     if (s < 0) box(0, 1.54, -4.09, 10.3, 3.08, 0.18, plaster)
     else {
@@ -187,30 +216,38 @@ export function apartmentModel(texture, finishes, avatar, trees) {
       box(4.804 * s, 2.906, z, 0.055, 0.049, 3.07, brass)
     }
   }
-  // A short street of red brick terraces outside the sash windows gives parallax.
+  // Red brick terraces across the road, in the same materials as the street outside.
   const sky = new T.Color()
   scene.background = sky
-  const litWindows = new T.MeshBasicMaterial()
-  for (const s of [-1, 1]) {
-    for (let i = -3; i <= 3; i++) {
-      const z = 5 * i,
-        x = s * (14 + rand())
-      box(x, -1, z, 3, 10.1, 4.97, i % 2 ? 0xa55c3e : 0x904b37)
-      box(x, 4.22, z, 3, 1.16, 4.81, 0x535359)
-      box(x - s * 0.81, 5.12, z + 1.6, 0.52, 1.4, 0.81, 0x994936)
-      for (let k = -2; k <= 1; k++) {
-        const y = k * 2.51
-        box(x - s * 1.53, y + 1.34, z, 0.28, 0.15, 5, linen)
-        for (const dz of [-1.58, 0, 1.58]) {
-          box(x - s * 1.54, y, z + dz, 0.17, 1.82, 1.17, chalk)
-          box(x - s * 1.64, y, z + dz, 0.06, 1.63, 1.01, rand() < 0.43 ? litWindows : 0x30424a)
-          box(x - s * 1.69, y, z + dz, 0.04, 0.063, 1.02, chalk)
-          box(x - s * 1.69, y, z + dz, 0.04, 1.64, 0.054, chalk)
-        }
+  const across = (color) => ({ mat: finishes.get(color), outside: color })
+  const [redBrick, slate, portland] = [0x945336, 0x39434b, 0xebe5d7].map(across)
+  const glazing = { mat: sash, outside: 0xffffff }
+  // A house front faces the road from x = face, looking towards the side given by s.
+  function terrace(face, z, s, i) {
+    const x = face + s * 1.5
+    box(x, 0.255, z, 3, 12.61, 4.97, i % 2 ? redBrick : across(0xae6849))
+    box(x, 6.73, z, 3.2, 0.22, 5, portland)
+    box(x + s * 0.3, 7.3, z, 2.6, 1.1, 4.9, slate)
+    box(x - s * 0.2, 8.1, z + 1.6, 0.6, 1.9, 0.9, redBrick)
+    for (const dz of [-0.22, 0.22]) cyl(x - s * 0.2, 9.26, z + 1.6 + dz, 0.24, 0.5, 0xad5738)
+    for (let k = -1; k <= 2; k++) {
+      const y = k * 2.51
+      box(x - s * 1.53, y + 1.34, z, 0.24, 0.13, 5, portland)
+      for (const dz of [-1.58, 0, 1.58]) {
+        box(x - s * 1.52, y, z + dz, 0.12, 1.86, 1.2, portland)
+        box(x - s * 1.6, y, z + dz, 0.06, 1.7, 1.04, glazing)
+        box(x - s * 1.6, y - 0.95, z + dz, 0.26, 0.09, 1.32, portland)
       }
     }
-    for (const z of [-5.5, 0.7, 6.4]) trees.plant(scene, s * 11.54, z, 1, 0.6, -2.61)
   }
+  for (const s of [-1, 1]) {
+    for (let i = -8; i <= 8; i++) terrace(s * (12.5 + rand()), 5 * i, s, i)
+    // Neighbours on this side of the road.
+    for (let i = 0; i < 7; i++) for (const e of [-1, 1]) terrace(s * 5.22, e * (10.5 + 5 * i), -s, i + (e > 0 ? 1 : 0))
+    for (const z of [-5.5, 0.7, 6.4, -17, 17.5, -29, 29.5]) trees.plant(scene, s * 11.2, z, z === 0.7 ? 'plane' : 'lime', 0.62, -4.4)
+    for (const e of [-1, 1]) box(s * 9, 0, e * 44, 9, 12, 2, redBrick)
+  }
+  frontage({ box, cyl, brick: redBrick, stone: portland, slate, glazing, chalk })
   // Soft light through the sash windows, projected onto the oak boards.
   const sunlight = texture(512, 512, (ctx, w, h) => {
     ctx.filter = 'blur(5px)'
@@ -248,26 +285,41 @@ export function apartmentModel(texture, finishes, avatar, trees) {
   }
   // Walnut kitchen and induction hob. Top of the glass is the cooking datum.
   solid(0, -3.56, 4.52, 0.88)
-  box(0, 0.45, -3.591, 4.51, 0.899, 0.79, ink)
+  // Carcasses either side of the built-in oven and the dishwasher bay.
+  for (const [a, b] of [
+    [-2.255, -0.95],
+    [0.312, 2.255],
+  ])
+    box((a + b) / 2, 0.45, -3.591, b - a, 0.899, 0.79, ink)
+  box(-0.323, 0.45, -3.552, 0.048, 0.88, 0.82, ink)
+  box(0, 0.45, -3.96, 1.9, 0.88, 0.05, ink)
+  box(-0.32, 0.05, -3.42, 1.27, 0.09, 0.45, ink)
   box(0, 0.907, -3.559, 4.57, 0.046, 0.861, marble)
   box(0, 1.36, -3.948, 4.52, 0.855, 0.079, marble)
   for (let i = -3; i <= 3; i++) {
     if (i === -1) continue
     const x = i * 0.643
-    box(x, 0.498, -3.182, 0.636, 0.769, 0.049, walnut)
+    if (i) box(x, 0.498, -3.182, 0.636, 0.769, 0.049, walnut)
     if (!i) box(x, 2.179, -3.788, 0.635, 1.029, 0.412, walnut)
-    for (const y of [0.793]) box(x, y, y < 1 ? -3.129 : -3.56, 0.29, 0.018, 0.039, brass)
+    if (i) box(x, 0.793, -3.129, 0.29, 0.018, 0.039, brass)
   }
-  box(0, 1.648, -3.76, 4.4, 0.018, 0.324, warm)
-  box(0, 1.654, -3.647, 0.964, 0.134, 0.641, steel)
-  box(0, 1.609, -3.315, 0.952, 0.036, 0.036, ink)
-  box(0, 0.515, -3.131, 0.623, 0.705, 0.071, ink)
-  box(0, 0.446, -3.091, 0.536, 0.405, 0.021, 0x3c3936)
-  box(0, 0.697, -3.06, 0.584, 0.033, 0.064, steel)
-  for (const x of [-0.228, 0.228]) cyl(x, 0.777, -3.078, 0.069, 0.055, steel, 0, pi / 2)
-  box(0, 0.935, -3.55, 0.811, 0.01, 0.635, 0x191b1d)
-  put(new T.RingGeometry(0.203, 0.206, 48), 0, 0.941, -3.55, 1, 1, 1, steel, 0, -pi / 2)
-  for (let j = 0; j < 5; j++) box(0.19 + j * 0.035, 0.941, -3.274, 0.018, 0.002, 0.006, chalk)
+  for (const s of [-1, 1]) box(s * 1.27, 1.648, -3.76, 1.86, 0.018, 0.324, warm)
+  function stand(name, x, y, z, ry = 0, rx = 0) {
+    const model = appliance(name)
+    model.position.set(x, y + base, z)
+    model.rotation.set(rx, ry, 0, 'YXZ')
+    floors[base ? 1 : 0].add(model)
+    return model
+  }
+  stand('oven', 0, 0.262, -3.128).scale.y = 1.1
+  box(0, 0.178, -3.182, 0.63, 0.145, 0.049, walnut)
+  box(0, 0.178, -3.132, 0.29, 0.018, 0.039, brass)
+  stand('hob', 0, 0.931, -3.55)
+  // The extractor lies in the underside of the middle cupboard.
+  stand('hood', 0, 1.6625, -3.9, 0, pi / 2)
+  stand('kettle', 0.66, 0.93, -3.79, -0.6)
+  stand('toaster', 1.62, 0.93, -3.71, 0.06)
+  stand('microwave', 1.98, 0.93, -3.46)
   box(-1.31, 0.934, -3.541, 0.841, 0.009, 0.576, steel)
   soft(-1.31, 0.941, -3.541, 0.751, 0.008, 0.509, 0x4a4c4b)
   cyl(-1.31, 0.948, -3.541, 0.105, 0.006, steel)
@@ -284,7 +336,7 @@ export function apartmentModel(texture, finishes, avatar, trees) {
   cyl(-1.31, 1.081, -3.882, 0.041, 0.304, brass)
   cyl(-1.31, 1.226, -3.776, 0.042, 0.255, brass, 0, pi / 2)
   cyl(-1.31, 1.186, -3.665, 0.041, 0.103, brass)
-  soft(1.168, 0.955, -3.48, 0.717, 0.041, 0.434, oak, 0.11)
+  soft(1.12, 0.955, -3.4, 0.56, 0.041, 0.36, walnut, 0.11)
   for (let i = 0; i < 3; i++) {
     const print = surface(256, 128, (c, w, h) => {
       c.fillStyle = '#284a43'
@@ -299,31 +351,31 @@ export function apartmentModel(texture, finishes, avatar, trees) {
     })
     put(
       new T.CylinderGeometry(0.0725, 0.0725, 0.076, 28, 1, true, -1.07, 2.14),
-      1.73 + i * 0.162,
+      0.95 + i * 0.162,
       1.049,
-      -3.71,
+      -3.78,
       1,
       1,
       1,
       print,
     )
-    cyl(1.73 + i * 0.162, 1.049, -3.71, 0.143, 0.232, chalk)
-    cyl(1.73 + i * 0.162, 1.173, -3.71, 0.149, 0.024, oak)
-    oval(1.73 + i * 0.162, 1.197, -3.71, 0.04, 0.035, 0.04, brass)
+    cyl(0.95 + i * 0.162, 1.049, -3.78, 0.143, 0.232, chalk)
+    cyl(0.95 + i * 0.162, 1.173, -3.78, 0.149, 0.024, oak)
+    oval(0.95 + i * 0.162, 1.197, -3.78, 0.04, 0.035, 0.04, brass)
   }
   for (let i = 0; i < 5; i++)
     oval(
-      1.15 + 0.082 * Math.cos(i * 2.4),
+      1.1 + 0.082 * Math.cos(i * 2.4),
       1.023,
-      -3.49 + 0.084 * Math.sin(i * 2.4),
+      -3.41 + 0.084 * Math.sin(i * 2.4),
       0.096,
       0.089,
       0.09,
       i % 2 ? 0xc34824 : 0xe7b338,
     )
   for (let i = 0; i < 5; i++) {
-    const x = 1.15 + 0.082 * Math.cos(i * 2.4),
-      z = -3.49 + 0.084 * Math.sin(i * 2.4)
+    const x = 1.1 + 0.082 * Math.cos(i * 2.4),
+      z = -3.41 + 0.084 * Math.sin(i * 2.4)
     cyl(x, 1.068, z, 0.006, 0.028, oak)
     oval(x + 0.019, 1.078, z, 0.054, 0.01, 0.025, moss, i * 0.9, 0, 0.3)
   }
@@ -332,36 +384,12 @@ export function apartmentModel(texture, finishes, avatar, trees) {
     cyl(x, y + size * 0.51, z, 0.029, size, brass)
     put(shade, x, y + size, z, size, 0.69 * size, size, warm)
   }
+  // Small pots stand on worktops, a leafy one on tables, a tall one on the floor.
   function plant(x, y, z, s) {
-    put(shade, x, y + 0.18 * s, z, 0.428 * s, 0.36 * s, 0.428 * s, 0xb16b48, 0, pi)
-    cyl(x, y + 0.36 * s, z, 0.396 * s, 0.019, 0x3e291e)
-    for (let i = 0; i < 23; i++) {
-      const a = i * 2.4,
-        h = 0.45 + 0.49 * rand()
-      const dx = Math.sin(a),
-        dz = Math.cos(a)
-      cyl(
-        x + dx * s * 0.078,
-        y + s * (h * 0.5 + 0.16),
-        z + dz * s * 0.078,
-        0.013 * s,
-        s * (h - 0.27),
-        moss,
-        a,
-        0.24,
-      )
-      oval(
-        x + 0.191 * s * dx,
-        y + s * h,
-        z + 0.191 * s * dz,
-        0.211 * s,
-        0.432 * s,
-        0.052 * s,
-        [0x416641, 0x25472e, 0x778140][i % 3],
-        a,
-        0.77,
-      )
-    }
+    const kind = s < 0.44 ? 'aloe' : s < 0.8 ? 'philo' : 'ficus'
+    const model = stand(kind, x, y, z, x * 7 + z * 3)
+    model.scale.setScalar(kind === 'aloe' ? s * 2.4 : kind === 'philo' ? s : 1)
+    return model
   }
   function stack(x, y, z, n = 3) {
     for (let i = 0; i < n; i++) {
@@ -370,22 +398,64 @@ export function apartmentModel(texture, finishes, avatar, trees) {
       box(x, y + 0.018 + i * 0.036, z + 0.005, 0.332, 0.023, 0.23, chalk, a)
     }
   }
+  let printed = 0
+  const prints = [
+    { paper: '#f4debc', sun: '#e77843', tones: ['#d39964', '#93654f', '#584c43', '#577565', '#325449', '#192f2a'] },
+    { paper: '#f3ecdc', leaves: true, tones: ['#48664f', '#6f8a63', '#2f4d43'] },
+    { paper: '#efe6d6', blocks: true, tones: ['#c9694a', '#6f8f96', '#d9a94e', '#3f4f56'] },
+    { paper: '#dfe5e2', sun: '#f3efe2', at: 140, tones: ['#b9c9ca', '#94adb1', '#6f8f98', '#50727e', '#375562', '#223a47'] },
+    { paper: '#efe4d3', leaves: true, tones: ['#8f5a3c', '#b98255', '#5f4232'] },
+  ]
   function art(x, z, w, h, ry = 0) {
+    const scheme = prints[printed++ % prints.length]
     const canvas = surface(384, 480, (c, W, H) => {
-      c.fillStyle = '#f4debc'
+      c.fillStyle = scheme.paper
       c.fillRect(0, 0, W, H)
-      c.fillStyle = '#e77843'
-      c.beginPath()
-      c.arc(232, 164, 87, 0, pi * 2)
-      c.fill()
-      for (let i = 0; i < 6; i++) {
-        c.fillStyle = ['#d39964', '#93654f', '#584c43', '#577565', '#325449', '#192f2a'][i]
+      if (scheme.leaves) {
+        // Botanical print: a stem with paired leaves.
+        c.strokeStyle = c.fillStyle = scheme.tones[0]
+        c.lineWidth = 4
         c.beginPath()
-        c.moveTo(0, H)
-        for (let j = 0; j <= W; j += 3)
-          c.lineTo(j, 171 + i * 46 + 47 * Math.sin(j * 0.012 + i * 2.43) + rand() * 5)
-        c.lineTo(W, H)
+        c.moveTo(W * 0.5, H * 0.92)
+        c.quadraticCurveTo(W * 0.42, H * 0.5, W * 0.53, H * 0.1)
+        c.stroke()
+        for (let i = 0; i < 9; i++)
+          for (const e of [-1, 1]) {
+            const y = H * (0.82 - i * 0.082)
+            c.save()
+            c.translate(W * (0.475 + 0.02 * Math.sin(i)), y)
+            c.rotate(e * (1.05 - i * 0.06))
+            c.fillStyle = scheme.tones[(i + (e > 0 ? 1 : 0)) % scheme.tones.length]
+            c.beginPath()
+            c.ellipse(0, -62 + i * 3, 19 - i, 58 - i * 4, 0, 0, pi * 2)
+            c.fill()
+            c.restore()
+          }
+      } else if (scheme.blocks) {
+        // Overlapping cut-paper shapes.
+        c.globalCompositeOperation = 'multiply'
+        for (const [i, x, y, r] of [[0, 140, 170, 105], [1, 245, 225, 92], [2, 165, 330, 84], [3, 262, 366, 50]]) {
+          c.fillStyle = scheme.tones[i]
+          c.beginPath()
+          if (i % 2) c.roundRect(x - r, y - r, r * 1.8, r * 1.8, 16)
+          else c.arc(x, y, r, 0, pi * 2)
+          c.fill()
+        }
+        c.globalCompositeOperation = 'source-over'
+      } else {
+        c.fillStyle = scheme.sun
+        c.beginPath()
+        c.arc(scheme.at || 232, 164, 87, 0, pi * 2)
         c.fill()
+        for (let i = 0; i < 6; i++) {
+          c.fillStyle = scheme.tones[i]
+          c.beginPath()
+          c.moveTo(0, H)
+          for (let j = 0; j <= W; j += 3)
+            c.lineTo(j, 171 + i * 46 + 47 * Math.sin(j * 0.012 + i * 2.43 + (scheme.at || 0)) + rand() * 5)
+          c.lineTo(W, H)
+          c.fill()
+        }
       }
       for (let i = 0; i < 3700; i++) {
         c.fillStyle = i % 2 ? '#fff3ed28' : '#100f1020'
@@ -396,22 +466,21 @@ export function apartmentModel(texture, finishes, avatar, trees) {
     box(x, 1.8, z + 0.031 * Math.cos(ry), w - 0.056, h - 0.056, 0.018, chalk, ry)
     put(flat, x, 1.8, z + 0.042 * Math.cos(ry), w - 0.193, h - 0.193, 1, canvas, ry)
   }
-  plant(-2, 0.938, -3.623, 0.49)
+  plant(-2.03, 0.93, -3.64, 0.42)
   // Bed set into the west alcove, with a slatted screen and cotton quilt.
-  solid(-3.29, -2.84, 1.46, 2.11)
-  box(-3.29, 0.198, -2.84, 1.46, 0.354, 2.11, walnut)
-  contact(-3.29, -2.68, 2.46, 3.79)
-  soft(-3.29, 0.425, -2.81, 1.45, 0.27, 2.04, chalk)
-  for (let i = 0; i < 10; i++) soft(-3.947 + 0.146 * i, 0.722, -3.844, 0.147, 0.978, 0.117, 0x9f7351)
-  for (const x of [-3.64, -2.94]) {
-    soft(x, 0.687, -3.425, 0.655, 0.204, 0.525, 0xf7f1de, 0.062, 0.264)
-    soft(x, 0.687, -3.096, 0.56, 0.172, 0.409, linen, -0.08, 0.18)
-  }
-  soft(-3.29, 0.584, -2.351, 1.49, 0.162, 1.213, 0xebe1cc)
-  soft(-3.29, 0.668, -2.836, 1.49, 0.091, 0.253, chalk)
-  soft(-3.29, 0.673, -2.11, 1.49, 0.043, 0.512, moss)
-  for (let i = 0; i < 29; i++) cyl(-3.99 + i * 0.05, 0.685, -1.84, 0.011, 0.117, linen, 0, pi * 0.5)
-  art(-3.29, -3.933, 0.928, 1.047)
+  solid(-3.41, -2.99, 1.72, 1.96)
+  contact(-3.41, -2.95, 2.5, 2.7)
+  stand('bed', -3.41, 0, -3.0)
+  stand('bedside', -4.52, 0, -3.72)
+  stand('aloe', -4.62, 0.461, -3.78, 0.4).scale.setScalar(0.8)
+  solid(-4.52, -3.74, 0.46, 0.38)
+  lamp(-4.42, 0.461, -3.72, 0.3)
+  // A bench rug beside the bed.
+  box(-3.41, 0.009, -1.82, 2.1, 0.016, 1.15, linen)
+  for (const z of [-2.37, -1.27]) box(-3.41, 0.018, z, 2.06, 0.006, 0.03, moss)
+  stand('basket', -4.62, 0, -1.05, 0.2).scale.setScalar(1.15)
+  soft(-4.62, 0.12, -1.05, 0.36, 0.13, 0.27, linen, 0.2)
+  art(-3.41, -3.933, 0.928, 1.047)
   // Low sideboard on the dining side of the bedroom partition.
   solid(-4.26, -0.255, 1.32, 0.46)
   box(-4.26, 0.45, -0.255, 1.32, 0.9, 0.46, walnut)
@@ -421,30 +490,43 @@ export function apartmentModel(texture, finishes, avatar, trees) {
     box(x, 0.72, 0.009, 0.174, 0.018, 0.025, brass)
   }
   lamp(-4.56, 0.933, -0.242, 0.411)
-  stack(-3.97, 0.935, -0.22)
   art(-4.25, -0.507, 1.05, 0.92)
   // Breakfast table and bentwood dining chairs.
-  const tx = -3.43,
+  const tx = -3.74,
     tz = 1.921
   solid(tx, tz, 1.35, 1.35)
   contact(tx, tz, 2.66, 2.66)
   cyl(tx, 0.746, tz, 1.324, 0.071, walnut)
   cyl(tx, 0.379, tz, 0.173, 0.712, oak)
   cyl(tx, 0.059, tz, 0.72, 0.091, brass)
-  plant(tx, 0.785, tz, 0.447)
+  plant(tx + 0.12, 0.782, tz, 0.45)
+  stand('teapot', tx - 0.33, 0.782, tz, 0.8)
+  for (const s of [-1, 1]) {
+    solid(tx + s * 0.85, tz, 0.56, 0.5)
+    stand('chair', tx + s * 0.85, 0, tz, (-s * pi) / 2)
+  }
   for (const s of [-1, 1]) {
     const z = tz + s * 0.894
-    solid(tx, z, 0.563, 0.573)
-    soft(tx, 0.468, z, 0.528, 0.092, 0.475, 0xbd7648)
-    soft(tx, 0.744, z + s * 0.227, 0.536, 0.503, 0.084, 0xbd7648, 0, 0.069 * s)
-    for (const dx of [-0.192, 0.192])
-      for (const dz of [-0.18, 0.18]) cyl(tx + dx, 0.23, z + dz, 0.04, 0.46, oak)
-    cyl(tx, 0.794, tz + s * 0.449, 0.327, 0.023, chalk)
-    cyl(tx, 0.811, tz + s * 0.449, 0.244, 0.012, linen)
-    cyl(tx - 0.246 * s, 0.845, tz + s * 0.358, 0.082, 0.118, moss)
+    solid(tx, z, 0.5, 0.56)
+    stand('chair', tx, 0, z, s > 0 ? pi + 0.05 : -0.07)
+    stand('plate', tx, 0.782, tz + s * 0.449)
+    stand('saucer', tx - 0.25, 0.782, tz + s * 0.33)
+    stand('cup', tx - 0.25, 0.79, tz + s * 0.33, s)
     box(tx + 0.21, 0.803, tz + s * 0.449, 0.022, 0.015, 0.267, steel)
   }
-  art(-4.25, 3.933, 1.05, 1.3, pi)
+  // Oak and steel shelving with books, crockery and a trailing plant.
+  solid(-4.27, 3.73, 1.16, 0.5)
+  contact(-4.27, 3.72, 1.7, 1)
+  stand('shelves', -4.27, 0, 3.74, pi)
+  stand('vase', -4.62, 1.84, 3.74)
+  stand('philo', -3.98, 1.84, 3.74, 1).scale.setScalar(0.42)
+  stand('bowl', -4.55, 1.5, 3.73, 0.6)
+  stack(-4.0, 1.5, 3.74, 4)
+  for (let i = 0; i < 11; i++) {
+    const h = 0.19 + 0.05 * Math.abs(Math.sin(i * 2.3))
+    box(-4.68 + i * 0.037, 1.153 + h / 2, 3.75, 0.031, h, 0.17, [moss, 0xa95437, 0xe7dcc6, 0x475c63, 0x2f3438][i % 5])
+  }
+  stand('teapot', -3.98, 1.153, 3.73, 2.3)
   // Sitting room. Woven rug, low sofa, stone coffee table and console.
   const rug = surface(512, 512, (c, w, h) => {
     c.fillStyle = '#c6a887'
@@ -465,35 +547,26 @@ export function apartmentModel(texture, finishes, avatar, trees) {
     c.lineWidth = 5
     for (let i = -320; i <= 320; i += 64) for (let j = -320; j <= 320; j += 64) c.strokeRect(i, j, 64, 64)
   })
-  put(flat, 2.967, 0.011, 1.12, 3.424, 3.187, 1, rug, 0, -pi / 2)
-  solid(2.66, 2.15, 2.41, 1.073)
-  contact(2.66, 2.15, 4.169, 1.919)
-  soft(2.66, 0.278, 2.15, 2.41, 0.352, 1.073, moss)
-  soft(2.66, 0.649, 2.553, 2.39, 0.789, 0.278, moss)
-  for (const s of [-1, 1]) {
-    soft(2.66 + s * 1.07, 0.565, 2.111, 0.265, 0.54, 1.037, moss)
-    soft(2.66 + s * 0.47, 0.48, 2.074, 0.928, 0.188, 0.816, 0x406052)
-    soft(2.66 + s * 0.47, 0.818, 2.32, 0.92, 0.626, 0.231, 0x406052, 0, 0.173)
-    soft(
-      2.66 + s * 0.73,
-      0.798,
-      2.104,
-      0.509,
-      0.495,
-      0.188,
-      s < 0 ? 0xb15e3e : linen,
-      -0.18 * s,
-      0.279,
-      0.261 * s,
-    )
-  }
-  solid(2.918, 0.271, 1.424, 0.821)
-  contact(2.918, 0.271, 2.289, 1.36)
-  soft(2.918, 0.401, 0.271, 1.424, 0.095, 0.821, marble)
-  for (const x of [2.457, 3.379]) cyl(x, 0.184, 0.271, 0.354, 0.342, walnut)
-  stack(2.665, 0.451, 0.276, 2)
-  cyl(3.281, 0.522, 0.296, 0.129, 0.14, linen)
-  cyl(3.281, 0.595, 0.296, 0.099, 0.01, warm)
+  put(flat, 2.9, 0.011, 1.3, 3.3, 2.9, 1, rug, 0, -pi / 2)
+  solid(2.56, 2.3, 2.6, 1.0)
+  contact(2.56, 2.3, 3.6, 2)
+  stand('sofa', 2.56, 0, 2.3, pi)
+  put(cushion, 3.5, 0.62, 2.33, 0.46, 0.42, 0.17, 0xb15e3e, pi + 0.3, -0.25)
+  // The table top is round, so its corners leave room to walk past.
+  solid(2.72, 0.86, 0.84, 0.56)
+  contact(2.72, 0.86, 1.5, 1.5)
+  stand('coffee', 2.72, 0, 0.86)
+  stack(2.52, 0.386, 0.98, 2)
+  stand('bowl', 2.96, 0.386, 0.72, 0.4)
+  stand('saucer', 2.68, 0.386, 0.6)
+  stand('cup', 2.68, 0.394, 0.6, 2.4)
+  stand('bedside', 1.52, 0, 3.66).scale.setScalar(1.05)
+  solid(1.52, 3.66, 0.48, 0.4)
+  lamp(1.52, 0.484, 3.66, 0.36)
+  plant(4.7, 0, 2.66, 1)
+  solid(4.7, 2.66, 0.4, 0.4)
+  contact(4.7, 2.66, 0.9, 0.9)
+  stand('basket', 1.52, 0.21, 3.66).scale.setScalar(0.85)
   const rooms = flatDetails({
     scene,
     avatar,
@@ -517,13 +590,42 @@ export function apartmentModel(texture, finishes, avatar, trees) {
     walls,
     parquet,
     toggleLights,
+    stand,
   })
   art(1.83, 3.931, 1.04, 1.3, pi)
-  solid(4.57, 3.63, 0.57, 0.59)
+  solid(4.57, 3.63, 0.3, 0.3)
   cyl(4.57, 0.041, 3.63, 0.461, 0.071, brass)
   cyl(4.57, 0.661, 3.63, 0.034, 1.291, brass)
   put(shade, 4.57, 1.486, 3.63, 0.6, 0.443, 0.6, shadeLight)
-  for (const [x, z] of [
+  const iron = soften(new T.MeshStandardMaterial({ color: 0x23272a, metalness: 0.55, roughness: 0.46 }))
+  spiral({ put, box, cyl, oval, scene, walnut, brass, plaster, iron })
+  const flightUp = { ...STAIR, r: STAIR.r + 0.03 },
+    wellTop = { ...STAIR, r: STAIR.well + 0.06 }
+  base = STOREY
+  upstairs({
+    scene, box, soft, oval, cyl, put, flat, solid, contact, stand, surface, cloth, plant, lamp, stack, art,
+    walnut, brass, marble, plaster, iron, warm, parquet, steel, tube, toggleLights, rooms, texture,
+    kit: rooms.kit,
+    walls: above,
+    finishes: { stone: portland },
+    ring: new T.TorusGeometry(0.042, 0.006, 6, 20),
+    rod: new T.CylinderGeometry(0.007, 0.007, 1, 8),
+    lit: () => lightsOn,
+    inRooms(build) {
+      enclosed = true
+      build()
+      enclosed = false
+    },
+  })
+  base = 0
+  for (const [x, z, up] of [
+    [3.25, -2.1, 1],
+    [3.25, 2.1, 1],
+    [-0.3, -1.95, 1],
+    [-3.5, -2.1, 1],
+    [-3.5, 1.8, 1],
+    [0.45, 2.4, 1],
+    [-3.1, 5.8, 1],
     [-3.1, 5.8],
     [3.1, 5.8],
     [-3.66, -2.2],
@@ -533,43 +635,45 @@ export function apartmentModel(texture, finishes, avatar, trees) {
     [0, 2.75],
     [4.22, -2.29],
   ]) {
-    cyl(x, 2.76, z, 0.016, 0.653, brass)
-    cyl(x, 3.035, z, 0.178, 0.071, brass)
-    cyl(x, 2.444, z, 0.126, 0.116, brass)
-    oval(x, 2.302, z, 0.349, 0.349, 0.349, warm)
+    base = up ? STOREY : 0
+    const lamp = stand('pendant', x, 2.3, z)
+    base = 0
+    lamp.traverse((m) => {
+      if (m.material?.name.endsWith('pendant0')) m.material = globeGlass
+      m.castShadow = false
+    })
   }
-  for (const { shape, mat, parts } of batches.values()) {
+  for (const { shape, mat, parts, parent } of batches.values()) {
     const group = new T.InstancedMesh(shape, mat, parts.length)
     parts.forEach(([matrix, finish], i) => {
       group.setMatrixAt(i, matrix)
-      if (mat === white) group.setColorAt(i, new T.Color(finish))
+      if (tinted.has(mat)) group.setColorAt(i, new T.Color(finish))
     })
-    scene.add(group)
+    // Lamps, glass and printed light neither block the sun nor receive it.
+    const solidPart = !mat.isMeshBasicMaterial && !mat.transparent
+    group.castShadow = group.receiveShadow = solidPart
+    parent.add(group)
   }
+  // The street panorama gives metal, marble and varnish something to reflect.
+  scene.environment = roadSky()
   const ambient = new T.HemisphereLight(0xfff5e8, 0xc9a889)
   const sun = new T.DirectionalLight(0xffedd5)
-  sun.position.set(-5, 6, 3)
+  // Low sun reaches the floor through the west windows. The walls and ceiling block the rest.
+  sun.position.set(-11, 9.4, 3.6)
+  sun.castShadow = !mobile
+  sun.shadow.mapSize.setScalar(2048)
+  Object.assign(sun.shadow.camera, { left: -9, right: 9, top: 11, bottom: -8, near: 1, far: 36 })
+  sun.shadow.bias = -0.0006
+  sun.shadow.normalBias = 0.022
+  sun.shadow.radius = 3
   scene.add(ambient, sun)
-  const lights = [
-    [0, 1.53, -3.329, 1.54, 4],
-    [-3.1, 2.1, 5.8, 4, 3.4],
-    [3.1, 2.1, 5.8, 4, 3.4],
-    [tx, 2.136, tz, 3.75, 5],
-    [2.94, 2.142, 0.28, 4, 5],
-    [-4, 1.8, -2.48, 2.36, 4],
-    [4.24, 2.15, -2.32, 2.19, 3.12],
-  ].map(([x, y, z, power, range]) => {
-    const bulb = new T.PointLight(0xffce92, power, range)
-    bulb.position.set(x, y, z)
-    scene.add(bulb)
-    return { bulb, power }
-  })
+  // Lamps and daylight inside the rooms are traced in advance. See bounce.js.
+  const reflections = roomReflections(scene)
+  const indirect = bounce(scene)
   const floorLamp = new T.PointLight(0xffc082, 3.5, 4)
   floorLamp.position.set(4.57, 1.46, 3.63)
   scene.add(floorLamp)
-  let lampOn = true,
-    lightsOn = true,
-    hour = 12
+  let lampOn = true
   function toggleLights() {
     lightsOn = !lightsOn
     setHour(hour)
@@ -590,14 +694,18 @@ export function apartmentModel(texture, finishes, avatar, trees) {
     hour = value
     const day = T.MathUtils.smoothstep(Math.sin(((hour - 6) * pi) / 12), -0.19, 0.39)
     rooms.lighting(day, lightsOn)
-    sunlight.opacity = 0.32 * day
+    sunlight.opacity = mobile ? 0.32 * day : 0
     sky.setHex(0x132136).lerp(new T.Color(0xc5deee), day)
-    litWindows.color.setHex(0xffc780).lerp(new T.Color(0x637888), day)
-    ambient.intensity = (lightsOn ? 1.02 : 0.22) + day * 1.21
+    ambient.intensity = (lightsOn ? 0.82 : 0.2) + day * 1.12
     warm.color.set(lightsOn ? 0xffe7ae : 0x827a6a)
-    sun.intensity = 0.161 + day * 1.289
-    for (const { bulb, power } of lights) bulb.intensity = lightsOn ? power * (1 - 0.493 * day) : 0
+    globeGlass.emissiveIntensity = lightsOn ? 0.95 - 0.35 * day : 0
+    sun.intensity = 0.08 + day * (mobile ? 1.3 : 3.6)
+    const lamps = lightsOn ? 1 - 0.78 * day : 0.012,
+      sunny = 0.74 * day
+    indirect.mix([sunny + 0.012, sunny + 0.016, sunny + 0.03], [lamps, lamps, lamps])
+    reflections.refresh(day, lightsOn)
   }
+  indirect.cover()
   setHour(12)
   const outside = new T.Mesh(flat, new T.MeshBasicMaterial())
   outside.scale.set(24, 12, 1)
@@ -611,8 +719,15 @@ export function apartmentModel(texture, finishes, avatar, trees) {
   }
   return {
     scene,
-    walls,
+    walls: [walls, above],
+    posts: [flightUp, wellTop],
+    // 0 is the ground floor, 1 the upper floor. Both show while the player is on the stairs.
+    show(level) {
+      floors[0].visible = level !== 1
+      floors[1].visible = level !== 0
+    },
     setHour,
+    cover: indirect.cover,
     doors,
     rooms,
     showStreet,

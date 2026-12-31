@@ -1,20 +1,22 @@
 import * as T from 'three'
+import { bevelBox } from './shapes.js'
+import { baluster, soften, timber } from './interior.js'
 import { joinery } from './terraces.js'
 
 // The stairs and the apartment use the same floor datum. The camera passes
 // through the real doorway, so the kitchen is visible as the hinges turn.
-export function landing({ scene, box, oval, texture, walnut, brass, warm, plaster, brick }) {
+export function landing({ scene, box, cyl, oval, put, finishes, texture, walnut, brass, warm, plaster, brick }) {
   const cream = 0xeee1c6,
     green = 0x244440
-  const cube = new T.BoxGeometry(),
-    sphere = new T.SphereGeometry(0.5, 20, 12)
+  const cube = bevelBox(),
+    sphere = new T.SphereGeometry(0.5, 32, 20)
   const paint = new Map()
   function leaf(y, z, body, edge) {
     const pivot = new T.Group()
     pivot.position.set(-0.595, y, z)
     scene.add(pivot)
     const mesh = (shape) => (x, h, d, w, b, l, color) => {
-      if (!paint.has(color)) paint.set(color, new T.MeshStandardMaterial({ color }))
+      if (!paint.has(color)) paint.set(color, soften(new T.MeshStandardMaterial({ color, roughness: 0.36, envMapIntensity: 1.6 })))
       const m = new T.Mesh(shape, color.isMaterial ? color : paint.get(color))
       m.position.set(0.595 + x, h, d)
       m.scale.set(w, b, l)
@@ -49,6 +51,7 @@ export function landing({ scene, box, oval, texture, walnut, brass, warm, plaste
   const lower = leaf(-2.7, 11, 0xc05a1d, 0xda722c)
   const upper = leaf(0, 4.09, 0x173936, 0x285550)
   const rug = new T.MeshStandardMaterial({
+    roughness: 0.96,
     map: texture(384, 128, (c, w, h) => {
       c.fillStyle = '#243c39'
       c.fillRect(0, 0, w, h)
@@ -74,6 +77,11 @@ export function landing({ scene, box, oval, texture, walnut, brass, warm, plaste
   box(0, 1.32, 10.89, 2.09, 3.58, 0.04, plaster)
   for (const y of [-0.33, 2.96]) box(0, y, 10.84, 2.09, 0.1, 0.08, cream)
   const opal = new T.MeshBasicMaterial({ color: 0xffedc6 })
+  const post = baluster()
+  const oak = timber(finishes, new T.Color(0.95, 0.68, 0.45), 0.5)
+  const cup = new T.CylinderGeometry(0.052, 0.022, 0.05, 24)
+  const collar = new T.TorusGeometry(0.044, 0.008, 8, 28)
+  const roll = new T.CylinderGeometry(0.0105, 0.0105, 1, 12)
   box(0, -0.297, 11.14, 1.44, 0.25, 0.1, green)
   for (let i = -2; i <= 2; i++) box(i * 0.231, -0.296, 11.203, 0.208, 0.195, 0.05, warm)
   box(0, -0.09, 11.14, 1.87, 0.143, 0.41, cream)
@@ -94,9 +102,13 @@ export function landing({ scene, box, oval, texture, walnut, brass, warm, plaste
       [0.64, 7.33],
       [-0.67, 9.48],
     ]) {
-      box(s * 1.02, y, z, 0.04, 0.44, 0.128, brass)
-      oval(s * 0.886, y, z, 0.214, 0.287, 0.214, opal)
-      box(s * 0.942, y - 0.148, z, 0.174, 0.031, 0.118, brass)
+      // Turned brass wall light: back plate, curved arm, cup and an opal globe.
+      cyl(s * 1.026, y - 0.1, z, 0.15, 0.022, brass, 0, 0, Math.PI / 2)
+      oval(s * 1.012, y - 0.1, z, 0.05, 0.07, 0.07, brass)
+      put(roll, s * 0.955, y - 0.142, z, 1, 0.13, 1, brass, 0, 0, s * 1.2)
+      put(cup, s * 0.9, y - 0.128, z, 1, 1, 1, brass)
+      put(collar, s * 0.9, y - 0.1, z, 1, 1, 1, brass, 0, Math.PI / 2)
+      oval(s * 0.9, y, z, 0.205, 0.205, 0.205, opal)
       if (s > 0) {
         const light = new T.PointLight(0xffd397, 3.3, 3.84)
         light.position.set(0, y, z)
@@ -113,17 +125,27 @@ export function landing({ scene, box, oval, texture, walnut, brass, warm, plaste
       box(s * 1.017, y - 1.35, 7.81, w, h, 5.02, m, 0, 0.57)
       box(s * 1.017, y - 2.7, 10.53, w, h, 0.964, m)
     }
-    box(s * 0.862, -0.38, 7.81, 0.078, 0.072, 5.18, walnut, 0, 0.57)
+    // A moulded handrail with a rounded top, ending in newel posts.
+    box(s * 0.862, -0.4, 7.81, 0.05, 0.036, 5.18, walnut, 0, 0.57)
+    put(roll, s * 0.862, -0.365, 7.81, 3, 5.18, 2.5, walnut, 0, 0.57 + Math.PI / 2)
+    for (const [y, z] of [[-2.16, 10.42], [0.52, 5.3]]) {
+      box(s * 0.862, y, z, 0.088, 1.12, 0.088, walnut)
+      box(s * 0.862, y + 0.575, z, 0.118, 0.034, 0.118, walnut)
+      oval(s * 0.862, y + 0.638, z, 0.096, 0.1, 0.096, brass)
+      box(s * 0.862, y - 0.44, z, 0.108, 0.2, 0.108, walnut)
+    }
   }
   for (let i = 0; i < 16; i++) {
     const y = -2.7 + i * 0.18,
       z = 9.991 - i * 0.281
-    box(0, y - 0.099, z, 2.08, 0.196, 0.287, walnut)
-    box(0, y - 0.084, z, 1.108, 0.182, 0.304, rug)
-    box(0, y + 0.019, z - 0.115, 1.184, 0.021, 0.019, brass)
+    box(0, y - 0.112, z, 2.08, 0.176, 0.276, 0xeee1c6)
+    box(0, y - 0.017, z + 0.012, 2.08, 0.032, 0.318, oak)
+    box(0, y - 0.09, z + 0.022, 1.02, 0.18, 0.304, rug)
+    box(0, y + 0.003, z + 0.012, 1.02, 0.014, 0.33, rug)
+    put(roll, 0, y + 0.017, z - 0.122, 1, 1.12, 1, brass, 0, 0, Math.PI / 2)
+    for (const s of [-1, 1]) oval(s * 0.565, y + 0.017, z - 0.122, 0.032, 0.032, 0.032, brass)
     for (const s of [-1, 1]) {
-      box(s * 0.862, y + 0.475, z, 0.033, 0.96, 0.033, green)
-      for (const h of [0.15, 0.76]) box(s * 0.862, y + h, z, 0.052, 0.061, 0.052, brass)
+      put(post, s * 0.862, y + 0.452, z, 1, 0.905, 1, 0xf3ead6)
     }
   }
   const swing = (a, b, t) => 1.56 * T.MathUtils.smoothstep(t, a, b)

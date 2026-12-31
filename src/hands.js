@@ -110,9 +110,9 @@ export function shopper(r, cam, show, complete) {
       bin.visible = inspect || inside || !!state || items.length > 0
       // The handle runs across the body and the basket hangs in front of the hand.
       const grip = body(
-        (-0.25 + 0.07 * lift) * narrow,
-        -0.315 + 0.045 * lift + bob - approach * 0.4,
-        -0.43 - 0.05 * lift - 0.03 * sway,
+        (-0.24 + 0.06 * lift) * narrow,
+        -0.345 + 0.05 * lift + bob - approach * 0.4,
+        -0.5 - 0.03 * lift - 0.03 * sway,
       )
       bin.quaternion.copy(upright(0.05 + 0.1 * lift - 0.05 * sway, 0.07, 0.02 * sway))
       if (inspect) {
@@ -127,7 +127,7 @@ export function shopper(r, cam, show, complete) {
     function hold(s) {
       const across = localPoint(V(1, 0, 0)).sub(localPoint(V()))
       if (!pushing)
-        return { at: localPoint(V(...BASKET_GRIP)), axis: way(1, 0, 0), palm: way(0, -0.93, 0.36), radius: 0.0135, tilt: 0.12 }
+        return { at: localPoint(V(...BASKET_GRIP)), axis: way(1, 0, 0.1), palm: way(0, -1, 0.05), radius: 0.0135, tilt: 0.1, carry: 1 }
       return {
         at: localPoint(V(0.165 * s, 0.046, 0.495)),
         axis: across.multiplyScalar(-s),

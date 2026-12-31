@@ -8,6 +8,9 @@ import { shopFonts } from './branding.js'
 import { loadSky } from './sky.js'
 import { loadFlowers } from './streetLife.js'
 import { loadCars } from './motors.js'
+import { loadBakes } from './greengrocer.js'
+import { loadBounce } from './bounce.js'
+import { loadAppliances } from './appliances.js'
 
 class Game {
   constructor() {
@@ -28,6 +31,9 @@ class Game {
       loadSky,
       loadCars,
       loadFlowers,
+      loadAppliances,
+      loadBounce,
+      loadBakes,
     ])
     this.loop = await buildStore({ images, finish, trees, avatar, windows }, this.intro)
     this.loop.start()

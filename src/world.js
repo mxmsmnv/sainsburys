@@ -1,3 +1,9 @@
+import { archInView, inHall } from './hallBounds.js'
+import { carveBlocks } from './carve.js'
+import { plainRoom, roomLight } from './roomLight.js'
+import { shopRooms } from './shopRooms.js'
+import { shopPeople } from './shopPeople.js'
+import { roadSky } from './materials.js'
 import { canvasSize } from './mobile.js'
 import { cafe } from './cafe.js'
 import { DoorDrive, buildEntrance } from './entrance.js'
@@ -18,19 +24,27 @@ import { makeTill } from './till.js'
 import { buildHall } from './hall.js'
 import floorShader from '../assets/floor.glsl'
 import * as T from 'three'
+import { mobile } from './mobile.js'
+import { bevelBox } from './shapes.js'
 import { roadTraffic, streetFixtures, gazanias } from './streetLife.js'
 import { hansShelter } from './hansShelter.js'
 import { extensions } from './extensions.js'
 import { pontMews } from './pontMews.js'
+import { fountain } from './fountain.js'
 import { stopSigns, transit } from './transit.js'
 export async function buildWorld(
   { scene, r },
-  { images, finish, trees: { plant: addTree, clock }, avatar, windows },
+  { images, finish, trees: { plant: addTree, shrub, clock }, avatar, windows },
   phase,
 ) {
+  for (const c of [0x405363, 0x3f525d, 0x364c58, 0x41515c, 0x516875]) finish.lookup.set(c, windows.sash)
   const cube = new T.BoxGeometry(),
-    ball = new T.IcosahedronGeometry(0.5, 1),
+    edged = bevelBox(),
+    ball = new T.SphereGeometry(0.5, 16, 11),
+    marble = new T.SphereGeometry(0.5, 8, 6),
     tube = new T.CylinderGeometry(0.5, 0.5, 1, 12),
+    column = new T.CylinderGeometry(0.5, 0.5, 1, 32),
+    round = new Set([tube, column]),
     plane = new T.PlaneGeometry(),
     groups = new Map(),
     dummy = new T.Object3D(),
@@ -44,6 +58,7 @@ export async function buildWorld(
     metal = 0x909698,
     wood = 0xb97a49
   let owner = null,
+    indoors = false,
     seed = 72
   function rand() {
     seed = (seed * 16807) % 2147483647
@@ -71,10 +86,22 @@ export async function buildWorld(
       [0xfff9e8, 0xf9f2df, 0xebe5d7, 0xfffcf1, 0xe8b747].includes(c)
     )
       c = c === 0xe8b747 ? 0xe5b335 : 0xe6e3d8
-    const surface = !owner && finish.lookup.get(c)
+    // Pick a detail level from the real size of the part. Flat markings and tiny screws stay simple.
+    const small = Math.min(w, h, d),
+      large = Math.max(w, h, d)
+    if (g === tube && Math.max(w, d) > 0.1) g = column
+    if (g === ball && large < (indoors ? 0.3 : 0.09)) g = marble
+    if (g === cube && !c.isMaterial && !mobile && small > 0.018 && large > (indoors ? 0.7 : 0.06)) g = edged
+    let surface = !owner && !c.isMaterial && (finish.lookup.get(c) || (indoors ? plainRoom : finish.plain))
+    if (surface && round.has(g)) surface = surface.userData.round || surface
+    if (indoors) c.isMaterial ? (c = roomLight(c)) : (surface = roomLight(surface))
+    // Neighbouring parts share a draw. Separate districts can be skipped when out of view.
+    const cell = indoors ? 'room' + Math.floor((x + 200) / 14) + '.' + Math.floor((z + 200) / 14) : Math.abs(x) < 12.4 && z < -24.3 && z > -42.6 && y < 4.9 ? (owner ? 'hallgoods' : 'hall')
+      : owner || (Math.abs(x) < 12.2 && z < 0.5 && z > -24.6)
+      ? owner ? 'shopgoods' : 'shop' : large > 40 ? 'wide' : Math.floor((x + 200) / 28) + '.' + Math.floor((z + 200) / 28)
     let m = mat(c),
-      key = g.id + '-' + (c.isMaterial ? m.id : surface?.id || 'color') + '-' + !!owner
-    if (!groups.has(key)) groups.set(key, { g, m: c.isMaterial ? m : surface || mat(0xffffff), a: [] })
+      key = g.id + '-' + (c.isMaterial ? m.id : surface?.id || 'color') + '-' + !!owner + cell
+    if (!groups.has(key)) groups.set(key, { g, m: c.isMaterial ? m : surface || mat(0xffffff), a: [], cell })
     dummy.position.set(x, y, z)
     dummy.scale.set(w, h, d)
     dummy.rotation.set(rx, ry, rz)
@@ -92,7 +119,7 @@ export async function buildWorld(
   function plant(scene, x, z, variant, scale, y, wallClearance) {
     const tree = addTree(scene, x, z, variant, scale, y, wallClearance)
     // Include the lower trunk and root flare, ignoring the canopy.
-    space.post(x, z, [0.61, 0.36, 0.64][variant] * Math.max(tree.scale.x, tree.scale.z))
+    space.post(x, z, 0.44 * Math.max(tree.scale.x, tree.scale.z))
   }
   function solid(x, z, w, d, h = 2) {
     walls.push({ x, z, w, d, h })
@@ -141,7 +168,7 @@ export async function buildWorld(
       )
     form(plane, x, y, z, w, h, 1, signs.get(k), rot)
   }
-  const furniture = streetDetails({ scene, box, orb, cyl, form, contact, texture, solid, finish })
+  const furniture = streetDetails({ scene, box, orb, cyl, form, contact, texture, solid, finish, shrub })
   // Street
   box(0, -0.13, 0, 120, 0.19, 110, 0x777976)
   for (let i = -19; i <= 19; i++)
@@ -153,9 +180,13 @@ export async function buildWorld(
   for (let i = -7; i <= 7; i++) {
     let h = 5 + rand() * 9
     for (let z of [-32, i >= -3 && i <= 0 ? 137 : 121]) {
-      box(i * 6, h / 2, z, 5.95, h, 6, [0xb08570, 0xc59071, 0xe1c49d][Math.floor(rand() * 3)])
+      const tone = [0xb08570, 0xc59071, 0xe1c49d][Math.floor(rand() * 3)]
+      // Behind the store the terrace starts above the roof of the market hall.
+      const base = z < 0 && Math.abs(i) <= 2 ? 5 : 0
+      if (h <= base + 0.5) continue
+      box(i * 6, (h + base) / 2, z, 5.95, h - base, 6, tone)
       for (let a = -1; a <= 1; a++)
-        for (let y = 2; y < h - 1; y += 3)
+        for (let y = base + 2; y < h - 1; y += 3)
           box(i * 6 + a * 1.6, y, z - Math.sign(z) * 3, 1, 1.6, 0.12, 0x516875)
     }
   }
@@ -169,7 +200,26 @@ export async function buildWorld(
     }
   }
   // Shell and entrance
-  box(0, 2.5, -24, 24, 5, 0.25, 0xebe5d7)
+  // Shops across the district have furnished rooms behind their glass.
+  const openings = []
+  const interiors = shopRooms(
+    { box, orb, cyl, form, sign, solid, light, plane },
+    {
+      floor: 0.21,
+      glass: windows.displayGlass,
+      carve: (volume) => openings.push(volume),
+      inside(build) {
+        indoors = true
+        build()
+        indoors = false
+      },
+    },
+  )
+  windows.room = interiors.room
+  // The back wall leaves an opening into the market hall.
+  box(-2.15, 2.5, -24, 19.7, 5, 0.25, 0xebe5d7)
+  box(11.65, 2.5, -24, 0.7, 5, 0.25, 0xebe5d7)
+  box(9.5, 4.15, -24, 3.6, 1.7, 0.25, 0xebe5d7)
   box(0, 5.1, -12, 24, 0.28, 24.3, 0xbbb9b2)
   for (let s of [-1, 1]) {
     box(s * 12, 2.5, -12, 0.22, 5, 24, 0xe8dfca)
@@ -197,6 +247,7 @@ export async function buildWorld(
     reflection,
     light,
     drive: doorDrive,
+    sky: roadSky(),
   })
   displays({ box, form, plane, texture, sign, light, images })
   furniture.bouquets(sign)
@@ -232,6 +283,10 @@ export async function buildWorld(
   floor.rotation.x = -Math.PI / 2
   floor.position.set(0, 0, -12)
   scene.add(floor)
+  const hallFloor = new T.Mesh(new T.PlaneGeometry(24.2, 18.2), new T.ShaderMaterial({ defines: { HALL: 1 }, vertexShader: floorMaterial.vertexShader, uniforms: finish.uniforms, fragmentShader: floorShader }))
+  hallFloor.rotation.x = -Math.PI / 2
+  hallFloor.position.set(0, 0, -33.1)
+  scene.add(hallFloor)
   await phase(83, 'Stocking shelves')
   const labels = shelfLabels({ scene, box, texture })
   const animateCases = buildHall(
@@ -298,7 +353,7 @@ export async function buildWorld(
 
   await phase(89, 'Building Knightsbridge')
   frontage({ furniture, scene, box, sign, cyl, solid, light, orb, contact, plant })
-  parking({ furniture, scene, plant, box, orb, cyl, solid, sign, contact, light })
+  parking({ form, plane, windows, furniture, scene, plant, box, orb, cyl, solid, sign, contact, light })
   const { goal, panes } = district({
     furniture,
     contact,
@@ -315,11 +370,11 @@ export async function buildWorld(
     scene,
   })
   pontMews({ scene, plant, box, cyl, orb, sign, form, plane, windows, light, contact, solid, furniture })
-  extensions({ scene, plant, box, cyl, orb, sign, form, plane, windows, light, contact, solid, furniture, texture, panes })
-  stopSigns({ sign, box, cyl, orb, solid })
+  extensions({ scene, plant, box, cyl, orb, sign, form, plane, windows, light, contact, solid, furniture, texture, panes, shrub, water: (...at) => (scene.userData.fountains ??= []).push(fountain(...at)) })
+  stopSigns({ form, plane, texture, box, cyl, solid })
   signals({scene,box,cyl,solid,light})
   furniture.glow()
-  const arrivals = hansShelter({box, cyl, solid, form, plane, texture, contact, light})
+  const arrivals = hansShelter({box, cyl, solid, form, plane, texture, contact, light, windows})
   const bus = transit(scene, avatar, texture, space, arrivals)
   streetFixtures({ box, solid })
   for(const side of [-1,1]) gazanias(scene,side*10.51,6.69)
@@ -328,7 +383,12 @@ export async function buildWorld(
   const street = streetView(scene, walls, avatar),
     nav = navigatorUI(bus.routes)
 
-  for (let { g, m, a } of groups.values()) {
+  const rooms = { hall: [hallFloor], hallgoods: [], shopgoods: [] }
+  const parlours = []
+  for (let { g, m, a, cell } of groups.values()) {
+    const furnished = cell.startsWith('room')
+    if ((g === cube || g === edged) && !furnished && openings.length && a[0] && !cell.startsWith('shop') && !cell.startsWith('hall')) a = carveBlocks(a, openings)
+    if (!a.length) continue
     let mesh = new T.InstancedMesh(g, m, a.length)
     a.forEach((o, i) => {
       mesh.setMatrixAt(i, o.matrix)
@@ -338,7 +398,31 @@ export async function buildWorld(
     })
     mesh.receiveShadow = true
     mesh.castShadow = !m.transparent && !m.isMeshBasicMaterial && a.length < 13000
+    mesh.computeBoundingSphere()
+    rooms[cell]?.push(mesh)
+    if (furnished) {
+      mesh.castShadow = mesh.receiveShadow = false
+      parlours.push(mesh)
+    }
+    if (cell === 'hall' || cell === 'hallgoods') mesh.castShadow = false
     scene.add(mesh)
+  }
+  // Furnishings are drawn while the viewer is near enough to look in.
+  const residents = shopPeople(scene, avatar, interiors.cast)
+  function showShops(dt, p) {
+    const far = mobile ? 30 : 62
+    for (const mesh of parlours) {
+      const { center, radius } = mesh.boundingSphere
+      mesh.visible = p.z > 0 && Math.hypot(center.x - p.x, center.z - p.z) < far + radius
+    }
+    residents(dt, p)
+  }
+  // The opening is the only view between the two halves of the store.
+  function showHall(p, yaw) {
+    const inside = inHall(p),
+      seen = archInView(p, yaw)
+    const states = { hall: inside || seen, hallgoods: inside || seen, shopgoods: !inside || seen }
+    for (const [name, visible] of Object.entries(states)) for (const mesh of rooms[name]) mesh.visible = visible
   }
   groups.clear()
   await phase(92, 'Preparing lighting')
@@ -357,6 +441,8 @@ export async function buildWorld(
     goods,
     labels,
     animateCases,
+    showHall,
+    showShops,
     coffeeBar,
     tills,
     bay,

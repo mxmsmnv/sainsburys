@@ -11,7 +11,7 @@ export function highStreet({ box, cyl, orb, sign, form, plane, windows, light, c
 
   function sash(x,y,z,angle,i) {
     const s = Math.sin(angle), c = Math.cos(angle)
-    if (panes) form(plane,x,y,z,1.24,1.93,1,panes[i%panes.length],angle)
+    if (panes) form(plane,x,y,z,1.24,1.93,1,panes,angle)
     else {
       box(x,y,z,1.23,1.87,.06,i%5 ? 0x455662 : lamp,angle)
       box(x+.04*s,y,z+.04*c,.055,1.9,.05,cream,angle)
@@ -77,7 +77,6 @@ export function highStreet({ box, cyl, orb, sign, form, plane, windows, light, c
 
   function shop(x,kind,trim) {
     box(x,1.51,front-.025,bay,2.85,.09,trim)
-    form(plane,x,1.44,front-.085,5.38,2.42,1,windows.windowFor(kind),pi)
     dress(x,front-.08,pi,1.5,kind,trim)
     box(x-1.82,1.23,front-.5,.045,.43,.054,brass)
     for(const a of [-1,1]) box(x+a*2.696,1.41,front-.23,.15,2.64,.46,trim)
@@ -138,21 +137,22 @@ export function highStreet({ box, cyl, orb, sign, form, plane, windows, light, c
   // Medicine cabinets and a projecting illuminated cross.
   const mint=0x236458, cross=light(0x62f992)
   fascia(chemist,bay,'HANS   PHARMACY',mint)
-  box(chemist,1.39,front-.13,5.4,2.62,.27,mint)
-  box(chemist-1.75,1.36,front-.27,1.19,2.49,.06,iron)
-  box(chemist-1.75,1.72,front-.32,.96,1.57,.06,0x59717c)
-  box(chemist-1.35,1.23,front-.37,.045,.43,.06,brass)
-  box(chemist+.8,1.5,front-.29,3.43,1.87,.05,cream)
-  for(let j=0;j<4;j++) {
-    const y=.61+.43*j
-    box(chemist+.8,y,front-.42,3.43,.043,.29,brass)
-    for(let k=0;k<16;k++) {
-      const x=chemist-.72+.2*k
-      box(x,y+.155,front-.4,.16,.27,.15,0xf4eee2)
-      box(x,y+.116,front-.48,.158,.08,.015,[mint,claret,0x49648a][(j+(k>>2))%3])
+  // The dispensary behind the glass is furnished in shopRooms.js.
+  windows.room('pharmacy',{X:chemist,Z:front-.08,angle:pi,w:5.2,glass:[[0,1.5,5.2,2.4]]})
+  box(chemist,.3,front-.24,5.4,.34,.16,mint)
+  for(const x of [-2.66,-2.35,-1.15,.75,2.66]) box(chemist+x,1.42,front-.24,.09,2.56,.16,mint)
+  for(const y of [2.2,2.66]) box(chemist,y,front-.24,5.4,.07,.14,mint)
+  box(chemist-1.35,1.23,front-.35,.045,.43,.06,brass)
+  for(const y of [.62,1.06]) {
+    box(chemist+.8,y,front-.36,3.43,.03,.2,brass)
+    for(let k=0;k<14;k++) {
+      if((k*5+Math.round(y*9))%7===0) continue
+      const x=chemist-.72+.225*k, h=.17+.06*((k*3)%4)
+      box(x,y+.015+h/2,front-.35,.13,h,.1,[0xf4eee2,mint,claret,0x49648a,0xe8b93e][(k>>1)%5])
+      box(x,y+.015+h*.55,front-.402,.1,h*.3,.008,0xffffff)
     }
   }
-  form(plane,chemist+.8,1.5,front-.53,3.43,1.87,1,windows.displayGlass,pi)
+  form(plane,chemist+.8,1.5,front-.47,3.43,1.87,1,windows.displayGlass,pi)
   box(chemist+2.22,3.56,front-.89,.065,.066,1.79,iron)
   for(const [w,h] of [[.91,.3],[.3,.91]]) box(chemist+2.22,3.14,front-1.38,.19,h,w,cross)
 
@@ -170,18 +170,19 @@ export function highStreet({ box, cyl, orb, sign, form, plane, windows, light, c
     cyl(x,eaves+3.48,front+1.3,.062,1.3,brass)
     orb(x,eaves+4.16,front+1.3,.24,.31,.24,brass)
     box(x,1.63,front-.12,2.61,3.04,.24,cream)
-    form(plane,x,1.61,front-.26,2.24,2.55,1,windows.windowFor(6),pi)
+    form(plane,x,1.61,front-.3,2.24,2.55,1,windows.displayGlass,pi)
     for (const d of [-1,1]) box(x+d*.37,1.61,front-.31,.06,2.55,.1,iron)
     const post=hotel+2.42*s
     cyl(post,1.55,88.48,.22,2.9,iron)
     solid(post,88.48,.46,.46,3)
     for (const y of [.29,2.76]) cyl(post,y,88.48,.36,.33,brass)
-    box(hotel+.71*s,1.44,front-.16,1.39,2.68,.3,brass)
-    box(hotel+.71*s,1.46,front-.32,1.21,2.46,.05,0x283e44)
+    box(hotel+.71*s,1.44,front-.12,1.39,2.68,.3,brass)
+    form(plane,hotel+.71*s,1.46,front-.26,1.21,2.46,1,windows.displayGlass,pi)
     box(hotel+.18*s,1.31,front-.4,.063,.66,.08,brass)
     box(hotel+1.92*s,2.24,front-.31,.38,.61,.41,iron)
     box(hotel+1.92*s,2.24,front-.33,.28,.49,.42,lamp)
   }
+  windows.room('lobby',{X:hotel,Z:front-.16,angle:pi,w:10.8,depth:3.2,height:3,openings:[[-4.19,2.24,.34,2.88],[4.19,2.24,.34,2.88],[-.71,1.21,.23,2.69],[.71,1.21,.23,2.69]]})
   box(hotel,.114,89.03,3.14,.026,3.47,claret)
   box(hotel,3,89.43,5.68,.35,2.74,iron)
   box(hotel,3.2,89.43,5.76,.075,2.81,brass)

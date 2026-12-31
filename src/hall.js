@@ -1,15 +1,22 @@
+import { chillerOpens } from './chiller.js'
 import { colaPallet } from './cola.js'
-import { facing } from './planogram.js'
+import { foodHall } from './foodHall.js'
+import { inHall } from './hallBounds.js'
+import { coldName, coldRow, endRows, shelfRow } from './planogram.js'
+import { packing, productId, shelving } from './shelving.js'
 import { aisleBoard, entryLane } from './signage.js'
 import { counter } from './service.js'
 import { wordmark } from './branding.js'
-import { dimensions } from './real.js'
 import * as T from 'three'
-import { stock, products } from './stock.js'
+import { stock, products, firstBake, firstGreen, firstPack } from './stock.js'
+import { everydayId as sku } from './household.js'
+import { heap, looseShape } from './greengrocer.js'
 
 export function buildHall(api, images) {
   const { box, orb, cyl, form, plane, texture, sign, solid, light, contact, scene } = api
   const { place } = stock(api, images)
+  const shelf = shelving(api, place)
+  const pile = (...args) => heap(place, products, ...args)
   const pi = Math.PI,
     white = 0xfaf9f3,
     black = 0x212326,
@@ -85,7 +92,8 @@ export function buildHall(api, images) {
     )
   }
   // Fresh produce island and overhead frame
-  const bins = [32, 33, 34, 35]
+  // Loose vegetables, each crate a different crop.
+  const bins = [8, 13, 9, 15, 12, 14, 10, 16, 11, 20, 19].map((n) => firstGreen + n)
   function produce(x, z, count) {
     let width = count * 1.02
     solid(x, z, width + 0.12, 1.306)
@@ -102,26 +110,12 @@ export function buildHall(api, images) {
           let X = x + (j - (count - 1) * 0.5) * 1.02,
             Y = 0.438 + 0.425 * row,
             Z = z + s * (0.662 - 0.107 * row)
-          let id = bins[(j + row + (s < 0 ? 2 : 0)) % 4]
+          let id = bins[(j + row * 4 + (s < 0 ? 5 : 0)) % bins.length]
           box(X, Y, Z - 0.254 * s, 0.99, 0.047, 0.512, black)
           box(X, Y + 0.027, Z, 0.994, 0.109, 0.036, rail)
           for (let u of [-0.477, 0.477]) box(X + u, Y + 0.099, Z - 0.251 * s, 0.029, 0.18, 0.5, 0x174443)
           ticket(id, X, Y + 0.028, Z + 0.023 * s, rot)
-          for (let k = 0; k < 4; k++) {
-            if ((row * 5 + k + j * 3) % 13 === 1) continue
-            let a = X + (k - 1.5) * 0.225
-            place(
-              id,
-              a,
-              Y + 0.037,
-              Z - s * (0.17 + 0.029 * Math.sin(k + row)),
-              rot + 0.09 * Math.sin(j + k),
-              0.209,
-              0.304 + 0.024 * Math.cos(k * 3 + j),
-              0.096,
-              { type: 'bag', tilt: -0.47 + 0.12 * Math.sin(k * 3 + j) },
-            )
-          }
+          pile(id, X, Y + 0.026, Z - s * 0.03, rot, 0.92, 0.45, { slope: 0.2 })
         }
     }
     for (let side of [-1, 1]) box(x + side * 0.89, 2.545, z, 0.015, 1.37, 0.018, metal)
@@ -156,29 +150,111 @@ export function buildHall(api, images) {
       )
     }
   }
+  function lunch(x, z) {
+    sign('Meal deal £3.75', x, 1.93, z - 0.36, 1.2, 0.16, '#ed6500', 'white', pi, 'bold', 0.8)
+    const [cheeseSticks, water] = [6, 2].map((n) => firstPack + n)
+    const shelves = [
+      [water, 131, water, 133],
+      ['egg', cheeseSticks, 'cheese', cheeseSticks],
+      ['chicken', 'egg', 'chicken', 'cheese'],
+      ['cheese', 'chicken', 'egg', 'chicken'],
+    ]
+    shelves.forEach((ids, row) => {
+      const y = 0.38 + row * 0.37,
+        deep = 0.46 - row * 0.05,
+        front = z + 0.24 - deep
+      if (row) box(x, y - 0.012, z + 0.24 - deep / 2, 1.16, 0.018, deep, 0xc8cbca)
+      box(x, y + 0.004, front - 0.008, 1.16, 0.07, 0.014, black)
+      if (row) box(x, y - 0.026, front + 0.03, 1.1, 0.008, 0.02, led)
+      ids.forEach((name, n) => {
+        const id = typeof name === 'string' ? sku(name) : name
+        const [w, h, d] = products[id].slice(5, 8).map((v) => v / 1000)
+        const mid = x + (n - 1.5) * 0.288,
+          count = Math.max(1, Math.floor(0.284 / (w + 0.004)))
+        ticket(id, mid, y + 0.004, front - 0.018, pi)
+        for (let a = 0; a < count; a++)
+          for (let k = 0; k < Math.floor((deep - 0.02) / (d + 0.01)); k++) {
+            let lower
+            for (let up = 0; up < (h < 0.12 ? 2 : 1); up++) {
+              const unit = place(id, mid + ((a + 0.5) / count - 0.5) * 0.284, y + up * (h + 0.002), front + 0.012 + d / 2 + k * (d + 0.01), pi, w, h, d, {
+                back: k > 0,
+              })
+              if (lower) lower.above = unit
+              lower = unit
+            }
+          }
+      })
+    })
+  }
   produce(5.79, -2.21, 4)
+  // Cut flowers in zinc buckets at both ends of the island.
+  const zinc = new T.CylinderGeometry(0.5, 0.39, 1, 20, 1, true),
+    pail = new T.MeshStandardMaterial({ color: 0xa9b0b2, metalness: 0.75, roughness: 0.42, side: T.DoubleSide })
   for (let x of [3.385, 8.169]) {
-    box(x, 0.79, -2.217, 0.59, 1.58, 0.465, 0x645947)
-    solid(x, -2.117, 0.59, 0.68, 1.58)
-    for (let j = 0; j < 3; j++)
-      for (let f of [-1, 1]) {
-        const y = 0.55 + j * 0.491,
-          u = x + f * 0.136
-        box(u, y, -1.89, 0.243, 0.209, 0.211, 0x957456)
-        for (let n = 0; n < 5; n++) {
-          let a = u + 0.085 * Math.cos(2.52 * n)
-          orb(a, y + 0.205, -1.87 + n * 0.015, 0.133, 0.238, 0.143, 0x43652e)
-          orb(
-            a,
-            y + 0.328 + 0.041 * Math.sin(n),
-            -1.89,
-            0.099,
-            0.096,
-            0.102,
-            [0xfbd65c, 0xea7460, 0xeeb8d9][j],
-          )
-        }
-      }
+    solid(x, -2.217, 0.62, 1.2, 1.1)
+    box(x, 0.23, -2.217, 0.58, 0.46, 0.46, 0x6d5438)
+    box(x, 0.465, -2.217, 0.62, 0.03, 0.5, 0xb08a5c)
+    const kinds = ['tulips', 'sunflowers', 'roses']
+    for (let n = 0; n < 6; n++) {
+      const top = n < 2,
+        u = x + (n % 2 ? 0.15 : -0.15),
+        v = top ? -2.217 : n < 4 ? -1.84 : -2.594,
+        y = top ? 0.48 : 0.01,
+        id = sku(kinds[(n + (x > 5 ? 1 : 0)) % 3])
+      form(zinc, u, y + 0.13, v, 0.24, 0.26, 0.24, pail)
+      cyl(u, y + 0.02, v, 0.19, 0.03, 0x5e6668)
+      place(id, u, y + 0.04, v, n * 1.3, 0.25, 0.46, 0.25)
+      if (!top) ticket(id, u, y + 0.14, v + (n < 4 ? 0.128 : -0.128), n < 4 ? 0 : pi)
+    }
+  }
+  // Newspapers, magazines and cards on a stepped rack in the market hall, facing the counters.
+  {
+    const x = 0.35,
+      z = -24.3,
+      wide = 2.7
+    solid(x, z - 0.12, wide + 0.06, 0.62, 2)
+    box(x, 1.02, z + 0.06, wide, 2.04, 0.05, 0x3a3d40)
+    box(x, 0.09, z - 0.14, wide, 0.18, 0.5, black)
+    for (const k of [-1, 1]) box(x + (k * wide) / 2, 1.02, z - 0.12, 0.035, 2.04, 0.46, 0x3a3d40)
+    box(x, 2.2, z, wide + 0.04, 0.32, 0.12, 0x472079)
+    sign('News, magazines & cards', x, 2.2, z - 0.066, wide, 0.3, '#472079', 'white', pi, 'bold', 0.72)
+    const tiers = [
+      ['news', 'news', 'news', 'home', 'garden', 'puzzle', 'cook', 'news', 'news', 'puzzle'],
+      ['garden', 'cook', 'home', 'puzzle', 'cook', 'garden', 'home', 'cook', 'puzzle', 'garden'],
+      ['home', 'garden', 'puzzle', 'cook', 'garden', 'home', 'puzzle', 'garden', 'cook', 'home'],
+      ['birthday', 'thanks', 'birthday', 'thanks', 'birthday', 'thanks', 'birthday', 'thanks', 'birthday', 'thanks', 'birthday', 'thanks', 'birthday', 'thanks'],
+    ]
+    tiers.push([...tiers[3]].reverse())
+    // Shopping bags hang below the poster next door.
+    for (let n = 0; n < 5; n++) {
+      const u = 5.98 + (n - 2) * 0.33
+      box(u, 0.82, -23.27, 0.012, 0.012, 0.16, metal)
+      for (let k = 0; k < 3; k++) place(sku('tote'), u, 0.46, -23.29 + k * 0.03, 0, 0.3, 0.33, 0.014, { back: k < 2 })
+    }
+    ticket(sku('tote'), 5.98, 0.42, -23.2, 0)
+    tiers.forEach((names, row) => {
+      const y = row === 4 ? 1.74 : 0.24 + row * 0.42,
+        front = z - 0.3 + row * 0.07,
+        step = (wide - 0.12) / names.length
+      box(x, y - 0.012, front + 0.06, wide - 0.04, 0.024, 0.16, rail)
+      box(x, y + 0.034, front - 0.022, wide - 0.04, 0.07, 0.01, 0x8d9294)
+      names.forEach((name, n) => {
+        const id = sku(name),
+          [w, h, d] = products[id].slice(5, 8).map((v) => v / 1000)
+        const u = x + (n + 0.5) * step - (wide - 0.12) / 2
+        for (let k = 1; k >= 0; k--) place(id, u, y, front + 0.03 + k * 0.022, pi, w, h, d, { tilt: -0.14, back: k > 0 })
+        if (n % 2 === 0) ticket(id, u + step / 2, y + 0.005, front - 0.034, pi)
+      })
+    })
+  }
+  // An open chiller with sandwiches, snacks and drinks for lunch.
+  {
+    const unit = looseShape('chiller'),
+      x = 9.72,
+      z = -0.62
+    for (const { geometry, material } of [unit, ...unit.extra]) form(geometry, x, 0, z, 1, 1, 1, material, pi)
+    solid(x, z, 1.36, 0.74, 2.05)
+    lunch(x, z)
   }
   // Long perimeter cases: produce, dairy, meat, bakery
   const pane = api.windows.reflection
@@ -218,6 +294,15 @@ export function buildHall(api, images) {
   const glassGeo = new T.PlaneGeometry(1.54, 2.13),
     handleGeo = new T.BoxGeometry(0.045, 0.812, 0.054),
     handleMat = new T.MeshLambertMaterial({ color: 0x101013 })
+  // Baskets of rolls at hand height, loaves above and baguettes below. Columns are half bays.
+  const bakeOrder = [
+    [4, 4, 5, 5, 4, 5, 6, 6, 10, 10, 7, 7],
+    [2, 2, 0, 0, 1, 3, 8, 8, 6, 10, 9, 9],
+    [0, 1, 3, 2, 0, 1, 9, 9, 8, 7, 11, 12],
+    [6, 10, 7, 6, 8, 9, 10, 7, 9, 9, 12, 11],
+    [1, 0, 2, 3, 3, 2, 0, 0, 1, 1, 2, 3],
+  ]
+  const bayNames = ['Freshly baked', 'Artisan loaves', 'Sourdough', 'Rolls & bagels', 'Soft rolls', 'Cakes & pastries']
   for (let side of [-1, 1]) {
     let angle = (-side * pi) / 2
     for (let i = 0; i < 13; i++) {
@@ -225,12 +310,8 @@ export function buildHall(api, images) {
       let veg = side === 1 && i < 4,
         meat = side === 1 && i >= 8,
         bread = side === -1 && i < 8
+      const frozen = side === 1 && i >= 4 && i < 8
       let cold = !bread && !veg
-      const section = veg ? 32 : meat ? 28 : bread ? 20 : 24
-      // Keep each perimeter bay focused on one family instead of a
-      // checkerboard of unrelated products behind every door.
-      const family = section + (bread ? Math.floor(i / 2) : i % 4)
-      const adjacent = section + ((family - section + 1) % 4)
       const tint = bread ? oak : black
       box(side * 11.467, 1.263, z, 0.861, 2.526, 1.663, tint)
       solid(side * 11.17, z, 1.54, 1.665, 2.53)
@@ -240,11 +321,11 @@ export function buildHall(api, images) {
         box(side * 10.506, 1.31, z - 0.811, 0.021, 1.984, 0.014, chillerLight)
         form(plane, side * 10.466, .135, z, 1.57, .151, 1, vent, angle)
         box(side * 10.461, 2.42, z + side * .6, .036, .109, .209, black)
-        sign(meat ? '2°C' : '4°C', side * 10.44, 2.42, z + side * .6, .181, .088,
+        sign(frozen ? '-18°C' : meat ? '2°C' : '4°C', side * 10.44, 2.42, z + side * .6, .181, .088,
           '#121916', '#81ffc1', angle, 'bold', .76)
       }
       box(side * 10.46, 2.42, z, .015, .192, 1.654, bread ? 0x503325 : coal)
-      sign(products[family][0], side * 10.449, 2.42, z, .92, .153,
+      sign(bread && i < 6 ? bayNames[i] : coldName(side, i), side * 10.449, 2.42, z, .92, .153,
         bread ? '#503325' : '#303236', '#fffbee', angle, 'bold', .72)
       if (bread) {
         for (const dir of [-1, 1])
@@ -252,13 +333,13 @@ export function buildHall(api, images) {
       }
       box(side * 10.509, 2.291, z, 0.057, 0.029, 1.654, led)
       box(side * 10.811, 1.31, z - 0.813, 0.618, 2.202, 0.036, rail)
-      const band = veg ? '#17534a' : meat ? '#6a2637' : bread ? '#74432a' : '#28566b'
+      const band = veg ? '#17534a' : meat ? '#6a2637' : bread ? '#74432a' : frozen ? '#1c6f93' : '#28566b'
       box(side * 11.56, 3.044, z, 0.15, 0.94, 1.665, parseInt(band.slice(1), 16))
       box(side * 11.46, 2.558, z, 0.077, 0.034, 1.665, led)
       if (i === 1 || i === 5 || i === 10) {
         const origin = i === 10 ? z : z - 0.832
         sign(
-          veg ? 'Fresh produce' : meat ? 'Meat & fish' : bread ? 'Bakery' : 'Dairy',
+          veg ? 'Fresh produce' : meat ? 'Meat & fish' : bread ? 'Bakery' : frozen ? 'Frozen' : 'Dairy',
           side * 11.473,
           3.145,
           origin,
@@ -277,7 +358,9 @@ export function buildHall(api, images) {
               ? 'Chicken   •   Beef   •   Salmon'
               : bread
                 ? 'Bread   •   Rolls   •   Pastries'
-                : 'Cheese   •   Yogurt   •   Butter',
+                : frozen
+                  ? 'Vegetables   •   Pizza   •   Ice cream'
+                  : 'Cheese   •   Yogurt   •   Butter',
           side * 11.473,
           2.711,
           origin,
@@ -326,75 +409,58 @@ export function buildHall(api, images) {
           for (const post of [-.759, -.389, 0, .389, .759])
             box(side * 10.594, y + .074, z + post, .022, .095, .026, rim)
         }
-        for (let j = 0; j < 2; j++) {
-          const id = row === 4 || (row === 3 && j === 1) ? adjacent : family,
+        // Six bays of loose bakes, then two of wrapped bread.
+        const open = bread && i < 6
+        for (let j = 0; open && j < 2; j++) {
+          const id = firstBake + bakeOrder[row][(i * 2 + j) % 12],
             center = z + (j - 0.5) * 0.779
-          ticket(id, side * 10.512, y, center, angle)
-          let tub = id === 25 || id === 26
-          for (let a = 0; a < 4; a++) {
-            let v = center + (a - 1.5) * 0.184
-            if ((a * 5 + j * 19 + i + row * 2) % 23 === 0) continue
-            let type = tub ? 'pot' : meat || id === 24 || id === 27 ? 'tray' : 'bag'
-            let height = tub ? 0.133 : meat ? 0.244 : veg ? 0.231 : id === 27 ? 0.133 : 0.221
-            const depth = tub ? .169 : .118
-            const layers = cold && (a + row + i) % 4 === 0 ? 1 : 2
-            for (let layer = 0; layer < layers; layer++) {
-              let lower
-              for (let stack = 0; stack < (tub || id === 27 ? 2 : 1); stack++) {
-                const unit = place(
-                  id,
-                  side * (10.707 + 0.019 * Math.sin(i + j + a) + layer * .203),
-                  y + 0.022 + stack * (height + 0.007),
-                  v,
-                  angle,
-                  0.168,
-                  height,
-                  depth,
-                  { type, tilt: tub ? 0 : -0.12, cabinet: cold, back: layer > 0 },
-                )
-                if (lower) lower.above = unit
-                lower = unit
-              }
-            }
+          {
+            ticket(id, side * 10.512, y, center, angle)
+            box(side * 10.8, y + 0.026, center, 0.46, 0.012, 0.735, 0xc99a63)
+            pile(id, side * 10.606, y + 0.034, center, angle, 0.71, 0.44, { slope: 0.09, neat: true })
           }
-          if (!bread) box(side * 10.78, y + 0.092, center + 0.376, 0.411, 0.128, 0.009, rail)
-          if (meat) box(side * 10.587, y + 0.061, center, 0.022, 0.06, 0.72, 0x877058)
-        }
+          }
+        if (!open)
+          shelf({
+            x: side * 10.6, z, y: y + 0.0205, rot: angle, span: 1.55, depth: 0.45, clear: 0.335, label: 0.088, cabinet: cold,
+            tokens: coldRow(side, i, row), seed: 300 + i * 7 + row * 2 + (side > 0 ? 90 : 0), trays: !frozen,
+          })
       }
     }
   }
-  // Upright cartons, stacked tins and deep chocolate trays share the same
-  // pickable item path, including the second and third rows behind the front.
-  function brandedRun(id, mid, y, z, side, rot, span, seed) {
-    const [, , colour, , shape, width, height, depth] = products[id]
-    const w = width / 1000, h = height / 1000, d = depth / 1000
-    const count = Math.floor(span / (w + 0.007))
-    const stacks = h < 0.105 ? 3 : h <= 0.165 || shape === 'can' ? 2 : 1
-    const layers = d <= 0.076 ? 4 : 3
-    if (shape === 'bar' || shape === 'pouch') {
-      box(mid, y + 0.054, z + side * 0.636, span - 0.006, 0.063, 0.01, colour)
-      for (const dir of [-1, 1])
-        box(mid + dir * (span / 2 - 0.006), y + 0.075, z + side * 0.408, 0.009, 0.106, 0.462, 0xac8459)
-    }
-    for (let a = 0; a < count; a++) {
-      const xx = mid + (a - (count - 1) / 2) * (span / count)
-      const key = seed + a * 11
-      const front = 0.622 - (key % 5) * 0.004 - (key % 17 === 0 ? 0.031 : 0)
-      for (let layer = 0; layer < layers; layer++) {
-        if (layer === 0 && key % 37 === 0) continue
-        let lower
-        for (let stack = 0; stack < stacks; stack++) {
-          if (layer === 0 && stack && key % 7 === 1) continue
-          const unit = place(
-            id, xx, y + 0.023 + stack * (h + 0.002),
-            z + side * (front - d / 2 - layer * (d + 0.016)),
-            rot + ((key + layer) % 5 - 2) * 0.009, w, h, d,
-            { back: layer > 0 },
-          )
-          if (lower) lower.above = unit
-          lower = unit
-        }
+  const orchard = [0, 1, 2, 3, 17, 4, 5, 18, 6, 7]
+  // Cases held for the next fill ride on top of the gondolas.
+  function overstock(x, y, z, rot, seed) {
+    const wave = (n) => Math.abs(Math.sin(n * 12.99 + seed * 3.1) * 43758.5) % 1
+    let u = -3.05
+    for (let i = 0; u < 2.8; i++) {
+      const w = 0.3 + 0.22 * wave(i),
+        tall = 0.14 + 0.13 * wave(i + 20)
+      if (wave(i + 40) > 0.42) {
+        const turn = rot + (wave(i + 60) - 0.5) * 0.12
+        const tone = [0xb98f60, 0xc49a69, 0xa98152][i % 3]
+        box(x + u + w / 2, y + tall / 2, z, w, tall, 0.3, tone, turn)
+        box(x + u + w / 2, y + tall + 0.001, z, w, 0.003, 0.05, 0xd8bf96, turn)
+        if (wave(i + 80) > 0.6) box(x + u + w / 2 + 0.03, y + tall * 1.45, z, w * 0.8, tall * 0.9, 0.26, 0xc09664, turn + 0.09)
       }
+      u += w + 0.03
+    }
+  }
+  // Clip strips of small bags and red shelf flags hang off the uprights.
+  function strips(x, z, s, rot, index) {
+    const hung = { 2: 'r31', 3: 'r52', 4: 'r55', 5: 'r47', 6: 'r53' }[index]
+    if (!hung) return
+    const id = productId(hung),
+      { w, h, d } = packing(id)
+    for (const u of [-1.59, 1.59]) {
+      const px = x + u * s,
+        pz = z + s * 0.735
+      box(px, 1.32, pz - s * 0.012, 0.03, 0.98, 0.003, 0xf4f2ea)
+      for (let k = 0; k < 5; k++) place(id, px, 0.84 + k * 0.17, pz + s * (0.018 + 0.008 * (k % 2)), rot + 0.12 * Math.sin(k * 3 + u), w * 0.62, h * 0.62, d * 0.5, { tilt: -0.05, back: k > 0 })
+    }
+    for (const u of [-2.4, 0, 2.4]) {
+      box(x + u, 1.2, z + s * 0.745, 0.006, 0.56, 0.13, 0xb3201c)
+      for (const e of [-1, 1]) sign('Great value', x + u + e * 0.0042, 1.2, z + s * 0.745, 0.12, 0.05, '#b3201c', 'white', (e * pi) / 2, 'bold', 0.7)
     }
   }
   // Double-sided gondolas. Each shelf has distinct facings, depths and price rails.
@@ -408,7 +474,7 @@ export function buildHall(api, images) {
     box(support, (4 + h) / 2, z, 0.34, 4 - h, 0.32, white)
     box(support, h + 0.045, z, 0.39, 0.09, 0.374, metal)
     box(support, 3.93, z, 0.44, 0.14, 0.43, white)
-    box(x, h / 2, z, 6.458, h, 0.158, 0x484848)
+    box(x, h / 2, z, 6.458, h, 0.158, fruit ? 0x484848 : 0xded8ca)
     box(x, 0.1, z, 6.61, 0.197, 1.301, black)
     solid(x, z, 6.65, 1.412, h)
     solid(support, z, 0.34, 0.32, 4)
@@ -427,8 +493,8 @@ export function buildHall(api, images) {
         box(X - 0.794, 0.5 * h, z + s * 0.218, 0.043, h, 0.238, rail)
         for (let row = 0; row < top; row++) {
           let Y = 0.197 + row * (fruit ? 0.522 : drinks ? 0.448 : 0.379)
-          box(X, Y, z + s * 0.386, 1.595, 0.041, 0.593, fruit ? black : 0xc8c6c1)
-          box(X, Y, z + s * 0.677, 1.595, 0.086, 0.036, fruit ? 0x322337 : index === 6 ? 0xbc2720 : rail)
+          box(X, Y, z + s * 0.386, 1.595, 0.041, 0.593, fruit ? black : 0xece8dd)
+          box(X, Y, z + s * 0.677, 1.595, 0.086, 0.036, fruit ? 0x322337 : index === 6 && row === 2 ? 0xbc2720 : 0x59616a)
           box(X, Y + 0.044, z + s * 0.692, 1.595, 0.008, 0.012, metal)
           box(X, Y - 0.041, z + s * 0.692, 1.595, 0.006, 0.012, metal)
           if (fruit) {
@@ -438,202 +504,50 @@ export function buildHall(api, images) {
             for (let n = 0; n < 15; n++)
               box(X + (n - 7) * 0.096, Y + 0.094, z + s * 0.686, 0.07, 0.039, 0.009, rail)
           }
-          for (let half = 0; half < 2; half++) {
-            let id =
-              first +
-              ((j + (row === 2 || fruit ? 0 : Math.floor(row / 2) + half + (s === -1 ? 2 : 0))) % 4)
-            if (index === 1 && row === 2) id = [50, 51, 2, 52][j]
-            if (index === 7) id = 50 + ((row * 2 + j + half + (s < 0 ? 3 : 0)) % 7)
-            if (index === 2 && row !== 0) id = 40 + ((row * 2 + j + (s < 0 ? 1 : 0)) % 6)
-            id = facing(index, s, row, j, half, id)
-            const mid = X + (half - 0.5) * 0.785
-            ticket(id, mid, Y, z + s * 0.698, rot)
-            if (id >= 57) {
-              brandedRun(id, mid, Y, z, s, rot, 0.766, j * 13 + row * 7 + half * 17 + index)
-              continue
+          if (fruit)
+            for (let half = 0; half < 2; half++) {
+              const id = firstGreen + orchard[(j * 2 + half + row * 3 + (s < 0 ? 5 : 0)) % orchard.length]
+              const mid = X + (half - 0.5) * 0.785
+              ticket(id, mid, Y, z + s * 0.698, rot)
+              for (const k of [-1, 1]) box(mid + k * 0.383, Y + 0.075, z + s * 0.4, 0.012, 0.14, 0.5, black)
+              pile(id, mid, Y + 0.023, z + s * 0.645, rot, 0.72, 0.49, { slope: 0.17 })
             }
-            if (id >= 40) {
-              const tea = id >= 46 && id < 50
-              const [w, h, d] = dimensions(
-                id,
-                tea ? 0.148 : id < 46 ? (id === 42 ? 0.232 : 0.286) : 0.288,
-              )
-              const count = Math.floor(0.773 / (w + 0.004))
-              for (let a = 0; a < count; a++) {
-                const xx = mid + ((a + 0.5) / count - 0.5) * 0.773
-                const seed = (j + row * 9 + half * 7 + a * 17) % 29
-                const front = 0.646 - w * 0.02 - 0.006 * (seed % 5) - (seed === 6 ? 0.069 : 0)
-                for (let layer = 0; layer < 3; layer++) {
-                  let lower
-                  for (let stack = 0; stack < (tea ? 2 : 1); stack++) {
-                    if (!layer && tea && stack === 1 && seed % 7 === 0) continue
-                    const unit = place(
-                      id,
-                      xx,
-                      Y + 0.022 + stack * (h + 0.002),
-                      z + s * (front - d * 0.5 - layer * (d + 0.012)),
-                      rot + 0.008 * ((seed % 7) - 3),
-                      w,
-                      h,
-                      d,
-                      { back: layer > 0 },
-                    )
-                    if (lower) lower.above = unit
-                    lower = unit
-                  }
-                }
-              }
-              continue
-            }
-            let bottle = drinks && (id === 2 || row === 1 || index === 7)
-            let pot = first === 12 && (id === 13 || id === 14)
-            let soft = (first === 8 && id !== 11) || id === 5 || id === 7 || id === 16 || id === 18
-            let kind = fruit
-              ? 'fruit'
-              : bottle
-                ? 'bottle'
-                : drinks
-                  ? 'carton'
-                  : pot
-                    ? 'jar'
-                    : soft
-                      ? 'bag'
-                      : 'box'
-            let n = fruit || bottle ? 5 : id === 19 ? 6 : 4
-            let w = (0.751 / n) * (fruit ? 0.945 : pot ? 0.89 : bottle ? 0.886 : 0.977)
-            let ph = fruit
-              ? 0.137
-              : bottle
-                ? 0.356
-                : drinks
-                  ? 0.329
-                  : pot
-                    ? 0.226
-                    : first === 12
-                      ? 0.218
-                      : first === 16
-                        ? 0.229 + 0.025 * (id % 3)
-                        : 0.298 + 0.016 * (id % 2)
-            let depth = fruit || bottle || pot ? w : soft ? 0.131 : id === 19 ? 0.048 : 0.148
-            if (first === 16 || first === 8 || fruit) {
-              box(
-                mid,
-                Y + 0.039,
-                z + s * 0.624,
-                0.769,
-                0.044,
-                0.033,
-                fruit ? black : first === 8 ? 0xb58759 : products[id][2],
-              )
-              for (let k of [-1, 1])
-                box(
-                  mid + k * 0.383,
-                  Y + 0.064,
-                  z + s * 0.413,
-                  0.014,
-                  0.119,
-                  0.421,
-                  fruit ? black : 0xa87a51,
-                )
-            }
-            for (let a = 0; a < n; a++) {
-              let xx = mid + ((a + 0.5) / n - 0.5) * 0.766
-              let seed = (a * 3 + row * 7 + half * 5 + index * 19 + j * 17 + (s + 1) * 4) % 31
-              if (seed === 9 && fruit) continue
-              let levels = fruit || depth < .14 ? 3 : 2
-              for (let d = 0; d < levels; d++) {
-                if (d === 0 && seed === 11 && row !== 2) continue
-                let dz = 0.564 - (fruit ? 0.157 : depth + .019) * d - 0.012 * (seed % 4)
-                if (seed === 19 || seed === 7) dz -= 0.031
-                let base = Y + 0.023 + (fruit ? 0.009 + d * 0.087 : 0)
-                let v = z + s * dz
-                place(id, xx, base, v, rot + ((seed % 7) - 3) * (soft ? 0.032 : 0.012), w, ph, depth, {
-                  type: kind,
-                  back: d > 0,
-                  tilt: soft ? -0.048 : 0,
-                })
-              }
-            }
-          }
         }
         if (!fruit) {
           box(X, h, z + s * 0.377, 1.596, 0.037, 0.632, rail)
           box(X, h - 0.018, z + s * 0.546, 1.56, 0.008, 0.054, led)
         }
       }
+      if (fruit) continue
+      for (let row = 0; row < top; row++)
+        shelf({
+          x, z: z + s * 0.662, y: 0.2175 + row * (drinks ? 0.448 : 0.379), rot, span: 6.34, depth: 0.55, label: 0.036,
+          clear: drinks ? 0.4 : 0.332, tokens: shelfRow(index, s, row), seed: index * 40 + row * 5 + (s < 0 ? 2 : 0),
+        })
+      overstock(x, h + 0.02, z + s * 0.36, rot, index * 9 + s)
+      strips(x, z, s, rot, index)
     }
     // Narrow merchandising shelves at each end
     for (let side of [-1, 1]) {
       const rot = (side * pi) / 2,
         u = x + side * 3.259
       box(u, h * 0.5, z, 0.084, h, 1.313, coal)
-      let id = fruit ? 32 : drinks ? 1 : first + 1
       let n = fruit ? 3 : 5
       for (let row = 0; row < n; row++) {
         let Y = 0.2 + 0.371 * row
         box(u + side * 0.145, Y, z, 0.264, 0.031, 1.283, rail)
         box(u + side * 0.278, Y, z, 0.026, 0.099, 1.29, 0x452170)
-        if (index === 3 || index === 5 || index === 6) {
-          const selection = index === 3 ? [57, 58, 63, 64, 59]
-            : index === 5 ? [97, 95, 96, 92, 94] : [80, 81, 82, 76, 79]
-          const item = selection[row]
-          const [, , , , , width, height, depth] = products[item]
-          const w = width / 1000, ph = height / 1000, d = depth / 1000
-          const count = Math.floor(1.225 / (w + 0.008))
-          for (let j = 0; j < count; j++) {
-            let lower
-            for (let stack = 0; stack < (ph < 0.14 ? 2 : 1); stack++) {
-              const unit = place(item, u + side * (0.238 - d / 2), Y + 0.017 + stack * (ph + 0.002),
-                z + (j - (count - 1) / 2) * (w + 0.008), rot, w, ph, d)
-              if (lower) lower.above = unit
-              lower = unit
-            }
-          }
-          ticket(item, u + 0.296 * side, Y, z, rot)
+        if (!fruit) {
+          shelf({
+            x: u + side * 0.268, z, y: Y + 0.016, rot, span: 1.24, depth: 0.23, clear: 0.332, label: 0.027, most: 3,
+            tokens: endRows(index, side)[row], seed: 700 + index * 11 + row * 3 + side, mess: 0.6,
+          })
           continue
         }
-        if (index === 2 || index === 7 || index === 4) {
-          const item = index === 2 ? 40 + row : index === 7 ? 54 + (row % 3) : 46 + (row % 4)
-          const tea = index === 4
-          const [w, h, d] = dimensions(item, tea ? 0.143 : item === 42 ? 0.231 : 0.281)
-          const count = Math.floor(1.25 / (w + 0.005))
-          for (let j = 0; j < count; j++) {
-            let lower
-            for (let stack = 0; stack < (tea ? 2 : 1); stack++) {
-              const unit = place(
-                item,
-                u + side * (0.246 - d / 2),
-                Y + 0.017 + stack * (h + 0.002),
-                z + ((j + 0.5) / count - 0.5) * 1.25,
-                rot,
-                w,
-                h,
-                d,
-              )
-              if (lower) lower.above = unit
-              lower = unit
-            }
-          }
-          ticket(item, u + 0.296 * side, Y, z, rot)
-          continue
+        for (let k of [-1, 1]) {
+          const bag = 32 + ((row + (k > 0 ? 1 : 0) + (side > 0 ? 2 : 0)) % 4)
+          shelf({ x: u + side * 0.268, z: z + k * 0.31, y: Y + 0.016, rot, span: 0.6, depth: 0.23, clear: 0.33, label: 0.027, tokens: [bag], seed: 60 + row + k, most: 2 })
         }
-        for (let j = 0; j < 6; j++) {
-          let a = index === 6 ? 19 : id + (j < 3 ? 0 : 1),
-            milk = a === 2
-          place(
-            a,
-            u + side * 0.15,
-            Y + 0.016,
-            z + (j - 2.5) * 0.202,
-            rot,
-            0.157,
-            milk ? 0.297 : 0.279,
-            0.139,
-            { type: milk ? 'bottle' : drinks ? 'carton' : 'bag' },
-          )
-        }
-        for (let k of [-1, 1])
-          ticket(index === 6 ? 19 : id + (k === 1 ? 1 : 0), u + 0.296 * side, Y, z + 0.33 * k, rot)
       }
       solid(u + 0.135 * side, z, 0.337, 1.34, h)
       // A lit lip over the front row, and a pair of narrow corner guards.
@@ -655,7 +569,7 @@ export function buildHall(api, images) {
       ][index]
       box(u + side * 0.161, h + 0.078, z, 0.246, 0.296, 1.311, coal)
       sign(
-        endTitle,
+        index === 4 && side < 0 ? 'Laundry' : endTitle,
         u + side * 0.29,
         h + 0.078,
         z,
@@ -669,12 +583,19 @@ export function buildHall(api, images) {
       )
     }
   }
-  return (p, dt, playDoor) => {
-    let moving = false
+  // Someone walking down the aisle passes within a metre of every case. Slide a door
+  // only for a shopper who stops at it, or steps towards it, and faces the glass.
+  const market = foodHall(api, place, shelf)
+  let last = null, pace = 0
+  return (p, dt, playDoor, yaw) => {
+    // The oven and rotisserie only run while someone can see them.
+    let moving = inHall(p) || (p.z < -15 && p.x > 6)
+    if (moving) market(dt)
+    const speed = last && dt > 0 ? Math.hypot(p.x - last[0], p.z - last[1]) / dt : 0
+    pace += (speed - pace) * Math.min(1, dt * 9)
+    last = [p.x, p.z]
     for (let a of fridges) {
-      const along = Math.abs(p.z - a.z)
-      const target = Number(p.z < 0 && along < (a.near ? 1.12 : .995) &&
-        a.side * p.x > (a.near ? 8.36 : 8.52) && a.side * p.x < 11.75)
+      const target = Number(chillerOpens(a, p, pace, yaw))
       if (target !== (a.near || 0)) {
         a.near = target
         playDoor?.(p, a.side * 10.48, a.z, true)
@@ -695,8 +616,8 @@ export const aisles = [
   [4.91, -5, 'Juice & milk', 0],
   [-4.86, -10.31, 'Breakfast', 4],
   [4.91, -9.17, 'Pasta & tins', 8],
-  [-4.86, -14.16, 'Tea & coffee', 12],
+  [-4.86, -14.16, 'Tea & cleaning', 12],
   [4.91, -13.45, 'Biscuits', 16],
-  [-4.86, -18.1, 'Chocolate', 16],
+  [-4.86, -18.1, 'Home & chocolate', 16],
   [4.91, -17.78, 'Drinks', 0],
 ]

@@ -363,38 +363,13 @@ body #journey #walkHome:not([hidden]) {
   font:700 14px Inter,sans-serif;
 }
 
-#walkMap {width:min(920px,94vw);max-height:90dvh;border:none;padding:0;border-radius:10px;color:#283835;background:white}
-#walkMap::backdrop {background:#132225aa}
-#walkMap header,#walkMap section {display:flex;align-items:center;gap:16px}
-#walkMap header {padding:8px 16px;background:#164b42;color:white;font-size:20px;font-weight:750;justify-content:space-between}
-#walkMap button,#streetTrips #exploreWalks,#rideTube {border:0;font:650 14px Inter,sans-serif;cursor:pointer}
-#walkMap header button {color:white;background:transparent;font-size:26px;width:40px;height:40px}
-#walkMap section {padding:12px}
-#walkMap svg {width:100%;min-width:0;border-radius:5px}
-#walkMap div {min-width:235px}
-#walkMap strong {display:block;margin:6px}
-#walkMap div button {background:white;color:#263831;width:100%;display:flex;align-items:center;gap:9px;min-height:40px;padding:4px;border-top:1px solid #eee}
-#walkMap b {display:grid;place-items:center;border-radius:50%;width:24px;height:24px;color:white;background:#184c42;font-size:12px}
-#walkMap [data-id] {cursor:pointer}
-#walkMap div button:hover {background:#fff1df}
+#streetTrips #exploreWalks,#rideTube {border:0;font:650 14px Inter,sans-serif;cursor:pointer}
 #streetTrips #exploreWalks,#rideTube {background:#fff;color:#193d38;border-radius:3px;min-height:42px;padding:8px 14px}
 #rideTube:not([hidden]) {position:fixed;bottom:21%;left:50%;transform:translateX(-50%);background:#163574;color:white;z-index:12}
 body.onTube > :not(canvas):not(#rideTube) {display:none!important}
 body.onTube #radar {display:none!important}
 @media(max-width:700px),(max-height:540px){
- #walkMap section {display:block}
- #walkMap div {display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr))}
- #walkMap strong {grid-column:1/-1}
- #walkMap div button {font-size:12px;min-height:44px}
- #walkMap svg {max-height:44dvh}
  #streetTrips #exploreWalks {padding:6px 9px;font-size:12px}
-}
-@media(min-width:600px) and (max-height:540px){
- #walkMap section {display:flex;gap:10px;padding:8px}
- #walkMap header {height:42px;padding:0 12px}
- #walkMap div {min-width:325px;grid-template-columns:1fr 1fr}
- #walkMap div button {padding:2px;gap:4px;min-height:38px}
- #walkMap svg {max-height:69dvh}
 }
 @media(max-width:559px) {
  #streetTrips {gap:4px}

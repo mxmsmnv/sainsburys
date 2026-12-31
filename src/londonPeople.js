@@ -4,16 +4,16 @@ import data from './london.json'
 import { climate } from './seasons.js'
 export function londonPeople(scene, avatar) {
   const walkers = [
-    'Female_Adult_01',
-    'Male_Adult_12',
-    'Female_Adult_09',
-    'Male_Adult_10',
-    'Business_Female_01',
-    'Male_Adult_16',
-    'Female_Adult_06',
-    'Male_Adult_04',
-    'Female_Adult_14',
-    'Female_Adult_13',
+    'White_F_1_Casual',
+    'Black_M_3_Casual',
+    'White_F_2_Casual',
+    'Hispanic_M_1_Casual',
+    'Black_F_3_Busi',
+    'Asian_M_3_Casual',
+    'Asian_F_3_Casual',
+    'White_M_1_Casual',
+    'Black_F_1_Casual',
+    'White_F_3_Casual',
   ].map((id) => person(scene, avatar, id))
   const paths = data.walks.map((p) => {
     let length = 0

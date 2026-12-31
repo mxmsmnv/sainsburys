@@ -112,19 +112,32 @@ export function counter({ box, sign, solid, contact, light, plane, form, texture
   }
 }
 
-// The two garments have different depths and slopes in chest-bone space.
-// Position the clasp on the fabric and let the whole pin follow the skeleton.
-function nameBadge(chest, texture, name, figure) {
-  const cardigan = figure === 'Female_Adult_14'
+// Lay the badge on the blouse: find the cloth at the left breast in bind space and follow its slope.
+export function nameBadge(actor, texture, name) {
+  const chest = actor.bones.chest
+  const skin = actor.root.getObjectByProperty('isSkinnedMesh', true)
+  const { position, normal } = skin.geometry.attributes
+  const { bones, boneInverses } = skin.skeleton
+  const neck = new T.Vector3().setFromMatrixPosition(boneInverses[bones.indexOf(actor.bones.neck)].clone().invert())
+  const target = new T.Vector2(0.085, neck.y - 0.17)
+  const spots = []
+  for (let i = 0; i < position.count; i++) {
+    if (position.getZ(i) < neck.z) continue
+    spots.push([Math.hypot(position.getX(i) - target.x, position.getY(i) - target.y), i])
+  }
+  spots.sort((a, b) => a[0] - b[0])
+  const at = new T.Vector3(), out = new T.Vector3()
+  for (const [, i] of spots.slice(0, 6)) {
+    at.add(new T.Vector3().fromBufferAttribute(position, i))
+    out.add(new T.Vector3().fromBufferAttribute(normal, i))
+  }
+  at.divideScalar(6)
+  out.normalize()
   const pin = new T.Group()
   pin.name = 'Name badge · ' + name
-  if (cardigan) {
-    pin.position.set(.077, .055, .087)
-    pin.rotation.set(-.55, .35, -.043, 'YXZ')
-  } else {
-    pin.position.set(.085, .078, .123)
-    pin.rotation.set(-.326, .272, .024, 'YXZ')
-  }
+  const basis = new T.Matrix4().lookAt(out, new T.Vector3(), new T.Vector3(0, 1, 0))
+  basis.setPosition(at.addScaledVector(out, 0.007))
+  basis.premultiply(boneInverses[bones.indexOf(chest)]).decompose(pin.position, pin.quaternion, pin.scale)
   chest.add(pin)
   const width = .082, height = .039
   const clasp = new T.Mesh(
@@ -172,13 +185,13 @@ export function team(scene, asset, texture, space) {
     a.root.position.set(x, 0, z)
     a.root.rotation.y = angle
     staff.push(a)
-    if (name) nameBadge(a.bones.chest, texture, name, figure)
+    if (name) nameBadge(a, texture, name)
     return a
   }
-  const maya = create('Female_Adult_14', -6.49, -3.58, Math.PI, 'Maya', 0x80234b, 0.9)
-  const sam = create('Male_Adult_16', -8.99, -3.61, Math.PI, 'Sam', 0x731e49, 0.935)
-  const guest = create('Female_Adult_13', -9, -1.76, 0)
-  const next = create('Male_Adult_04', -9.59, -0.86, -0.33)
+  const maya = create('Black_F_1_Casual', -6.49, -3.58, Math.PI, 'Maya', 0x80234b, 0.9)
+  const sam = create('Asian_M_3_Casual', -8.99, -3.61, Math.PI, 'Sam', 0x731e49, 0.935)
+  const guest = create('White_F_3_Casual', -9, -1.76, 0)
+  const next = create('White_M_1_Casual', -9.59, -0.86, -0.33)
   const carry = shopper(next)
   const visitors = serviceVisitors(guest, next, space, scene, texture)
   // A collection is checked at the other till while the player receives help.

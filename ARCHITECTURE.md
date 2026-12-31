@@ -16,6 +16,9 @@
 | --- | --- | --- |
 | Runtime | [shop.js](src/shop.js) | Input, interaction priority, camera and frame updates |
 | Shop floor | [hall.js](src/hall.js), [stock.js](src/stock.js), [signage.js](src/signage.js) | Aisles, stock and price tickets |
+| Shelves and packs | [planogram.js](src/planogram.js), [shelving.js](src/shelving.js), [shots.js](src/shots.js), [packshots.js](src/packshots.js) | What stands where, gaps and facings, measured packs |
+| Market Hall | [foodHall.js](src/foodHall.js), [clothesHall.js](src/clothesHall.js), [hallStaff.js](src/hallStaff.js), [hallBounds.js](src/hallBounds.js) | Counters, clothing, homeware, staff and boundaries |
+| Shop interiors | [shopRooms.js](src/shopRooms.js), [shopWindows.js](src/shopWindows.js), [shopPeople.js](src/shopPeople.js), [roomLight.js](src/roomLight.js) | Furnished rooms behind the glass, shared staff and guests, indoor light |
 | Equipment | [hands.js](src/hands.js), [equipment.js](src/equipment.js), [basket.js](src/basket.js) | Reaching, carrying and pushing |
 | First-person body | [arms.js](src/arms.js), [driver.js](src/driver.js) | Arm bending, finger grip and the seated driver |
 | Modelling helpers | [forms.js](src/forms.js) | Shared finishes, rounded boxes, tubes and merged parts |
@@ -24,17 +27,20 @@
 | Characters | [figures.js](src/figures.js), [avatar.js](src/avatar.js) | Unpacking the crowd, walking clips and arm poses |
 | Checkout | [till.js](src/till.js), [checkoutDisplay.js](src/checkoutDisplay.js), [carriers.js](src/carriers.js) | Scanning, payment, receipt and bagging |
 | Walking and traffic | [collision.js](src/collision.js), [streetLife.js](src/streetLife.js), [pedestrianRoutes.js](src/pedestrianRoutes.js) | Static clearance, moving bodies, traffic and pedestrian itineraries |
+| Upper floor | [upstairs.js](src/upstairs.js), [spiral.js](src/spiral.js), [library.js](src/library.js), [radio.js](src/radio.js), [television.js](src/television.js) | Bedroom, dressing room, study, balcony, stairs, library and media |
+| Car park | [carPark.js](src/carPark.js), [carParkSite.js](src/carParkSite.js), [traffic.js](src/traffic.js) | Bays, round trips, right of way and the site itself |
 | No. 18 | [home.js](src/home.js), [apartmentModel.js](src/apartmentModel.js) | Stairwell, apartment scene, furniture boundaries and session cupboard |
 | Bus 14 | [busRoute.js](src/busRoute.js), [transit.js](src/transit.js), [busModel.js](src/busModel.js) | Loop geometry and collision checks, stops and passengers, moving Routemaster and upper deck |
 | Neighbourhood | [extensions.js](src/extensions.js), [westPark.js](src/westPark.js), [ducks.js](src/ducks.js), [civic.js](src/civic.js), [highStreet.js](src/highStreet.js), [pontMews.js](src/pontMews.js) | Pedestrian streets, gardens, civic buildings and courtyards |
-| Walking map | [walks.js](src/walks.js), [storemap.js](src/storemap.js), [tubeRide.js](src/tubeRide.js) | Destination pins, routing and train journey |
+| Landmarks | [landmarks.js](src/landmarks.js), [frenchCourt.js](src/frenchCourt.js), [postal.js](src/postal.js) | Bank, post office, hotel, cinema, courtyard and postman |
+| Walking map | [walks.js](src/walks.js), [areaMap.js](src/areaMap.js), [storemap.js](src/storemap.js), [tubeRide.js](src/tubeRide.js) | Destination pins, routing and train journey |
 | Driving | [parking.js](src/parking.js), [vehicle.js](src/vehicle.js), [district.js](src/district.js) | Loading the car, driving and returning home |
 | Car models | [motors.js](src/motors.js), [cabin.js](src/cabin.js), [upholstery.js](src/upholstery.js) | Parked cars, paint and plates, X5 interior and its materials |
 | Store front | [outside.js](src/outside.js), [displays.js](src/displays.js) | Sign, canopy, brickwork and posters |
 | Automatic entrance | [entrance.js](src/entrance.js) | Sliding glass, safety sensors and passable door width |
 | Street details | [streetDetails.js](src/streetDetails.js) | Road surfaces, signs, benches, plants and lighting |
 | Atmosphere | [sky.js](src/sky.js), [seasons.js](src/seasons.js), [windows.js](src/windows.js) | Lighting, precipitation and glass |
-| Sound | [sound.js](src/sound.js) | Playback, synthesis and volume controls |
+| Sound | [sound.js](src/sound.js), [ambience.js](src/ambience.js) | Playback, synthesis and volume controls |
 
 ## Trace one item
 

@@ -140,15 +140,13 @@ export function civic({ scene, plant, box, cyl, orb, sign, form, plane, contact,
       if (!j && Math.abs(i)<=1) continue
       const y=1.81+j*3.16
       box(x,y,z+0.04,1.21,2.45,0.12,stone)
-      box(x,y,z+0.11,1.01,2.23,0.05,(i+j)%4?0x455666:0x79929e)
-      box(x,y,z+0.15,0.055,2.23,0.04,stone)
-      for (const dy of [-0.34,0.41]) box(x,y+dy,z+0.15,1.07,0.064,0.04,stone)
+      box(x,y,z+0.11,1.01,2.23,0.05,0x405363)
       box(x,y-1.21,z+0.09,1.3,0.14,0.29,stone)
     }
   }
   for (const s of [-1,1]) {
     box(school+s*0.77,1.4,67.18,1.51,2.67,0.17,0x194658)
-    box(school+s*0.77,1.86,67.28,1.16,1.23,0.04,0x77949c)
+    box(school+s*0.77,1.86,67.28,1.16,1.23,0.04,0x405363)
     const x=school+s*6.5
     solid(x,76.43,9,0.44,1.6)
     for (let j=-21; j<=21; j++) box(x+j*0.21,0.87,76.43,0.044,1.54,0.044,iron)

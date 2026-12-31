@@ -56,7 +56,11 @@ function roadMaterial(grit, photo, paint) {
   `,
     )
     shader.fragmentShader =
-      'uniform sampler2D grit;\n' +
+      `uniform sampler2D grit;
+      float rough(vec2 p){return fract(sin(dot(p,vec2(12.98,78.23)))*4375.5);}
+      float drift(vec2 p){vec2 i=floor(p),f=p-i;f=f*f*(3.-2.*f);
+        return mix(mix(rough(i),rough(i+vec2(1.,0.)),f.x),mix(rough(i+vec2(0.,1.)),rough(i+1.),f.x),f.y);}
+      ` +
       shader.fragmentShader.replace(
         '#include <map_fragment>',
         `
@@ -75,6 +79,24 @@ function roadMaterial(grit, photo, paint) {
     float tracks=abs(abs(lane-2.34)-.84);
     float worn=(1.-smoothstep(.045,.38,tracks))*smoothstep(18.9,21.,pos.y);
     diffuseColor.rgb*=wear*(1.-worn*.16)*vec3(.83,.88,.93);
+    // Trench repairs: darker rectangles of newer tarmac with a sealed bitumen edge.
+    vec2 plot=floor(pos/vec2(11.,8.3));
+    float pick=rough(plot+3.7),turn=rough(plot+19.1);
+    vec2 inside=pos-(plot+vec2(.3+.4*rough(plot+5.),.3+.4*rough(plot+8.)))*vec2(11.,8.3);
+    vec2 size=turn>.5?vec2(.45,1.9+pick):vec2(1.5+1.4*pick,.5);
+    vec2 gap=abs(inside)-size;
+    float rect=max(gap.x,gap.y);
+    if(pick>.45){
+      diffuseColor.rgb*=mix(1.,turn>.3?.74:1.17,1.-smoothstep(-.015,.015,rect));
+      diffuseColor.rgb*=1.-.5*(1.-smoothstep(.012,.035,abs(rect)));
+    }
+    // Hairline cracks wander between two scales of noise. Old joints run along the lane centre.
+    float web=abs(drift(pos*.55)+.5*drift(pos*1.7)-.78);
+    diffuseColor.rgb*=1.-.42*(1.-smoothstep(.003,.012,web))*smoothstep(.52,.7,drift(pos*.13+7.));
+    // Drips of oil collect in the middle of each lane, and grit along the channel.
+    float oil=smoothstep(.62,.86,drift(pos*vec2(1.9,1.4)+31.))*(1.-smoothstep(.1,.75,abs(lane-2.34)));
+    diffuseColor.rgb*=1.-.3*oil;
+    diffuseColor.rgb*=mix(vec3(1.),vec3(1.13,1.08,.98),smoothstep(4.2,4.9,lane)*.7);
     `
     }
   `,
@@ -146,14 +168,14 @@ export function roadFace(ctx, w, h, text, bg) {
   return true
 }
 
-export function streetDetails({ scene, box, orb, cyl, form, contact, texture, solid, finish }) {
+export function streetDetails({ scene, box, orb, cyl, form, contact, texture, solid, finish, shrub }) {
   let seed = 721
   const random = () => (seed = (seed * 16807) % 2147483647) / 2147483647
   const grit = wearMap(random)
   const asphalt = finish.lookup.get(0x55565a).map
   finish.lookup.set(0x55565a, roadMaterial(grit, asphalt, false))
   // Continuous grain across adjacent paths, with wider mottling on turf.
-  for (const colour of [0x75924d, 0x618446, 0xcdb995, 0xd6b978, 0xc2aa82]) {
+  for (const colour of [0xcdb995, 0xd6b978, 0xc2aa82]) {
     const lawn = colour === 0x75924d || colour === 0x618446
     const surface = new T.MeshLambertMaterial({ map: grit })
     surface.customProgramCacheKey = () => lawn ? 'grass' : 'gravel'
@@ -286,6 +308,12 @@ export function streetDetails({ scene, box, orb, cyl, form, contact, texture, so
     (color) => new T.MeshLambertMaterial({ color, side: T.DoubleSide }),
   )
   function bed(x, y, z, w, d, n) {
+    // Deep beds get shrubs along the middle, with bedding plants in front and behind.
+    if (d > 0.8 && w > 1.5) {
+      const count = Math.max(2, Math.round(w / 0.95))
+      for (let i = 0; i < count; i++)
+        shrub(scene, i % 3 === 1 ? 'box' : 'hydrangea', x + (w / count) * (i + 0.5 - count / 2), y - 0.03, z, 0.62 + random() * 0.12)
+    }
     for (let i = 0; i < n; i++) {
       const u = x + w * (((i * 0.618034) % 1) - 0.5),
         v = z + d * ((i + 0.5) / n - 0.5)
@@ -412,22 +440,8 @@ export function streetDetails({ scene, box, orb, cyl, form, contact, texture, so
   }).map
   const hedgeMat = new T.MeshLambertMaterial({ map: hedgeMap })
   function hedge(x, z) {
-    box(x, 0.164, z, 3.39, 0.27, 0.79, hedgeMat)
-    for (let i = 0; i < 28; i++) {
-      const u = x - 1.61 + i * 0.119
-      for (let j = 0; j < 3; j++)
-        form(
-          leaf,
-          u,
-          0.27,
-          z + (j - 1) * 0.286,
-          0.1,
-          0.18 + random() * 0.14,
-          0.143,
-          green[(i + j) % 4],
-          random() * 6.28,
-        )
-    }
+    box(x, 0.22, z, 3.2, 0.4, 0.56, hedgeMat)
+    for (let i = 0; i < 6; i++) shrub(scene, 'box', x - 1.45 + i * 0.58, 0.02, z, 0.62, 0.78)
   }
   // Bake the footprint of each fitting once. X and Z span -96..160 metres.
   const heads = []
@@ -567,7 +581,7 @@ export function streetDetails({ scene, box, orb, cyl, form, contact, texture, so
     const panel = new T.PlaneGeometry()
     for (const [x,z,a,entry] of [
       [-28,28.48,Math.PI/2],[12.4,19.48,-Math.PI/2],
-      [-40.36,34,Math.PI],[25.42,36,0],[-29.4,67,0],[14.46,86,Math.PI],
+      [-40.36,34,Math.PI],[25.42,41.4,0],[-29.4,67,0],[14.46,86,Math.PI],
       [-29.3,57,Math.PI,true],[14.37,66,0,true],[-40.6,96,Math.PI,true],
       [25.65,86,0,true],[-22,71.4,Math.PI/2,true],[6,82.5,-Math.PI/2,true],
     ]) {
@@ -613,7 +627,7 @@ export function streetDetails({ scene, box, orb, cyl, form, contact, texture, so
       form(disc, x, 0.008, z, 0.68, 0.68, 1, cover, 0, 0, -Math.PI / 2)
     for (const x of [-25, -14, 6, 12]) for (const z of [19.66, 27.94, 42.38, 51.61]) grate(x, z, 0)
     for (const x of [-39.62, -30.37, 15.38, 24.62])
-      for (const z of [32, 40, 57, 69, 88, 99]) grate(x, z, Math.PI / 2)
+      for (const z of [x > 24 ? 28.6 : 32, 40, 57, 69, 88, 99]) grate(x, z, Math.PI / 2)
     for (const z of [19.59, 19.76, 27.86, 28.03]) {
       for (const [x, length] of [
         [-20.6, 17.4],
@@ -622,7 +636,7 @@ export function streetDetails({ scene, box, orb, cyl, form, contact, texture, so
         box(x, 0.003, z, length, 0.007, 0.073, 0xe5b335)
     }
     for (const x of [-35, 20])
-      for (const s of [-1, 1])
+      for (const s of x > 0 ? [-1] : [-1, 1])
         for (const t of [4.59, 4.78]) {
           box(x + s * t, 0.004, 33, 0.071, 0.007, 8.74, 0xe5b335)
         }

@@ -143,7 +143,7 @@ async function test() {
         await page.waitForTimeout(900)
         await go(12)
         assert.deepEqual(await page.locator('#pedals .held').evaluateAll(l => l.map(b => b.id)), ['left','gas'])
-        assert.match(await page.locator('#place').innerText(), /[1-9]\d* mph/)
+        assert.match(await page.locator('#dash').getAttribute('aria-label'), /^[1-9]\d* miles per hour, drive/)
         assert.equal(await page.evaluate(() => String(getSelection())), '')
         assert(await page.evaluate(() => window.menus.every(Boolean)), 'Long press opened a menu')
         assert(await page.evaluate(() => ['touchstart','contextmenu','selectstart'].every(type =>
@@ -163,7 +163,7 @@ async function test() {
           }))
         for (const [i, box] of controls.entries()) {
           assert(box.visible && box.left >= 0 && box.right <= 390, JSON.stringify(box))
-          assert(i < 4 ? box.bottom <= 60 : box.top >= 565 && box.bottom <= 664, box.selector)
+          assert(i < 4 ? box.bottom <= 60 : box.top >= 520 && box.bottom <= 664, box.selector)
           assert(!controls.slice(i + 1).some(other => box.right > other.left && box.left < other.right &&
             box.bottom > other.top && box.top < other.bottom), 'Overlap with ' + box.selector)
         }

@@ -241,10 +241,10 @@ function build(avatar) {
   }
   if (avatar) {
     for (const [x, s, name] of [
-      [2.18, 1, 'Female_Adult_09'],
-      [3.61, -1, 'Male_Adult_12'],
-      [5.49, 1, 'Business_Male_02'],
-      [-2.64, -1, 'Female_Adult_14'],
+      [2.18, 1, 'White_F_2_Casual'],
+      [3.61, -1, 'Black_M_3_Casual'],
+      [5.49, 1, 'White_M_2_Busi'],
+      [-2.64, -1, 'Black_F_1_Casual'],
     ]) {
       rider(train, avatar, name, x, 0.473, s * 1.001, s > 0 ? 0 : pi, false, 0.94)
     }
@@ -305,7 +305,7 @@ function build(avatar) {
       for (const s of [-1, 1]) box(station, x + s * 0.53, 2.786, -3.473, 0.04, 0.619, 0.04, ink)
     }
     if (avatar) {
-      const adult = person(station, avatar, name === 'Knightsbridge' ? 'Female_Adult_08' : 'Male_Adult_10')
+      const adult = person(station, avatar, name === 'Knightsbridge' ? 'Hispanic_F_1_Casual' : 'Hispanic_M_1_Casual')
       adult.root.position.set(-1.562, -0.03, -3.615)
       adult.root.rotation.y = pi - 0.37
       adult.pose(0.16, 0, 0, 0)

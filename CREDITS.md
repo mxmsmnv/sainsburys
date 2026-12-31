@@ -10,7 +10,7 @@ The Knightsbridge district and its supermarket are fictional. The [Harrods eveni
 
 The [New Routemaster](https://factory.railisland.com/model/proc-vehicle-new-routemaster/) by Rail Island is [CC0](https://creativecommons.org/publicdomain/zero/1.0/). The game uses a compressed GLB export with the doors facing the kerb, custom route displays and reflective materials.
 
-The [West Ealing store walk-through](https://www.youtube.com/watch?v=7-gR8LvsU3w) informed the entrance gates, customer service counter, fresh produce displays, ceiling lights, price rails and refrigerated cases. The floor plan is approximate. There are 99 grocery products. British Essentials catalogue photographs supply the front panels for 59 products. The [new packshot manifest](assets/packs/range-sources.json) documents 42 additional products, with source URLs, checksums and conversion steps. The remaining range includes 36 generated designs and four types of loose fruit. See the [original 17 photograph credits and URLs](https://github.com/mxmsmnv/sainsburys/blob/d9ba95f91d575d1493781c9b4af2bbab0b9d60ac/work/packs/sources.json). The photographs and trademarks belong to their respective owners. The artwork on the sides and backs is simulated. Small print, promotions and prices are illustrative. The shelf price is the amount charged in the simulation.
+The [West Ealing store walk-through](https://www.youtube.com/watch?v=7-gR8LvsU3w) informed the entrance gates, customer service counter, fresh produce displays, ceiling lights, price rails and refrigerated cases. The floor plan is approximate. British Essentials catalogue photographs supply the pack fronts. The [new packshot manifest](assets/packs/range-sources.json) documents 42 products and the [shelf manifest](assets/packs/shelf-sources.json) documents the 122 packs that fill the aisles, with source URLs and conversion steps. The range also includes 36 generated designs and four types of loose fruit. See the [original 17 photograph credits and URLs](https://github.com/mxmsmnv/sainsburys/blob/d9ba95f91d575d1493781c9b4af2bbab0b9d60ac/work/packs/sources.json). The photographs and trademarks belong to their respective owners. The artwork on the sides and backs is simulated. Small print, promotions and prices are illustrative. The shelf price is the amount charged in the simulation.
 
 The [entrance](https://www.givefood.org.uk/needs/at/ealing/donationpoint/sainsburys-west-ealing/), [Sainsbury’s wordmark](https://commons.wikimedia.org/wiki/File:Sainsbury%27s_Logo.svg) and [Argos mark](https://commons.wikimedia.org/wiki/File:Argos_logo.svg) informed the shopfront. The locations draw on the [store listing](https://stores.sainsburys.co.uk/0040/west-ealing), [Ealing Council site plan](https://ealing.moderngov.co.uk/documents/s12021/LocalPlanReg19Chapter4EalingTownPlansandDevelopmentSites.pdf#page=48) and [Broadway planning report](https://ealing.moderngov.co.uk/Data/Planning%20Committee/201408131900/Agenda/06%20-%2067-75%20Broadway%20West%20Ealing%20W13%209BP.pdf#page=13).
 
@@ -18,7 +18,9 @@ The [entrance](https://www.givefood.org.uk/needs/at/ealing/donationpoint/sainsbu
 
 The locomotion clips and shared skeleton use [Casual Walker v1 by tevy](https://tevy.dev/models/casual-walker) (CC0 1.0).
 
-The player, pedestrians, cyclists, children, customers and shop staff use 18 characters from the [Microsoft Rocketbox Avatar Library](https://github.com/microsoft/Microsoft-Rocketbox), copyright 2020 Microsoft, under the MIT licence. The meshes are rebound to the Casual Walker skeleton, their textures are resized and recompressed, and staff clothing is recoloured in the game. The packed copy is `assets/people/crowd.gz`.
+The player, pedestrians, cyclists, passengers, customers and shop staff use adults from [VALID](https://github.com/xrtlab/Validated-Avatar-Library-for-Inclusion-and-Diversity---VALID), the Validated Avatar Library for Inclusion and Diversity, copyright (c) 2022 Tiffany Do, under the MIT licence. See Do, Zelenty, Gonzalez-Franco and McMahan, “VALID: a perceptually validated Virtual Avatar Library for Inclusion and Diversity”, Frontiers in Virtual Reality, 2023, [doi:10.3389/frvir.2023.1248915](https://doi.org/10.3389/frvir.2023.1248915). The game adapts the [GLB conversion](https://github.com/c-frame/valid-avatars-glb/tree/c4719df7a2b60a96cc7f56d67e247674b68c4ea7) by c-frame (MIT).
+
+Three children come from the [Microsoft Rocketbox Avatar Library](https://github.com/microsoft/Microsoft-Rocketbox), copyright 2020 Microsoft, under the MIT licence. All meshes are rebound to the Casual Walker skeleton, their textures are resized and recompressed, and staff clothing is recoloured in the game. The packed copy is `assets/people/crowd.gz`.
 
 The hand model adapts the [WebXR generic hand](https://github.com/immersive-web/webxr-input-profiles/tree/main/packages/assets/profiles/generic-hand), copyright 2019 Amazon, under the [MIT licence](https://github.com/mxmsmnv/sainsburys/blob/d9ba95f91d575d1493781c9b4af2bbab0b9d60ac/work/HandLicense).
 
@@ -39,15 +41,80 @@ The drinks display uses the [Coca-Cola wordmark](https://commons.wikimedia.org/w
 
 The entrance planters use [Gazania](https://polyhaven.com/a/flower_gazania) from Poly Haven (CC0), with local compressed geometry and WebP textures.
 
-Trees were generated with [TreeGen Studio](https://samg-coder.github.io/ProcThreeTree/) by SamG-Coder and contributors. See the [licence](https://github.com/mxmsmnv/sainsburys/blob/d9ba95f91d575d1493781c9b4af2bbab0b9d60ac/work/TreeLicense).
+Trees were generated with [TreeGen Studio](https://samg-coder.github.io/ProcThreeTree/) (ProcThreeTree 2.33.1, commit 0a246af, MIT) by SamG-Coder and contributors. See the [licence](https://github.com/mxmsmnv/sainsburys/blob/d9ba95f91d575d1493781c9b4af2bbab0b9d60ac/work/TreeLicense).
 
-[Poly Haven CC0](https://polyhaven.com/license) photography supplies the [street reflection](https://polyhaven.com/a/urban_street_03), [café](https://polyhaven.com/a/comfy_cafe), [decor shop](https://polyhaven.com/a/decor_shop), [gear store](https://polyhaven.com/a/gear_store), [brick](https://polyhaven.com/a/red_brick_03) and [paving](https://polyhaven.com/a/rectangular_paving). These panoramas represent other locations. The chilled doors use an existing shop panorama on mobile and a cube map captured in the game at startup on desktop.
+[Poly Haven CC0](https://polyhaven.com/license) photography supplies the [street reflection](https://polyhaven.com/a/urban_street_03), [decor shop](https://polyhaven.com/a/decor_shop) and [paving](https://polyhaven.com/a/rectangular_paving). These panoramas represent other locations. The rooms behind the shop windows are modelled in the game. The chilled doors use an existing shop panorama on mobile and a cube map captured in the game at startup on desktop.
 
 The sky and exterior glass use five CC0 panoramas from Poly Haven. [Qwantani Dawn](https://polyhaven.com/a/qwantani_dawn_puresky) gives way to [Kloppenheim 03](https://polyhaven.com/a/kloppenheim_03_puresky) with stronger [overcast](https://polyhaven.com/a/kloofendal_overcast_puresky) in winter. [Belfast Sunset](https://polyhaven.com/a/belfast_sunset_puresky) fades into [Qwantani Night](https://polyhaven.com/a/qwantani_night_puresky). The [sky manifest](https://github.com/mxmsmnv/sainsburys/blob/d9ba95f91d575d1493781c9b4af2bbab0b9d60ac/work/retail/sky.json) and [street asset manifest](https://github.com/mxmsmnv/sainsburys/blob/d9ba95f91d575d1493781c9b4af2bbab0b9d60ac/work/retail/assets.json) record source files and checksums.
 
-Additional [Poly Haven](https://polyhaven.com/license) materials include [terrazzo](https://polyhaven.com/a/terrazzo_tiles) by Amal Kumar, [plaster](https://polyhaven.com/a/white_plaster_02) by Rob Tuytel, [timber](https://polyhaven.com/a/wood_table_001) by Dimitrios Savva and Rico Cilliers, [concrete](https://polyhaven.com/a/smooth_concrete_floor) and [asphalt](https://polyhaven.com/a/clean_asphalt) by Dimitrios Savva, [brickwork](https://polyhaven.com/a/brick_wall_001) by Dimitrios Savva and Rob Tuytel and [Urban Street 01](https://polyhaven.com/a/urban_street_01) by Andreas Mischok.
+Additional [Poly Haven](https://polyhaven.com/license) materials include [terrazzo](https://polyhaven.com/a/terrazzo_tiles) by Amal Kumar, [plaster](https://polyhaven.com/a/white_plaster_02) by Rob Tuytel, [timber](https://polyhaven.com/a/wood_table_001) by Dimitrios Savva and Rico Cilliers, [concrete](https://polyhaven.com/a/smooth_concrete_floor) and [asphalt](https://polyhaven.com/a/clean_asphalt) by Dimitrios Savva, and [Urban Street 01](https://polyhaven.com/a/urban_street_01) by Andreas Mischok.
+
+The façades, roofs and lawns use further Poly Haven scans under CC0: [brick_wall_10](https://polyhaven.com/a/brick_wall_10), [red_brick](https://polyhaven.com/a/red_brick), [yellow_brick](https://polyhaven.com/a/yellow_brick), [large_sandstone_blocks](https://polyhaven.com/a/large_sandstone_blocks), [white_stucco](https://polyhaven.com/a/white_stucco), [roof_slates_02](https://polyhaven.com/a/roof_slates_02) and [leafy_grass](https://polyhaven.com/a/leafy_grass). Some of the furniture, plants, tableware, baskets, fruit, cakes and pastries in the flat, the shop and the bakery are Poly Haven models, also CC0.
 
 The high street bakery windows use the [kernelCAD bakery display case](https://kernelcad.com/catalog/retail-store/bakery-display-case/) under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/). The game fits the counter to each window and separates its glass from the stocked trays.
+
+## Home, food and appliances
+
+The following Sketchfab models, distributed through [Objaverse](https://huggingface.co/datasets/allenai/objaverse), are licensed under [Creative Commons Attribution](https://creativecommons.org/licenses/by/4.0/). They were scaled, simplified, recompressed and given game materials. The creators do not endorse this game.
+
+Furniture and toys in the flat:
+
+| Original | Creator |
+| --- | --- |
+| [Mid-Century Modern Chair](https://sketchfab.com/3d-models/afc4b601ed2d434982959be87526909f) | rcaicedo |
+| [Poliform_Bed](https://sketchfab.com/3d-models/16070c2e6faa405391ab7ada8bb0aed6) | lex_ram |
+| [Couch](https://sketchfab.com/3d-models/c48637d694b04666b93f892dfdc30cdc) | jeandiz |
+| [Denim Whale Plush](https://sketchfab.com/3d-models/e099fdc80c954e44b784d9b9127ec4fc) | mattyu |
+| [Rocking Horse](https://sketchfab.com/3d-models/cef5f4c0aece4e8f8d670c0f27114d69) | mervemacit |
+| [My Edited 3D Scan - Tutorial](https://sketchfab.com/3d-models/328852a55f8a4fd88b7d7b459962e559) | nebulousflynn |
+| [Wooden Train Toy](https://sketchfab.com/3d-models/3078ed18f3c444f3aadb9f7b48f1e1b5) | mattyu |
+| [Prop Globe](https://sketchfab.com/3d-models/acbc64addc98410582d1f631dd9b6d5f) | RosbergenDesigns |
+| [teddy_bear](https://sketchfab.com/3d-models/459ce5b99da947438d3ea11d7c0d4225) | colinethille |
+
+Kitchen and laundry appliances:
+
+| Original | Creator |
+| --- | --- |
+| [Washing Machine (new)](https://sketchfab.com/3d-models/82c91049303f4664a56cc0eaffa8d662) | bulgakov |
+| [Dishwasher](https://sketchfab.com/3d-models/dbd9076c131f4d63b7b39490c560c173) | phoriakevin |
+| [Refrigerator](https://sketchfab.com/3d-models/38a739d5361547b7b8b7d87ab73c9fa3) | patrakeevasveta |
+| [Oven No.1](https://sketchfab.com/3d-models/be59c580bda64e63bd9e8520f431be55) | lutzwesterfeld |
+| [Induction Stove No.1](https://sketchfab.com/3d-models/336d3327c28e4a1b905ea74f1e0b5a4b) | lutzwesterfeld |
+| [Kitchen Hood Model 3D fbx](https://sketchfab.com/3d-models/0be84630c8e84508926c5922c541e1ce) | piotr.suchecki |
+| [Water Kettle](https://sketchfab.com/3d-models/7075f67e22524936ad00939c0ef939ed) | AmarthGul |
+| [Toaster](https://sketchfab.com/3d-models/0dd620043178479db6752ab103b1e04e) | temp0.crazy |
+| [Microwave Oven](https://sketchfab.com/3d-models/3421e492257f40959859104f46128304) | Mustafa97 |
+
+Groceries and shop fittings:
+
+| Original | Creator |
+| --- | --- |
+| [Display Case for Groceries](https://sketchfab.com/3d-models/2b777f898a3d4ee9bf124390f0440b31) | k.che4in |
+| [Milk](https://sketchfab.com/3d-models/5e8d71045e2040ba8f6619d86d204cf5) | Multipainkiller_Studio |
+| [Yogurt](https://sketchfab.com/3d-models/4579b3b552874f4899d47441aa30ce7d) | polfe3 |
+| [Ketchup](https://sketchfab.com/3d-models/4e05b99389e44f71b22e284c05d380d5) | bobasrego |
+| [Jam jar](https://sketchfab.com/3d-models/4e43eb29aa144bdbada1ec500d218a81) | Shrimp_Boy |
+| [Egg box](https://sketchfab.com/3d-models/39fcb564613c45c1a2689410fb49c6f0) | adresen |
+| [Water Bottle](https://sketchfab.com/3d-models/d17b8f44d1544364b8ad9fe2554ddfdf) | Blender3D |
+| [Classic wine bottle with label](https://sketchfab.com/3d-models/7ce93c8c3db74d3eb6421b5579717938) | ilya.terekhin |
+| [ACE](https://sketchfab.com/3d-models/79e0499328ca420783c8c98695732930) | rivpe69 |
+| [Cheese Sticks](https://sketchfab.com/3d-models/18cccdb3986641b8bc205c203dc8b24e) | ritesh3 |
+
+Bread:
+
+| Original | Creator |
+| --- | --- |
+| [Bloomer](https://sketchfab.com/3d-models/daf4801f72ae4f9eba9c338afbbb2926) | Igrodev |
+| [Tiger loaf](https://sketchfab.com/3d-models/3aa235f727a6456b8170e06a2138798c) | meerschaumdigital |
+| [Bagel](https://sketchfab.com/3d-models/80eddf91ba0e490099a56a7da413d034) | meerschaumdigital |
+| [Loaf](https://sketchfab.com/3d-models/8175832c9f0f45559de7aff797940d3e) | meerschaumdigital |
+| [Nut loaf](https://sketchfab.com/3d-models/8b793c5ff4034c099fd29f8e63dbab1c) | meerschaumdigital |
+| [Crusty loaf](https://sketchfab.com/3d-models/a605905280c54e90ae8876b50f93f2d1) | meerschaumdigital |
+| [Baguette](https://sketchfab.com/3d-models/ba8e9641ce0b433bbcb0416e035a9079) | terrielsimmons |
+| [Twisted loaf](https://sketchfab.com/3d-models/f5ac20ab3a984cc2a5a9e4ee72567bd1) | therendercode |
+| [Long loaf](https://sketchfab.com/3d-models/ce86584fa4e240239f6325146be7d76f) | bogdanzloy20280 |
+
+The layout of the Market Hall draws on published descriptions of the [Cobham](https://corporate.sainsburys.co.uk/news/press-releases/sainsburys-completes-transformation-of-flagship-cobham-superstore/) and [Tonbridge](https://corporate.sainsburys.co.uk/news/press-releases/sainsburys-transforms-its-tonbridge-supermarket-into-new-flagship-store/) stores. No imagery from either page is bundled.
 
 ## Interface and sound
 
@@ -55,7 +122,7 @@ The opening screen uses a photorealistic image generated with OpenAI ImageGen fr
 
 The interface follows Sainsbury’s published [Luna guidance](https://dev.luna.js-devops.co.uk/guidelines) for brand and monochrome colours, 2px and 4px corners, spacing, 48px targets and button emphasis. Labels use Arial. Headings, store signs, checkout screens and the car display use [Nunito](https://github.com/googlefonts/nunito) under the SIL Open Font License in place of the Mary Ann brand font. Signs use a local copy of Mary Ann when one is installed. The wordmark reuses the storefront vector. Controls use [Remix Icon](https://remixicon.com/) 4.9.1 by Remix Design under the Remix Icon License v1.0, with custom boot and pedal symbols.
 
-The checkout prompts, bag, receipt, footstep, door and vehicle sounds were generated with Sound. The game mixes them with effects synthesised using Web Audio.
+The checkout prompts, bag, receipt, footstep, door and vehicle sounds were generated with Sound. The game mixes them with effects synthesised using Web Audio. The music on the kitchen radio and the background of each place are synthesised too. The radio contains no broadcast audio: its last position opens [BBC Sounds](https://www.bbc.co.uk/sounds) in a new tab.
 
 ## Software and notices
 

@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <link rel="preload" href="knightsbridge.webp?v=2320afc6cc" as="image" />
     <title>Grocery Run • Knightsbridge</title>
-    <link rel="preload" as="script" href="game.js?v=6f387f78fc" />
+    <link rel="preload" as="script" href="game.js?v=5fd4a5558f" />
     <link
       rel="icon"
       href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzMiAzMiI+PHJlY3Qgd2lkdGg9IjMyIiBoZWlnaHQ9IjMyIiByeD0iOCIgZmlsbD0iI2VmNjgxMCIvPjxwYXRoIGZpbGw9IndoaXRlIiBkPSJNNSAxM0gyN0wyNCAyNUg4WiIvPjxwYXRoIGQ9Ik0xMCAxNEwxNSA2TTIyIDE0TDE3IDYiIGZpbGw9Im5vbmUiIHN0cm9rZT0id2hpdGUiIHN0cm9rZS13aWR0aD0iMi41Ii8+PC9zdmc+"
@@ -687,7 +687,7 @@ body.atcar #audio {
   pointer-events: none;
 }
 #storeMap.expanded {
-  width: min(470px, 94vw, 74vh);
+  width: min(440px, 94vw, 46vh);
   bottom: 50%;
   left: 50%;
   transform: translate(-50%, 50%);
@@ -745,7 +745,7 @@ body.checkout > canvas:not(#radar) {
     bottom: 8px;
   }
   #storeMap.expanded {
-    width: min(94vw, 68vh);
+    width: min(94vw, 42vh);
   }
 }
 #equipment:not([hidden]) {
@@ -5027,6 +5027,10 @@ body #tools #timeButton {
   opacity: 1;
 }
 
+#controls #step:disabled ~ #tillKey {
+  display: none;
+}
+
 /* Secondary */
 :is(#equipment #smallBin, #equipment #cancelBin, #journey #bill, #controls #back, #controls #more, #service button,
     #interactions .actionBar button:not(#hint), #timePanel .seasonGrid button) {
@@ -6136,38 +6140,13 @@ body #journey #walkHome:not([hidden]) {
   font:700 14px Inter,sans-serif;
 }
 
-#walkMap {width:min(920px,94vw);max-height:90dvh;border:none;padding:0;border-radius:10px;color:#283835;background:white}
-#walkMap::backdrop {background:#132225aa}
-#walkMap header,#walkMap section {display:flex;align-items:center;gap:16px}
-#walkMap header {padding:8px 16px;background:#164b42;color:white;font-size:20px;font-weight:750;justify-content:space-between}
-#walkMap button,#streetTrips #exploreWalks,#rideTube {border:0;font:650 14px Inter,sans-serif;cursor:pointer}
-#walkMap header button {color:white;background:transparent;font-size:26px;width:40px;height:40px}
-#walkMap section {padding:12px}
-#walkMap svg {width:100%;min-width:0;border-radius:5px}
-#walkMap div {min-width:235px}
-#walkMap strong {display:block;margin:6px}
-#walkMap div button {background:white;color:#263831;width:100%;display:flex;align-items:center;gap:9px;min-height:40px;padding:4px;border-top:1px solid #eee}
-#walkMap b {display:grid;place-items:center;border-radius:50%;width:24px;height:24px;color:white;background:#184c42;font-size:12px}
-#walkMap [data-id] {cursor:pointer}
-#walkMap div button:hover {background:#fff1df}
+#streetTrips #exploreWalks,#rideTube {border:0;font:650 14px Inter,sans-serif;cursor:pointer}
 #streetTrips #exploreWalks,#rideTube {background:#fff;color:#193d38;border-radius:3px;min-height:42px;padding:8px 14px}
 #rideTube:not([hidden]) {position:fixed;bottom:21%;left:50%;transform:translateX(-50%);background:#163574;color:white;z-index:12}
 body.onTube > :not(canvas):not(#rideTube) {display:none!important}
 body.onTube #radar {display:none!important}
 @media(max-width:700px),(max-height:540px){
- #walkMap section {display:block}
- #walkMap div {display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr))}
- #walkMap strong {grid-column:1/-1}
- #walkMap div button {font-size:12px;min-height:44px}
- #walkMap svg {max-height:44dvh}
  #streetTrips #exploreWalks {padding:6px 9px;font-size:12px}
-}
-@media(min-width:600px) and (max-height:540px){
- #walkMap section {display:flex;gap:10px;padding:8px}
- #walkMap header {height:42px;padding:0 12px}
- #walkMap div {min-width:325px;grid-template-columns:1fr 1fr}
- #walkMap div button {padding:2px;gap:4px;min-height:38px}
- #walkMap svg {max-height:69dvh}
 }
 @media(max-width:559px) {
  #streetTrips {gap:4px}
@@ -6445,6 +6424,228 @@ body > canvas:not(#radar) {
   max-height: 100dvh;
 }
 </style>
+    <style>
+/* Area map: a chart with pins beside a searchable list. */
+#walkMap {
+  width: min(1180px, 95vw); height: min(740px, 90dvh); max-width: none; max-height: none;
+  padding: 0; border: 0; border-radius: 4px; overflow: hidden; background: var(--paper); color: var(--ink);
+  font: 500 15px/1.35 var(--text); box-shadow: 0 12px 48px #0006;
+}
+#walkMap[open] {
+  display: grid; grid: 'head head' 56px 'list chart' minmax(0, 1fr) / 340px minmax(0, 1fr);
+}
+#walkMap::backdrop { background: #10191dad; }
+#walkMap :is(h2, h3, p, ul) { margin: 0; padding: 0; }
+#walkMap [hidden] { display: none !important; }
+#walkMap button { border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
+#walkMap svg { display: block; width: 100%; height: 100%; }
+#walkMap :is(button, .shut, i, b, label) > svg { fill: currentColor; }
+#walkMap :is(button, input, .chart):focus-visible { outline: 3px solid var(--focus); outline-offset: -3px; box-shadow: none; }
+
+#walkMap header { grid-area: head; display: flex; align-items: center; gap: 12px; padding-left: 16px; border-bottom: 1px solid var(--line); }
+#walkMap h2 { font: 800 20px/1.2 var(--display); color: var(--darker); white-space: nowrap; }
+#walkMap header p { flex: 1; color: #666; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+#walkMap .shut { width: 56px; height: 56px; padding: 16px; }
+#walkMap .shut:hover { background: var(--surface); }
+
+#walkMap .places { grid-area: list; display: flex; flex-direction: column; min-height: 0; min-width: 0; border-right: 1px solid var(--line); }
+#walkMap label { position: relative; margin: 12px 12px 8px; }
+#walkMap label > svg { position: absolute; left: 12px; top: 13px; width: 20px; height: 20px; color: #666; pointer-events: none; }
+#walkMap input {
+  width: 100%; height: 46px; padding: 0 12px 0 42px; border: 1px solid #8c8c8c; border-radius: 2px;
+  background: var(--paper); color: var(--ink); font: 500 16px var(--text); box-sizing: border-box;
+}
+#walkMap nav { flex: none; display: flex; flex-wrap: wrap; gap: 6px; padding: 0 12px 10px; }
+#walkMap nav button { flex: none; min-height: 34px; padding: 0 12px; border-radius: 17px; background: var(--surface); font-size: 13px; font-weight: 650; }
+#walkMap nav button:hover { background: #e4e4e4; }
+#walkMap nav button[aria-pressed='true'] { background: var(--darker); color: white; }
+#walkMap ul { flex: 1; min-height: 0; overflow-y: auto; list-style: none; border-top: 1px solid var(--line); overscroll-behavior: contain; }
+#walkMap li button { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 56px; padding: 8px 14px 8px 12px; text-align: left; font-weight: 700; color: var(--darker); }
+#walkMap li button:hover { background: var(--surface); }
+#walkMap li button[aria-current='true'] { background: #fff1e5; box-shadow: inset 4px 0 var(--orange); }
+#walkMap li span { flex: 1; min-width: 0; }
+#walkMap small { display: block; font-size: 13px; font-weight: 500; line-height: 1.3; color: #666; }
+#walkMap em { font-style: normal; font-size: 13px; font-weight: 600; color: #666; white-space: nowrap; font-variant-numeric: tabular-nums; }
+#walkMap i { flex: none; display: grid; width: 34px; height: 34px; padding: 8px; box-sizing: border-box; border-radius: 50%; background: var(--tint); color: white; }
+#walkMap .none { padding: 24px 16px; color: #666; text-align: center; }
+
+#walkMap .chart { grid-area: chart; position: relative; overflow: hidden; background: #ece9e2; touch-action: none; cursor: grab; user-select: none; -webkit-user-select: none; }
+#walkMap .chart:active { cursor: grabbing; }
+#walkMap .chart > svg { position: absolute; inset: 0; }
+#walkMap .photo { background: #39444a; }
+#walkMap .photo .plan { display: none; }
+#walkMap .names { font: 650 2.9px var(--text); fill: #59636a; stroke: #ffffffd9; stroke-width: 0.7; paint-order: stroke; stroke-linejoin: round; }
+#walkMap .photo .names { fill: white; stroke: #1a2226cc; }
+#walkMap .route { fill: none; stroke: var(--orange); stroke-width: 5px; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 0.1 9; vector-effect: non-scaling-stroke; }
+#walkMap .route.under { stroke: white; stroke-width: 9px; stroke-dasharray: none; stroke-opacity: 0.9; }
+#walkMap .pins { position: absolute; inset: 0; isolation: isolate; pointer-events: none; }
+#walkMap .pins > * { position: absolute; left: -15px; top: -15px; width: 30px; height: 30px; padding: 0; }
+#walkMap .pins button { pointer-events: auto; overflow: visible; }
+#walkMap .pins button::after { content: ''; position: absolute; inset: -6px; border-radius: 50%; }
+#walkMap .pins i { width: 30px; height: 30px; padding: 5px; border: 2px solid white; box-shadow: 0 1px 5px #0006; transition: transform 0.15s; }
+#walkMap .pins span {
+  position: absolute; top: 31px; left: 50%; transform: translateX(-50%); visibility: hidden; white-space: nowrap; pointer-events: none;
+  font-size: 12px; font-weight: 700; line-height: 16px; color: #262626; text-shadow: 0 0 3px white, 0 0 3px white, 0 0 3px white, 0 0 2px white;
+}
+#walkMap .photo .pins span { color: white; text-shadow: 0 0 3px black, 0 0 3px black, 0 0 3px black; }
+#walkMap .pins :is(.named, button:hover) span { visibility: visible; }
+#walkMap .pins button:hover { z-index: 2; }
+#walkMap .pins .chosen { z-index: 3; }
+#walkMap .pins .chosen i { transform: scale(1.3); }
+#walkMap .pins .chosen span { top: 36px; }
+#walkMap .pins .bus { left: -9px; top: -9px; width: 18px; height: 18px; padding: 2px; box-sizing: border-box; border-radius: 3px; background: #dc241f; color: white; transition: transform 0.25s linear; }
+#walkMap .pins .me { left: -10px; top: -10px; width: 20px; height: 20px; z-index: 2; box-sizing: border-box; border: 3px solid white; border-radius: 50%; background: #0864da; box-shadow: 0 0 0 8px #0864da33, 0 1px 4px #0006; }
+#walkMap .me::before { content: ''; position: absolute; left: 50%; top: -14px; margin-left: -6px; border: 6px solid transparent; border-top: 0; border-bottom: 9px solid #0864da; }
+#walkMap .looks, #walkMap .zoom { position: absolute; display: flex; background: var(--paper); border-radius: 2px; box-shadow: var(--lift); overflow: hidden; cursor: default; }
+#walkMap .looks { left: 12px; top: 12px; }
+#walkMap .looks button { min-width: 68px; height: 40px; padding: 0 14px; font-size: 14px; font-weight: 700; }
+#walkMap .looks button[aria-pressed='true'] { background: var(--darker); color: white; }
+#walkMap .zoom { right: 12px; top: 12px; flex-direction: column; }
+#walkMap .zoom button { width: 44px; height: 44px; padding: 11px; }
+#walkMap .zoom button + button { border-top: 1px solid var(--line); }
+#walkMap .zoom button:hover { background: var(--surface); }
+#walkMap article {
+  position: absolute; left: 12px; right: 12px; bottom: 12px; max-width: 520px; margin: auto; padding: 12px 12px 12px 16px; display: flex; align-items: center; gap: 16px;
+  background: var(--paper); border-radius: 4px; box-shadow: 0 4px 20px #0005; cursor: default;
+}
+#walkMap .about { flex: 1; min-width: 0; }
+#walkMap h3 { font: 800 17px/1.25 var(--display); color: var(--darker); }
+#walkMap .about p { font-size: 13px; color: #595959; }
+#walkMap .about .far { margin-top: 3px; font-weight: 700; color: var(--darker); }
+#walkMap .go { flex: none; display: flex; align-items: center; gap: 8px; min-height: 48px; padding: 0 18px 0 14px; border-radius: 2px; background: var(--orange); color: #1c1c1c; font-weight: 750; }
+#walkMap .go:hover { background: #ff8424; }
+#walkMap .go:disabled { background: #e3e3e3; color: #6a6a6a; cursor: default; }
+#walkMap .go svg { width: 20px; height: 20px; }
+
+@media (max-width: 760px) and (orientation: portrait) {
+  #walkMap { width: 100vw; height: 100dvh; margin: 0; border-radius: 0; }
+  #walkMap[open] { grid: 'head' calc(52px + env(safe-area-inset-top)) 'chart' minmax(0, 1.15fr) 'list' minmax(0, 1fr) / minmax(0, 1fr); }
+  #walkMap header { padding-top: env(safe-area-inset-top); }
+  #walkMap .places { border: 0; border-top: 1px solid var(--line); padding-bottom: env(safe-area-inset-bottom); }
+  #walkMap nav { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+  #walkMap nav button { min-height: 40px; border-radius: 20px; }
+}
+@media (max-height: 540px) and (orientation: landscape) {
+  #walkMap { width: 100vw; height: 100dvh; margin: 0; border-radius: 0; }
+  #walkMap[open] { grid: 'head chart' 48px 'list chart' minmax(0, 1fr) / minmax(280px, 40%) minmax(0, 1fr); padding: 0 env(safe-area-inset-right) 0 env(safe-area-inset-left); box-sizing: border-box; }
+  #walkMap header { border-right: 1px solid var(--line); }
+  #walkMap header p { font-size: 12px; }
+  #walkMap .shut { width: 48px; height: 48px; padding: 13px; }
+  #walkMap label { margin: 6px 8px; }
+  #walkMap label > svg { top: 10px; }
+  #walkMap input { height: 40px; }
+  #walkMap nav { flex-wrap: nowrap; overflow-x: auto; padding: 0 8px 6px; scrollbar-width: none; }
+  #walkMap li button { min-height: 48px; padding-block: 4px; }
+  #walkMap article { padding: 8px 8px 8px 12px; gap: 10px; }
+}
+@media (prefers-reduced-motion: reduce) { #walkMap * { transition: none !important; } }
+</style>
+    <style>
+/* Driving controls. Thumbs work a wheel on the left and pedals on the right.
+   With a mouse and keyboard the same parts become one compact dashboard. */
+#pedals:not([hidden]) {
+  position: fixed; z-index: 6; inset: auto 0 0; margin: 0; padding: 0; transform: none; width: auto; height: auto;
+  display: flex; align-items: flex-end; justify-content: space-between; gap: 0; background: none; pointer-events: none;
+  user-select: none; -webkit-user-select: none; touch-action: none;
+  padding: 0 max(12px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+}
+#pedals > * { pointer-events: auto; }
+#pedals svg { display: block; }
+#pedals button::before, #pedals button::after { content: none !important; display: none !important; }
+#steerWheel { position: relative; flex: none; width: 148px; height: 148px; border-radius: 50%; cursor: grab; touch-action: none; }
+#steerWheel.turning { cursor: grabbing; }
+#steerWheel > svg { width: 100%; height: 100%; filter: drop-shadow(0 2px 6px #0007); will-change: transform; }
+body #pedals #steerWheel button {
+  position: absolute; top: 50%; width: 48px; height: 64px; min-width: 0; margin: -32px 0 0; padding: 12px; display: grid; place-items: center; gap: 0;
+  border: 0; border-radius: 26px; background: none; color: white; box-shadow: none; touch-action: none; --size: 0;
+}
+body #pedals #steerWheel #left { left: 20px; }
+body #pedals #steerWheel #right { right: 20px; }
+body #pedals #steerWheel button svg { width: 28px; height: 28px; fill: currentColor; opacity: 0.85; }
+body #pedals #steerWheel button.held { color: #ff9a45; background: none; }
+body #pedals #steerWheel kbd { display: none; }
+
+#dash {
+  position: relative; flex: none; width: 92px; height: 92px; border-radius: 50%; background: #16191ce8; color: white; text-align: center;
+  box-shadow: 0 2px 10px #0006; font-variant-numeric: tabular-nums;
+}
+#dash svg { position: absolute; inset: 0; transform: rotate(135deg); }
+#dash circle { fill: none; stroke-width: 5; stroke: #ffffff2b; stroke-dasharray: 75 100; stroke-linecap: round; }
+#dash .now { stroke: white; stroke-dashoffset: 75; stroke-linecap: butt; transition: stroke-dashoffset 0.15s linear, stroke 0.2s; }
+#dash .limit { stroke: var(--orange); stroke-dasharray: 1.4 100; stroke-dashoffset: -50; stroke-linecap: butt; }
+#dash.fast .now { stroke: #ff8a2b; }
+#dash strong { position: absolute; inset: 18px 0 auto; font: 800 30px/34px var(--display); }
+#dash small { position: absolute; inset: 50px 0 auto; font: 600 11px/12px var(--text); color: #c9ced2; }
+#dash span { position: absolute; inset: auto 0 6px; display: flex; justify-content: center; gap: 3px; margin: 0; padding: 0; border: 0; background: none; }
+#dash i { flex: none; box-sizing: border-box; width: 15px; height: 16px; margin: 0; padding: 0; border: 0; background: none; font: 700 12px/16px var(--text); color: #9aa3aa; }
+#dash i::before, #dash i::after { content: none; }
+#dash i.in { color: white; background: var(--orange-hover); border-radius: 2px; }
+
+#feet { display: flex; align-items: flex-end; gap: 10px; }
+body #pedals #feet button {
+  position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-width: 0; margin: 0; padding: 0;
+  border: 0; border-radius: 12px; background: #fffffff0; color: var(--darker); box-shadow: 0 2px 8px #0006; font: 700 12px/14px var(--text); touch-action: none;
+  transition: transform 0.08s, background 0.1s; transform-origin: 50% 100%;
+}
+body #pedals #feet button svg { width: 28px; height: 28px; fill: currentColor; }
+body #pedals #feet #gas { width: 76px; height: 116px; background: var(--orange); color: #1c1c1c; }
+body #pedals #feet #brake { width: 76px; height: 92px; }
+body #pedals #feet #reverse { width: 54px; height: 64px; }
+body #pedals #feet button.held { transform: perspective(240px) rotateX(16deg) scale(0.96); background: #262626; color: white; box-shadow: 0 0 0 3px #ff9a45; }
+#pedals :is(button):focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+
+/* Phone and tablet: the dial rides above the pedals, the small map above the wheel. */
+@media (pointer: coarse), (max-width: 940px) {
+  #dash { position: absolute; right: max(12px, env(safe-area-inset-right)); bottom: calc(140px + env(safe-area-inset-bottom)); }
+  #feet kbd { display: none; }
+  body.atcar #radar { left: max(12px, env(safe-area-inset-left)); right: auto; bottom: calc(176px + env(safe-area-inset-bottom)); }
+}
+@media (pointer: coarse) and (max-height: 520px), (max-width: 940px) and (max-height: 520px) {
+  #steerWheel { width: 156px; height: 156px; }
+  #dash { right: 50%; bottom: max(12px, env(safe-area-inset-bottom)); margin-right: -46px; }
+  body.atcar #radar { bottom: auto; top: 64px; }
+}
+@media (max-width: 480px) {
+  #steerWheel { width: 142px; height: 142px; }
+  #feet { gap: 6px; }
+  body #pedals #feet #gas { width: 68px; }
+  body #pedals #feet #brake { width: 64px; }
+  body #pedals #feet #reverse { width: 50px; font-size: 11px; }
+}
+@media (max-width: 374px) {
+  #steerWheel { width: 132px; height: 132px; }
+  body #pedals #feet :is(#gas, #brake) { width: 56px; }
+}
+
+/* Mouse and keyboard: one dashboard in the middle, with the keys on it. */
+@media (pointer: fine) and (min-width: 941px) and (min-height: 521px) {
+  #pedals:not([hidden]) {
+    inset: auto auto var(--edge) 50%; transform: translateX(-50%); align-items: center; gap: 20px; padding: 10px 14px 10px 10px; pointer-events: auto;
+    background: var(--paper); border-radius: 4px; box-shadow: var(--lift);
+  }
+  #steerWheel { width: 172px; height: 80px; border-radius: 4px; }
+  #steerWheel > svg { width: 80px; margin: auto; filter: none; }
+  body #pedals #steerWheel button { width: 40px; height: 48px; margin-top: -24px; padding: 0; border-radius: 2px; background: var(--surface); color: var(--darker); grid-template-rows: 18px 18px; align-content: center; gap: 4px; }
+  body #pedals #steerWheel #left { left: 0; }
+  body #pedals #steerWheel #right { right: 0; }
+  body #pedals #steerWheel button svg { width: 18px; height: 18px; opacity: 1; }
+  body #pedals #steerWheel button.held { background: var(--darker); color: white; }
+  body #pedals :is(#steerWheel, #feet) kbd {
+    display: block; min-width: 0; height: auto; padding: 0; border: 0; background: none; box-shadow: none; color: inherit; font: 700 12px/16px var(--text); opacity: 0.72;
+  }
+  #pedals kbd::before { content: none !important; }
+  #dash { width: 84px; height: 84px; box-shadow: none; }
+  #dash strong { inset: 14px 0 auto; font-size: 28px; }
+  #dash small { top: 45px; }
+  #feet { gap: 8px; align-items: center; }
+  body #pedals #feet button { width: 76px; height: 72px; border-radius: 2px; background: var(--surface); box-shadow: none; gap: 3px; }
+  body #pedals #feet #gas { width: 88px; height: 72px; }
+  body #pedals #feet :is(#brake, #reverse) { width: 76px; height: 72px; }
+  body #pedals #feet button svg { width: 22px; height: 22px; }
+  body #pedals #feet button.held { transform: translateY(2px); box-shadow: none; }
+}
+@media (prefers-reduced-motion: reduce) { #pedals * { transition: none !important; } }
+</style>
   </head>
   <body>
     <dialog id="opening" aria-labelledby="gameTitle" aria-busy="true" data-state="loading">
@@ -6691,18 +6892,24 @@ body > canvas:not(#radar) {
     <button id="carView" hidden>Cockpit · V</button>
     <div id="journey" hidden><button id="walkHome" hidden>Walk home · N</button><button id="bill">Receipt · B</button><button id="route">Walk to exit</button></div>
     <div id="pedals" hidden>
-      <button id="left" aria-label="Steer left" title="Steer left"><kbd>A</kbd></button
-      ><button id="right" aria-label="Steer right" title="Steer right"><kbd>D</kbd></button
-      ><button id="reverse" title="Reverse" aria-label="Reverse"><kbd>S</kbd></button
-      ><button id="brake" aria-label="Brake" title="Brake"><kbd>Space</kbd></button
-      ><button id="gas" aria-label="Accelerate" title="Accelerate"><kbd>W</kbd></button>
+      <div id="steerWheel">
+        <svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="43" fill="#16191c66" stroke="#24282c" stroke-width="11"/><path fill="none" stroke="#ffffff38" stroke-width="1.2" d="M50 3A47 47 0 0 1 97 50A47 47 0 0 1 50 97A47 47 0 0 1 3 50A47 47 0 0 1 50 3"/><path fill="#24282c" d="M10 44H38Q50 34 62 44H90V56H64Q60 66 56 68L55 92H45L44 68Q40 66 36 56H10Z"/><circle cx="50" cy="53" r="6" fill="#444a50"/><path fill="#f06c00" d="M46 2.2h8v9.6h-8z"/></svg>
+        <button id="left" aria-label="Steer left" title="Steer left"><svg aria-hidden="true" viewBox="0 0 24 24"  ><path d="M7.82843 10.9999H20V12.9999H7.82843L13.1924 18.3638L11.7782 19.778L4 11.9999L11.7782 4.22168L13.1924 5.63589L7.82843 10.9999Z"/></svg><kbd>A</kbd></button>
+        <button id="right" aria-label="Steer right" title="Steer right"><svg aria-hidden="true" viewBox="0 0 24 24"  ><path d="M16.1716 10.9999L10.8076 5.63589L12.2218 4.22168L20 11.9999L12.2218 19.778L10.8076 18.3638L16.1716 12.9999H4V10.9999H16.1716Z"/></svg><kbd>D</kbd></button>
+      </div>
+      <div id="dash" role="img" aria-label="Speed"><svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="43" pathLength="100"/><circle class="now" cx="50" cy="50" r="43" pathLength="100"/><circle class="limit" cx="50" cy="50" r="43" pathLength="100"/></svg><strong>0</strong><small>mph</small><span><i>P</i><i>R</i><i>D</i></span></div>
+      <div id="feet">
+        <button id="reverse" title="Reverse" aria-label="Reverse"><svg aria-hidden="true" viewBox="0 0 24 24"  ><path d="M13.0001 16.1716L18.3641 10.8076L19.7783 12.2218L12.0001 20L4.22192 12.2218L5.63614 10.8076L11.0001 16.1716V4H13.0001V16.1716Z"/></svg>Reverse<kbd>S</kbd></button>
+        <button id="brake" aria-label="Brake" title="Brake"><svg aria-hidden="true" viewBox="0 0 24 24"  ><path d="M12 22C6.47715 22 2 17.5228 2 12C2 6.47715 6.47715 2 12 2C17.5228 2 22 6.47715 22 12C22 17.5228 17.5228 22 12 22ZM12 20C16.4183 20 20 16.4183 20 12C20 7.58172 16.4183 4 12 4C7.58172 4 4 7.58172 4 12C4 16.4183 7.58172 20 12 20ZM9 9H15V15H9V9Z"/></svg>Brake<kbd>Space</kbd></button>
+        <button id="gas" aria-label="Accelerate" title="Accelerate"><svg aria-hidden="true" viewBox="0 0 24 24"  ><path d="M13.0001 7.82843V20H11.0001V7.82843L5.63614 13.1924L4.22192 11.7782L12.0001 4L19.7783 11.7782L18.3641 13.1924L13.0001 7.82843Z"/></svg>Go<kbd>W</kbd></button>
+      </div>
     </div>
     <div id="equipment" hidden>
       <button id="smallBin"><kbd>1</kbd>Take basket</button>
       <button id="bigBin"><kbd>2</kbd>Take trolley</button>
       <button id="cancelBin" hidden aria-label="Cancel" title="Cancel"></button>
     </div>
-    <script>globalThis.gamePacks={"packs":[{"src":"models.bin?v=01121b7757","size":16434930,"files":[["assets/fleet/cars.glb.gz",0,4117231],["assets/fleet/kensington.glb.gz",4117231,1752884],["assets/fleet/routemaster.glb.gz",5870115,115537],["assets/fleet/street.glb.gz",5985652,1100974],["assets/people/crowd.gz",7086626,5231513],["assets/right.glb",12318139,94004],["assets/shopper.glb",12412143,94500],["assets/surfaces/bakery-display-case.glb.gz",12506643,50068],["assets/surfaces/gazania.glb.gz",12556711,356849],["assets/surfaces/urban_street_01_1k.hdr",12913560,1840705],["assets/trees.gz",14754265,1680665]]},{"src":"images.bin?v=da5fc78093","size":5739020,"files":[["assets/fresh.webp",0,503518],["assets/grocery.webp",503518,503714],["assets/packs/Ru1.webp",1007232,25176],["assets/packs/Ru2.webp",1032408,58474],["assets/packs/Ru3.webp",1090882,51512],["assets/packs/Tw3.webp",1142394,98228],["assets/packs/Tw4.webp",1240622,86054],["assets/packs/Tw7.webp",1326676,131540],["assets/packs/Tw8.webp",1458216,89630],["assets/packs/after0.webp",1547846,5700],["assets/packs/ap2.webp",1553546,58842],["assets/packs/ap3.webp",1612388,67622],["assets/packs/ap6.webp",1680010,66300],["assets/packs/barilla4.webp",1746310,16038],["assets/packs/barilla6.webp",1762348,10768],["assets/packs/barilla7.webp",1773116,12858],["assets/packs/barilla8.webp",1785974,12572],["assets/packs/border1.webp",1798546,9184],["assets/packs/border2.webp",1807730,8878],["assets/packs/border3.webp",1816608,25672],["assets/packs/border5.webp",1842280,13670],["assets/packs/border9.webp",1855950,13144],["assets/packs/cadbury0.webp",1869094,11548],["assets/packs/cadbury4.webp",1880642,12514],["assets/packs/cadbury6.webp",1893156,13822],["assets/packs/dolmio6.webp",1906978,19620],["assets/packs/dolmio8.webp",1926598,24072],["assets/packs/doritos1.webp",1950670,21156],["assets/packs/doritos2.webp",1971826,26734],["assets/packs/heinz2.webp",1998560,19732],["assets/packs/heinz3.webp",2018292,18490],["assets/packs/heinz8.webp",2036782,17656],["assets/packs/heinz9.webp",2054438,17388],["assets/packs/k0.webp",2071826,86962],["assets/packs/k18.webp",2158788,28982],["assets/packs/k2.webp",2187770,38878],["assets/packs/k32.webp",2226648,73676],["assets/packs/k33.webp",2300324,69744],["assets/packs/k4.webp",2370068,43302],["assets/packs/kettle0.webp",2413370,14146],["assets/packs/kettle1.webp",2427516,17310],["assets/packs/kettle2.webp",2444826,13022],["assets/packs/kettle6.webp",2457848,17686],["assets/packs/lindt0.webp",2475534,10704],["assets/packs/lindt1.webp",2486238,10434],["assets/packs/lindt3.webp",2496672,10216],["assets/packs/lindt5.webp",2506888,10442],["assets/packs/nescafe0.webp",2517330,13808],["assets/packs/nescafe7.webp",2531138,15662],["assets/packs/nescafe8.webp",2546800,18692],["assets/packs/or8.webp",2565492,42178],["assets/packs/quaker1.webp",2607670,19998],["assets/packs/quaker3.webp",2627668,22566],["assets/packs/quaker8.webp",2650234,19074],["assets/packs/ready2.webp",2669308,18466],["assets/packs/san2.webp",2687774,19328],["assets/packs/tilda2.webp",2707102,30712],["assets/packs/tilda4.webp",2737814,22984],["assets/packs/toffee2.webp",2760798,21064],["assets/packs/tomato2.webp",2781862,23176],["assets/packs/tomato9.webp",2805038,17992],["assets/surfaces/belfast_sunset_puresky.webp",2823030,29116],["assets/surfaces/brick_wall_001_diffuse_1k.webp",2852146,203536],["assets/surfaces/clean_asphalt_diff_1k.webp",3055682,166266],["assets/surfaces/comfy_cafe.webp",3221948,155030],["assets/surfaces/decor_shop.webp",3376978,224036],["assets/surfaces/gazania-alpha.webp",3601014,50952],["assets/surfaces/gazania.webp",3651966,110196],["assets/surfaces/gear_store.webp",3762162,164128],["assets/surfaces/kloofendal_overcast_puresky.webp",3926290,21904],["assets/surfaces/kloppenheim_03_puresky.webp",3948194,112246],["assets/surfaces/qwantani_dawn_puresky.webp",4060440,13284],["assets/surfaces/qwantani_night_puresky.webp",4073724,72108],["assets/surfaces/rectangular_paving.webp",4145832,76870],["assets/surfaces/red_brick_03.webp",4222702,334414],["assets/surfaces/smooth_concrete_floor_diff_1k.webp",4557116,201142],["assets/surfaces/terrazzo_tiles_diff_1k.webp",4758258,396766],["assets/surfaces/terrazzo_tiles_rough_1k.webp",5155024,28520],["assets/surfaces/urban_street_03.webp",5183544,168098],["assets/surfaces/white_plaster_02_diff_1k.webp",5351642,243900],["assets/surfaces/wood_table_001_diff_1k.webp",5595542,143478]]},{"src":"audio.bin?v=be15b5d16b","size":580784,"files":[["assets/bags.mp3",0,168956],["assets/motor.mp3",168956,241100],["assets/prompts.mp3",410056,150764],["assets/tile.mp3",560820,19964]]}],"game":"game.js?v=6f387f78fc"}</script>
+    <script>globalThis.gamePacks={"packs":[{"src":"models.bin?v=998428ebc1","size":32178427,"files":[["assets/fleet/cars.glb.gz",0,4117231],["assets/fleet/kensington.glb.gz",4117231,1005435],["assets/fleet/routemaster.glb.gz",5122666,115537],["assets/fleet/service.glb.gz",5238203,3553804],["assets/fleet/street.glb.gz",8792007,1100974],["assets/food/bakes.glb.gz",9892981,629763],["assets/food/goods.glb.gz",10522744,1320315],["assets/home/appliances.glb.gz",11843059,1634473],["assets/home/decor.glb.gz",13477532,1839249],["assets/home/furniture.glb.gz",15316781,1634405],["assets/home/light.bin.gz",16951186,1545550],["assets/home/toys.glb.gz",18496736,1481933],["assets/people/crowd.gz",19978669,6910703],["assets/right.glb",26889372,94004],["assets/shopper.glb",26983376,94500],["assets/surfaces/bakery-display-case.glb.gz",27077876,50068],["assets/surfaces/gazania.glb.gz",27127944,356849],["assets/surfaces/urban_street_01_1k.hdr",27484793,1840705],["assets/trees.gz",29325498,2852929]]},{"src":"images.bin?v=c40ffc1328","size":8227820,"files":[["assets/fresh.webp",0,503518],["assets/grocery.webp",503518,503714],["assets/packs/Ru1.webp",1007232,25176],["assets/packs/Ru2.webp",1032408,58474],["assets/packs/Ru3.webp",1090882,51512],["assets/packs/Tw3.webp",1142394,98228],["assets/packs/Tw4.webp",1240622,86054],["assets/packs/Tw7.webp",1326676,131540],["assets/packs/Tw8.webp",1458216,89630],["assets/packs/after0.webp",1547846,5700],["assets/packs/ap2.webp",1553546,58842],["assets/packs/ap3.webp",1612388,67622],["assets/packs/ap6.webp",1680010,66300],["assets/packs/barilla4.webp",1746310,16038],["assets/packs/barilla6.webp",1762348,10768],["assets/packs/barilla7.webp",1773116,12858],["assets/packs/barilla8.webp",1785974,12572],["assets/packs/border1.webp",1798546,9184],["assets/packs/border2.webp",1807730,8878],["assets/packs/border3.webp",1816608,25672],["assets/packs/border5.webp",1842280,13670],["assets/packs/border9.webp",1855950,13144],["assets/packs/cadbury0.webp",1869094,11548],["assets/packs/cadbury4.webp",1880642,12514],["assets/packs/cadbury6.webp",1893156,13822],["assets/packs/dolmio6.webp",1906978,19620],["assets/packs/dolmio8.webp",1926598,24072],["assets/packs/doritos1.webp",1950670,21156],["assets/packs/doritos2.webp",1971826,26734],["assets/packs/heinz2.webp",1998560,19732],["assets/packs/heinz3.webp",2018292,18490],["assets/packs/heinz8.webp",2036782,17656],["assets/packs/heinz9.webp",2054438,17388],["assets/packs/k0.webp",2071826,86962],["assets/packs/k18.webp",2158788,28982],["assets/packs/k2.webp",2187770,38878],["assets/packs/k32.webp",2226648,73676],["assets/packs/k33.webp",2300324,69744],["assets/packs/k4.webp",2370068,43302],["assets/packs/kettle0.webp",2413370,14146],["assets/packs/kettle1.webp",2427516,17310],["assets/packs/kettle2.webp",2444826,13022],["assets/packs/kettle6.webp",2457848,17686],["assets/packs/lindt0.webp",2475534,10704],["assets/packs/lindt1.webp",2486238,10434],["assets/packs/lindt3.webp",2496672,10216],["assets/packs/lindt5.webp",2506888,10442],["assets/packs/nescafe0.webp",2517330,13808],["assets/packs/nescafe7.webp",2531138,15662],["assets/packs/nescafe8.webp",2546800,18692],["assets/packs/or8.webp",2565492,42178],["assets/packs/quaker1.webp",2607670,19998],["assets/packs/quaker3.webp",2627668,22566],["assets/packs/quaker8.webp",2650234,19074],["assets/packs/ready2.webp",2669308,18466],["assets/packs/san2.webp",2687774,19328],["assets/packs/shelf/shot0.webp",2707102,20290],["assets/packs/shelf/shot1.webp",2727392,19758],["assets/packs/shelf/shot10.webp",2747150,9448],["assets/packs/shelf/shot100.webp",2756598,13872],["assets/packs/shelf/shot101.webp",2770470,9562],["assets/packs/shelf/shot102.webp",2780032,10196],["assets/packs/shelf/shot103.webp",2790228,16812],["assets/packs/shelf/shot104.webp",2807040,18048],["assets/packs/shelf/shot105.webp",2825088,11646],["assets/packs/shelf/shot106.webp",2836734,15658],["assets/packs/shelf/shot107.webp",2852392,10774],["assets/packs/shelf/shot108.webp",2863166,11590],["assets/packs/shelf/shot109.webp",2874756,13848],["assets/packs/shelf/shot11.webp",2888604,17170],["assets/packs/shelf/shot110.webp",2905774,14600],["assets/packs/shelf/shot111.webp",2920374,12142],["assets/packs/shelf/shot113.webp",2932516,7016],["assets/packs/shelf/shot114.webp",2939532,19024],["assets/packs/shelf/shot115.webp",2958556,6960],["assets/packs/shelf/shot116.webp",2965516,7340],["assets/packs/shelf/shot117.webp",2972856,3914],["assets/packs/shelf/shot118.webp",2976770,5906],["assets/packs/shelf/shot119.webp",2982676,4548],["assets/packs/shelf/shot12.webp",2987224,16616],["assets/packs/shelf/shot120.webp",3003840,4114],["assets/packs/shelf/shot121.webp",3007954,11856],["assets/packs/shelf/shot122.webp",3019810,10972],["assets/packs/shelf/shot123.webp",3030782,12304],["assets/packs/shelf/shot124.webp",3043086,6670],["assets/packs/shelf/shot125.webp",3049756,8394],["assets/packs/shelf/shot126.webp",3058150,8630],["assets/packs/shelf/shot127.webp",3066780,7204],["assets/packs/shelf/shot13.webp",3073984,14666],["assets/packs/shelf/shot130.webp",3088650,7550],["assets/packs/shelf/shot14.webp",3096200,20242],["assets/packs/shelf/shot15.webp",3116442,17740],["assets/packs/shelf/shot16.webp",3134182,19002],["assets/packs/shelf/shot17.webp",3153184,19850],["assets/packs/shelf/shot2.webp",3173034,20560],["assets/packs/shelf/shot20.webp",3193594,16782],["assets/packs/shelf/shot21.webp",3210376,16580],["assets/packs/shelf/shot22.webp",3226956,10476],["assets/packs/shelf/shot23.webp",3237432,9432],["assets/packs/shelf/shot24.webp",3246864,11206],["assets/packs/shelf/shot25.webp",3258070,15930],["assets/packs/shelf/shot26.webp",3274000,9468],["assets/packs/shelf/shot27.webp",3283468,6230],["assets/packs/shelf/shot28.webp",3289698,10860],["assets/packs/shelf/shot29.webp",3300558,17792],["assets/packs/shelf/shot3.webp",3318350,19218],["assets/packs/shelf/shot30.webp",3337568,11588],["assets/packs/shelf/shot31.webp",3349156,22708],["assets/packs/shelf/shot32.webp",3371864,8346],["assets/packs/shelf/shot34.webp",3380210,12120],["assets/packs/shelf/shot35.webp",3392330,15804],["assets/packs/shelf/shot36.webp",3408134,16548],["assets/packs/shelf/shot37.webp",3424682,12564],["assets/packs/shelf/shot38.webp",3437246,13392],["assets/packs/shelf/shot39.webp",3450638,16510],["assets/packs/shelf/shot4.webp",3467148,22794],["assets/packs/shelf/shot40.webp",3489942,26970],["assets/packs/shelf/shot41.webp",3516912,30344],["assets/packs/shelf/shot42.webp",3547256,24986],["assets/packs/shelf/shot43.webp",3572242,12330],["assets/packs/shelf/shot44.webp",3584572,18274],["assets/packs/shelf/shot45.webp",3602846,20958],["assets/packs/shelf/shot46.webp",3623804,22110],["assets/packs/shelf/shot47.webp",3645914,18136],["assets/packs/shelf/shot48.webp",3664050,17970],["assets/packs/shelf/shot49.webp",3682020,19166],["assets/packs/shelf/shot5.webp",3701186,19388],["assets/packs/shelf/shot50.webp",3720574,22778],["assets/packs/shelf/shot51.webp",3743352,18592],["assets/packs/shelf/shot52.webp",3761944,14180],["assets/packs/shelf/shot53.webp",3776124,16644],["assets/packs/shelf/shot54.webp",3792768,14188],["assets/packs/shelf/shot55.webp",3806956,17570],["assets/packs/shelf/shot56.webp",3824526,25796],["assets/packs/shelf/shot57.webp",3850322,21694],["assets/packs/shelf/shot58.webp",3872016,8230],["assets/packs/shelf/shot59.webp",3880246,9792],["assets/packs/shelf/shot6.webp",3890038,17860],["assets/packs/shelf/shot60.webp",3907898,11140],["assets/packs/shelf/shot61.webp",3919038,15952],["assets/packs/shelf/shot62.webp",3934990,10026],["assets/packs/shelf/shot64.webp",3945016,12088],["assets/packs/shelf/shot66.webp",3957104,10814],["assets/packs/shelf/shot68.webp",3967918,11966],["assets/packs/shelf/shot69.webp",3979884,22750],["assets/packs/shelf/shot7.webp",4002634,15844],["assets/packs/shelf/shot70.webp",4018478,11898],["assets/packs/shelf/shot71.webp",4030376,11804],["assets/packs/shelf/shot72.webp",4042180,12954],["assets/packs/shelf/shot73.webp",4055134,11570],["assets/packs/shelf/shot74.webp",4066704,18754],["assets/packs/shelf/shot75.webp",4085458,13916],["assets/packs/shelf/shot76.webp",4099374,13356],["assets/packs/shelf/shot77.webp",4112730,12532],["assets/packs/shelf/shot78.webp",4125262,10086],["assets/packs/shelf/shot79.webp",4135348,7490],["assets/packs/shelf/shot8.webp",4142838,9608],["assets/packs/shelf/shot80.webp",4152446,6990],["assets/packs/shelf/shot81.webp",4159436,14242],["assets/packs/shelf/shot82.webp",4173678,15182],["assets/packs/shelf/shot83.webp",4188860,13902],["assets/packs/shelf/shot84.webp",4202762,11870],["assets/packs/shelf/shot85.webp",4214632,16080],["assets/packs/shelf/shot86.webp",4230712,13206],["assets/packs/shelf/shot87.webp",4243918,13694],["assets/packs/shelf/shot88.webp",4257612,6804],["assets/packs/shelf/shot89.webp",4264416,14434],["assets/packs/shelf/shot9.webp",4278850,8352],["assets/packs/shelf/shot90.webp",4287202,16918],["assets/packs/shelf/shot91.webp",4304120,17956],["assets/packs/shelf/shot92.webp",4322076,15178],["assets/packs/shelf/shot93.webp",4337254,9328],["assets/packs/shelf/shot94.webp",4346582,8858],["assets/packs/shelf/shot95.webp",4355440,10220],["assets/packs/shelf/shot96.webp",4365660,8288],["assets/packs/shelf/shot97.webp",4373948,8352],["assets/packs/shelf/shot98.webp",4382300,11552],["assets/packs/shelf/shot99.webp",4393852,12472],["assets/packs/tilda2.webp",4406324,30712],["assets/packs/tilda4.webp",4437036,22984],["assets/packs/toffee2.webp",4460020,21064],["assets/packs/tomato2.webp",4481084,23176],["assets/packs/tomato9.webp",4504260,17992],["assets/surfaces/belfast_sunset_puresky.webp",4522252,29116],["assets/surfaces/brick_wall_10.webp",4551368,120004],["assets/surfaces/brick_wall_10_normal.webp",4671372,47776],["assets/surfaces/clean_asphalt_diff_1k.webp",4719148,166266],["assets/surfaces/decor_shop.webp",4885414,224036],["assets/surfaces/gazania-alpha.webp",5109450,50952],["assets/surfaces/gazania.webp",5160402,110196],["assets/surfaces/kloofendal_overcast_puresky.webp",5270598,21904],["assets/surfaces/kloppenheim_03_puresky.webp",5292502,112246],["assets/surfaces/large_sandstone_blocks.webp",5404748,147562],["assets/surfaces/large_sandstone_blocks_normal.webp",5552310,20634],["assets/surfaces/leafy_grass.webp",5572944,331516],["assets/surfaces/leafy_grass_normal.webp",5904460,110420],["assets/surfaces/qwantani_dawn_puresky.webp",6014880,13284],["assets/surfaces/qwantani_night_puresky.webp",6028164,72108],["assets/surfaces/rectangular_paving.webp",6100272,76870],["assets/surfaces/red_brick.webp",6177142,105508],["assets/surfaces/red_brick_normal.webp",6282650,59852],["assets/surfaces/roof_slates_02.webp",6342502,172726],["assets/surfaces/roof_slates_02_normal.webp",6515228,60508],["assets/surfaces/smooth_concrete_floor_diff_1k.webp",6575736,201142],["assets/surfaces/terrazzo_tiles_diff_1k.webp",6776878,396766],["assets/surfaces/terrazzo_tiles_rough_1k.webp",7173644,28520],["assets/surfaces/urban_street_03.webp",7202164,168098],["assets/surfaces/white_plaster_02_diff_1k.webp",7370262,243900],["assets/surfaces/white_stucco.webp",7614162,47984],["assets/surfaces/white_stucco_normal.webp",7662146,19064],["assets/surfaces/wood_table_001_diff_1k.webp",7681210,143478],["assets/surfaces/yellow_brick.webp",7824688,339230],["assets/surfaces/yellow_brick_normal.webp",8163918,63902]]},{"src":"audio.bin?v=be15b5d16b","size":580784,"files":[["assets/bags.mp3",0,168956],["assets/motor.mp3",168956,241100],["assets/prompts.mp3",410056,150764],["assets/tile.mp3",560820,19964]]}],"game":"game.js?v=5fd4a5558f"}</script>
     <script>// Runs before the game bundle so the menu is visible while offline packs load.
 ;(() => {
   const get = (id) => document.getElementById(id)

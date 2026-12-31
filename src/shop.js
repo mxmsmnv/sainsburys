@@ -1,4 +1,7 @@
-import { walks, stations, walkMap } from './walks.js'
+import { walks, stations } from './walks.js'
+import { ambience, programme } from './ambience.js'
+import { areaMap } from './areaMap.js'
+import { mobile } from './mobile.js'
 import { tubeRide } from './tubeRide.js'
 import { apartment } from './home.js'
 import { interactions } from './interactions.js'
@@ -9,9 +12,11 @@ import { greetings } from './locals.js'
 import { cloudTime } from './sky.js'
 import { seasons, weather } from './seasons.js'
 import { team, helpDesk } from './service.js'
+import { inHall } from './hallBounds.js'
+import { hallStaff } from './hallStaff.js'
 import { controls, controlGuide } from './ui.js'
 import { gardens } from './gardens.js'
-import { streetSound, roll, rainfall, foley, mute, fx, slidingDoor, hearDoors, tileStep } from './sound.js'
+import { acoustics, streetSound, roll, rainfall, foley, mute, fx, slidingDoor, hearDoors, tileStep } from './sound.js'
 import { pushCart } from './equipment.js'
 import { findPath, shopMap } from './storemap.js'
 import { trip } from './parking.js'
@@ -19,6 +24,7 @@ import { removeBags } from './carriers.js'
 import { checkout } from './till.js'
 import { tradingHours } from './entrance.js'
 import { shopper } from './hands.js'
+import { products } from './stock.js'
 import * as T from 'three'
 import { ambientPass } from './materials.js'
 import { GameLoop } from './GameLoop.js'
@@ -47,6 +53,8 @@ export async function buildStore(resources, intro) {
     goods,
     labels,
     animateCases,
+    showHall,
+    showShops,
     coffeeBar,
     tills,
     bay,
@@ -86,7 +94,7 @@ export async function buildStore(resources, intro) {
     }
     return doorstep.texture
   }
-  const flat = apartment(texture, resources.finish.lookup, avatar, resources.trees, streetView)
+  const flat = apartment(texture, resources.finish.lookup, avatar, resources.trees, streetView, resources.windows.sash)
   const cart = new ShoppingCart()
   const bag = cart.items
   const cartPanel = new CartView(document, putBack)
@@ -100,7 +108,20 @@ export async function buildStore(resources, intro) {
   let revision = 0,
     previous = ''
   const floorMap = shopMap(walkTo)
-  const staff = team(scene, avatar, texture, space)
+  const outlook = cam.far
+  const deskTeam = team(scene, avatar, texture, space),
+    hallTeam = hallStaff(scene, avatar, texture, space)
+  const staff = (dt, p, open) => {
+    deskTeam(dt, p, open)
+    hallTeam(dt, p)
+    showHall(p, yaw)
+    // Nothing beyond the shop windows can be made out from the market hall.
+    const reach = inHall(p) ? 46 : outlook
+    if (cam.far !== reach) {
+      cam.far = reach
+      cam.updateProjectionMatrix()
+    }
+  }
   function putBack(o) {
     if (!cart.remove(o)) return
     shelf.show(o, true)
@@ -263,12 +284,15 @@ export async function buildStore(resources, intro) {
     document.body.classList.toggle('cart', kind === 'trolley')
   }
   function choose(kind, point = p) {
-    if (carried.length || rig.busy || bag.length || register.active || journey.active) return
+    // Shopping already in a basket moves into the trolley.
+    const move = rig.kind === 'basket' && kind === 'trolley'
+    if (carried.length || rig.busy || (bag.length && !move) || register.active || journey.active) return
     const item = waiting
     waiting = null
     if (rig.kind === kind) kind = null
     const before = pitch
     setEquipment(kind, point)
+    if (bag.length) rig.sync(bag)
     if (item) pitch = before
     fx(kind === 'trolley' ? 'cart' : 'place')
     if (item && kind) {
@@ -283,9 +307,10 @@ export async function buildStore(resources, intro) {
     waiting = null
     revision++
   }
+  const bulky = (o) => products[o.id][4] === 'case'
   function offer() {
     const visible =
-      !carried.length && !bag.length && !rig.busy && $('panel').hidden && (station() || !!waiting)
+      !carried.length && (!bag.length || (waiting && bulky(waiting))) && !rig.busy && $('panel').hidden && (station() || !!waiting)
     picker.hidden = !visible
     if (!visible) return
     $('smallBin').lastChild.textContent = rig.kind === 'basket' ? 'Return basket' : 'Take basket'
@@ -306,19 +331,51 @@ export async function buildStore(resources, intro) {
   const flatDoor = { x: -5.75, z: 53.5 }
   let homeward = false
   const [forecourt, homeStop, mews] = walks
-  const mapPanel = walkMap(dest => {
-    if (dest === homeStop) walkHome()
-    else walkLocal(dest)
+  const mapPanel = areaMap({
+    go: (dest) => dest === homeStop ? walkHome() : walkLocal(dest),
+    here: () => ({ x: p.x, z: p.z, yaw, place: district() }),
+    route(dest) {
+      const path = findPath(p, dest, ok, true)
+      return path.length && Math.hypot(path.at(-1).x - dest.x, path.at(-1).z - dest.z) <= 1 ? path : null
+    },
+    live: () => bus.routes.map((service) => service.pose),
+    aerial,
   })
+  // The district from above, drawn by the game itself in four tiles.
+  function aerial({ x, z, w, h }) {
+    const picture = document.createElement('canvas')
+    const n = mobile ? 1 : 2
+    picture.width = mobile ? 1272 : 2544
+    picture.height = Math.round((picture.width * h) / w)
+    const c = picture.getContext('2d')
+    const lens = new T.OrthographicCamera()
+    lens.position.set(x + w / 2, 200, z + h / 2)
+    lens.rotation.x = -Math.PI / 2
+    lens.far = 400
+    // Push the haze out of reach. Removing it would recompile every material.
+    const { density } = scene.fog
+    scene.fog.density = 0
+    for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) {
+      lens.left = -w / 2 + (i * w) / n
+      lens.right = lens.left + w / n
+      lens.top = h / 2 - (j * h) / n
+      lens.bottom = lens.top - h / n
+      lens.updateProjectionMatrix()
+      lens.updateMatrixWorld()
+      r.render(scene, lens)
+      c.drawImage(r.domElement, (i * picture.width) / n, (j * picture.height) / n, picture.width / n, picture.height / n)
+    }
+    scene.fog.density = density
+    return picture.toDataURL('image/jpeg', 0.86)
+  }
+  const district = () =>
+    inMews() ? 'Pont Mews' : p.x < -42 ? 'Lennox Gardens' : p.x > 93.5 ? 'Cour des Lilas' : p.x > 27 ? (p.z < 86 ? 'Brompton Walk' : 'Cadogan Court') : p.z > 19 ? 'Knightsbridge' : p.z > 0 ? 'Entrance' : p.z < -20 ? 'Checkouts' : 'Shop floor'
   function exploreWalks() {
     if ($('exploreWalks').hidden) return
     keys = {}
     joy = [0,0]
     look.release()
-    const dot = $('walkPosition')
-    dot.setAttribute('cx', p.x)
-    dot.setAttribute('cy', p.z)
-    mapPanel.showModal()
+    mapPanel.show()
   }
   $('exploreWalks').onclick = exploreWalks
   const tube = tubeRide(avatar)
@@ -534,6 +591,7 @@ export async function buildStore(resources, intro) {
     revision++
   }
   $('enterFlat').onclick=goHome
+  flat.turn=(y,q)=>{ yaw=y; pitch=q }
   flat.exit=()=>{
     keys={}
     joy=[0,0]
@@ -576,6 +634,11 @@ export async function buildStore(resources, intro) {
       joy = [0, 0]
       $('roam').hidden = true
       journey.roam()
+      note(
+        matchMedia('(pointer:coarse)').matches
+          ? 'Slide the wheel to steer · Hold Go to drive'
+          : 'W to go · A and D to steer · Space to brake',
+      )
     }
   }
   $('roam').onclick = freeDrive
@@ -595,7 +658,7 @@ export async function buildStore(resources, intro) {
   }
   function onFoot(distance, dt) {
     const speed = distance / Math.max(0.001, dt)
-    stride = T.MathUtils.damp(stride, Math.min(1, speed / 1.55), 16, dt)
+    stride = T.MathUtils.damp(stride, Math.min(1, speed / 1.45), speed > 0.05 ? 11 : 8, dt)
     if (stride < 0.001) stride = 0
     if (distance > 0.00001) effort = T.MathUtils.clamp((speed - 1.8) / 2.6, 0, 1)
     if (distance > 0.00001) {
@@ -604,7 +667,7 @@ export async function buildStore(resources, intro) {
       walkPhase += (Math.PI * distance) / (0.755 + 0.615 * effort)
       if (Math.floor(walkPhase / Math.PI) !== previous) {
         const mat = Math.abs(p.x) < 1.82 && p.z > -2.03 && p.z < 1.075
-        if (mat || (p.z < 0 && p.z > -24.5 && Math.abs(p.x) < 12.2)) tileStep(lastStep, effort, mat)
+        if (mat || (p.z < 0 && p.z > -42.3 && Math.abs(p.x) < 12.2)) tileStep(lastStep, effort, mat)
         else foley('shoe' + (lastStep % 4), effort, true)
         lastStep++
         if (carried.length && lastStep % 3 === 0) foley('brush')
@@ -690,6 +753,13 @@ export async function buildStore(resources, intro) {
     drag = null
     focus = null
     revision++
+    // A case of cans will not go in a hand basket.
+    if (rig.kind === 'basket' && bulky(o)) {
+      note('Too big for a basket. Take a trolley.')
+      waiting = o
+      offer()
+      return
+    }
     if (!rig.kind) {
       waiting = o
       offer()
@@ -1177,7 +1247,7 @@ export async function buildStore(resources, intro) {
       walkTo(
         p.z > 1.25
           ? { x: a.x, z: a.z }
-          : { x: T.MathUtils.clamp(a.x, -10.2, 10.2), z: T.MathUtils.clamp(a.z, -22.7, 1.75) },
+          : { x: T.MathUtils.clamp(a.x, -10.2, 10.2), z: T.MathUtils.clamp(a.z, -41, 1.75) },
       )
     } else if (p.z > 0 && ray.ray.direction.z < 0) target = { x: 0, z: -2 }
   }
@@ -1296,6 +1366,10 @@ export async function buildStore(resources, intro) {
     if (footButton.textContent !== footLabel) footButton.textContent = footLabel
     const listener = flat.active || intro.open || journey.active || bus.riding ? null : p
     hearDoors(listener)
+    const inside = p.z < 0.2 && Math.abs(p.x) < 12.3
+    acoustics(flat.active ? 0.07 : listener && inside ? 0.2 : register.active ? 0.16 : 0)
+    ambience(flat.active ? 'flat' : listener ? (inside ? 'shop' : 'street') : register.active ? 'shop' : null, p, yaw + orbit, Number($('hourSlider').value))
+    if (!flat.active) programme(null)
     streetSound(listener,traffic.cars,bus.routes,weather.value.x,yaw+orbit)
     bench = !footButton.hidden && !homeward && !target && !auto && tubeButton.hidden &&
       scene.userData.benches.find(b=>Math.abs(b.x-p.x)<b.length/2+.31 && (p.z-b.z)*b.face>.28 && (p.z-b.z)*b.face<1.68)
@@ -1312,7 +1386,7 @@ export async function buildStore(resources, intro) {
       intro.open ? 0 : weather.value.x,
       journey.inCabin || bus.riding
         ? 0.87
-        : p.z <= 0 && Math.abs(p.x) < 12.2 && p.z > -24.5
+        : p.z <= 0 && Math.abs(p.x) < 12.2 && p.z > -42.3
           ? 1
           : underRoof
             ? 0.55
@@ -1337,6 +1411,7 @@ export async function buildStore(resources, intro) {
     const observer=bus.riding ? bus.route.pose : journey.driving ? journey.vehicle.position : p
     crowd(dt, observer, {services:bus.routes.map(r=>r.pose),seconds:bus.route.elapsed}, traffic.cars, journey.driving ? journey.vehicle : null, trading)
     park(observer,space.moving)
+    showShops(dt, observer)
     staff(dt,p,false)
     traffic.step(intro.open?0:dt, bus.riding||journey.active?null:p, journey.active?journey.vehicle:null)
     const walking = !journey.active && !bus.riding && !register.active && !intro.open
@@ -1545,7 +1620,7 @@ export async function buildStore(resources, intro) {
       p.y = 1.61 + stride * (0.012 + 0.012 * run) * Math.sin(2 * walkPhase - 0.82)
       cam.rotation.set(pitch, yaw, 0, 'YXZ')
       cam.updateMatrixWorld()
-      if (animateCases(p, dt, slidingDoor)) revision++
+      if (animateCases(p, dt, slidingDoor, yaw)) revision++
       windows.update(p, space.moving)
       roll(pushing ? travel / Math.max(dt, 0.001) : 0, p.z > 0.2)
       let state = [p.x, p.z, yaw, pitch, revision].join(',')
@@ -1560,8 +1635,7 @@ export async function buildStore(resources, intro) {
       offer()
       previous = state
       delete $('place').dataset.heading
-      $('place').textContent =
-        inMews() ? 'Pont Mews' : p.x < -42 ? 'Lennox Gardens' : p.x > 27 ? (p.z < 86 ? 'Brompton Walk' : 'Cadogan Court') : p.z > 19 ? 'Knightsbridge' : p.z > 0 ? 'Entrance' : p.z < -20 ? 'Checkouts' : 'Shop floor'
+      $('place').textContent = district()
       if (!trading && Math.abs(p.x)<6 && p.z>0 && p.z<9) $('place').textContent='Closed · Opens 07:00'
       if (guide && bag.length) {
         const ang = Math.atan2(-p.x, p.z + 20.54) + yaw

@@ -47,9 +47,7 @@ export function westPark({ scene, plant, box, cyl, orb, sign, light, contact, so
       part(-2, h+0.72, -0.3, 0.85, 1.64, 0.6, 0x945336)
       for (let j=0; j<4; j++) for (const u of [-1.42,1.42]) {
         const y = 1.79+j*3.07
-        part(u, y, 0.05, 1.56, 2.02, 0.11, (i+j)%4 ? 0x364c58 : glow)
-        part(u, y, 0.12, 0.08, 2.02, 0.06, stone)
-        part(u, y+0.19, 0.12, 1.56, 0.08, 0.06, stone)
+        part(u, y, 0.05, 1.56, 2.02, 0.11, 0x364c58)
         part(u, y+1.04, 0.09, 1.86, 0.18, 0.21, stone)
       }
     }
@@ -93,22 +91,14 @@ export function westPark({ scene, plant, box, cyl, orb, sign, light, contact, so
 
   // Dodecagonal coping follows the water mesh. Narrow collision strips
   // leave the four corners beside the pool open to walkers.
-  cyl(-64, 0.16, 87, 13.6, 0.12, 0x458685)
   for (let i=-6; i<=6; i++)
     solid(-64, 87+i, Math.sqrt(6.86**2-i*i)*2, 1, 0.38)
-  for (let i=0; i<12; i++) {
-    const a = (i+0.5)*Math.PI/6
-    box(-64+6.55*Math.sin(a), 0.24, 87+6.55*Math.cos(a), 3.54, 0.28, 0.39, stone, a)
+  // A moulded coping in 36 wedges, with a riser below the lip on both sides.
+  for (let i=0; i<36; i++) {
+    const a = (i+0.5)*Math.PI/18, sx = Math.sin(a), sz = Math.cos(a)
+    box(-64+6.6*sx, 0.2, 87+6.6*sz, 1.18, 0.28, 0.3, stone, a)
+    box(-64+6.6*sx, 0.37, 87+6.6*sz, 1.196, 0.075, 0.46, stone, a)
   }
-  for (let i=1; i<=90; i++) {
-    const a = i*2.4, r = Math.sqrt(i)*0.62
-    orb(-64+r*Math.sin(a), 0.223, 87+r*Math.cos(a), 0.22+i%5*0.081, 0.009, 0.063,
-      [0x68a7a3,0x376f71,0x92c7bf][i%3])
-  }
-  for (const [y,w,h,c] of [[0.32,2,0.24,stone],[0.86,0.51,1,green],[1.38,1.84,0.19,stone],
-    [1.49,1.68,0.04,0x77b6b5],[1.8,0.25,0.64,green],[2.14,0.92,0.14,stone]])
-    cyl(-64, y, 87, w, h, c)
-  orb(-64, 2.34, 87, 0.28, 0.32, 0.28, gold)
   // The animated jets, ripples and mallard family are updated by gardens.js.
 
   // Timber playground with a double swing and a climbing tower.

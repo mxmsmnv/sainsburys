@@ -1,0 +1,104 @@
+/* Driving controls. Thumbs work a wheel on the left and pedals on the right.
+   With a mouse and keyboard the same parts become one compact dashboard. */
+#pedals:not([hidden]) {
+  position: fixed; z-index: 6; inset: auto 0 0; margin: 0; padding: 0; transform: none; width: auto; height: auto;
+  display: flex; align-items: flex-end; justify-content: space-between; gap: 0; background: none; pointer-events: none;
+  user-select: none; -webkit-user-select: none; touch-action: none;
+  padding: 0 max(12px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+}
+#pedals > * { pointer-events: auto; }
+#pedals svg { display: block; }
+#pedals button::before, #pedals button::after { content: none !important; display: none !important; }
+#steerWheel { position: relative; flex: none; width: 148px; height: 148px; border-radius: 50%; cursor: grab; touch-action: none; }
+#steerWheel.turning { cursor: grabbing; }
+#steerWheel > svg { width: 100%; height: 100%; filter: drop-shadow(0 2px 6px #0007); will-change: transform; }
+body #pedals #steerWheel button {
+  position: absolute; top: 50%; width: 48px; height: 64px; min-width: 0; margin: -32px 0 0; padding: 12px; display: grid; place-items: center; gap: 0;
+  border: 0; border-radius: 26px; background: none; color: white; box-shadow: none; touch-action: none; --size: 0;
+}
+body #pedals #steerWheel #left { left: 20px; }
+body #pedals #steerWheel #right { right: 20px; }
+body #pedals #steerWheel button svg { width: 28px; height: 28px; fill: currentColor; opacity: 0.85; }
+body #pedals #steerWheel button.held { color: #ff9a45; background: none; }
+body #pedals #steerWheel kbd { display: none; }
+
+#dash {
+  position: relative; flex: none; width: 92px; height: 92px; border-radius: 50%; background: #16191ce8; color: white; text-align: center;
+  box-shadow: 0 2px 10px #0006; font-variant-numeric: tabular-nums;
+}
+#dash svg { position: absolute; inset: 0; transform: rotate(135deg); }
+#dash circle { fill: none; stroke-width: 5; stroke: #ffffff2b; stroke-dasharray: 75 100; stroke-linecap: round; }
+#dash .now { stroke: white; stroke-dashoffset: 75; stroke-linecap: butt; transition: stroke-dashoffset 0.15s linear, stroke 0.2s; }
+#dash .limit { stroke: var(--orange); stroke-dasharray: 1.4 100; stroke-dashoffset: -50; stroke-linecap: butt; }
+#dash.fast .now { stroke: #ff8a2b; }
+#dash strong { position: absolute; inset: 18px 0 auto; font: 800 30px/34px var(--display); }
+#dash small { position: absolute; inset: 50px 0 auto; font: 600 11px/12px var(--text); color: #c9ced2; }
+#dash span { position: absolute; inset: auto 0 6px; display: flex; justify-content: center; gap: 3px; margin: 0; padding: 0; border: 0; background: none; }
+#dash i { flex: none; box-sizing: border-box; width: 15px; height: 16px; margin: 0; padding: 0; border: 0; background: none; font: 700 12px/16px var(--text); color: #9aa3aa; }
+#dash i::before, #dash i::after { content: none; }
+#dash i.in { color: white; background: var(--orange-hover); border-radius: 2px; }
+
+#feet { display: flex; align-items: flex-end; gap: 10px; }
+body #pedals #feet button {
+  position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-width: 0; margin: 0; padding: 0;
+  border: 0; border-radius: 12px; background: #fffffff0; color: var(--darker); box-shadow: 0 2px 8px #0006; font: 700 12px/14px var(--text); touch-action: none;
+  transition: transform 0.08s, background 0.1s; transform-origin: 50% 100%;
+}
+body #pedals #feet button svg { width: 28px; height: 28px; fill: currentColor; }
+body #pedals #feet #gas { width: 76px; height: 116px; background: var(--orange); color: #1c1c1c; }
+body #pedals #feet #brake { width: 76px; height: 92px; }
+body #pedals #feet #reverse { width: 54px; height: 64px; }
+body #pedals #feet button.held { transform: perspective(240px) rotateX(16deg) scale(0.96); background: #262626; color: white; box-shadow: 0 0 0 3px #ff9a45; }
+#pedals :is(button):focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+
+/* Phone and tablet: the dial rides above the pedals, the small map above the wheel. */
+@media (pointer: coarse), (max-width: 940px) {
+  #dash { position: absolute; right: max(12px, env(safe-area-inset-right)); bottom: calc(140px + env(safe-area-inset-bottom)); }
+  #feet kbd { display: none; }
+  body.atcar #radar { left: max(12px, env(safe-area-inset-left)); right: auto; bottom: calc(176px + env(safe-area-inset-bottom)); }
+}
+@media (pointer: coarse) and (max-height: 520px), (max-width: 940px) and (max-height: 520px) {
+  #steerWheel { width: 156px; height: 156px; }
+  #dash { right: 50%; bottom: max(12px, env(safe-area-inset-bottom)); margin-right: -46px; }
+  body.atcar #radar { bottom: auto; top: 64px; }
+}
+@media (max-width: 480px) {
+  #steerWheel { width: 142px; height: 142px; }
+  #feet { gap: 6px; }
+  body #pedals #feet #gas { width: 68px; }
+  body #pedals #feet #brake { width: 64px; }
+  body #pedals #feet #reverse { width: 50px; font-size: 11px; }
+}
+@media (max-width: 374px) {
+  #steerWheel { width: 132px; height: 132px; }
+  body #pedals #feet :is(#gas, #brake) { width: 56px; }
+}
+
+/* Mouse and keyboard: one dashboard in the middle, with the keys on it. */
+@media (pointer: fine) and (min-width: 941px) and (min-height: 521px) {
+  #pedals:not([hidden]) {
+    inset: auto auto var(--edge) 50%; transform: translateX(-50%); align-items: center; gap: 20px; padding: 10px 14px 10px 10px; pointer-events: auto;
+    background: var(--paper); border-radius: 4px; box-shadow: var(--lift);
+  }
+  #steerWheel { width: 172px; height: 80px; border-radius: 4px; }
+  #steerWheel > svg { width: 80px; margin: auto; filter: none; }
+  body #pedals #steerWheel button { width: 40px; height: 48px; margin-top: -24px; padding: 0; border-radius: 2px; background: var(--surface); color: var(--darker); grid-template-rows: 18px 18px; align-content: center; gap: 4px; }
+  body #pedals #steerWheel #left { left: 0; }
+  body #pedals #steerWheel #right { right: 0; }
+  body #pedals #steerWheel button svg { width: 18px; height: 18px; opacity: 1; }
+  body #pedals #steerWheel button.held { background: var(--darker); color: white; }
+  body #pedals :is(#steerWheel, #feet) kbd {
+    display: block; min-width: 0; height: auto; padding: 0; border: 0; background: none; box-shadow: none; color: inherit; font: 700 12px/16px var(--text); opacity: 0.72;
+  }
+  #pedals kbd::before { content: none !important; }
+  #dash { width: 84px; height: 84px; box-shadow: none; }
+  #dash strong { inset: 14px 0 auto; font-size: 28px; }
+  #dash small { top: 45px; }
+  #feet { gap: 8px; align-items: center; }
+  body #pedals #feet button { width: 76px; height: 72px; border-radius: 2px; background: var(--surface); box-shadow: none; gap: 3px; }
+  body #pedals #feet #gas { width: 88px; height: 72px; }
+  body #pedals #feet :is(#brake, #reverse) { width: 76px; height: 72px; }
+  body #pedals #feet button svg { width: 22px; height: 22px; }
+  body #pedals #feet button.held { transform: translateY(2px); box-shadow: none; }
+}
+@media (prefers-reduced-motion: reduce) { #pedals * { transition: none !important; } }

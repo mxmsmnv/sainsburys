@@ -120,6 +120,7 @@ export function childrensRoom({
   surface,
   fabric,
   contact,
+  stand,
 }) {
   const timber = surface(512, 128, (c, w, h) => {
     c.fillStyle = '#cf9965'
@@ -184,21 +185,10 @@ export function childrensRoom({
   put(pillow, -4.43, 0.835, 6.736, 0.431, 0.406, 0.184, ochre, 0.14, 0.19, 0.13)
   quilt(surface, put)
   soft(-4.21, 0.656, 6.61, 1.16, 0.084, 0.185, fabric, 0.02)
-  // Teddy with sewn ears, paw pads and bow.
-  for (const s of [-1, 1]) {
-    oval(-3.96 + s * 0.115, 1.001, 6.79, 0.104, 0.108, 0.09, oak)
-    oval(-3.96 + s * 0.115, 1.001, 6.758, 0.067, 0.071, 0.032, 0xf5c28d)
-    oval(-3.96 + s * 0.047, 0.947, 6.671, 0.023, 0.026, 0.019, 0x251f21)
-    oval(-3.96 + s * 0.099, 0.739, 6.634, 0.111, 0.126, 0.146, oak)
-    oval(-3.96 + s * 0.099, 0.738, 6.57, 0.078, 0.081, 0.028, cream)
-    oval(-3.96 + s * 0.135, 0.826, 6.704, 0.082, 0.156, 0.087, oak, 0, 0, s * 0.48)
-    oval(-3.96 + s * 0.035, 0.841, 6.639, 0.068, 0.045, 0.023, red, 0, 0, s * 0.27)
-  }
-  oval(-3.96, 0.795, 6.77, 0.24, 0.26, 0.207, oak)
-  oval(-3.96, 0.931, 6.79, 0.28, 0.232, 0.246, oak)
-  oval(-3.96, 0.894, 6.659, 0.121, 0.077, 0.066, cream)
-  oval(-3.96, 0.914, 6.626, 0.042, 0.031, 0.019, navy)
-  contact(-3.96, 6.711, 0.49, 0.37, 0.675)
+  // Soft toys on the bed.
+  stand('teddy', -3.93, 0.66, 6.78, pi + 0.35)
+  contact(-3.93, 6.75, 0.5, 0.42, 0.69)
+  stand('whale', -4.35, 0.665, 5.86, 0.6)
   // A set of framed astronomy prints and a child's rocket sketch.
   const art = surface(768, 512, (c, w, h) => {
     const sky = c.createLinearGradient(0, 0, 0, h)
@@ -384,15 +374,18 @@ export function childrensRoom({
     }
   soft(-1.43, 0.282, 5.652, 0.342, 0.263, 0.637, fabric)
   soft(-1.606, 0.329, 5.652, 0.015, 0.046, 0.163, navy)
-  // Wooden train and a toy rocket on the bookcase.
-  for (let i = 0; i < 3; i++) {
-    const z = 4.69 + i * 0.26
-    box(-1.439, 0.959, z, 0.124, 0.068, 0.235, paints[i])
-    box(-1.439, 1.036, z + 0.04, 0.127, 0.093, 0.121, paints[i + 1])
-    if (!i) cyl(-1.44, 1.035, z - 0.069, 0.055, 0.097, navy)
-    for (const s of [-1, 1])
-      for (const k of [-1, 1]) cyl(-1.439 + s * 0.071, 0.929, z + k * 0.071, 0.089, 0.024, oak, 0, 0, pi / 2)
-  }
+  // Toys on the bookcase, building blocks and a rocking horse on the floor.
+  stand('train', -1.42, 0.882, 4.72, 0.1)
+  stand('globe', -1.42, 0.882, 5.2, -2.1)
+  stand('blocks', -2.62, 0.034, 5.4, 0.5)
+  contact(-2.62, 5.4, 0.6, 0.6, 0.036)
+  stand('horse', -4.32, 0, 4.72, 0.35)
+  solid(-4.32, 4.72, 0.86, 0.45)
+  contact(-4.32, 4.72, 1.2, 0.8)
+  stand('basket', -1.42, 0, 6.72, pi / 2).scale.setScalar(1.05)
+  solid(-1.42, 6.72, 0.36, 0.42)
+  for (const [i, color] of [red, ochre, teal, cream, navy, ochre].entries())
+    oval(-1.42 + 0.1 * Math.sin(i * 2.4), 0.12 + 0.03 * (i % 3), 6.72 + 0.11 * Math.cos(i * 2.4), 0.12, 0.12, 0.12, color)
   cyl(-1.429, 1.094, 5.757, 0.171, 0.296, cream)
   put(new T.ConeGeometry(0.086, 0.175, 20), -1.429, 1.33, 5.757, 1, 1, 1, red)
   for (const s of [-1, 1]) soft(-1.429, 0.985, 5.757 + s * 0.09, 0.049, 0.208, 0.069, red, 0, -s * 0.35)
