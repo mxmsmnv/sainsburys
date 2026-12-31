@@ -1,6 +1,6 @@
 import * as T from 'three'
 import { fillCar } from './riders.js'
-import { fit, lengths } from './motors.js'
+import { attachPlates, fit, lengths, wheelRoll } from './motors.js'
 import {
   approachLimit,
   large,
@@ -129,9 +129,11 @@ export function roadTraffic(scene, space, bus, texture, avatar) {
     c.fillRect(0, 0, 128, 128)
   })
   shadow.depthWrite = false
-  const cars = ['compact', 'audi', 'ford', 'hatch', 'minivan', 'ford', 'compact'].map((model, i) => {
+  const cars = ['compact', 'audi', 'ford', 'hatch', 'minivan', 'porsche', 'mini'].map((model, i) => {
     const body = new T.Group()
     fit(model, { body }, [0x2f526e, 0xbcbcbc, 0x8b2728, 0xfff9e7, 0x3c414f, 0x356d75, 0xaa823a][i])
+    if (model === 'mini') attachPlates(body, model, 'M353 KLF')
+    if (model === 'porsche') attachPlates(body, model, 'RLF 289R')
     body.traverse((o) => {
       o.castShadow = false
     })
@@ -153,7 +155,7 @@ export function roadTraffic(scene, space, bus, texture, avatar) {
       })
     })
     const cab = fillCar(body, avatar, model, i)
-    return { body, cab, ...commuter(i, lengths[model]) }
+    return { body, cab, model, roll: wheelRoll(body), ...commuter(i, lengths[model]) }
   })
   const blocked = space.blocked
   space.blocked = (x, z) => blocked(x, z) || cars.some((c) => nearBody(c, { x, z }, 0.3))
@@ -179,6 +181,7 @@ export function roadTraffic(scene, space, bus, texture, avatar) {
     advance(cars, dt, bus.route.pose, p, driver, space.moving)
     const viewer = driver || p || bus.route.pose
     for (const c of cars) {
+      c.roll?.(c.d)
       c.cab.visible = Math.hypot(viewer.x - c.x, viewer.z - c.z) < 34
       c.body.position.set(c.x, 0, c.z)
       c.body.rotation.y = Math.atan2(-c.dx, -c.dz)

@@ -81,12 +81,24 @@ async function test() {
         routes,
         count: window.peopleTest.length,
         end: path.z,
-        rightHandDrive: traffic.cars.every(({ body, cab }) => {
-          const panels = body.children.filter(o => o.userData.fleet)
-          let extraWheel = false
-          cab.traverse(o => { if (o.geometry?.type === 'TorusGeometry') extraWheel = true })
-          return panels.length > 0 && panels.every(o => o.scale.x < 0) &&
-            cab.children[0].position.x > 0 && !extraWheel
+        rightHandDrive: traffic.cars.every(({ body, cab, model }) => {
+          const panels = body.children.filter((o) => o.userData.fleet)
+          const driver = cab.children[0]
+          if (!panels.length || !(driver.position.x > 0)) return false
+          const wheels = []
+          cab.traverse((o) => {
+            if (o.geometry?.type === 'TorusGeometry') wheels.push(o)
+          })
+          // Only the Mini has no steering wheel in the imported mesh.
+          if (model === 'mini') {
+            return (
+              panels.every((o) => o.scale.x > 0) &&
+              wheels.length === 1 &&
+              wheels[0].parent === driver &&
+              wheels[0].position.z < 0
+            )
+          }
+          return panels.every((o) => o.scale.x < 0) && wheels.length === 0
         }),
         traffic: traffic.cars.every((c) => !space.available(c.x, c.z)),
       }
@@ -96,7 +108,7 @@ async function test() {
     assert(result.count >= 14)
     assert.deepEqual(result.routes, [])
     assert(result.traffic)
-    assert(result.rightHandDrive, "Use only the built-in steering wheel on the driver’s right-hand side")
+    assert(result.rightHandDrive, "Use exactly one right-hand steering wheel per car")
     assert(result.end > 100)
     console.log(
       'Checked',

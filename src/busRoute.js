@@ -2,6 +2,19 @@
 // A stop is always on the straight; the front door is 4.47 m ahead.
 const radius = 9
 const halfPi = Math.PI / 2
+const cruiseSpeed = 6,
+  bendSpeed = 4.7,
+  acceleration = 2.45,
+  braking = 2.5
+const dwellAt = (stop) => (stop.index === 0 ? 12 : 8)
+
+// Limit speed early enough to brake before each bend and before the next stop.
+function speedLimit(stop, distance) {
+  const bend = stop.first - distance
+  const turnLimit =
+    bend < -radius * halfPi ? cruiseSpeed : Math.sqrt(bendSpeed ** 2 + 2 * braking * Math.max(0, bend))
+  return Math.min(cruiseSpeed, turnLimit, Math.sqrt(2 * braking * (stop.length - distance)))
+}
 export const stops = [
   { name: 'Sainsbury’s', x: -2.4, z: 21.45 },
   { name: 'Sloane Street', x: 23.32, z: 35.6 },
@@ -59,19 +72,36 @@ export function overlaps(bus, x, z, angle = 0, length = 0.29, width = 0.29) {
 export class BusRoute {
   stop = stops[0]
   pose = sample(this.stop, 0)
-  dwell = 12
+  dwell = dwellAt(this.stop)
   remaining = this.dwell
   distance = 0
   speed = 0
   travel = 0
   blocked = false
-  // Free drive starts later in the timetable, after the bus has cleared bay 04.
-  startAfterDeparture() {
-    if (this.travel || this.stop !== stops[0]) return
+  elapsed = 0
+  braking = false
+
+  // Pick a moving service on the approaches to the store. These two sections
+  // are clear of the initial cross traffic. Free drive needs bay 04 clear too.
+  startJourney(driving, phase = Math.random()) {
+    if (this.travel || this.elapsed) return
+    const inbound = !driving && phase < 0.65
+    this.stop = inbound ? stops.at(-1) : stops[0]
+    this.dwell = dwellAt(this.stop)
     this.remaining = 0
-    this.distance = this.travel = 11
-    this.speed = 5
+    if (inbound) {
+      const toStop = 3 + (37 * phase) / 0.65
+      this.distance = this.stop.length - toStop
+    } else {
+      this.distance = driving ? 11 + 11 * phase : 0.7 + (23 * (phase - 0.65)) / 0.35
+    }
+    this.travel = this.distance
     this.pose = sample(this.stop, this.distance)
+    this.speed = Math.min(Math.sqrt(2 * acceleration * this.distance), speedLimit(this.stop, this.distance))
+  }
+  get signalling() {
+    const bend = this.stop.first - this.distance
+    return this.remaining === 0 && (this.distance < 4 || (bend < 9 && bend > -halfPi * radius))
   }
   get next() {
     return stops[(this.stop.index + 1) % stops.length]
@@ -86,21 +116,25 @@ export class BusRoute {
     if (stop === this.stop && this.remaining > 0) return 0
     let eta = this.remaining + (this.stop.length - this.distance) / 4.7 + (this.speed < 1 ? 1 : 0)
     for (let s = this.next; s !== stop; s = stops[(s.index + 1) % stops.length]) {
-      eta += s.length / 4.7 + (s.index === 0 ? 13 : 9)
+      eta += s.length / 4.7 + dwellAt(s) + 1
     }
     return Math.ceil(eta)
   }
   step(dt, obstructed) {
+    this.elapsed += dt
     if (this.remaining > 0) {
       this.remaining = Math.max(0, this.remaining - dt)
       return
     }
     const left = this.stop.length - this.distance
-    this.speed = Math.min(this.speed + 2.45 * dt, this.pose.turning ? 4.7 : 6, Math.sqrt(5 * left))
+    const target = speedLimit(this.stop, this.distance)
+    this.braking = target < this.speed
+    this.speed = Math.min(this.speed + acceleration * dt, target)
     const move = Math.min(left, this.speed * dt)
     const candidate = sample(this.stop, this.distance + move)
     this.blocked = obstructed(candidate)
     if (this.blocked) {
+      this.braking = true
       this.speed = 0
       return
     }
@@ -110,7 +144,7 @@ export class BusRoute {
     if (move >= left) {
       this.stop = this.next
       this.speed = this.distance = 0
-      this.dwell = this.remaining = this.stop.index === 0 ? 12 : 8
+      this.dwell = this.remaining = dwellAt(this.stop)
     }
   }
 }

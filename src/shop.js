@@ -1,3 +1,4 @@
+import { london } from './london.js'
 import { apartment } from './home.js'
 import { interactions } from './interactions.js'
 import { mouseLook } from './mouseLook.js'
@@ -649,7 +650,29 @@ export async function buildStore(resources, intro) {
     floorMap.close()
     labels.inspect(id)
   }
+  let district
+  function orient(a){
+    yaw=a;pitch=-.046;keys={};joy=[0,0];target=null;endDrag();revision++
+  }
+  function explore(){
+    if (district?.active || journey.active || bus.riding || flat.active || register.active || waiting || rig.busy || rig.kind || bag.length || !$('panel').hidden || p.z<1.25) return
+    roll(); stopAuto(); floorMap.close()
+    $('toast').hidden=true
+    hello.update(cam,p,false)
+    district??=london(avatar,resources.trees,scene,orient,(enter)=>{
+      orient(0)
+      if(enter)p.set(0,1.61,5.7)
+      streetCam=null
+      r.shadowMap.needsUpdate=true
+    },r,bus)
+    district.open()
+  }
+  $('visitLondon').onclick=explore
   window.onkeydown = (e) => {
+    if ($('borough').open) {
+      if(e.code==='KeyM'&&!e.repeat)$('borough').close()
+      return
+    }
     if (motion?.dialog.open) return
     if (e.code === 'KeyQ' && !e.repeat && !e.metaKey && !e.ctrlKey && !e.altKey && canLook()) {
       e.preventDefault()
@@ -706,12 +729,24 @@ export async function buildStore(resources, intro) {
     )
       return
     if (intro.open) {
-      if (e.key === 'Enter' && e.target !== $('startDrive')) {
+      if (e.key === 'Enter' && e.target !== $('startDrive') && e.target !== $('startLondon')) {
         e.preventDefault()
         $('startShop').click()
       }
       return
     }
+    if(district?.active){
+      if(!e.repeat){
+        if(e.code==='KeyR')district.close(true)
+        if(e.code==='KeyE')district.use()
+        if(e.code==='KeyV')district.flip()
+        if(e.code==='KeyF')district.toggleDrive()
+        if(e.code==='KeyM'){keys={};district.show()}
+      }
+      keys[e.code]=true
+      return
+    }
+    if(e.code==='KeyK'&&!e.repeat)return explore()
     if (flat.active) {
       if ($('pantry').open || $('thermostat').open) return
       if (e.code==='KeyL' && !e.repeat) flat.light()
@@ -865,10 +900,11 @@ export async function buildStore(resources, intro) {
   }
   let turnFollow = 0
   function chase() {
-    if (bus.riding || flat.active) return false
+    if (bus.riding || flat.active || district?.active) return false
     return p.z <= 2.32 ? insideView : rig.kind ? cartView : third
   }
   function changeCamera() {
+    if(district?.active)return district.flip()
     if(flat.active)return
     if (bus.riding) {
       bus.flip()
@@ -935,6 +971,7 @@ export async function buildStore(resources, intro) {
   }
   el.onpointerdown = (e) => {
     if (look.locked()) {
+      if(district?.active)return e.button===0 && district.use()
       if(e.button===0 && flat.prompt) return goHome()
       if(e.button===0 && flat.active) return flat.kitchen()
       if (e.button === 0 && canLook() && bus.actionable) return bus.use()
@@ -1001,7 +1038,7 @@ export async function buildStore(resources, intro) {
     if (drag?.id !== e.pointerId) return
     let click = !drag.moved && drag.orbit === undefined
     endDrag()
-    if (!click || bus.riding || flat.active) return
+    if (!click || bus.riding || flat.active || district?.active) return
     let o = pick((2 * e.clientX) / innerWidth - 1, 1 - (2 * e.clientY) / innerHeight, streetCam || cam)
     if (!carried.length && p.z <= 1.25 && p.z > -2.24 && desk.hit(ray.ray)) {
       if (atDesk()) return speak()
@@ -1090,9 +1127,10 @@ export async function buildStore(resources, intro) {
       last = now
       return
     }
+    if ($('borough').open) {last=now;return}
     if (timePanel.open) {
       last = now
-      if (previewTime) {
+      if (previewTime && !district?.active) {
         renderShop(scene, journey.active ? cam : streetCam || cam)
         previewTime = false
       }
@@ -1136,6 +1174,12 @@ export async function buildStore(resources, intro) {
     }
     clock.value = now * 0.001
     if (!intro.open) {advanceTime(elapsed);cloudTime.value+=dt}
+    $('visitLondon').hidden=!!(intro.open||district?.active||flat.active||journey.active||register.active||bus.riding||rig.kind||bag.length||waiting||p.z<1.25||!$('panel').hidden)
+    if(district?.active){
+      yaw+=dt*1.8*((keys.ArrowLeft?1:0)-(keys.ArrowRight?1:0))
+      district.frame(dt,cam.aspect,yaw,pitch,keys,joy,renderShop)
+      return
+    }
     const listener = flat.active || intro.open || journey.active || bus.riding ? null : p
     hearDoors(listener)
     if(flat.active) {
@@ -1439,10 +1483,8 @@ export async function buildStore(resources, intro) {
         intro.close()
         intro.remove()
         fx('ok')
-        if (driving) {
-          bus.route.startAfterDeparture()
-          freeDrive()
-        }
+        bus.route.startJourney(driving)
+        if (driving) freeDrive()
         else if (matchMedia('(pointer:coarse)').matches) note('Left stick to move · Swipe right side to look')
         else {
           note('Move mouse to look · Esc for cursor · Q to resume')
@@ -1452,6 +1494,8 @@ export async function buildStore(resources, intro) {
         revision++
         loop.start()
       }
+      $('startLondon').disabled=false
+      $('startLondon').onclick=()=>{launch(false);explore()}
       start.onclick = () => launch(false)
       drive.onclick = () => launch(true)
       return false

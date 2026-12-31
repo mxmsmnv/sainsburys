@@ -39,6 +39,8 @@ async function test() {
     const seated = () => page.locator('body.onBus').count()
     const tap = () => page.locator('#busAction').tap({ timeout: 4000 })
     await go(18, 's')
+    // A bus already pulling away will complete a circuit before its next call.
+    for (let i = 0; i < 100 && (await label()) !== 'Board bus'; i++) await go(20)
     assert.equal(await label(), 'Board bus')
     await tap()
     await go(4)

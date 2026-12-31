@@ -47,3 +47,28 @@ test('An unserved stop shows a full loop of waiting time immediately after depar
   assert(route.estimate(route.stop) > 55)
   assert(route.estimate(route.next) < 12)
 })
+
+test('Shopping starts in motion, with both approaching and departing journeys serving the store', () => {
+  for (const phase of [0, 0.24, 0.649, 0.65, 0.86, 0.999]) {
+    const route = new BusRoute()
+    route.startJourney(false, phase)
+    assert(route.speed > 0 && !route.doors)
+    const first = phase < 0.65 ? stops[0] : stops[1]
+    assert.equal(route.next, first)
+    const eta = route.estimate(stops[0])
+    let firstCall,
+      signalled = false
+    while (route.elapsed < 85 && !(route.open && route.stop === stops[0])) {
+      const prior = route.pose
+      signalled ||= route.signalling
+      route.step(0.05, () => false)
+      assert(Math.hypot(prior.x - route.pose.x, prior.z - route.pose.z) <= 0.301)
+      if (route.open) firstCall ??= route.stop
+      if (route.doors) assert.equal(route.speed, 0)
+    }
+    assert.equal(firstCall, first)
+    assert(route.open && route.stop === stops[0])
+    assert(Math.abs(eta - route.elapsed) < 2)
+    if (phase >= 0.65) assert(signalled)
+  }
+})

@@ -30,14 +30,14 @@ export function circuit(left, right, top, bottom, radius, reverse) {
   return { length, pose }
 }
 
-export const lengths = { ford: 4.3, audi: 4.44, compact: 3.58, hatch: 3.96, minivan: 4.47 }
+export const lengths = { mini: 3.1, evoque: 4.37, porsche: 4.32, defender: 5.018, ford: 4.3, audi: 4.44, compact: 3.58, hatch: 3.96, minivan: 4.47 }
 // The three parking strips leave the crossings clear. The garden loop runs anticlockwise.
 // Static obstacles use the same oriented footprint as moving cars.
 export const parkedCars = [
   [-20, 73.25, 1, 0, 'ford', 0x3b5266, 'LK64 ZEF'],
   [-14, 73.25, 1, 0, 'compact', 0xffffff, 'LG16 VTS'],
-  [-2, 73.25, 1, 0, 'audi', 0x6d252b, 'LV51 CUY'],
-  [4, 73.25, 1, 0, 'minivan', 0xffffff, 'LT19 JBX'],
+  [-2, 73.25, 1, 0, 'porsche', 0xffffff, 'FLA 746T'],
+  [4, 73.25, 1, 0, 'defender', 0xffffff, 'LT21 JBX'],
   [-31.3, 55.6, 0, 1, 'hatch', 0xffffff, 'LR65 BCM'],
   [-31.3, 61.05, 0, 1, 'audi', 0xc4c2ba, 'LE52 WHN'],
   [16.3, 55.6, 0, -1, 'ford', 0x173a31, 'LL14 ZYU'],

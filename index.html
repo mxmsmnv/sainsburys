@@ -53,7 +53,7 @@
 <button id="startDrive" disabled>Free drive</button>
 </nav>
 </div>
-<footer><button id="menuHelp" aria-haspopup="dialog" disabled>How to play</button>
+<footer><button id="startLondon" disabled>Explore Knightsbridge</button><button id="menuHelp" aria-haspopup="dialog" disabled>How to play</button>
 <ul class="keys" aria-hidden="true"><li><kbd>WASD</kbd> Move</li><li><kbd>E</kbd> Use</li><li><kbd>M</kbd> Store map</li><li><kbd>H</kbd> Help</li></ul></footer>
 </section></dialog>
 <dialog id="about" aria-labelledby="aboutTitle">
@@ -83,6 +83,10 @@
           >
           <details id="vehicleCredits">
             <summary>3D vehicle credits</summary>
+            <a href="https://sketchfab.com/3d-models/27a3e813ae444f3ea1e2258b9e6a47cb" target="_blank" rel="noopener noreferrer">Mini Cooper · tadeomosconi</a>
+            <a href="https://sketchfab.com/3d-models/e0bb09118ab84fe0a0530bd0df2fd74a" target="_blank" rel="noopener noreferrer">Range Rover Evoque · minghauLoh</a>
+            <a href="https://sketchfab.com/3d-models/92497dac227d4993bac688d3801948d5" target="_blank" rel="noopener noreferrer">Land Rover Defender 2020 · romanvisio</a>
+            <a href="https://sketchfab.com/3d-models/e5d5f35870344bd4a005ef5599a63313" target="_blank" rel="noopener noreferrer">Porsche 911 · Philipp Busse</a>
             <a
               href="https://sketchfab.com/3d-models/bmw-x5-f504f8723c5a468ebf0f594295dd75af"
               target="_blank"
@@ -122,6 +126,20 @@
           <button id="aboutDone" type="submit">Done</button>
         </article>
       </form>
+    </dialog>
+    <button id="visitLondon" hidden>Explore district · K</button>
+    <section id="districtHud" hidden>
+      <button id="districtMap">Map · M</button>
+      <button id="districtUse" hidden></button>
+      <button id="driveDistrict">Mini · F</button>
+      <button id="backShop">Store · R</button>
+      <small>© OpenStreetMap contributors · Environment Agency LiDAR</small>
+    </section>
+    <dialog id="borough" aria-label="Knightsbridge map">
+      <header><strong>Knightsbridge</strong><button id="closeBorough" aria-label="Close map">×</button></header>
+      <template id="planTemplate"><canvas id="boroughPlan" width="1660" height="1280" aria-label="Select a location to visit"></canvas></template>
+      <div><select id="streetPick" aria-label="Destination"></select><button id="jumpStreet">Visit</button></div>
+      <p>Tap the map to travel · Orange marks the store · <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap contributors</a></p>
     </dialog>
     <button id="roam" hidden>Free drive <kbd>F</kbd></button>
     <button id="enterFlat" hidden><svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg"><path d="M19 21H5C4.44772 21 4 20.5523 4 20V11L1 11L11.3273 1.6115C11.7087 1.26475 12.2913 1.26475 12.6727 1.6115L23 11L20 11V20C20 20.5523 19.5523 21 19 21ZM13 19H18V9.15745L12 3.7029L6 9.15745V19H11V13H13V19Z"/></svg><span>Go upstairs<small>Home · No. 18</small></span><kbd>E</kbd></button>
@@ -246,13 +264,15 @@
     <div id="checkoutBar" aria-live="polite">
       <span id="phaseScan"></span><span id="phasePay"></span><span id="phasePack"></span
       ><span id="phaseReceipt"></span><strong id="tillCount"></strong>
+      <button id="reviewItems" type="button" aria-haspopup="dialog" aria-controls="tillReview" hidden>Review</button>
     </div>
+    <dialog id="tillReview" aria-label="Scanned items"></dialog>
     <button id="tillMini" hidden></button><button id="tillTouch" hidden></button>
     <div id="controls" hidden>
       <button id="back">Leave</button><button id="more" hidden>New bag</button><button id="step">Scan item</button
       ><kbd id="tillKey">E</kbd>
     </div>
-    <aside id="receipt" hidden></aside>
+    <aside id="receipt" aria-label="Shopping receipt" hidden></aside>
     <button id="carView" hidden>Cockpit · V</button>
     <div id="journey" hidden><button id="bill">Receipt · B</button><button id="route">Walk to exit</button></div>
     <div id="pedals" hidden>

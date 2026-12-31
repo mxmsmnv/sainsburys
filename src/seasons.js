@@ -12,7 +12,7 @@ const format = (m) =>
   [Math.floor(m / 60), Math.floor(m % 60)].map((n) => String(n).padStart(2, '0')).join(':')
 const $ = (id) => document.getElementById(id)
 
-function precipitation(scene) {
+export function precipitation(scene) {
   const g = new T.BufferGeometry(),
     data = new Float32Array(13500 * 3)
   for (let i = 0; i < data.length; i++) data[i] = Math.random()
@@ -85,6 +85,7 @@ function precipitation(scene) {
     }),
   )
   points.frustumCulled = false
+  points.name = 'London weather'
   scene.add(points)
   return { points, mode }
 }

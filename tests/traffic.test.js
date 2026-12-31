@@ -62,12 +62,12 @@ test('Free drive starts clear of bay 04 without changing the shopping timetable'
   const route = new BusRoute()
   const bayExit = x5(-5.4, 21.45, Math.PI)
   assert(intersects(large(route.pose), bayExit))
-  route.startAfterDeparture()
+  route.startJourney(true, 0)
   assert(!intersects(large(route.pose), bayExit))
   assert.equal(route.doors, 0)
   const x = route.pose.x
   route.step(0.05, () => false)
-  assert(route.pose.x > x && route.pose.x - x < 0.3)
+  assert(route.pose.x > x && route.pose.x - x <= 0.301)
 })
 
 test('X5 yields before the zebra crossing and can pass after the person clears', () => {

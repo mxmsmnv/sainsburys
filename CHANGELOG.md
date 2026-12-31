@@ -6,6 +6,10 @@
 
 ### Added
 
+- Explore Knightsbridge on foot or by Mini, visit mapped streets and parks, and take the Tube between Knightsbridge and South Kensington.
+- Added four licensed vehicle models and varied the starting position of the red bus.
+- Review scanned items before paying and read the full itemised receipt on desktop and touch screens.
+
 - A new photographic London title screen with separate portrait framing and a compact loading bar.
 
 - Seasonal clothing follows the calendar and manual season controls. Winter adds quilted jackets, scarves and knitted hats. Cyclists retain their helmets and wear reflective outerwear in cool weather.

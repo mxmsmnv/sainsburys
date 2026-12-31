@@ -1,10 +1,10 @@
 import { wordmark } from './branding.js'
 import { glyph } from './glyphs.js'
-const ink = '#404040',
+const ink = '#242426',
   accent = '#f06c00',
-  green = '#2e7d32',
+  green = '#08654b',
   white = '#ffffff',
-  muted = '#737373'
+  muted = '#505257'
 function box(p, x, y, w, h, c, r = 0) {
   p.fillStyle = c
   p.beginPath()
@@ -17,6 +17,27 @@ function text(p, label, x, y, size, c = ink, weight = 800, align = 'left', width
   p.textAlign = align
   p.textBaseline = 'middle'
   p.fillText(label, x, y, width)
+}
+// Wrap before scaling, especially for multi-word grocery names on a small display.
+function productName(p, name, y, width, size) {
+  p.font = '750 ' + size + 'px Inter, sans-serif'
+  const draw = (part, cy) => text(p, part, 40, cy, size, ink, 750, 'left', width)
+  if (p.measureText(name).width <= width || !name.includes(' ')) return draw(name, y)
+  const words = name.split(' ')
+  let split = 1
+  let best = Infinity
+  for (let i = 1; i < words.length; i++) {
+    const widest = Math.max(
+      p.measureText(words.slice(0, i).join(' ')).width,
+      p.measureText(words.slice(i).join(' ')).width,
+    )
+    if (widest < best) {
+      split = i
+      best = widest
+    }
+  }
+  draw(words.slice(0, split).join(' '), y - size * 0.55)
+  draw(words.slice(split).join(' '), y + size * 0.55)
 }
 const money = (n) => '£' + (n / 100).toFixed(2)
 export function screenArt(p, n, items, all, phase, next, packed = 0) {
@@ -44,42 +65,36 @@ export function screenArt(p, n, items, all, phase, next, packed = 0) {
     text(p, 'Card only', 302, 521, 64, white)
     return
   }
-  const step = scan ? 0 : pay ? 1 : phase === 'receipt' || phase === 'collect' ? 3 : 2
-  for (let i = 0; i < 4; i++) {
-    const x = 46 + i * 236
-    box(p, x, 124, 204, 8, i < step ? green : i === step ? accent2 : '#d8d8d8', 4)
-    text(
-      p,
-      ['Scan', 'Pay', 'Pack', 'Receipt'][i],
-      x + 102,
-      158,
-      31,
-      i < step ? green : i === step ? ink : muted,
-      800,
-      'center',
-    )
-  }
+  // The HUD already shows all four stages. Give the physical display enough
+  // room to keep the latest product and its price legible across the counter.
   if (scan || phase === 'ready') {
-    glyph(p, scan && !count ? 'scan' : 'done', 74, 221, 59, scan && !count ? accent : green)
-    text(p, scan ? (count ? 'Item added' : 'Scan item') : 'Ready to pay', 128, 224, 48)
-    text(p, count + ' / ' + all, 948, 224, 48, muted, 800, 'right')
-    if (!count) {
-      box(p, 40, 275, 920, 155, '#f2f2f2', 4)
-      text(p, 'Next item', 70, 316, 36, muted)
-      text(p, next?.name || 'Place barcode over scanner', 70, 383, 47, ink, 800, 'left', 857)
-    } else {
-      const list = items.slice(scan && next ? -2 : -3)
-      list.forEach((o, i) => {
-        const y = 294 + 64 * i
-        if (i === list.length - 1) box(p, 39, y - 32, 922, 63, '#e7f5ee', 4)
-        glyph(p, 'done', 79, y, 41, green)
-        text(p, o.name, 119, y + 2, 40, ink, 760, 'left', 635)
-        text(p, money(o.price), 931, y + 2, 42, ink, 850, 'right')
+    const ready = phase === 'ready'
+    const title = ready ? 'Ready to pay' : count ? 'Item added' : 'Scan an item'
+    glyph(p, count ? 'done' : 'scan', 69, 170, 65, count ? green : accent)
+    text(p, title, 118, 172, 57, ink, 800, 'left', 560)
+    text(p, count + ' / ' + all, 950, 172, 55, ink, 750, 'right', 253)
+    box(p, 0, 226, 1000, 11, '#ecebe7')
+    if (count) box(p, 0, 226, 1000 * count / all, 11, green)
+    if (ready) {
+      const recent = items.slice(-3)
+      recent.forEach((item, i) => {
+        const last = i === recent.length - 1
+        const y = 277 + i * 80
+        if (last) box(p, 0, y - 40, 1000, 80, '#e5f6ed')
+        else box(p, 40, y + 38, 920, 2, '#dedede')
+        text(p, item.name, 40, y, 50, ink, last ? 790 : 650, 'left', 680)
+        text(p, money(item.price), 956, y, 53, last ? green : ink, 800, 'right', 210)
       })
-      if (scan && next) {
-        box(p, 39, 402, 922, 62, '#fff2df', 6)
-        text(p, 'Next', 62, 435, 34, '#9c4100')
-        text(p, next.name, 173, 435, 36, ink, 800, 'left', 751)
+    } else if (!count) {
+      productName(p, next?.name || 'Place barcode over scanner', 355, 912, 70)
+    } else {
+      const item = items.at(-1)
+      box(p, 0, 237, 1000, 142, '#e5f6ed')
+      productName(p, item.name, 308, 645, 58)
+      text(p, money(item.price), 956, 310, 73, green, 850, 'right', 245)
+      if (next) {
+        text(p, 'Next', 40, 428, 43, '#903c00')
+        text(p, next.name, 177, 428, 48, ink, 700, 'left', 780)
       }
     }
   } else {
@@ -93,14 +108,14 @@ export function screenArt(p, n, items, all, phase, next, packed = 0) {
     }[phase]
     box(p, 47, 211, 170, 170, '#f2f2f2', 85)
     glyph(p, symbol, 132, 296, 103, accent2)
-    text(p, title, 250, 251, 63, ink, 900, 'left', 720)
-    text(p, sub, 253, 346, 46, muted, 700, 'left', 702)
+    text(p, title, 250, 234, 72, ink, 850, 'left', 720)
+    text(p, sub, 253, 336, 52, muted, 650, 'left', 702)
     if (packing) box(p, 253, 406, 675, 9, '#d8d8d8', 5)
     if (packing && packed) box(p, 253, 406, (675 * packed) / count, 9, green, 5)
   }
   box(p, 0, 479, 1000, 121, paid ? green : ink)
   text(p, paid ? 'Paid' : phase === 'ready' ? 'Pay by card' : 'Total', 44, 543, 53, white)
-  text(p, sum, phase === 'ready' ? 819 : 952, 545, 73, white, 900, 'right')
+  text(p, sum, phase === 'ready' ? 819 : 952, 545, 82, white, 850, 'right', 435)
   if (phase === 'ready') {
     box(p, 848, 494, 119, 91, accent, 4)
     glyph(p, 'arrow', 907, 539, 68)

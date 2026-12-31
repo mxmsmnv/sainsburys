@@ -62,3 +62,7 @@ The checkout prompts, bag, receipt, footstep, door and vehicle sounds were gener
 The game uses [Three.js](https://threejs.org/), [Meshoptimizer](https://github.com/mxmsmnv/sainsburys/blob/d9ba95f91d575d1493781c9b4af2bbab0b9d60ac/work/MeshoptLicense) and [Nunito](LICENSES.txt). See [LICENSES.txt](LICENSES.txt) for bundled notices. Manifest links above point to the source repository. Check the licence for each asset before reusing it. Keep private character files out of shared repositories.
 
 [Inter Variable](https://rsms.me/inter/) by the Inter Project Authors, SIL Open Font License 1.1.
+
+## District assets
+
+See [map and LiDAR attribution](GEODATA.md) and [vehicle authors and adaptations](CAR_CREDITS.md).

@@ -11,6 +11,8 @@ export function busModel(scene, avatar, texture) {
   root.add(outside, cabin)
   scene.add(root)
   const bus = routemaster()
+  const lamps = {},
+    indicator = { value: 0 }
   bus.name = 'New Routemaster'
   bus.scale.z = -1
   bus.position.set(-5.712, 0.012, 0)
@@ -25,8 +27,27 @@ export function busModel(scene, avatar, texture) {
       m.metalness = m.name === 'glass' ? 0.53 : 0.22
     }
     if (m.name === 'lampHead' || m.name === 'lampRed') {
+      lamps[m.name] = m
       m.emissive.copy(m.color)
-      m.emissiveIntensity = 0.68
+    }
+    // Both indicators share one material. The exterior GLB mirrors z, so
+    // the driver's right-hand cluster has negative model-space z.
+    if (m.name === 'lampAmber') {
+      m.onBeforeCompile = (shader) => {
+        shader.uniforms.indicator = indicator
+        shader.vertexShader =
+          'varying float rearSide;\n' +
+          shader.vertexShader.replace(
+            '#include <begin_vertex>',
+            '#include <begin_vertex>\nrearSide = position.z;',
+          )
+        shader.fragmentShader =
+          'varying float rearSide; uniform float indicator;\n' +
+          shader.fragmentShader.replace(
+            '#include <emissivemap_fragment>',
+            '#include <emissivemap_fragment>\nif (rearSide < 0.) totalEmissiveRadiance += indicator * vec3(2., .46, .015);',
+          )
+      }
     }
     // The exterior asset has opaque paint and a dark backing immediately
     // behind the glass. Cut through both, retaining the pillars and belt line.
@@ -261,9 +282,12 @@ export function busModel(scene, avatar, texture) {
     seated.push([a, a.bones.head.quaternion.clone()])
   }
   panel(cabin, 'Please remain seated', 5.411, 2.94, 0.49, 0.75, 0.12, -right, '#fff6ee', '#282828')
-  return (route, riding) => {
+  function animate(route, riding) {
     const { pose } = route
     const night = 1 - climate.value.x
+    lamps.lampHead.emissiveIntensity = 0.25 + 1.5 * night
+    lamps.lampRed.emissiveIntensity = route.braking || route.remaining > 0 ? 2.4 : 0.16 + night * 0.54
+    indicator.value = route.signalling && route.elapsed % 0.72 < 0.36 ? 1 : 0
     halo.opacity = 0.02 + night * 0.81
     badge.color.setScalar(0.83 + night * 0.47)
     root.visible = true
@@ -282,4 +306,6 @@ export function busModel(scene, avatar, texture) {
       o.position.z = z + 0.096 * Math.min(1, route.doors * 4)
     }
   }
+  animate.root = root
+  return animate
 }

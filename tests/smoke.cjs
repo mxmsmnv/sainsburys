@@ -28,6 +28,14 @@ async function test() {
     await page.waitForSelector('canvas', { timeout: 15000 })
     await page.evaluate(() => window.advance(1))
     await page.waitForSelector('#startShop:enabled')
+    // This fixed steering replay needs the same departure phase on every run.
+    await page.evaluate(() => {
+      document.querySelector('#startShop').addEventListener('click', () => {
+        const random = Math.random
+        Math.random = () => 0.25
+        setTimeout(() => { Math.random = random }, 0)
+      }, { capture: true, once: true })
+    })
     await page.keyboard.press('Enter')
     await page.evaluate(() => document.exitPointerLock?.()) // Exercise cursor and drag controls.
     const go = async (n, k) => {
@@ -183,6 +191,13 @@ async function test() {
         await action(64)
       }
       await action(64)
+      await check('#step', /Pay £3\.40/)
+      await click('#reviewItems')
+      await check('#tillReview .total', /Subtotal · 2 items\s*£3\.40/)
+      await check('#tillReview', /Cawston Apple & Elderflower 1L/)
+      await page.keyboard.press('e')
+      await page.keyboard.press('Escape')
+      await page.locator('#tillReview').waitFor({ state: 'hidden', timeout: 3000 })
       await check('#step', /Pay £3\.40/)
       await action(38)
       await action(85)

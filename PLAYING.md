@@ -95,3 +95,9 @@ Try a full circuit via Brompton Road, Hans Crescent, Hans Place and Pont Street.
 **The car will not start.** Check that you loaded each bag and closed the boot. If you opened the receipt, close it and press **E** to resume.
 
 **There is no sound.** Start the game with a click or tap and check the in-game sound button. Audio starts after a user gesture.
+
+## Explore Knightsbridge
+
+Select **Explore Knightsbridge** on the title screen or press **K** outside the shop with empty hands. Open **M** and tap a point on the map or pick a street and select **Visit**. The orange marker is the fictional supermarket. **R** returns to its forecourt. Walking up to the marked entrance and pressing **E** also leads there.
+
+Walk with WASD or the joystick. Press **V** to change perspective and **T** for time and season. Use **F** near a road to switch to the Mini. Steer with A/D, accelerate or reverse with W/S and brake with Space. Use **E** near an Underground entrance to travel between Knightsbridge and South Kensington. Press **E** during the ride to skip to arrival.

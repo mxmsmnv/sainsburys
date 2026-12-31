@@ -503,7 +503,10 @@ export function makeTill(x, n) {
           word(p, label, 12, 145 + 34 * i, 20, '#2c2623', 'left', 'bold', 207)
           word(p, price(amount), 307, 145 + 34 * i, 21, 'black', 'right', 'bold', 83)
         })
-        word(p, 'Total   ' + sum, 15, 342, 32)
+        rect(p, 14, 110, 292, 2, '#353535')
+        rect(p, 14, 298, 292, 3, '#353535')
+        word(p, 'Total', 14, 342, 34)
+        word(p, sum, 306, 342, 34, '#111', 'right')
         word(p, 'CARD APPROVED', 15, 380, 22)
         for (let i = 0; i < 91; i++) rect(p, 18 + i * 3, 400, i % 3 === 0 ? 2 : 1, 42, 'black')
       })
@@ -549,6 +552,21 @@ export function checkout(rig, cam, getBag, done) {
   const touch = $('tillTouch'),
     mini = $('tillMini'),
     action = $('step')
+  const review = $('tillReview')
+  const reviewButton = $('reviewItems')
+  // Native dialog focus and Escape must not pass through to the payment shortcuts.
+  review.onkeydown = (event) => event.stopPropagation()
+  reviewButton.onkeydown = (event) => {
+    if (event.key === 'Enter' || event.key === ' ') event.stopPropagation()
+  }
+  reviewButton.onclick = () => {
+    showItems(review, false)
+    review.showModal()
+  }
+  review.onclose = () => {
+    review.replaceChildren()
+    if (till) action.focus({ preventScroll: true })
+  }
   const phases = ['phaseScan', 'phasePay', 'phasePack', 'phaseReceipt']
   function status(label) {
     const index = ['entry', 'moving', 'scan'].includes(stage)
@@ -624,6 +642,8 @@ export function checkout(rig, cam, getBag, done) {
     hit = false
     $('more').hidden = true
     status(label)
+    reviewButton.hidden = !scanned.length || paid || s === 'paying'
+    reviewButton.disabled = locked
     action.disabled = locked
     touch.hidden = locked
     mini.disabled = locked
@@ -716,7 +736,7 @@ export function checkout(rig, cam, getBag, done) {
     }
   }
   function step(o) {
-    if (!till || $('step').disabled) return
+    if (!till || review.open || $('step').disabled) return
     if (stage === 'scan') {
       let rem = remaining()
       selected = rem.includes(o) ? o : rem.findLast((item) => stored.get(item).visible)
@@ -736,6 +756,7 @@ export function checkout(rig, cam, getBag, done) {
     } else if (paid) postStep(o)
   }
   function leave(finished = false) {
+    if (review.open) return review.close()
     if (!till || (paid && finished !== true) || (!paid && $('back').disabled)) return
     mini.hidden = touch.hidden = true
     mini.replaceChildren()
@@ -757,25 +778,45 @@ export function checkout(rig, cam, getBag, done) {
     done(paid, bags)
     scanned = []
   }
-  function receipt() {
-    const rows = purchaseLines(scanned).map(({ name, units, amount }) => {
-      const quantity =
-        units.length > 1 ? '<small>' + units.length + ' × ' + price(units[0].price) + '</small>' : ''
-      return '<div><span>' + name + quantity + '</span><span>' + price(amount) + '</span></div>'
-    })
-    $('receipt').innerHTML =
-      '<button id="closeReceipt" aria-label="Close receipt" title="Close receipt"></button><h2 class="wordmark">' +
-      receiptMark +
-      '</h2><b>Self checkout · Demo receipt</b>' +
-      '<section class="receiptLines" aria-label="Purchased items" tabindex="0">' +
-      rows.join('') +
-      '</section>' +
-      '<div class="total"><span>Total</span><span>' +
-      scannedTotal() +
-      '</span></div><div class="approved">Paid by card · ' +
-      scannedTotal() +
-      '</div>Contactless •••• 0348<div class="barcode"></div>'
-    nextStage()
+  function showItems(panel, final) {
+    const count = scanned.length
+    const amount = scannedTotal()
+    const quantity = count + (count === 1 ? ' item' : ' items')
+    panel.innerHTML = `
+      <header>
+        ${final
+          ? '<button id="closeReceipt" aria-label="Close receipt" title="Close receipt"></button>'
+          : ''}
+        <h2 class="wordmark" aria-label="Sainsbury’s">${receiptMark}</h2>
+        <b>${final ? 'Demo receipt' : 'Scanned items'} · Till 0${till.n}</b>
+      </header>
+      <section class="receiptLines" aria-label="${final ? 'Purchased' : 'Scanned'} items" tabindex="0">
+        <div class="columns"><span>Product</span><span>Amount</span></div>
+      </section>
+      <footer>
+        <div class="total"><span>${final ? 'Total' : 'Subtotal'} · ${quantity}</span><span>${amount}</span></div>
+        ${final
+          ? `<div class="approved">Paid by card · ${amount}</div>
+             <span class="cardDetails">Contactless •••• 0348</span>
+             <div class="barcode" aria-hidden="true"></div>`
+          : '<button type="button" autofocus>Back to checkout</button>'}
+      </footer>`
+    const list = panel.querySelector('.receiptLines')
+    for (const line of purchaseLines(scanned)) {
+      const row = document.createElement('div')
+      const label = document.createElement('span')
+      label.textContent = line.name
+      if (line.units.length > 1) {
+        const unitPrice = document.createElement('small')
+        unitPrice.textContent = line.units.length + ' × ' + price(line.units[0].price)
+        label.append(unitPrice)
+      }
+      const value = document.createElement('span')
+      value.textContent = price(line.amount)
+      row.append(label, value)
+      list.append(row)
+    }
+    if (!final) panel.querySelector('button').onclick = () => review.close()
   }
   function scan() {
     let reach = ease(t / 0.47),
@@ -885,7 +926,8 @@ export function checkout(rig, cam, getBag, done) {
     till.slip.scale.y = Math.max(0.001, ease((t - 2.52) / 0.8))
     if (t >= 3.91) {
       say(4)
-      receipt()
+      showItems($('receipt'), true)
+      nextStage()
     }
   }
   let bags = [],
@@ -1052,11 +1094,10 @@ export function checkout(rig, cam, getBag, done) {
         slip.position.copy(slipStart)
         slip.quaternion.copy(slipRot)
         slip.userData.stowing = false
-        $('receipt').querySelector('.total span').textContent =
-          'Total · ' + scanned.length + (scanned.length === 1 ? ' item' : ' items')
         till.refresh(scanned, scanned.length, 'collect')
         mini.hidden = true
         $('receipt').hidden = false
+        $('receipt').querySelector('.receiptLines').focus({ preventScroll: true })
         change('collect', 'Pick up ' + (bags.length === 1 ? 'bag' : bags.length + ' bags') + '  ·  E')
       }
     } else if (stage === 'lifting') {

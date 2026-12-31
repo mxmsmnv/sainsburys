@@ -496,3 +496,24 @@ INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
 DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
 FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
 OTHER DEALINGS IN THE FONT SOFTWARE.
+
+# Knightsbridge map
+
+The playable area covers about 1.24 km². The game boundary follows the shopping district with short extensions into the parks and towards South Kensington station. This is a gameplay boundary. It does not define an administrative district. The offline file includes a scenery buffer.
+
+© [OpenStreetMap contributors](https://www.openstreetmap.org/copyright). The derived database [src/london.json](src/london.json) is available under the [Open Database Licence 1.0](https://opendatacommons.org/licenses/odbl/1-0/). Source for distributed builds at https://github.com/mxmsmnv/sainsburys/blob/main/src/london.json
+
+Environment Agency LiDAR Composite Last Return DSM and DTM, 2022, 1 m. © Environment Agency copyright and/or database right 2022. Contains OS data © Crown copyright and database right 2022. Contains public sector information licensed under the [Open Government Licence v3.0](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/).
+
+# Knightsbridge traffic models
+
+The file `assets/fleet/kensington.glb.gz` contains adaptations of four Sketchfab models distributed through [Objaverse](https://huggingface.co/datasets/allenai/objaverse). All four originals are licensed under [Creative Commons Attribution 4.0 International](https://creativecommons.org/licenses/by/4.0/).
+
+| Original | Creator | Adaptations |
+| --- | --- | --- |
+| [Mini Cooper](https://sketchfab.com/3d-models/27a3e813ae444f3ea1e2258b9e6a47cb) | tadeomosconi | Separated glazing for the moving car and fitted seats, steering and occupants. |
+| [Range Rover Evoque](https://sketchfab.com/3d-models/e0bb09118ab84fe0a0530bd0df2fd74a) | minghauLoh | Regrouped trim, wheels, lamps and tinted glazing. |
+| [Land Rover Defender 2020](https://sketchfab.com/3d-models/92497dac227d4993bac688d3801948d5) | romanvisio | Aligned and simplified the scan, removed the scanned ground and added a roof panel. |
+| [Porsche 911](https://sketchfab.com/3d-models/e5d5f35870344bd4a005ef5599a63313) | Philipp Busse | Consolidated wheel meshes, mirrored the cockpit for right-hand drive and fitted transparent glazing and occupants to the moving car. |
+
+The Mini and Porsche carry per-vertex wheel centres for animated tyres. The models were scaled to game metres, reoriented, compressed and assigned game materials, resized textures and simulated UK registration plates. The original creators and vehicle manufacturers do not endorse this game.

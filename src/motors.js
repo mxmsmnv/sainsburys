@@ -5,6 +5,7 @@ import { mergeGeometries, mergeVertices, toCreasedNormals } from 'three/addons/u
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import packed from '../assets/fleet/cars.glb.gz'
 import busData from '../assets/fleet/routemaster.glb.gz'
+import kensington from '../assets/fleet/kensington.glb.gz'
 import street from '../assets/fleet/street.glb.gz'
 import { roadSky } from './materials.js'
 import { fabrics, project } from './upholstery.js'
@@ -63,7 +64,7 @@ export function routemaster() {
 }
 export async function loadCars() {
   await Promise.all(
-    [packed, street, busData].map(async (bytes) => {
+    [packed, street, kensington, busData].map(async (bytes) => {
       const { scene } = await new GLTFLoader().parseAsync(await unzip(bytes), '')
       if (bytes === busData) {
         bus = scene
@@ -75,7 +76,14 @@ export async function loadCars() {
         if (!models.has(model)) models.set(model, [])
         if (o.material.map) o.material.map.anisotropy = 4
         for (const piece of model === 'bmw' ? refine(o.geometry, style) : [[style, o.geometry]])
-          models.get(model).push({ part, style: piece[0], geometry: piece[1], map: o.material.map })
+          models.get(model).push({
+            part,
+            style: piece[0],
+            geometry: piece[1],
+            map: o.material.map,
+            // The 911 has a left-hand steering wheel baked into the cockpit.
+            mirror: model === 'porsche' || (bytes !== kensington && model !== 'bmw'),
+          })
       })
     }),
   )
@@ -123,6 +131,38 @@ function streetPaint(map) {
   }
   return paint
 }
+// The Mini and 911 carry each wheel centre in local YZ. Non-wheel vertices
+// carry zero. Rolling the indexed mesh in place preserves one draw per body.
+export function wheelRoll(body) {
+  const mesh = body.children.find((child) => child.geometry?.attributes._hub)
+  if (!mesh) return null
+  const hubs = mesh.geometry.attributes._hub
+  let radius = 0
+  for (let i = 0; i < hubs.count && !radius; i++) radius = hubs.getX(i)
+  if (!radius) return null
+  const rotation = new T.Vector2(1, 0)
+  const paint = mesh.material.onBeforeCompile
+  mesh.material.onBeforeCompile = (shader) => {
+    paint(shader)
+    shader.uniforms.wheelPhase = { value: rotation }
+    shader.vertexShader =
+      'attribute vec2 _hub; uniform vec2 wheelPhase;\n' +
+      shader.vertexShader
+        .replace(
+          '#include <beginnormal_vertex>',
+          `#include <beginnormal_vertex>
+          mat2 spinWheel = mat2(wheelPhase.x, wheelPhase.y, -wheelPhase.y, wheelPhase.x);
+          if (_hub.x > 0.0) objectNormal.yz = spinWheel * objectNormal.yz;`,
+        )
+        .replace(
+          '#include <begin_vertex>',
+          `#include <begin_vertex>
+          if (_hub.x > 0.0) transformed.yz = _hub + spinWheel * (transformed.yz - _hub);`,
+        )
+  }
+  return (metres) => rotation.set(Math.cos(metres / radius), -Math.sin(metres / radius))
+}
+
 let palette
 function materials() {
   if (!palette) {
@@ -155,7 +195,7 @@ function materials() {
 }
 export function fit(model, parts, color) {
   const paint = lacquer(color)
-  for (const { part, style, geometry, map } of models.get(model)) {
+  for (const { part, style, geometry, map, mirror } of models.get(model)) {
     const parent = parts[part]
     let material = style === 'paint' ? paint : style === 'leather' ? fabrics().door : materials()[style === 'streetglass' ? 'privacy' : style]
     if (map) {
@@ -172,7 +212,7 @@ export function fit(model, parts, color) {
     const mesh = new T.Mesh(geometry, material)
     // Imported street cars have a left-hand dashboard baked into the body.
     // Mirror only the model, leaving separately fitted UK plates and occupants intact.
-    if (model !== 'bmw') mesh.scale.x = -1
+    if (mirror) mesh.scale.x = -1
     mesh.userData.fleet = true
     mesh.userData.finish = style
     if (part !== 'body') mesh.position.copy(parent.position).multiplyScalar(-1)
@@ -196,15 +236,19 @@ export function installX5(body, door, hatch) {
 }
 export { lengths }
 export const lineup = [
-  [-11, 0xffffff, 'compact'],
+  [-11, 0xffffff, 'mini'],
   [-8.56, 0xe9edf1, 'ford'],
   [-2.49, 0xffffff, 'audi'],
-  [5.4, 0x254669, 'ford'],
+  [5.4, 0xffffff, 'evoque'],
   [8.2, 0xffffff, 'hatch'],
   [11, 0xffffff, 'minivan'],
 ]
 // Number plate heights and depths, front then rear.
 export const plates = {
+  mini: ['K812 MCF', 0.42, -1.56, 0.36, 1.56],
+  porsche: ['FLA 746T', 0.39, -2.17, 0.428, 2.17],
+  evoque: ['LV64 CJD', 0.54, -2.196, 0.72, 2.196],
+  defender: ['LT21 JBX', 0.45, -2.519, 0.45, 2.222],
   ford: ['LB13 KTX', 0.4, -2.172, 0.665, 2.058],
   audi: ['LT51 EWV', 0.415, -2.238, 0.735, 2.166],
   compact: ['LG17 OAF', 0.41, -1.806, 0.42, 1.792],
@@ -234,17 +278,21 @@ export function number(text, background) {
     new T.MeshStandardMaterial({ map, roughness: 0.45 }),
   )
 }
+export function attachPlates(body, model, registration = plates[model][0]) {
+  const [, low, nose, high, tail] = plates[model]
+  const front = number(registration, '#f4f4ee')
+  const back = number(registration, '#f3bd1b')
+  front.position.set(0, low, nose)
+  front.rotation.y = pi
+  back.position.set(0, high, tail)
+  body.add(front, back)
+}
+
 export function neighbours(scene, solid, contact) {
   for (const [x, color, model] of lineup) {
     const body = new T.Group()
     fit(model, { body }, color)
-    const [text, low, nose, high, tail] = plates[model],
-      front = number(x === 5.4 ? 'LV64 CJD' : text, '#f4f4ee'),
-      back = number(x === 5.4 ? 'LV64 CJD' : text, '#f3bd1b')
-    front.position.set(0, low, nose)
-    front.rotation.y = pi
-    back.position.set(0, high, tail)
-    body.add(front, back)
+    attachPlates(body, model)
     body.position.set(x, 0, 16)
     if (x === -2.49 || x === 5.4 || x === 8.2) body.rotation.y = pi
     scene.add(body)

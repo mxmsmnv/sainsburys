@@ -271,6 +271,7 @@ export function transit(scene, avatar, texture, space, arrivals) {
     return view
   }
   const api = {
+    animate,
     route,
     hitsCar,
     step,

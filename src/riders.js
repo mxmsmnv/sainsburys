@@ -61,6 +61,8 @@ export function rider(parent, avatar, figure, x, y, z, yaw, driver = false, scal
 
 // Local metres from the vehicle origin. Grip points lie on the original wheel at ten and two.
 const cabins = {
+  mini: { width: 0.294, level: 0.367, seat: -0.065, scale: 0.82 },
+  porsche: { width: 0.315, level: 0.365, seat: 0.104, scale: 0.82, span: 0.165, height: 0.85, depth: -0.386 },
   compact: { width: 0.356, level: 0.48, seat: 0.045, scale: 0.88, span: 0.18, height: 1.026, depth: -0.345 },
   hatch: { width: 0.324, level: 0.383, seat: 0.01, scale: 0.82, span: 0.164, height: 0.965, depth: -0.411 },
   ford: { width: 0.337, level: 0.46, seat: 0.045, scale: 0.88, span: 0.157, height: 1.01, depth: -0.387 },
@@ -89,7 +91,7 @@ export function fillCar(body, avatar, model, i) {
   const { width, level, seat, scale, ...grip } = cabins[model]
   const cab = new T.Group()
   body.add(cab)
-  rider(cab, avatar, names[i], width, level, seat, 0, true, scale, grip)
+  rider(cab, avatar, names[i], width, level, seat, 0, true, scale, grip.span ? grip : null)
   if (i % 2 === 0) rider(cab, avatar, names[(i + 3) % 7], -width, level, seat + 0.032, 0, false, scale)
   return cab
 }
