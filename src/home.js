@@ -140,6 +140,7 @@ export function apartment(texture, finishes, avatar, trees, streetView) {
     let best = null,
       score = Infinity
     function consider(item) {
+      if (item.available && !item.available(pos)) return
       const dx = item.x - pos.x,
         dz = item.z - pos.z,
         range = Math.hypot(dx, dz)
@@ -292,7 +293,7 @@ export function apartment(texture, finishes, avatar, trees, streetView) {
       flat.setHour(now / 60)
       flat.minute = now
     }
-    flat.rooms.update(dt)
+    flat.rooms.update(dt, pos)
     if (phase === 'return') {
       const next = path[0]
       const dx = next ? next.x - pos.x : 0,

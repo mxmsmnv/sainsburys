@@ -339,23 +339,27 @@ body.byHome :is(#roam, #shortcuts, #toast) {
 
 /* Walking the real street plan */
 body.inLondon :is(#roam,#shortcuts,#equipment,#storeMap,#radar,#bag,#task,#hint,#dot,#busPanel,#enterFlat,#visitLondon,#interactions,#journey){display:none!important}
-#visitLondon,#districtHud button,#borough button,#borough select {
+#visitLondon,#homeOnFoot,#districtHud button,#borough button,#borough select {
  border:0;background:white;color:#202127;border-radius:3px;padding:10px 14px;font:700 14px Inter,sans-serif;min-height:42px;
 }
-#visitLondon{position:fixed;left:28px;top:86px;z-index:6;box-shadow:0 3px 16px #0003}
+#streetTrips{position:fixed;left:28px;top:86px;z-index:6;display:flex;flex-wrap:wrap;gap:6px;max-width:calc(100vw - 56px);pointer-events:none}
+#streetTrips button{pointer-events:auto;box-shadow:0 3px 16px #0003}
+#homeOnFoot{background:#185348;color:white}
+body.byHome #streetTrips,body.inLondon #streetTrips{display:none}
 #districtHud:not([hidden]){position:fixed;bottom:max(20px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);display:flex;gap:4px;white-space:nowrap;z-index:7}
 #districtHud small{position:absolute;top:100%;left:50%;transform:translateX(-50%);color:white;font:600 10px/18px Inter,sans-serif;text-shadow:0 1px 4px black;background:#111b;padding:0 5px}
 #districtHud #districtUse,#borough #jumpStreet{background:#ff8200}
 #borough{padding:12px;background:white;width:min(92vw,780px);border:none;max-height:94dvh;color:#222}
 #borough::backdrop{background:#08112888}
 #borough header,#borough div{display:flex;align-items:center;justify-content:space-between;gap:8px}
-#borough #boroughPlan{position:static;display:block;margin:5px auto 12px;width:min(100%,82vh);height:auto;cursor:crosshair;touch-action:manipulation}
+#borough #boroughPlan{position:static;display:block;margin:5px auto 12px;width:min(100%,82vh,max(110px,calc((94dvh - 162px) * 1.296875)));height:auto;cursor:crosshair;touch-action:manipulation}
 #borough select{border:1px solid #aaa;flex:1;min-width:0}
 #borough p{font:500 12px Inter;margin:10px 0 0}
 #borough a{color:#175582}
 #opening #startLondon{color:white;border:1px solid #fff9;padding:0 14px;min-height:40px;background:#102135b8}
 @media(max-width:760px),(max-height:520px){
- #visitLondon{top:66px;left:10px;font-size:12px}
+ #streetTrips{top:66px;left:10px;max-width:calc(100vw - 20px)}
+ #streetTrips button{font-size:12px;padding-inline:9px}
  #districtHud:not([hidden]){left:auto;right:10px;transform:none;max-width:calc(100vw - 20px);flex-wrap:wrap;justify-content:flex-end}
  #districtHud small{left:auto;right:0;transform:none;font-size:9px}
  #districtHud button{padding:8px;font-size:12px}
@@ -364,3 +368,11 @@ body.inLondon :is(#roam,#shortcuts,#equipment,#storeMap,#radar,#bag,#task,#hint,
 }
 
 body.inLondon #place { max-width: min(36vw, 280px); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+body.atcar #journey #walkHome { display:none!important }
+body #journey #walkHome:not([hidden]) {
+  position:absolute; bottom:calc(100% + 7px); left:50%; transform:translateX(-50%);
+  width:max-content; min-height:44px; padding:0 15px; color:white; background:#185348;
+  border:2px solid white; border-radius:6px; box-shadow:0 2px 8px #0003;
+  font:700 14px Inter,sans-serif;
+}

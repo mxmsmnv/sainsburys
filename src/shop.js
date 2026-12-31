@@ -299,6 +299,37 @@ export async function buildStore(resources, intro) {
     stride = 0,
     lastStep = 0,
     auto = false
+  const homeButton = $('walkHome')
+  const flatDoor = { x: -5.75, z: 53.5 }
+  let homeward = false
+  function streetWalk() {
+    const path = findPath(p, flatDoor, ok, true)
+    if (!path.length || Math.hypot(path.at(-1).x - flatDoor.x, path.at(-1).z - flatDoor.z) > 1.2) {
+      homeward = false
+      note('Move closer to the pavement and try again')
+      return
+    }
+    target = { path, face: Math.PI, pitch: -0.04, home: true }
+  }
+  function walkHome() {
+    if (journey.active || flat.active || flat.prompt || bus.riding || register.active || district?.active) return
+    if (!carried.length && (p.z <= 1.25 || rig.kind || bag.length || waiting || !$('panel').hidden)) return
+    const start = !homeward
+    stopAuto()
+    target = null
+    keys = {}
+    joy = [0, 0]
+    $('receipt').hidden = true
+    $('toast').hidden = true
+    revision++
+    if (!start) return
+    homeward = true
+    if (p.z <= 1.25) {
+      outside = false
+      auto = true
+    } else streetWalk()
+  }
+  $('homeOnFoot').onclick = homeButton.onclick = walkHome
   function toggleBill() {
     const receipt = $('receipt')
     if (receipt.hidden) {
@@ -320,6 +351,7 @@ export async function buildStore(resources, intro) {
   }
   $('bill').onclick = toggleBill
   $('route').onclick = () => {
+    if (homeward) return walkHome()
     if (!outside) {
       auto = !auto
       keys = {}
@@ -410,6 +442,7 @@ export async function buildStore(resources, intro) {
       update()
       document.body.classList.remove('paid')
       $('journey').hidden=true
+      $('route').textContent = 'Walk to exit'
       outside=false
     }
     keys={}
@@ -450,6 +483,7 @@ export async function buildStore(resources, intro) {
       p.z > 2.32 &&
       $('panel').hidden
     ) {
+      stopAuto()
       practiceReturn = {
         position: p.clone(),
         kind: rig.kind,
@@ -473,6 +507,11 @@ export async function buildStore(resources, intro) {
   }
   $('roam').onclick = freeDrive
   function stopAuto() {
+    if (homeward) {
+      homeward = false
+      target = null
+      revision++
+    }
     journey.cancel()
     if (auto) {
       auto = false
@@ -504,7 +543,8 @@ export async function buildStore(resources, intro) {
       target = null
       keys = {}
       $('route').textContent = 'Shop again'
-      note('Your black BMW X5 is in bay 04')
+      if (homeward) streetWalk()
+      else note('Your black BMW X5 is in bay 04')
       foley('liftBag')
     }
   }
@@ -661,7 +701,10 @@ export async function buildStore(resources, intro) {
     hello.update(cam,p,false)
     district??=london(avatar,resources.trees,scene,orient,(enter)=>{
       orient(0)
-      if(enter)p.set(0,1.61,5.7)
+      const inside = enter && tradingHours(Number($('hourSlider').value))
+      const lane = inside ? [0, -0.75, 0.75].find(x => space.available(x, -1.35)) : undefined
+      if (lane !== undefined) p.set(lane, 1.61, -1.35)
+      else p.set(0, 1.61, inside ? 1.05 : 5.7)
       streetCam=null
       r.shadowMap.needsUpdate=true
     },r,bus)
@@ -737,7 +780,7 @@ export async function buildStore(resources, intro) {
     }
     if(district?.active){
       if(!e.repeat){
-        if(e.code==='KeyR')district.close(true)
+        if(e.code==='KeyR')district.close()
         if(e.code==='KeyE')district.use()
         if(e.code==='KeyV')district.flip()
         if(e.code==='KeyF')district.toggleDrive()
@@ -762,6 +805,8 @@ export async function buildStore(resources, intro) {
       return
     }
     if (rig.busy || e.repeat) return
+    if (e.code === 'KeyN' && !e.metaKey && !e.ctrlKey) return walkHome()
+    if (homeward && /^(Key[WASD]|Arrow|Escape)/.test(e.code)) stopAuto()
     if (e.code === 'KeyE' && bus.actionable && bus.use()) return
     let k = e.code
     if (journey.active) {
@@ -805,6 +850,7 @@ export async function buildStore(resources, intro) {
       return
     }
     if (carried.length) {
+      if (k === 'KeyE' && homeward) return stopAuto()
       if (k === 'KeyB' || (k === 'Escape' && !$('receipt').hidden)) return toggleBill()
       if (k === 'KeyE' && outside) {
         keys = {}
@@ -1175,6 +1221,10 @@ export async function buildStore(resources, intro) {
     clock.value = now * 0.001
     if (!intro.open) {advanceTime(elapsed);cloudTime.value+=dt}
     $('visitLondon').hidden=!!(intro.open||district?.active||flat.active||journey.active||register.active||bus.riding||rig.kind||bag.length||waiting||p.z<1.25||!$('panel').hidden)
+    const footButton = $('homeOnFoot')
+    footButton.hidden = $('visitLondon').hidden || !!carried.length || rig.busy
+    const footLabel = homeward ? 'Stop walking · N' : 'Walk home · N'
+    if (footButton.textContent !== footLabel) footButton.textContent = footLabel
     if(district?.active){
       yaw+=dt*1.8*((keys.ArrowLeft?1:0)-(keys.ArrowRight?1:0))
       district.frame(dt,cam.aspect,yaw,pitch,keys,joy,renderShop)
@@ -1221,7 +1271,7 @@ export async function buildStore(resources, intro) {
     traffic.step(intro.open?0:dt, bus.riding||journey.active?null:p, journey.active?journey.vehicle:null)
     const walking = !journey.active && !bus.riding && !register.active && !intro.open
     if (!intro.open) bus.step(dt, p, journey.active ? journey.vehicle : null, walking,
-      walking && !waiting && !rig.busy && !rig.kind && !bag.length && !carried.length && $('panel').hidden)
+      walking && !homeward && !waiting && !rig.busy && !rig.kind && !bag.length && !carried.length && $('panel').hidden)
     flat.offer(p,journey.atHome,walking && !rig.kind && !rig.busy && !waiting && !$('receipt').open && $('receipt').hidden && $('panel').hidden && (!bag.length || carried.length))
     if (bus.riding) {
       hello.update(cam, p, false)
@@ -1350,7 +1400,7 @@ export async function buildStore(resources, intro) {
         target.wait = blocked ? (target.wait || 0) + dt : 0
         if (target.path?.length && target.wait > 0.3 && !target.detour) {
           const goal = target.path.at(-1),
-            path = findPath(p, goal, space.available)
+            path = findPath(p, goal, space.available, !!target.home)
           if (path.length && Math.hypot(path.at(-1).x - goal.x, path.at(-1).z - goal.z) < 0.12) {
             target.path = path
             target.wait = 0
@@ -1358,7 +1408,8 @@ export async function buildStore(resources, intro) {
           target.detour = true
         }
         if (!blocked) target.detour = false
-        if (target.wait > 2) {
+        if (target.wait > (target.home ? 6 : 2)) {
+          if (target.home) stopAuto()
           target = null
           note('Choose another spot')
         }
@@ -1406,7 +1457,9 @@ export async function buildStore(resources, intro) {
       roll(pushing ? travel / Math.max(dt, 0.001) : 0, p.z > 0.2)
       let state = [p.x, p.z, yaw, pitch, revision].join(',')
       $('roam').hidden = p.z <= 2.32 || !!bag.length || !!carried.length || !$('panel').hidden
-      nav(p, yaw, p.z > 1.25 ? (carried.length ? 'boot' : 'street') : 'hidden')
+      if (homeward && (flat.prompt || (!auto && !target))) stopAuto()
+      homeButton.hidden = !carried.length || homeward || flat.prompt
+      nav(p, yaw, p.z > 1.25 ? (homeward || flat.prompt ? 'foot' : carried.length ? 'boot' : 'street') : 'hidden', target?.home ? target.path : null)
       const indoors = p.z <= 1.25 && $('panel').hidden && $('receipt').hidden
       document.body.classList.toggle('shopping', indoors)
       floorMap.update(indoors, p, yaw, target)
@@ -1431,7 +1484,13 @@ export async function buildStore(resources, intro) {
           ? 'Outside · ' + carried.length + (carried.length === 1 ? ' bag' : ' bags')
           : 'Exit · ' + Math.ceil(Math.hypot(p.x, p.z - 1.25)) + ' m'
       }
-      if (outside) journey.hud()
+      if (homeward) {
+        if (carried.length) $('route').textContent = 'Stop walking'
+        if (p.z > 1.25) $('place').textContent = 'Flat 18 · ' + Math.ceil(Math.hypot(p.x - flatDoor.x, p.z - flatDoor.z)) + ' m'
+      } else if (outside) {
+        journey.hud()
+      }
+      if (flat.prompt) $('place').textContent = 'Flat 18'
     document.body.classList.toggle('chaseView', !!streetCam)
     const deskNearby = atCafe() ? "cafe" : atDesk(), tillNearby = near()
     const browsing = !rig.busy && !carried.length && !waiting && p.z < -1

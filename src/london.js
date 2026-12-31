@@ -1,3 +1,4 @@
+import { tradingHours } from './entrance.js'
 import { londonDrive } from './londonDrive.js'
 import * as T from 'three'
 import data from './london.json'
@@ -180,25 +181,31 @@ export function london(avatar, trees, world, turn, leave, renderer, bus) {
     $('districtHud').hidden = true
     leave(enter)
   }
+  const storeOpen = () => tradingHours(Number($('hourSlider').value))
   function use() {
     if (tube.active) {
       tube.skip()
       return
     }
     if (!near || car.active) return
-    if (near === store) return close(true)
+    if (near === store) {
+      if (storeOpen()) close(true)
+      return
+    }
     const from = near[2]
     arrival = data.tube[from === 'Knightsbridge' ? 0 : 4]
     tube.start(from, arrival[2])
   }
   action.onclick = use
   $('districtMap').onclick = show
-  $('backShop').onclick = () => close(true)
+  $('backShop').onclick = () => close()
   function frame(dt, aspect, yaw, pitch, keys, joy, render) {
+    $('districtMap').hidden = tube.active
     if (tube.active) {
       drive.hidden = true
       $('place').textContent = 'Piccadilly line'
       action.hidden = false
+      action.disabled = false
       action.textContent = 'To ' + arrival[2] + ' · Skip'
       tube.frame(dt, aspect, render)
       return
@@ -228,10 +235,11 @@ export function london(avatar, trees, world, turn, leave, renderer, bus) {
         ? store
         : data.tube.find(([u, v]) => Math.hypot(x - u, z - v) < 6.5)
     action.hidden = !near || car.active
+    action.disabled = near === store && !storeOpen()
     if (near)
       action.textContent =
         near === store
-          ? 'Enter store · E'
+          ? (storeOpen() ? 'Enter store · E' : 'Closed · Opens 07:00')
           : 'Tube to ' + (near[2] === 'Knightsbridge' ? 'South Kensington' : 'Knightsbridge') + ' · E'
     let closest = 45,
       name = 'Knightsbridge'

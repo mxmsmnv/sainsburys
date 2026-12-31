@@ -6,6 +6,9 @@
 
 ### Added
 
+- Walk home to No. 18 with or without shopping. The route starts at checkout or outside the supermarket and can be interrupted.
+- Open and close four sash windows. The bedroom and dining room now have clear paths to the windows.
+
 - Explore Knightsbridge on foot or by Mini, visit mapped streets and parks, and take the Tube between Knightsbridge and South Kensington.
 - Added four licensed vehicle models and varied the starting position of the red bus.
 - Review scanned items before paying and read the full itemised receipt on desktop and touch screens.
@@ -54,6 +57,9 @@
 - A player guide, architecture overview and contributor instructions.
 
 ### Changed
+
+- Enter the shop from Brompton Road during opening hours. At night the door shows the reopening time. Store (R) still returns to the forecourt.
+- Fit the district map and its controls on short landscape screens and hide the unavailable map button during Tube rides.
 
 - Reduced mobile startup memory by batching product photos, drawing labels into smaller canvases and reusing an indoor panorama for reflections. Loading progress now separates the shelves, checkout, streets, lighting and first frame.
 

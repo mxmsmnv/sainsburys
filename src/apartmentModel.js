@@ -179,10 +179,11 @@ export function apartmentModel(texture, finishes, avatar, trees) {
     for (const z of [-3.57, 0, 3.57]) box(5.09 * s, 1.63, z, 0.18, 2.09, z === 0 ? 1.86 : 0.86, chalk)
     for (const z of [-2.035, 2.035]) {
       box(4.945 * s, 0.59, z, 0.24, 0.069, 2.4, chalk)
+      // The lower sash slides behind this fixed upper frame.
       for (let j = -3; j <= 3; j++)
-        box(5.014 * s, 1.63, z + j * 0.369, 0.11, 2.11, j % 3 ? 0.029 : 0.107, chalk)
-      for (let j = -2; j <= 2; j++)
-        box(5.014 * s, 1.63 + j * 0.514, z, 0.112, j === 0 ? 0.089 : 0.041, 2.3, chalk)
+        box(5.054 * s, 2.15, z + j * 0.369, 0.072, 1.06, j % 3 ? 0.029 : 0.107, chalk)
+      for (let j = 0; j <= 2; j++)
+        box(5.054 * s, 1.63 + j * 0.514, z, 0.072, j === 0 ? 0.089 : 0.041, 2.3, chalk)
       box(4.804 * s, 2.906, z, 0.055, 0.049, 3.07, brass)
     }
   }
@@ -397,20 +398,20 @@ export function apartmentModel(texture, finishes, avatar, trees) {
   }
   plant(-2, 0.938, -3.623, 0.49)
   // Bed set into the west alcove, with a slatted screen and cotton quilt.
-  solid(-3.866, -2.84, 1.79, 2.11)
-  box(-3.866, 0.198, -2.84, 1.788, 0.354, 2.11, walnut)
-  contact(-3.866, -2.68, 3.13, 3.79)
-  soft(-3.866, 0.425, -2.81, 1.777, 0.27, 2.04, chalk)
-  for (let i = 0; i < 10; i++) soft(-4.666 + 0.178 * i, 0.722, -3.844, 0.179, 0.978, 0.117, 0x9f7351)
-  for (const x of [-4.297, -3.444]) {
-    soft(x, 0.687, -3.425, 0.782, 0.204, 0.525, 0xf7f1de, 0.062, 0.264)
-    soft(x, 0.687, -3.096, 0.675, 0.172, 0.409, linen, -0.08, 0.18)
+  solid(-3.29, -2.84, 1.46, 2.11)
+  box(-3.29, 0.198, -2.84, 1.46, 0.354, 2.11, walnut)
+  contact(-3.29, -2.68, 2.46, 3.79)
+  soft(-3.29, 0.425, -2.81, 1.45, 0.27, 2.04, chalk)
+  for (let i = 0; i < 10; i++) soft(-3.947 + 0.146 * i, 0.722, -3.844, 0.147, 0.978, 0.117, 0x9f7351)
+  for (const x of [-3.64, -2.94]) {
+    soft(x, 0.687, -3.425, 0.655, 0.204, 0.525, 0xf7f1de, 0.062, 0.264)
+    soft(x, 0.687, -3.096, 0.56, 0.172, 0.409, linen, -0.08, 0.18)
   }
-  soft(-3.866, 0.584, -2.351, 1.816, 0.162, 1.213, 0xebe1cc)
-  soft(-3.866, 0.668, -2.836, 1.821, 0.091, 0.253, chalk)
-  soft(-3.866, 0.673, -2.11, 1.833, 0.043, 0.512, moss)
-  for (let i = 0; i < 29; i++) cyl(-4.735 + i * 0.062, 0.685, -1.84, 0.011, 0.117, linen, 0, pi * 0.5)
-  art(-3.62, -3.933, 0.928, 1.047)
+  soft(-3.29, 0.584, -2.351, 1.49, 0.162, 1.213, 0xebe1cc)
+  soft(-3.29, 0.668, -2.836, 1.49, 0.091, 0.253, chalk)
+  soft(-3.29, 0.673, -2.11, 1.49, 0.043, 0.512, moss)
+  for (let i = 0; i < 29; i++) cyl(-3.99 + i * 0.05, 0.685, -1.84, 0.011, 0.117, linen, 0, pi * 0.5)
+  art(-3.29, -3.933, 0.928, 1.047)
   // Low sideboard on the dining side of the bedroom partition.
   solid(-4.26, -0.255, 1.32, 0.46)
   box(-4.26, 0.45, -0.255, 1.32, 0.9, 0.46, walnut)
@@ -423,7 +424,7 @@ export function apartmentModel(texture, finishes, avatar, trees) {
   stack(-3.97, 0.935, -0.22)
   art(-4.25, -0.507, 1.05, 0.92)
   // Breakfast table and bentwood dining chairs.
-  const tx = -3.78,
+  const tx = -3.43,
     tz = 1.921
   solid(tx, tz, 1.35, 1.35)
   contact(tx, tz, 2.66, 2.66)

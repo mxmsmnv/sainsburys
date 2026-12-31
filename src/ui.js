@@ -83,6 +83,7 @@ export function controlGuide() {
       'On foot',
       [
         ['Move', 'WASD', 'Left stick'],
+        ['Walk home or stop', 'N', 'Walk home'],
         ['Walk to a spot', 'Esc + click', 'Tap floor'],
         ['Look around', 'Move mouse', 'Swipe right side'],
         ...(touch ? [['Motion controls', null, 'Phone icon'], ['Look with motion', null, 'Turn phone']] : []),

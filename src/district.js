@@ -308,8 +308,9 @@ export function navigatorUI(route) {
     ctx.fillStyle = c
     ctx.fillRect(x, z, w, h)
   }
-  return (p, yaw, stage) => {
-    const show =
+  return (p, yaw, stage, footpath) => {
+    const foot = stage === 'foot'
+    const show = foot ||
       stage === 'free' ||
       stage === 'drive' ||
       stage === 'finish' ||
@@ -317,16 +318,16 @@ export function navigatorUI(route) {
       stage === 'boot'
     map.hidden = !show
     task.hidden = !show
-    document.body.classList.toggle('street', stage === 'street' || stage === 'boot')
+    document.body.classList.toggle('street', foot || stage === 'street' || stage === 'boot')
     if (!show) return
     const free = stage === 'free',
       driving = stage === 'drive',
       done = stage === 'finish',
       shop = stage === 'street'
-    const [x, z] = shop ? [0, 0] : driving || done ? home : [-5.4, 13]
+    const [x, z] = foot ? [-5.75, 53.5] : shop ? [0, 0] : driving || done ? home : [-5.4, 13]
     const dist = Math.round(Math.hypot(p.x - x, p.z - z))
-    const mode = free ? 'free' : done ? 'done' : shop ? 'shop' : driving ? 'drive' : 'boot'
-    const caption = free
+    const mode = foot ? 'drive' : free ? 'free' : done ? 'done' : shop ? 'shop' : driving ? 'drive' : 'boot'
+    const caption = foot ? 'Walk to Flat 18' : free
       ? 'Free drive'
       : done
         ? 'Run complete'
@@ -335,7 +336,7 @@ export function navigatorUI(route) {
           : driving
             ? 'Park at No. 18'
             : 'Load your X5'
-    const value = free ? '' : done ? '18' : (driving ? 'No. 18 · ' : shop ? '' : '04 · ') + dist + ' m'
+    const value = free ? '' : done ? '18' : (driving || foot ? 'No. 18 · ' : shop ? '' : '04 · ') + dist + ' m'
     if (task.dataset.mode !== mode || task.textContent !== value) {
       task.dataset.mode = mode
       task.title = caption
@@ -410,12 +411,12 @@ export function navigatorUI(route) {
       ctx.fillStyle = '#e55000'
       ctx.fillRect(-13, 4, 15, 4)
     }
-    if (driving) {
+    if (driving || foot) {
       ctx.strokeStyle = '#e55000'
       ctx.lineWidth = 1.24
       ctx.beginPath()
       ctx.moveTo(p.x, p.z)
-      for (const [u, v] of routeHome(p)) ctx.lineTo(u, v)
+      for (const [u, v] of foot ? (footpath || []).map(q => [q.x,q.z]) : routeHome(p)) ctx.lineTo(u, v)
       ctx.lineTo(x, z)
       ctx.stroke()
     }

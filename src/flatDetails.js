@@ -39,7 +39,8 @@ export function flatDetails({
   const actions = [],
     motions = [],
     passages = []
-  const action = (x, z, name, label, run, range = 1.55) => actions.push({ x, z, name, label, run, range })
+  const action = (x, z, name, label, run, range = 1.55, available) =>
+    actions.push({ x, z, name, label, run, range, available })
   const board = new T.BoxGeometry(),
     paints = new Map()
   function panel(group, x, y, z, w, h, d, finish) {
@@ -118,7 +119,10 @@ export function flatDetails({
       amount = 1
       position()
     })
-    motions.push((dt) => {
+    const inOpening = p => Math.abs(p.x - x) <= wall.w / 2 + 0.34 && Math.abs(p.z - z) <= wall.d / 2 + 0.34
+    motions.push((dt, player) => {
+      // Reopen if the player steps through while the door is sliding shut.
+      if (!open && amount > 0.01 && inOpening(player)) open = true
       amount = T.MathUtils.damp(amount, Number(open), 11, dt)
       position()
     })
@@ -127,11 +131,9 @@ export function flatDetails({
       z,
       name,
       () => (open ? 'Close door' : 'Open door'),
-      (p) => {
-        if (!open || Math.abs(p.x - x) > wall.w / 2 + 0.34 || Math.abs(p.z - z) > wall.d / 2 + 0.34)
-          open = !open
-      },
+      () => { open = !open },
       1.42,
+      p => !open || !inOpening(p),
     )
   }
   // Porcelain, travertine and a fluted vanity in the cloakroom.
@@ -213,6 +215,24 @@ export function flatDetails({
     }
   }
   scene.add(mirror)
+  // Each sash has its own catch and travel. The sill remains a solid boundary.
+  for (const s of [-1, 1]) for (const z of [-2.035, 2.035]) {
+    const sash = new T.Group()
+    scene.add(sash)
+    sash.position.set(4.963 * s, 0, z)
+    for (let j = -3; j <= 3; j++)
+      panel(sash, 0, 1.112, j * 0.369, 0.069, 1.036, j % 3 ? 0.029 : 0.107, chalk)
+    for (let j = 0; j <= 2; j++)
+      panel(sash, 0, 0.618 + j * 0.504, 0, 0.069, j === 1 ? 0.041 : 0.078, 2.3, chalk)
+    for (const end of [-1, 1]) {
+      panel(sash, -s * 0.05, 1.622, end * 0.065, 0.048, 0.047, 0.026, brass)
+    }
+    panel(sash, -s * 0.078, 1.622, 0, 0.016, 0.024, 0.16, brass)
+    let raised = false
+    action(4.9 * s, z, 'Window', () => raised ? 'Close window' : 'Open window',
+      () => { raised = !raised }, 1.35)
+    motions.push(dt => { sash.position.y = T.MathUtils.damp(sash.position.y, raised ? 0.84 : 0, 8, dt) })
+  }
   // Woven curtains with gathered pleats and flared hems.
   const fabric = surface(256, 256, (c, w, h) => {
     c.fillStyle = '#cbbba4'
@@ -437,8 +457,8 @@ export function flatDetails({
     clearPath() {
       for (const open of passages) open()
     },
-    update(dt) {
-      for (const move of motions) move(dt)
+    update(dt, player) {
+      for (const move of motions) move(dt, player)
     },
   }
 }

@@ -2,11 +2,10 @@ import { aisles } from './hall.js'
 
 // Grid cells share the collision check used for keyboard movement. Only allow
 // diagonals when both neighbouring cells are clear, then smooth visible runs.
-export function findPath(start, end, ok) {
-  const width = 97,
-    height = 103,
-    n = width * height
-  const at = (i) => ({ x: ((i % width) - 48) / 4, z: (Math.floor(i / width) - 94) / 4 })
+export function findPath(start, end, ok, street = false) {
+  const [width, height, left, top, scale] = street ? [137, 229, -42, 0, 2] : [97, 103, -12, -23.5, 4]
+  const n = width * height
+  const at = (i) => ({ x: (i % width) / scale + left, z: Math.floor(i / width) / scale + top })
   const pass = new Uint8Array(n),
     parent = new Int32Array(n).fill(-1)
   const dist = (a, b) => Math.hypot(a.x - b.x, a.z - b.z)
@@ -19,10 +18,19 @@ export function findPath(start, end, ok) {
   if (clear(start, end)) return [end]
   let first = -1,
     min = Infinity
-  for (let i = 0; i < n; i++) {
+  function accessible(i) {
+    if (i < 0 || i >= n) return false
+    if (!pass[i]) {
+      const v = at(i)
+      pass[i] = ok(v.x, v.z) ? 1 : 2
+    }
+    return pass[i] === 1
+  }
+  const origin = Math.round((start.z - top) * scale) * width + Math.round((start.x - left) * scale)
+  for (let dz = -3; dz <= 3; dz++) for (let dx = -3; dx <= 3; dx++) {
+    const i = origin + dz * width + dx
+    if (!accessible(i)) continue
     const v = at(i)
-    if (!ok(v.x, v.z)) continue
-    pass[i] = 1
     const d = dist(start, v)
     if (d < min && d < 0.6 && clear(start, v)) {
       first = i
@@ -40,8 +48,9 @@ export function findPath(start, end, ok) {
     for (const dz of [0, -width, width])
       for (const dx of [-1, 0, 1]) {
         const k = u + dz + dx
-        if (!pass[k] || parent[k] !== -1 || Math.abs((k % width) - (u % width)) > 1) continue
-        if (dx && dz && (!pass[u + dx] || !pass[u + dz])) continue
+        if (!accessible(k) || parent[k] !== -1 || Math.abs((k % width) - (u % width)) > 1) continue
+        if (dx && dz && (!accessible(u + dx) || !accessible(u + dz))) continue
+        if (street && !clear(at(u), at(k))) continue
         parent[k] = u
         queue.push(k)
       }

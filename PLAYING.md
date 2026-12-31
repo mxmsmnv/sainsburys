@@ -16,7 +16,7 @@ Use **How to play** on the title screen to review controls. The speaker toggles 
 
 ## Going home
 
-You can carry paid bags past the car park to the orange door at No. 18 or drive to the gold marker. Use **Go upstairs** or **E**. Watch both doors open as you climb the stairs, or press **E** again to skip the climb. Walk straight ahead to the hob, press **E**, then choose a product. Once preparation finishes, **E** eats the meal or drinks the beverage. Press **L** or tap the light bulb to switch the main lights. Look at the fridge, kitchen cupboards, hall wardrobe, bedroom or WC door, TV or floor lamp and press **E** to use it. Look up to reach the cupboards above the worktop.
+Select **Walk home** or press **N** after checkout or outside the supermarket with empty hands. Follow the orange route to No. 18. Press **N** again to stop or resume. You can also carry the bags yourself or drive to the gold marker. Use **Go upstairs** or **E**. Watch both doors open as you climb the stairs, or press **E** again to skip the climb. Walk straight ahead to the hob, press **E**, then choose a product. Once preparation finishes, **E** eats the meal or drinks the beverage. Press **L** or tap the light bulb to switch the main lights. Look at the fridge, kitchen cupboards, hall wardrobe, bedroom or WC door, TV or floor lamp and press **E** to use it. Look up to reach the cupboards above the worktop. Face a sash window and press **E** or tap **Open window** to raise it. Use the same control again to lower it.
 
 The bedroom opens off the dining area. The children’s room is past the dining table, and the laundry room is behind the sofa. Face a wall switch and press **E** or tap **Switch off** to toggle the main lights. The floor lamp and TV work independently. Look down at the dishwasher next to the sink or at the washing machine in the laundry room and choose **Start wash** for a 30-second cycle.
 
@@ -98,6 +98,6 @@ Try a full circuit via Brompton Road, Hans Crescent, Hans Place and Pont Street.
 
 ## Explore Knightsbridge
 
-Select **Explore Knightsbridge** on the title screen or press **K** outside the shop with empty hands. Open **M** and tap a point on the map or pick a street and select **Visit**. The orange marker is the fictional supermarket. **R** returns to its forecourt. Walking up to the marked entrance and pressing **E** also leads there.
+Select **Explore Knightsbridge** on the title screen or press **K** outside the shop with empty hands. Open **M** and tap a point on the map or pick a street and select **Visit**. The orange marker is the fictional supermarket. **R** returns to its forecourt. Press **E** at the marked entrance to step inside during opening hours (07:00–23:00).
 
 Walk with WASD or the joystick. Press **V** to change perspective and **T** for time and season. Use **F** near a road to switch to the Mini. Steer with A/D, accelerate or reverse with W/S and brake with Space. Use **E** near an Underground entrance to travel between Knightsbridge and South Kensington. Press **E** during the ride to skip to arrival.
